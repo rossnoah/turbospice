@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF7821",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF7821PbF HEXFET Power MOSFET (PD-95213A, 05/23/07); datasheet spells the part IRF7821PbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 10 Threshold Voltage Vs. Temperature (25 C: ~1.9 V at 250 uA); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.78 V at 10 A)",
+  "vds": 30,
+  "id": 13.6,
+  "vth": [
+   1.0,
+   1.9,
+   null,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    13,
+    0.007,
+    0.0091
+   ],
+   [
+    4.5,
+    10,
+    0.0095,
+    0.0125
+   ]
+  ],
+  "gfs": [
+   null,
+   22,
+   15,
+   10
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.01e-09,
+    null
+   ],
+   "coss": [
+    3.6e-10,
+    null
+   ],
+   "crss": [
+    1.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.3e-09,
+   "max": 1.4e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 10,
+   "qgd": 2.9e-09
+  },
+  "vsd": [
+   10,
+   0.78,
+   1.0
+  ],
+  "trr": [
+   2.8e-08,
+   2.3e-08,
+   10
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF7821"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf7821-datasheet-en.pdf?fileId=5546d462533600a401535608d7f31d06",
+  "datasheet_rev": "PD-95213A, 05/23/07",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (Infineon-hosted), SO-8 single N-channel. id = 13.6 A continuous at TA = 25 C, VGS = 10 V. VGS(th) table gives only min 1.0 V at ID = 250 uA (no typ/max); typ 1.9 V read from Fig 10 at 25 C, max left null. RDS(on) 7.0/9.1 mOhm at VGS = 10 V, ID = 13 A and 9.5/12.5 mOhm at VGS = 4.5 V, ID = 10 A. gfs is a table minimum only (22 S at VDS = 15 V, ID = 10 A). Qg 9.3 typ/14 max nC at VDS = 15 V, VGS = 4.5 V, ID = 10 A; Qgd 2.9 nC. Caps 1010/360/110 pF at VDS = 15 V, f = 1 MHz. trr 28 ns / Qrr 23 nC typ at IF = 10 A, di/dt = 100 A/us. VSD max 1.0 V at 10 A (table); typ 0.78 V read from Fig 7 at 25 C, 10 A.",
+  "minutes": 6,
+  "verified": true
+ }
+}

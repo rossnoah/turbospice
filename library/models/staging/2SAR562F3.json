@@ -1,0 +1,138 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR562F3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR562F3 PNP -6.0A -30V Middle Power Transistor, DFN2020-3S (HUML2020L3) datasheet (20190527 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -6 A; hFE 200-500 at IC -500 mA, VCE -2 V; VCE(sat) typ -150 mV / max -300 mV at IC/IB -3 A/-150 mA; fT 180 MHz typ at IE 200 mA, VCE -10 V; Cob 75 pF typ at VCB -10 V; tstg 150 ns typ at IC 3 A, IB1 = IB2 = 300 mA, VCC ~10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE -2 V, 25 C: VBE ~0.51 V at 1 mA, ~0.57 V at 10 mA, ~0.63 V at 100 mA, ~0.71 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope between VCE 0.47 and 0.79 V: IB -1 mA 0.315 -> 0.321 A, IB -2 mA 0.597 -> 0.606 A, IB -3 mA 0.848 -> 0.866 A; VA ~15-20 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -2 V: ~361 at 1 mA, ~360 at 10 mA, ~358 at 100 mA, ~344 at 500 mA, ~330 at 1 A, ~305 at 2 A, ~283 at 3 A, ~240 at 5.3 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.70 V at 100 mA, ~0.81 V at 1 A, ~0.92 V at 3 A); Fig.9 capacitance (Cib ~610 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    344,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    361,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    360,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    358,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    330,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    305,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    283,
+    null,
+    null
+   ],
+   [
+    5.0,
+    2,
+    240,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.63,
+   null
+  ],
+  "vcesat": [
+   [
+    3.0,
+    0.15,
+    0.15,
+    0.3
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.7,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.81,
+    null
+   ],
+   [
+    3.0,
+    0.15,
+    0.92,
+    null
+   ]
+  ],
+  "ft": [
+   180000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   7.5e-11,
+   10
+  ],
+  "cibo": [
+   6.1e-10,
+   0.5
+  ],
+  "vaf": 17,
+  "sw": {
+   "vcc": 10,
+   "ic": 3.0,
+   "ib1": 0.3,
+   "ib2": 0.3,
+   "ts_typ": 1.5e-07
+  },
+  "vceo": 30,
+  "icmax": 6.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR562F3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar562f3tr-e.pdf",
+  "datasheet_rev": "20190527 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP. Magnitudes stored positive as in other PNP entries. The table gives only the hFE limits at 500 mA, VCE(sat), fT, Cob and ts. VBE(on), the other hFE points, VBE(sat), Cib and VA are curve readings (Fig.1/2/4/7/9), taken from pixel measurements of a 300 dpi render. vaf=17 comes from the Fig.2 output-curve slopes (VCE <= 0.8 V only), not a default. Fig.6 VCE(sat) at 3 A (IC/IB 20) reads ~0.2 V, higher than the table typ of 0.15 V; the table value is used. Fig.9 Cob at 10 V reads ~85 pF; the table value of 75 pF is used. mfg is written as in the catalogue ('Rohm').",
+  "minutes": 10,
+  "verified": true
+ }
+}

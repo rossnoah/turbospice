@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC010N04LSI",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC010N04LSI OptiMOS Power-MOSFET 40 V, TDSON-8 FL, Final Data Sheet Rev. 2.5 (2020-05-15)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 40,
+  "id": 275,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0009,
+    0.00105
+   ],
+   [
+    4.5,
+    50,
+    0.0011,
+    0.0014
+   ]
+  ],
+  "gfs": [
+   260,
+   130,
+   0.105,
+   50
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    6.2e-09,
+    8.68e-09
+   ],
+   "coss": [
+    1.9e-09,
+    2.66e-09
+   ],
+   "crss": [
+    1.4e-10,
+    2.8e-10
+   ]
+  },
+  "qg": {
+   "typ": 8.7e-08,
+   "max": 1.22e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 50,
+   "qgd": 1.4e-08
+  },
+  "vsd": [
+   20,
+   0.57,
+   0.7
+  ],
+  "trr": [
+   null,
+   2e-08,
+   20
+  ],
+  "rg": 0.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC010N04LSI"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC010N04LSI-DS-v02_02-EN.pdf (redirects to https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc010n04lsi-datasheet-en.pdf)",
+  "datasheet_rev": "Rev. 2.5, 2020-05-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 1.2..2.0 V at 250 uA with no typ in the table; Diagram 10 gives typ VGS(th) only at IDS=10 mA (~1.78 V at 25 C), a different test current, so typ left null. gfs 130 min / 260 typ S at ID=50 A, |VDS|>2*ID*RDS(on)max = 0.105 V. RDS(on) 0.9/1.05 mOhm at 10 V and 1.1/1.4 mOhm at 4.5 V, ID=50 A. ID 275 A is the TC=25 C rating. Qrr 20 nC at IF=20 A; trr not given. VSD 0.57 typ / 0.7 max at 20 A (integrated Schottky-like diode). Rg 0.8 typ / 1.6 max ohm.",
+  "minutes": 5,
+  "verified": true
+ }
+}

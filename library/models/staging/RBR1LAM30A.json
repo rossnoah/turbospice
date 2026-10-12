@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR1LAM30A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBR1LAM30A Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 1 A); Characteristics table (VF max 0.48 V at 1 A, IR max 50 uA at 30 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.26 V at 10 mA, 0.325 V at 0.1 A, 0.415 V at 1 A); Fig. 'VR-Ct characteristics' (25 C, 1 MHz: ~75 pF at 4 V)",
+  "vf": [
+   [
+    0.01,
+    0.26
+   ],
+   [
+    0.1,
+    0.325
+   ],
+   [
+    1.0,
+    0.415
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.48
+  ],
+  "ct": [
+   7.5e-11,
+   4
+  ],
+  "vrrm": 30,
+  "iave": 1,
+  "ir_max": [
+   30,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR1LAM30A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr1lam30atr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, SOD-128 (PMDTM). VF points pixel-traced from the 25 C curve (4th from left) of the VF-IF figure (raster figure, traced at 600 dpi): 1 mA 0.199 V, 10 mA 0.260 V, 0.1 A 0.325 V, 0.5 A 0.380 V, 1 A 0.415 V, 1.5 A 0.444 V. Ct traced from VR-Ct curve: 136 pF at 1 V, 75 pF at 4 V, 49 pF at 10 V, 31 pF at 30 V. trr dispersion map shows avg 11.95 ns (IF 0.1 A, IR 0.1 A, Irr 0.01 A) - not included, consistent with other Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

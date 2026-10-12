@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTR030N05",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTR030N05 Nch 45V 3A Middle Power MOSFET Datasheet (20150918 - Rev.001)",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.12 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (Ta=25 C: ~6.6 S at 3 A, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (Ta=25 C: ~0.81 V at 3 A)",
+  "vds": 45,
+  "id": 3.0,
+  "vth": [
+   0.5,
+   1.12,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    3.0,
+    0.048,
+    0.067
+   ],
+   [
+    4.0,
+    3.0,
+    0.053,
+    0.074
+   ],
+   [
+    2.5,
+    3.0,
+    0.068,
+    0.095
+   ]
+  ],
+  "gfs": [
+   6.6,
+   2.8,
+   10,
+   3.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.1e-10,
+    null
+   ],
+   "coss": [
+    1.1e-10,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.2e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 25,
+   "id": 3.0,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   3.0,
+   0.81,
+   1.2
+  ],
+  "rg": 6.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTR030N05"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rtr030n05tl-e.pdf",
+  "datasheet_rev": "20150918 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel 45 V / 3 A in TSMT3 (SOT-346T). Table values: VGS(th) 0.5/1.5 V min/max at VDS=10 V, ID=1 mA (typ ~1.12 V read off Fig.9 at 25 C); RDS(on) 48/67 mOhm at 4.5 V/3 A, 53/74 at 4.0 V/3 A, 68/95 at 2.5 V/3 A; |Yfs| 2.8 S min at VDS=10 V, ID=3 A (typ ~6.6 S read off Fig.10, Ta=25 C curve at 3 A); Ciss/Coss/Crss 510/110/55 pF typ at VDS=10 V, 1 MHz; RG 6.7 Ohm typ; Qg 6.2 nC typ (no max given), Qgs 1.6, Qgd 1.4 nC at VDD=25 V, ID=3 A, VGS=4.5 V; VSD 1.2 V max at IS=3 A (typ ~0.81 V read off Fig.21, Ta=25 C curve top end at 3 A). No trr/Qrr given. Built-in G-S protection diode not modelled. id = abs max continuous ID.",
+  "minutes": 6,
+  "verified": true
+ }
+}

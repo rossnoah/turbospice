@@ -1,0 +1,131 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR514R",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR514R PNP -0.7A -80V Middle Power Transistor, SOT-346T/TSMT3 (20190527 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -80 V, IC -0.7 A (ICP -1.4 A); hFE 120-390 at -100 mA, -3 V; VCE(sat) -200/-400 mV typ/max at -300 mA/-15 mA; fT 380 MHz typ at VCE -10 V, IE 200 mA; Cob 10 pF typ at VCB -10 V; ton/tstg/tf 50/350/50 ns typ at IC -350 mA, IB1 -35 mA, IB2 35 mA, VCC -10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = -3 V: 242 at 1 mA, 241 at 10 mA, 226 at 100 mA, 196 at 300 mA, 174 at 500 mA, 109 at 700 mA); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -3 V: VBE 0.575 V at 1 mA, 0.64 V at 10 mA, 0.71 V at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: about 0.092 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.77 V at 100 mA, 0.82 V at 300 mA); Fig.9 (Cib about 100 pF at VEB 0.5 V; Cob about 10 pF at 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    226,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    242,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    241,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    196,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    174,
+    null,
+    null
+   ],
+   [
+    0.7,
+    3,
+    109,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.71,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   3,
+   0.64
+  ],
+  "vcesat": [
+   [
+    0.3,
+    0.015,
+    0.2,
+    0.4
+   ],
+   [
+    0.1,
+    0.005,
+    0.092,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.77,
+    null
+   ],
+   [
+    0.3,
+    0.015,
+    0.82,
+    null
+   ]
+  ],
+  "ft": [
+   380000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   1e-11,
+   10
+  ],
+  "cibo": [
+   1e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 0.35,
+   "ib1": 0.035,
+   "ib2": 0.035,
+   "ts_typ": 3.5e-07
+  },
+  "vceo": 80,
+  "icmax": 0.7
+ },
+ "meta": {
+  "parts": [
+   "2SAR514R"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar514rtl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Single PNP, TSMT3 (complement 2SCR514R). Table gives only hFE limits at 100 mA/3 V; anchor typical (226) and other hFE points are Fig.4 VCE = -3 V curve readings (500 dpi render); Fig.3 25 C curve agrees. vaf is the library default: Fig.4 -5 V and -3 V curves coincide below ~200 mA, no usable Early data. vbe_on/vbe_low from Fig.1 25 C curve (no table value). VBE(sat) only from Fig.7 curve, typicals in the min slot as in other ROHM entries. Cib only from Fig.9 curve. sw uses table tstg typical 350 ns, IB2 stored as magnitude. icmax is DC rating 0.7 A (ICP 1.4 A). All magnitudes positive as in other PNP entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

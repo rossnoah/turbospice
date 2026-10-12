@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "BSC0901NSI",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon BSC0901NSI OptiMOS Power-MOSFET, 30 V (Final Data Sheet Rev. 2.5, 2021-06-07)",
+    "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+    "vds": 30,
+    "id": 145,
+    "vth": [1.0, null, 2.2, 0.00025],
+    "ron": [[10, 30, 0.0017, 0.002], [4.5, 30, 0.0021, 0.0026]],
+    "gfs": [130, 65, 0.156, 30],
+    "caps": {"vds": 15, "ciss": [2.6e-09, 3.5e-09], "coss": [1.0e-09, 1.3e-09], "crss": [1.4e-10, 2.8e-10]},
+    "qg": {"typ": 2.0e-08, "max": 2.7e-08, "vgs": 4.5, "vds": 15, "id": 30, "qgd": 6.5e-09},
+    "vsd": [7, 0.55, 0.7],
+    "trr": [null, 2.0e-09, 7],
+    "rg": 0.8,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc0901nsi-datasheet-en.pdf",
+    "datasheet_rev": "Final Data Sheet Rev. 2.5, 2021-06-07",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda = 0.005 (library-wide MOSFET default, as other Infineon entries)"],
+    "notes": "Image-only PDF; values read from rendered table pages. VGS(th) table gives min 1.0 / max 2.2 V at ID=250 uA, no typ (null, same as BSC0902NS). Diagram 10 shows typ VGS(th) ~1.8 V at 25 C but at ID=10 mA, a different condition, so not used. id = 145 A (VGS=10 V, TC=25 C). gfs VDS = 2*ID*RDS(on)max = 2*30 A*2.6 mOhm = 0.156 V. Qg uses the 0..4.5 V row (20 typ / 27 max nC at VDD=15 V, ID=30 A, same row as Qgd 6.5 nC); 0..10 V row is 41 typ / 54 max nC. Rg 0.8 ohm typ (0.4-1.6). Body diode is a monolithic integrated Schottky-like diode: VSD 0.55 typ / 0.7 max at IF=7 A. Qrr 2.0 nC typ at IF=7 A, VR=15 V, 400 A/us; trr not given (null). Not used: Qoss 28 nC, Qg(sync) 16 nC, Vplateau 2.5 V, IDSS 0.5 mA max at 24 V.",
+    "minutes": 6
+  }
+}

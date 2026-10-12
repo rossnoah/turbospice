@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6975",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild/onsemi FDS6975 Dual P-Channel, Logic Level, PowerTrench MOSFET (FDS6975/D, October 2017, Rev. 3); one of the two identical P-channel devices modelled",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 30,
+  "id": 6,
+  "vth": [
+   1.0,
+   1.7,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6,
+    0.025,
+    0.032
+   ],
+   [
+    4.5,
+    5,
+    0.034,
+    0.045
+   ]
+  ],
+  "gfs": [
+   16,
+   null,
+   10,
+   6
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.54e-09,
+    null
+   ],
+   "coss": [
+    4e-10,
+    null
+   ],
+   "crss": [
+    1.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.45e-08,
+   "max": 2e-08,
+   "vgs": 5,
+   "vds": 10,
+   "id": 6,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   1.3,
+   0.73,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6975"
+  ],
+  "datasheet_url": "https://www.onsemi.com/pdf/datasheet/fds6975-d.pdf",
+  "datasheet_rev": "FDS6975/D, October 2017, Rev. 3",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual P-channel in SO-8 (two identical devices); entry models one device, values as magnitudes per library convention. VGS(th) 1/1.7/3 V at 250 uA. RDS(on) 25/32 mOhm at VGS=-10V ID=-6A (33/51 mOhm at TJ=125C), 34/45 mOhm at VGS=-4.5V ID=-5A. gFS 16 S typ at VDS=-10V ID=-6A. Ciss/Coss/Crss 1540/400/170 pF at VDS=-15V. Qg 14.5/20 nC, Qgs 4 nC, Qgd 5 nC at VDS=-10V ID=-6A VGS=-5V (gate charge at 5 V drive). VSD 0.73/1.2 V at IS=-1.3A. No Rg and no trr/Qrr given. ID(on) >= 20 A at VGS=-10V VDS=-5V could serve as a test check.",
+  "minutes": 2,
+  "verified": true
+ }
+}

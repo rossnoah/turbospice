@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si1555DL_N",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si1555DL Complementary Low-Threshold MOSFET Pair (Document Number 71079, S13-0631-Rev. F, 25-Mar-13); this entry is the N-channel half of the SC-70-6 complementary pair; the datasheet names the part Si1555DL",
+  "fig": "Absolute Maximum Ratings (N-Channel column) and Specifications table N-Ch rows, pages 1-2; Capacitance figure (N-Channel Typical Characteristics, page 3) read at VDS = 10 V",
+  "vds": 20,
+  "id": 0.7,
+  "vth": [
+   0.6,
+   null,
+   1.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    0.66,
+    0.32,
+    0.385
+   ],
+   [
+    2.5,
+    0.4,
+    0.56,
+    0.63
+   ]
+  ],
+  "gfs": [
+   1.5,
+   null,
+   10,
+   0.66
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.9e-11,
+    null
+   ],
+   "coss": [
+    2.1e-11,
+    null
+   ],
+   "crss": [
+    1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8e-10,
+   "max": 1.2e-09,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 0.66,
+   "qgd": 3e-10
+  },
+  "vsd": [
+   0.23,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si1555DL_N"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20160328090024/http://www.vishay.com/docs/71079/71079.pdf",
+  "datasheet_rev": "S13-0631-Rev. F, 25-Mar-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Complementary pair (N 20 V + P -8 V in SC-70-6); modelled the N-channel device only. Table values: VGS(th) 0.6-1.4 V at 250 uA; RDS(on) 0.320/0.385 ohm at 4.5 V/0.66 A and 0.560/0.630 ohm at 2.5 V/0.40 A; gfs 1.5 S at VDS=10 V, ID=0.66 A; Qg 0.8 typ/1.2 max nC at VDS=10 V, VGS=4.5 V, ID=0.66 A, Qgd 0.30 nC; VSD 0.8/1.2 V at 0.23 A. ID 0.70 A is the 5 s rating at TA=25 C (0.66 A steady state). No capacitance table: Ciss/Coss/Crss read off the N-channel Capacitance curve at VDS=10 V (about 59/21/10 pF). trr 20 ns typ given but no Qrr, so trr omitted. No Rg given (library default). Vishay no longer hosts the PDF at vishay.com/docs/71079; used the Wayback Machine copy of that same Vishay URL.",
+  "minutes": 8,
+  "verified": true
+ }
+}

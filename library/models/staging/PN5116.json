@@ -1,0 +1,23 @@
+{
+ "family": "jfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "PN5116"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [
+   "datasheet",
+   "vto",
+   "rds",
+   "cgs",
+   "cgd",
+   "lambda"
+  ],
+  "defaults_used": [],
+  "notes": "No PN5116 datasheet found. The web search budget for this run was exhausted before any search ran, so the search was not performed and may be worth retrying. The Linear Systems product page https://www.linearsystems.com/product-page/pn5116 returns 404. The only manufacturer PDF linked from that page is the Linear Systems Data Book (https://www.linearsystems.com/_files/ugd/4be30b_607189520e6a46f6a40c6d98393625e8.pdf, Rev A01 01012024, 347 pp). It has no PN5114/PN5115/PN5116 entry, only the TO-18 '2N5114 SERIES Single P-Channel JFET Switch' on pp.97-98. Even if the 2N5116 data were accepted for the PN5116, that sheet gives only limits for the 2N5116: VGS(off) 1..4 V at VDS = -15 V, IDSS -5..-55 mA at VDS = -15 V, rDS(on) <= 150 ohm at VGS = 0, ID = -1 mA, Ciss <= 25 pF at VDS = 0, VGS = 5 V, Crss <= 7 pF. Its typical column (gfs 4.5 mS, gos 20 uS, Ciss 20 pF, Crss 5-6 pF) applies to the 2N5114 only, and it has no typical-characteristic curves. So the typical vto and rds the switch-type fit needs are not printed, and the entry would be partial anyway. No SPICE or model files were opened. RETRY PASS (2026-10-11): web search budget was again exhausted before any search could run (shared limit of 200 searches per turn), so no distributor, archive or successor-company search could be performed; the tool forbids working around it via archive/proxy fetches. Direct manufacturer product pages linearsystems.com/product-page/{pn5114,pn5115,pn5116,pn5114-series,2n5114} all return 404. Still no datasheet; worth retrying when search is available (distributor copies, alldatasheet, Wayback of old linearsystems.com PN5114 PDF).",
+  "minutes": 9
+ }
+}

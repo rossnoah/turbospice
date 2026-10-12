@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "SiR862DP"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: still not extracted. The shared WebSearch budget (200 calls per turn) was again exhausted before this unit's first search ('SiR862DP datasheet Vishay N-Channel MOSFET pdf') could run. Vishay datasheet URLs need a document number, which is unknown locally and may not be guessed (the same scheme serves SPICE/thermal models); using distributor or archive site-search pages from Bash would circumvent the search limit, so nothing was fetched. Earlier pass hit the same limit. Not a confirmed absence: re-run with search available.",
+  "minutes": 3
+ }
+}

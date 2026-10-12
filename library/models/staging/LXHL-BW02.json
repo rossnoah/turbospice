@@ -1,0 +1,16 @@
+{
+  "family": "diodes",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "LXHL-BW02"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Lumileds LUXEON Star white LED (LXHL-BW02, legacy Lumileds/Philips Lumileds part). No datasheet located: the shared WebSearch budget (200 calls per turn) was already used up, so the one search attempted did not run. The brief forbids guessing manufacturer URLs. Retry in a fresh session. Note for retry: the legacy LUXEON Star datasheet (DS23 family) gives VF typ/max and a VF-IF curve but likely no junction capacitance, so the part may only reach 'partial' (ct missing). Retry pass (2026-10-11): the shared WebSearch budget was again exhausted (the one search, \"LXHL-BW02 Luxeon Star datasheet pdf\", did not run). No URL was fetched: without search results, fetching a remembered Lumileds document-number URL or an archive copy would mean guessing document numbers or working around the search limit, both disallowed. Still no_datasheet. Next retry: search in a fresh session for the legacy LUXEON Star datasheet (Lumileds DS23) via distributor or archive copies; expect only partial (no ct, likely no vrrm).",
+    "minutes": 4
+  }
+}

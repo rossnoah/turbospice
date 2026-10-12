@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOD536",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOD536 30V N-Channel AlphaMOS (Rev.1.1, January 2024)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 30,
+  "id": 46,
+  "vth": [
+   1.4,
+   1.8,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.007,
+    0.0085
+   ],
+   [
+    4.5,
+    20,
+    0.0116,
+    0.0147
+   ]
+  ],
+  "gfs": [
+   42,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.14e-09,
+    null
+   ],
+   "coss": [
+    4e-10,
+    null
+   ],
+   "crss": [
+    4.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": 2.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.73,
+   1.0
+  ],
+  "trr": [
+   1.2e-08,
+   2e-08,
+   20
+  ],
+  "rg": 2.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AOD536"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOD536.pdf",
+  "datasheet_rev": "Rev.1.1 January 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=46 A at TC=25C. VGS(th) condition prints as ID=250mA in the extracted text (micro sign rendered as m, same as dI/dt=500A/ms); taken as 250 uA like other AOS parts. Rg typ 2.5 ohm (1.2/2.5/3.8). Qg(10V) 14 typ / 22 max nC at VDS=15V, ID=20A; Qgd 2.5 nC. Body diode VSD 0.73 typ / 1.0 max at IS=1A; trr 12 ns, Qrr 20 nC at IF=20A.",
+  "minutes": 3,
+  "verified": true
+ }
+}

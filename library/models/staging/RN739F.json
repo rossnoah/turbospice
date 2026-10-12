@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RN739F",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RN739F PIN Diodes data sheet, 2019/06/28 Rev.003 (SOT-323/SC-70/UMD3, two elements in series connection)",
+  "fig": "Absolute Maximum Rating (VR 50 V, IF 50 mA, Tj 125 C); Characteristic table, value per element (VF max 1.0 V at 50 mA, IR max 100 nA at 50 V, Ct max 0.4 pF at 35 V/1 MHz, rF max 7.0 ohm at 10 mA/100 MHz); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.719/0.843/1.031 V; 0.972 V at 50 mA, inside the 1.0 V limit); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=1.5 V (0.316 pF; 0.235 pF at 10 V, 0.20 pF at 35 V)",
+  "vf": [
+   [
+    0.001,
+    0.719
+   ],
+   [
+    0.01,
+    0.843
+   ],
+   [
+    0.1,
+    1.031
+   ]
+  ],
+  "vf_max": [
+   0.05,
+   1.0
+  ],
+  "ct": [
+   3.16e-13,
+   1.5
+  ],
+  "ct_max": [
+   4e-13,
+   35
+  ],
+  "vrrm": 50,
+  "iave": 0.05,
+  "ir_max": [
+   50,
+   1e-07
+  ],
+  "trr_note": "datasheet gives no reverse-recovery time or carrier lifetime, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RN739F"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/pin/rn739ft106-e.pdf",
+  "datasheet_rev": "2019/06/28 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual silicon PIN diode (two elements in series, UMD3); one element modelled, datasheet values are per element. The plain junction model does not reproduce the PIN RF behaviour (rF vs IF curve, Ct vs frequency) - those figures are not used. VR 50 V is the only reverse rating (no VRM), used as vrrm; IF 50 mA used as iave. The 100 mA VF point is on the published 25 C curve (above the 50 mA rating). Curves read by pixel measurement of pages 2-3 rendered at 400 dpi (VF-IF: 0.8 px/mV, 233 px/decade; VR-Ct: 27.43 px/V, 466 px/decade). Ct read at 1.5 V because the curve is steep below 1 V. Mouser link returned HTML; datasheet fetched from Rohm's part-name datasheet URL (fscdn.rohm.com .../diode/pin/<part>t106-e.pdf), verified as PDF datasheet.",
+  "minutes": 10,
+  "verified": true
+ }
+}

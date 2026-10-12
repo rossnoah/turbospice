@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si9804DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si9804DY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 70626, S-54699 Rev. B, 01-Sep-97)",
+  "fig": "Absolute Maximum Ratings and Specifications tables (pages 1-2); page 3 'Capacitance' curve read at VDS = 10 V (Ciss ~1400 pF, Coss ~950 pF, Crss ~240 pF); page 3 'Transfer Characteristics' 25 C curve (~8 A at VGS = 1.85 V, ~16 A at 2.1 V)",
+  "vds": 25,
+  "id": 7.8,
+  "ron": [[4.5, 7.8, 0.018, 0.023], [3.0, 6.8, 0.022, 0.030]],
+  "gfs": [25, null, 10, 7.8],
+  "transfer": [[1.85, 8], [2.1, 16]],
+  "caps": {"vds": 10, "ciss": [1.4e-09, null], "coss": [9.5e-10, null], "crss": [2.4e-10, null]},
+  "qg": {"typ": 1.35e-08, "max": 2e-08, "vgs": 4.5, "vds": 10, "id": 7.8, "qgd": 4.2e-09},
+  "vsd": [2.1, 0.71, 1.2],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si9804DY"],
+  "datasheet_url": "https://web.archive.org/web/2020id_/https://www.vishay.com/docs/70626/70626.pdf",
+  "datasheet_rev": "Document Number 70626, S-54699 Rev. B, 01-Sep-97",
+  "status": "partial",
+  "missing": ["vth (typ and max)"],
+  "defaults_used": ["rg (no Rg in datasheet)", "lambda"],
+  "notes": "Retry found the datasheet: search result gave the Mouser-hosted copy (mouser.com/datasheet/2/427/70626-1765113.pdf, returns HTML to curl); document number 70626 came from that search result title, and the Wayback copy of vishay.com/docs/70626/70626.pdf is the same Vishay Siliconix datasheet (checked: PDF, title page Si9804DY, Doc 70626 Rev. B). The datasheet gives VGS(th) only as min 0.6 V at 250 uA (no typ, no max); the Threshold Voltage figure plots only variance vs temperature, so no absolute typical can be read. fit_models.py needs vth typ or max, so vth is left out and the part is partial. trr is given (80 ns typ at IF = 2.1 A) but no Qrr, so trr is left out. Capacitance and transfer points are curve readings (page 3). Single N-channel device in SO-8.",
+  "minutes": 8
+ }
+}

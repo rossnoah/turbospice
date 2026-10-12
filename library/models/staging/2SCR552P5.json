@@ -1,0 +1,187 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR552P5",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR552P5 Middle Power Transistors (30V / 3A), SOT-89/MPT3 (20150730 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 3 A; hFE 200-500 at VCE 2 V, IC 500 mA; VCE(sat) 200 mV typ / 400 mV max at IC 1 A, IB 50 mA; fT 280 MHz typ at VCE 10 V, IE -100 mA; Cob 15 pF typ at VCB 10 V; ton 25 ns, tstg 300 ns, tf 20 ns typ at IC 1.5 A, IB1 150 mA, IB2 -150 mA, VCC ~10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = 2 V, 25 C: VBE ~0.564 V at 1 mA, ~0.624 V at 10 mA, ~0.69 V at 100 mA, ~0.79 V at 1 A, ~0.91 V at 3 A); Fig.2 'Typical Output Characteristics' (slope 0.6 -> 1.95 V: IB = 1.0 mA 234 -> 238 mA, IB = 1.5 mA 346 -> 351 mA, IB = 2.0 mA 453 -> 461 mA; VA ~76-97 V, taken as 85 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 2 V, 25 C: ~309 at 1 mA, ~310 at 10 and 100 mA, ~300 at 500 mA, ~282 at 1 A, ~263 at 1.5 A, ~245 at 2 A, ~215 at 2.5 A, ~183 at 3 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 20: ~10 mV at 10 mA, ~22 mV at 100 mA, ~51 mV at 300 mA, ~0.15 V at 1 A (table typ 0.2 V used), ~0.27 V at 2 A, ~0.41 V at 3 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.60 V at 1 mA, ~0.67 V at 10 mA, ~0.75 V at 100 mA, ~0.89 V at 1 A, ~0.97 V at 2 A, ~1.03 V at 3 A); Fig.8 fT vs. IE (VCE = 10 V: ~286 MHz at 100 mA, agrees with table); Fig.9 Cib/Cob vs. reverse voltage (Cib ~216 pF at VEB 0.5 V; Cob ~15 pF at VCB 10 V, agrees with table)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    300,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    309,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    310,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    310,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    282,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    263,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    245,
+    null,
+    null
+   ],
+   [
+    2.5,
+    2,
+    215,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    183,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   2,
+   0.624,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.4
+   ],
+   [
+    0.1,
+    0.005,
+    0.022,
+    null
+   ],
+   [
+    0.3,
+    0.015,
+    0.051,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.27,
+    null
+   ],
+   [
+    3.0,
+    0.15,
+    0.41,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.001,
+    5e-05,
+    0.6,
+    null
+   ],
+   [
+    0.01,
+    0.0005,
+    0.67,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.75,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.89,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.97,
+    null
+   ],
+   [
+    3.0,
+    0.15,
+    1.03,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   2.16e-10,
+   0.5
+  ],
+  "vaf": 85,
+  "vceo": 30,
+  "icmax": 3.0,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.5,
+   "ib1": 0.15,
+   "ib2": 0.15,
+   "ts_typ": 3e-07
+  }
+ },
+ "meta": {
+  "parts": [
+   "2SCR552P5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr552p5t100-e.pdf",
+  "datasheet_rev": "20150730 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Medium-power NPN, SOT-89 (MPT3), marking NF. 2scr552p5-e.pdf on fscdn.rohm.com returns HTML; the datasheet is hosted as 2scr552p5t100-e.pdf. Table gives only hFE limits (200-500 at 500 mA); typicals digitized from Fig.4 (VCE = 2 V curve). Fig.2 implies a lower hFE (~237 at IB 1 mA, VCE 2 V) than Fig.4; Fig.4 used. vaf read from Fig.2 (IB 1-2 mA curves give 76-97 V; not a default). Fig.6 at 1 A reads ~0.15 V vs table typ 0.2 V; table value used as the first vcesat point. At 2-3 A the IC/IB = 20 and 10 curves of Fig.6 merge. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. Cibo read from Fig.9 at VEB = 0.5 V. Switching: table tstg typ 300 ns used as ts_typ.",
+  "minutes": 12,
+  "verified": true
+ }
+}

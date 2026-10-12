@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC520N15NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC520N15NS3 G OptiMOS 3 Power-Transistor, 150 V, PG-TDSON-8 / SuperSO8 (Final Data Sheet Rev. 2.3, 2023-03-24); datasheet spells the name 'BSC520N15NS3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 150,
+  "id": 21,
+  "vth": [
+   2,
+   3,
+   4,
+   3.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    0.042,
+    0.052
+   ]
+  ],
+  "gfs": [
+   21,
+   11,
+   1.872,
+   18
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    6.7e-10,
+    8.9e-10
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    3.4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.7e-09,
+   "max": 1.2e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 9,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   21,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   6.6e-08,
+   2.26e-07,
+   9
+  ],
+  "rg": 2.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC520N15NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc520n15ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2023-03-24",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon English datasheet; all values from tables. VGS(th) 2/3/4 V at ID=35 uA. RDS(on) 42 typ / 52 max mOhm at VGS=10 V, ID=18 A; the datasheet also lists VGS=8 V, ID=9 A with identical 42/52 mOhm, which is omitted because two equal RDS(on) points give a zero denominator in the two-point Kp fit (fit falls back to gfs). gfs 11 min / 21 typ S at ID=18 A, |VDS|>2|ID|RDS(on)max (= 1.872 V). Caps at VDS=75 V, f=1 MHz: Ciss 670 typ / 890 max, Coss 80 typ, Crss 3.4 typ pF. Qg 8.7 typ / 12 max nC, VGS 0-10 V, VDD=75 V, ID=9 A; Qgd 1.5 nC; plateau 5.2 V. RG 2.1 ohm typ. VSD 0.9 typ / 1.2 max at IF=21 A. trr 66 ns, Qrr 226 nC at IF=9 A, VR=50 V, 100 A/us. ID 21 A is the TC=25 C rating. lambda 0.005 is the library default used by other 100 V+ entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

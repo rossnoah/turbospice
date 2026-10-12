@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "Si4427DY"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Could not get the datasheet PDF. The session's web search budget was used up (WebSearch refused), so the Vishay document number could not be looked up. Guessed vishay.com/docs/<n>/si4427dy.pdf URLs returned 404 or 'Page Not Found' HTML; Vishay's site search returned HTTP 500; alldatasheet returned 403; datasheetcatalog did not respond. Nothing was downloaded except HTML error pages, which were deleted. Retry once search is available (Vishay Siliconix Si4427DY, P-channel SO-8). Retry pass (2026-10-11): WebSearch again refused (shared per-turn search budget of 200 used up), so no datasheet URL could be found. Did not query search engines or distributor/archive search pages via curl, since that would get around the search limit. Did not guess Vishay document numbers (brief forbids it). Nothing downloaded. Needs a retry with search budget: look up the Vishay Siliconix Si4427DY (P-channel SO-8) datasheet, then use Wayback or distributor copies.",
+  "minutes": 7
+ }
+}

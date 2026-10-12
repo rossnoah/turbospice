@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSK389A",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LSK389 A/B/C/D Ultra-Low Noise Monolithic Dual N-Channel JFET Amplifier (Doc 201122, 06/23/2023, Rev# A27)",
+  "fig": "Electrical Characteristics table p.2 (VDS = 10 V: IDSS(LSK389A) 2.6-6.5 mA at VGS = 0; VGS(off) -0.3..-1.6 V at ID = 0.1 uA; Gfs >= 8 mS / 20 typ at VGS = 0, f = 1 kHz; Ciss 25 pF typ at VDS = 10 V, VGS = 0; Crss 5.5 pF typ at VDG = 10 V); IDSS typ from p.5 Fig. 9 'ID vs VDS vs VGS, LSK389A' (VGS = 0, VDS = 10 V ~3.1 mA; Fig. 19 ID vs VGS agrees, ~3.2 mA at VGS = 0, cutoff near -0.35 V); gfs typ from p.7 Fig. 17 'GFS vs ID, LSK389A & B' (A curve ~19 mS at ID ~3.1 mA, ends ~20 mS at ~3.6 mA); cgs = Ciss - Crss = 25 - 5.5 pF; cgd = Crss 5.5 pF at VDG = 10 V; lambda from p.4 Fig. 5 'Output Conductance GOS vs VDS vs ID, LSK389A' (~45 uS at ID = 3.04 mA, VDS 12-24 V) -> 45 uS / 3.04 mA",
+  "vds": 10,
+  "idss": 0.0031,
+  "gfs": 0.019,
+  "idss_lim": [
+   0.0026,
+   0.0065
+  ],
+  "vgsoff_lim": [
+   -1.6,
+   -0.3
+  ],
+  "gfs_lim": [
+   0.008,
+   null
+  ],
+  "cgs": 1.95e-11,
+  "cgd": 5.5e-12,
+  "lambda": 0.015
+ },
+ "meta": {
+  "parts": [
+   "LSK389A"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_c90834b817214602abcbf263293295f2.pdf",
+  "datasheet_rev": "Doc 201122 06/23/2023 Rev# A27 (file LSK389SeriesDSRevA27.pdf)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET; one device modelled. LSK389A is the lowest IDSS grade (2.6-6.5 mA); all other table values are shared by the A/B/C/D grades. Fit anchor idss 3.1 mA + gfs 19 mS -> Vto = -0.33 V, inside the VGS(off) limits and consistent with Fig. 19 cutoff (~-0.35 V). Datasheet found via the 'Datasheet' link on linearsystems.com/jfet-amplifiers-duals/lsk389-series (web search budget was exhausted, so the product page was used directly); the adjacent SPICE-model link was not followed. Same structure as the existing LSK170A entry (LSK170 is the single equivalent).",
+  "minutes": 8,
+  "verified": true
+ }
+}

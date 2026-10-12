@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF2804S",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF2804PbF/IRF2804SPbF/IRF2804LPbF HEXFET Power MOSFET, 40 V (PD-95332B, 05/12/10); datasheet spells the part IRF2804SPbF (D2Pak)",
+  "fig": "Absolute Maximum Ratings (ID @ TC=25C silicon limited), Static (RDS(on) SMD row), Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.95 V at 75 A)",
+  "vds": 40,
+  "id": 270,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    75,
+    0.0015,
+    0.002
+   ]
+  ],
+  "gfs": [
+   null,
+   130,
+   10,
+   75
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    6.45e-09,
+    null
+   ],
+   "coss": [
+    1.69e-09,
+    null
+   ],
+   "crss": [
+    8.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.6e-07,
+   "max": 2.4e-07,
+   "vgs": 10,
+   "vds": 32,
+   "id": 75,
+   "qgd": 6.6e-08
+  },
+  "vsd": [
+   75,
+   0.95,
+   1.3
+  ],
+  "trr": [
+   5.6e-08,
+   6.7e-08,
+   75
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF2804S"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf2804pbf.pdf",
+  "datasheet_rev": "PD-95332B, 05/12/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Combined IRF2804/S/L datasheet; used the SMD (D2Pak) RDS(on) row: 1.5 mOhm typ / 2.0 max at VGS=10V, ID=75A (TO-220 row is 1.8/2.3). VGS(th) min/max only (2.0/4.0 V at 250 uA), typ null. gfs min 130 S at VDS=10V, ID=75A. Caps at VDS=25V, 1 MHz: Ciss 6450, Coss 1690, Crss 840 pF. Qg 160/240 nC, Qgd 66 nC at ID=75A, VDS=32V, VGS=10V. VSD max 1.3 V at 75 A; typ ~0.95 V read off Fig 7 25C curve (100 A at ~1.0 V). trr 56 ns, Qrr 67 nC typ at IF=75A, 100 A/us. No Rg in datasheet: library default rg=2. ID 270 A is the silicon-limited rating (package limit 75 A).",
+  "minutes": 4,
+  "verified": true
+ }
+}

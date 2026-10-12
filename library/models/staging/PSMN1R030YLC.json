@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN1R030YLC",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) PSMN1R0-30YLC N-channel 30 V 1.15 mOhm logic level MOSFET in LFPAK using NextPower technology (product data sheet, 26 May 2025) (catalog name PSMN1R030YLC)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.05,
+   1.41,
+   1.95,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00085,
+    0.00115
+   ],
+   [
+    4.5,
+    25,
+    0.0011,
+    0.0014
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6.645e-09,
+    null
+   ],
+   "coss": [
+    1.21e-09,
+    null
+   ],
+   "crss": [
+    4.81e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.035e-07,
+   "max": 1.45e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 1.46e-08
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.1
+  ],
+  "trr": [
+   4.5e-08,
+   6.7e-08,
+   25
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN1R030YLC"
+  ],
+  "datasheet_url": "https://www.nexperia.com/documents/data-sheet/PSMN1R0-30YLC.pdf",
+  "datasheet_rev": "Product data sheet, 26 May 2025",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet is Nexperia (spelled PSMN1R0-30YLC). All values from Table 7 at Tj=25 C. RG 1.1 ohm typ (f=1 MHz) from the table. Kp/Rx from the two RDS(on) points (VGS=10 V and 4.5 V, ID=25 A); no tabulated gfs (only Fig 8 curve, not used). Qg(tot) 103.5 nC typ / 145 nC max at VGS=10 V, VDS=15 V, ID=25 A (50 nC at 4.5 V); QGD 14.6 nC (at VGS=4.5 V). Capacitances at VDS=15 V, typ used (min/max also tabulated). trr 45 ns / Qr 67 nC at IS=25 A, dIS/dt=-100 A/us. ID 100 A is package limited.",
+  "minutes": 4,
+  "verified": true
+ }
+}

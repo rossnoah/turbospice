@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSG0811NDQ2",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSG0811ND Power Block, dual asymmetric N-channel OptiMOS 5, 25 V (Rev. 2.2, 2017-08-11); this entry is the Q2 (low-side / sync FET) half; the datasheet names the part BSG0811ND",
+  "fig": "Product summary; Maximum ratings; Static characteristics; Dynamic characteristics; Gate charge characteristics; Reverse diode tables (Q2 rows), pages 1-4",
+  "vds": 25,
+  "id": 50,
+  "vth": [
+   1.2,
+   1.6,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0007,
+    0.0008
+   ],
+   [
+    4.5,
+    20,
+    0.0009,
+    0.0011
+   ]
+  ],
+  "gfs": [
+   180,
+   90,
+   0.044,
+   20
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    2.7e-09,
+    3.7e-09
+   ],
+   "coss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "crss": [
+    1.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 2.9e-08,
+   "vgs": 4.5,
+   "vds": 12,
+   "id": 30,
+   "qgd": 4.7e-09
+  },
+  "vsd": [
+   20,
+   0.77,
+   1.0
+  ],
+  "trr": [
+   null,
+   2e-08,
+   50
+  ],
+  "rg": 0.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSG0811NDQ2"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSG0811ND-DS-v02_00-EN.pdf",
+  "datasheet_rev": "Rev. 2.2, 2017-08-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual asymmetric power block (Q1 high-side control FET + Q2 low-side sync FET in PG-TISON8-4); modelled the Q2 device only, all values from its table rows at Tj=25C. VGS(th) 1.2/1.6/2.0 V at 250 uA (shared Q1/Q2 row). RDS(on) 0.7/0.8 mOhm at VGS=10V and 0.9/1.1 mOhm at 4.5V, ID=20A. gfs 180 typ / 90 min S at ID=20A, |VDS|>2|ID|RDS(on)max (=0.044 V). Caps at VDS=12V, f=1MHz (Crss typ only). Qg 0-4.5V: 20 typ / 29 max nC at VDD=12V, ID=30A, Qgd 4.7 nC. VSD 0.77 typ / 1.0 max at IF=20A. Qrr 20 nC at VR=12V, IF=IS (Q2 IS=50 A), di/dt=100 A/us; no trr given. Rg 0.7 typ / 1.2 max ohm. ID 50 A is the TC=70C rating. VDS 25 V (V(BR)DSS min). lambda 0.005 is the library default used by other Infineon OptiMOS entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

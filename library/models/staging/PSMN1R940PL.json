@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN1R940PL",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN1R9-40PL N-channel 40 V, 1.7 mOhm logic level MOSFET in SOT78 (TO-220AB) (product data sheet, 1 February 2013) (catalog name PSMN1R940PL)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 40,
+  "id": 150,
+  "vth": [
+   1.4,
+   1.7,
+   2.1,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0014,
+    0.0017
+   ],
+   [
+    4.5,
+    25,
+    0.00165,
+    0.00194
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.32e-08,
+    null
+   ],
+   "coss": [
+    1.53e-09,
+    null
+   ],
+   "crss": [
+    7.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 32,
+   "id": 25,
+   "qgd": 4.09e-08
+  },
+  "vsd": [
+   25,
+   0.77,
+   1.2
+  ],
+  "trr": [
+   5.7e-08,
+   9.7e-08,
+   20
+  ],
+  "rg": 0.76,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN1R940PL"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN1R9-40PL.pdf",
+  "datasheet_rev": "Product data sheet, 1 February 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet; catalogue mfg NXP kept. TO-220AB (SOT78), 40 V, ID 150 A (package limited, VGS=10 V, Tmb=25 C). VGS(th) 1.4/1.7/2.1 V at ID=1 mA. RDS(on) at ID=25 A, Tj=25 C: 1.4 typ/1.7 max mOhm (VGS=10 V), 1.65/1.94 mOhm (VGS=4.5 V). RG 0.76 ohm typ. Ciss/Coss/Crss 13200/1530/740 pF at VDS=25 V. QG(tot) 230 nC typ at VGS=10 V, VDS=32 V, ID=25 A (120 nC at 5 V); QGD 40.9 nC. VSD 0.77 typ/1.2 max at IS=25 A. trr 57 ns, Qr 97 nC at IS=20 A, dI/dt=-100 A/us. No gfs in table; two RDS(on) points set Kp. lambda library default 0.005 (as sibling Nexperia entries).",
+  "minutes": 3,
+  "verified": true
+ }
+}

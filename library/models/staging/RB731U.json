@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB731U",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB731U Schottky Barrier Diode datasheet (2019/07/17 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 30 mA per diode, IFSM 0.2 A); Characteristics table, per diode (VF max 0.37 V at IF 1 mA; IR max 1 uA at VR 10 V; Ct typ 2 pF at VR 1 V, f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA 0.293 V, 10 mA 0.46 V (all four temperature curves converge there), 100 mA 0.813 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) about 0.7 pF at 10 V, consistent with the table",
+  "vf": [
+   [
+    0.001,
+    0.293
+   ],
+   [
+    0.01,
+    0.46
+   ],
+   [
+    0.1,
+    0.813
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB731U"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb731ut108-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Triple Schottky (three isolated diodes, SOT-457/SMD6); one diode modelled, all ratings and characteristics per diode. VF points read by pixel-scanning the 300 dpi render of the VF-IF figure against the plot frame. Below ~10 mA the curves are ordered 125/75/25/-25 C left to right (25 C is the third, confirmed by its label arrow); they cross near 10 mA, and above the crossing the order reverses, so the 25 C curve is the second from the left at 100 mA (0.813 V; 30 mA reads 0.674 V). No trr given, so no Tt. Io 30 mA used as iave. Ct from the table (typ 2 pF at 1 V); the curve gives ~0.7 pF at 10 V.",
+  "minutes": 9,
+  "verified": true
+ }
+}

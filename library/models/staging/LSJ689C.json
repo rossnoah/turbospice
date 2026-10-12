@@ -1,0 +1,42 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSJ689C",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems LSJ689 Low Noise Low Capacitance Monolithic Dual P-Channel JFET Amplifier (Doc 201180 07/23/19 Rev#A9 ECN# LSJ689); the datasheet defines no 'C' suffix or grade, so the LSJ689 figures are used for the catalogue name LSJ689C",
+  "fig": "Electrical Characteristics table p.2 (VDS = -15 V: IDSS -2.5..-30 mA at VGS = 0; VGS(off) 1.5..5.0 V; Gfs >= 1500 uS full-conductance at VGS = 0; GOS 38 uS typ full-conductance at VGS = 0); idss typ from p.4 Fig. 'Drain Current vs Gate-to-Source Voltage' (VDS = -10 V sample curve, ID = -14 mA at VGS = 0, cutoff ~2.6-2.85 V, cf. p.6 sqrt(ID) plot); gfs from p.4 Fig. 'Forward Transconductance vs Drain-to-Source Current' (VDS = -10 V, f = 1 kHz: ~8.9 mS at IDSS = -14 mA); cgs from p.5 Fig. 'Input Capacitance (Ciss) vs Drain-to-Source Voltage' (VGS = 0: Ciss ~19.8 pF at VDS = -15 V) minus p.5 Fig. 'Reverse Transfer Capacitance (Crss) vs Gate-to-Drain Voltage' (Crss ~3.9 pF at VGD = 15 V) = ~15.9 pF; cgd = Crss ~4.6 pF at VGD = 10 V (same fig); lambda = full-conductance GOS 38 uS typ (table) / sample IDSS 14 mA ~ 0.0027/V. Table Ciss 8 pF / Crss 3 pF typ are at ID = -200 uA (near pinch-off), not VGS = 0, so the VGS = 0 curves were used",
+  "vds": -10,
+  "idss": 0.014,
+  "gfs": 0.0089,
+  "idss_lim": [
+   0.0025,
+   0.03
+  ],
+  "vgsoff_lim": [
+   1.5,
+   5.0
+  ],
+  "gfs_lim": [
+   0.0015,
+   null
+  ],
+  "cgs": 1.59e-11,
+  "cgd": 4.6e-12,
+  "lambda": 0.0027
+ },
+ "meta": {
+  "parts": [
+   "LSJ689C"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_c7beb68b5002430093ba1bc42da19bec.pdf",
+  "datasheet_rev": "Doc 201180 07/23/19 Rev#A9 ECN# LSJ689",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual P-channel JFET; one device modelled. Datasheet found via the linearsystems.com LSJ689 product page 'Datasheet' button (the 'Spice Model' button was not followed). The LSJ689 datasheet (and the Linear Systems Data Book Rev A01 index) define no LSJ689C variant or grade; the catalogue name's 'C' suffix is unexplained, so the LSJ689 series figures are used as-is. Note: the datasheet PDF itself prints a 'Typical SPICE parameters in LT SPICE format' block on p.2; none of those values were used, all numbers come from the tables and typical-characteristic curves. Implied Vto = -2*IDSS/gfs = -3.15 V vs ~2.6-2.85 V cutoff on the Id-Vgs and sqrt(ID) curves. Output conductance data is inconsistent (table 3 uS at 200 uA gives 0.015/V; Gos-vs-ID figure ~4.9 uS at -10 mA gives ~0.0005/V); the table full-conductance (VGS = 0) value was used.",
+  "minutes": 12,
+  "verified": false,
+  "excluded": "no usable LTspice golden for its test circuit (docs/parity/engine-todo.md)"
+ }
+}

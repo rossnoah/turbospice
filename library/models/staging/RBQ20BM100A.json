@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ20BM100A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ20BM100A Schottky Barrier Diode data sheet, TO-252, cathode common dual, taping code TL, marking BQ20BM100A (2021/03/01 Rev.003; file rbq20bm100atl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 100 V, Io 20 A per device with Io/2 per diode, IFSM 100 A per diode); Electrical characteristics per diode (VF max 0.69 V at IF=10 A, IR max 200 uA at VR=100 V, Tj=25 C); Typical VF-IF characteristics per diode, Tj=25 C curve (~0.198 V at 1.51 mA, ~0.276 V at 30 mA, ~0.345 V at 0.30 A, ~0.394 V at 1.02 A, ~0.497 V at 4.06 A); Typical VR-Ct characteristics per diode (f=1 MHz, Tj=25 C: ~283 pF at 10 V)",
+  "vf": [
+   [
+    0.00151,
+    0.198
+   ],
+   [
+    0.3,
+    0.345
+   ],
+   [
+    4.06,
+    0.497
+   ]
+  ],
+  "vf_max": [
+   10,
+   0.69
+  ],
+  "ct": [
+   2.83e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 10,
+  "ir_max": [
+   100,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ20BM100A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq20bm100atl-e.pdf",
+  "datasheet_rev": "2021/03/01 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual 100 V Schottky in TO-252; one diode modelled (iave = Io/2 = 10 A per diode, as the datasheet footnote states). Table gives only max VF and IR, so the forward points are read off the Tj=25 C curve of the per-diode VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.001..100 A, linear 0..1400 mV); the high point is taken at ~4 A, below where the temperature curves cross and merge (~5-8 A, ~0.6 V). Ct read from the VR-Ct figure at 10 V (log axis 10..10000 pF). trr dispersion map (avg 20.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 9,
+  "verified": true
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6675",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "onsemi (Fairchild) FDS6675 Single P-Channel, Logic Level, PowerTrench MOSFET (FDS6675/D, Rev. 3, October 2017)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching/gate charge, Drain-Source Diode)",
+  "vds": 30,
+  "id": 11,
+  "vth": [
+   1.0,
+   1.7,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11,
+    0.011,
+    0.014
+   ],
+   [
+    4.5,
+    9,
+    0.015,
+    0.02
+   ]
+  ],
+  "gfs": [
+   32,
+   null,
+   10,
+   11
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3e-09,
+    null
+   ],
+   "coss": [
+    8.7e-10,
+    null
+   ],
+   "crss": [
+    3.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3e-08,
+   "max": 4.2e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 11,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   2.1,
+   0.72,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "FDS6675"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/2017/11/02/FDS6675-D.pdf",
+  "datasheet_rev": "FDS6675/D Rev. 3, October 2017",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "-30 V / -11 A P-channel SO-8, obsolete. onsemi.com blocks curl and the Wayback Machine returned 429, so the official onsemi FDS6675/D Rev. 3 PDF was taken from a mirror (rlocman.ru, linked from radiolocman's datasheet page). All values from the Electrical Characteristics table at TA=25 C (magnitudes; P-channel signs dropped): VGS(th) 1/1.7/3 V at 250 uA; RDS(on) 11/14 mOhm at 10 V, 11 A and 15/20 mOhm at 4.5 V, 9 A; gFS 32 S typ at VDS=10 V, ID=11 A; Ciss/Coss/Crss 3000/870/360 pF at VDS=15 V, 1 MHz; Qg 30 typ / 42 max nC, Qgs 9 nC, Qgd 11 nC at VGS=5 V, VDS=15 V, ID=11 A (note gate charge is specified at VGS=-5 V, not -10 V); VSD 0.72 typ / 1.2 max at IS=2.1 A. The datasheet gives no Rg and no trr/Qrr, so rg uses the library default 2 ohm and trr is omitted; lambda 0.005 matches sibling Fairchild entries. id = continuous rating at Note 1a.",
+  "minutes": 6,
+  "verified": true
+ }
+}

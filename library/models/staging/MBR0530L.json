@@ -1,0 +1,16 @@
+{
+ "family": "diodes",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "MBR0530L"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No onsemi datasheet for MBR0530L found. onsemi's URL pattern for the part (onsemi.com/pdf/datasheet/mbr0530l-d.pdf) goes to the generic Technical Documentation page, and curl gets Access Denied from Akamai. The only related onsemi document found is MBR0530T1/D Rev. 9 (Oct 2024), which covers MBR0530/NRVB0530 (SOD-123, 30 V, 0.5 A, VF max 0.375 V at 0.1 A and 0.43 V at 0.5 A, IR max 130 uA at 30 V). It does not list an 'L' (low-VF) variant, so its values were not used. The web search budget was used up, so other makers' datasheets for MBR0530L were not searched for; a follow-up search could find one. Retry pass: the web search budget was used up again (shared limit of 200 per turn), so no new search ran. A direct fetch of onsemi.com/download/data-sheet/pdf/mbr0530l-d.pdf with a browser user agent returned 403. Archive and distributor copies were not tried because the tool said not to route around the search limit through archive services. A follow-up with a fresh search budget should try the Fairchild MBR0520L-MBR0540L series datasheet and distributor copies (Mouser, Digi-Key).",
+  "minutes": 9
+ }
+}

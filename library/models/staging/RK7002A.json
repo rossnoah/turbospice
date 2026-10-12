@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RK7002A",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RK7002A Transistors, Switching (60V, 300mA) N-channel MOSFET, SST3 package, marking RKS (5-page datasheet, undated legacy ROHM layout)",
+  "fig": "Absolute maximum ratings (VDSS 60 V, ID 300 mA); Electrical characteristics table (VGS(th) 1-2.5 V at 1 mA, RDS(on) 0.7/1.0 ohm at VGS=10 V and 1.1/1.5 ohm at VGS=4 V, ID=300 mA, |Yfs| min 200 mS at VDS=10 V ID=300 mA, Ciss 33 / Coss 14 / Crss 9 pF at VDS=10 V 1 MHz, Qg 3/6 nC, Qgd 0.5 nC at VDD 30 V, VGS 10 V, ID 200 mA); Fig.3 Gate threshold voltage vs. channel temperature (~1.95 V at 25 C, ID=1 mA); Fig.10 Forward transfer admittance vs. drain current (~0.48 S at 0.3 A, 25 C); Fig.9 Reverse drain current vs. source-drain voltage (VGS=0 V, 25 C: ~0.80 V at 0.3 A)",
+  "vds": 60,
+  "id": 0.3,
+  "vth": [
+   1.0,
+   1.95,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    0.3,
+    0.7,
+    1.0
+   ],
+   [
+    4,
+    0.3,
+    1.1,
+    1.5
+   ]
+  ],
+  "gfs": [
+   0.48,
+   0.2,
+   10,
+   0.3
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.3e-11,
+    null
+   ],
+   "coss": [
+    1.4e-11,
+    null
+   ],
+   "crss": [
+    9e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3e-09,
+   "max": 6e-09,
+   "vgs": 10,
+   "vds": 30,
+   "id": 0.2,
+   "qgd": 5e-10
+  },
+  "vsd": [
+   0.3,
+   0.8,
+   null
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RK7002A"
+  ],
+  "datasheet_url": "https://store.comet.bg/download-file.php?id=1273",
+  "datasheet_rev": "ROHM legacy datasheet (no revision printed; copy via datasheetcatalog.com)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "ROHM no longer hosts the RK7002A datasheet (fscdn.rohm.com returns 404); used an archived copy of the original ROHM datasheet. No body-diode table in the datasheet, so VSD max is null (as for BSS84) and VSD typ is read off Fig.9 (VGS=0 V curve, 25 C, ~0.80 V at 0.3 A; Fig.8 25 C curve agrees within ~0.03 V). VGS(th) typ from Fig.3, gfs typ from Fig.10. Gate-source protection diode not modelled. No trr/Qrr given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

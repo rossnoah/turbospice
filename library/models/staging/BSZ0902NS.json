@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ0902NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ0902NS OptiMOS Power-MOSFET, 30 V, PG-TSDSON-8 FL, Final Data Sheet Rev. 2.4, 2020-11-13",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.6 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 106,
+  "vth": [
+   1.2,
+   1.6,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0022,
+    0.0026
+   ],
+   [
+    4.5,
+    20,
+    0.0028,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   110,
+   55,
+   0.156,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.7e-09,
+    2.261e-09
+   ],
+   "coss": [
+    6e-10,
+    7.98e-10
+   ],
+   "crss": [
+    8.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   20,
+   0.83,
+   1.0
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ0902NS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz0902ns-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2020-11-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own Final Data Sheet (linked from infineon.com/part/BSZ0902NS). Not the BSZ0902NSI (integrated Schottky-like diode), which is a different part. VGS(th) table gives only min 1.2 / max 2 V at 250 uA; typ ~1.6 V read from Diagram 10 at 25 C. RDS(on) 2.2/2.6 mOhm at VGS=10 V and 2.8/3.5 mOhm at 4.5 V, both ID=20 A. gfs min 55 / typ 110 S at ID=30 A, |VDS|>2*ID*RDS(on)max = 2*30A*2.6mohm = 0.156 V. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ only). Qg 26 typ / 35 max nC at VGS=0..10 V, VDD=15 V, ID=30 A; qgd 4.0 nC typ is from the VGS=0..4.5 V rows (same VDD/ID); Qg at 4.5 V is 13 nC typ. Rg 0.5/0.9/1.8 ohm (typ used). VSD 0.83 typ / 1.0 max at IF=20 A. Qrr 15 nC typ given with no trr, so trr left out. ID 106 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 6,
+  "verified": true
+ }
+}

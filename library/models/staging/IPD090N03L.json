@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD090N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD090N03L G E8177 OptiMOS 3 Power-Transistor, 30 V, PG-TO252-3-11 (Data Sheet Rev. 2.0, 2014-01-14) (catalog name IPD090N03L; distributor-listed datasheet for IPD090N03L G)",
+  "fig": "Maximum ratings (ID 40 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge characteristics (Qg 0-10 V, Qgd); Reverse diode (VSD)",
+  "vds": 30,
+  "id": 40,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0075,
+    0.009
+   ],
+   [
+    4.5,
+    30,
+    0.0108,
+    0.0135
+   ]
+  ],
+  "gfs": [
+   53,
+   26,
+   0.54,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.2e-09,
+    1.6e-09
+   ],
+   "coss": [
+    4.6e-10,
+    6.1e-10
+   ],
+   "crss": [
+    2.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.8e-09
+  },
+  "vsd": [
+   30,
+   0.93,
+   1.1
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPD090N03L"
+  ],
+  "datasheet_url": "https://storage.googleapis.com/graviton-electric-symbols/document_assets/lcsc/2005292036_Infineon-Technologies-IPD090N03L-G_C536727.pdf (LCSC-hosted copy of the Infineon datasheet listed for IPD090N03L G, C536727; Infineon URLs returned empty/HTML)",
+  "datasheet_rev": "Rev. 2.0, 2014-01-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "The PDF LCSC lists for IPD090N03L G is titled 'IPD090N03L G E8177' (PG-TO252-3-11 package variant, marking 090N03L, same 30 V / 9 mOhm / 40 A ratings); no separate Infineon-hosted IPD090N03L G PDF could be fetched. Values from text-layer tables, Tj=25 C. VGS(th) min 1 / max 2.2 V at 250 uA (no typ). RDS(on) 7.5/9 mOhm at 10 V, 30 A and 10.8/13.5 mOhm at 4.5 V, 30 A. gfs 26 min / 53 typ S at ID=30 A, |VDS|>2|ID|RDS(on)max recorded as 0.54 V (2*30 A*9 mOhm); vds field unused by fit. Ciss 1200/1600, Coss 460/610, Crss 24 typ (no max) pF at VDS=15 V. Qg uses the VGS=0..10 V row (15 nC typ, no max, VDD=15 V, ID=30 A); Qgd 1.8 nC is from the 0..4.5 V rows (plateau 3.4 V); also Qg 7.2/9.6 nC at 0..4.5 V. VSD 0.93/1.1 V at IF=30 A. Qrr max 10 nC given but no trr, so 'trr' omitted. RG typ 1.1 ohm. lambda 0.01 as the IPD050N03L entry.",
+  "minutes": 8,
+  "verified": true
+ }
+}

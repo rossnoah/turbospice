@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAS16HY",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM BAS16HY Switching Diode data sheet (2022/06/17 Rev.002)",
+  "fig": "Absolute Maximum Ratings and Characteristics tables (VF/IR/Ct limits, VRM, IF); Fig. 'VF-IF characteristics' Ta=25C curve read at 1 mA = 0.60 V, 10 mA = 0.72 V, 100 mA = 0.955 V; Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=0 V = 0.65 pF",
+  "vf": [
+   [
+    0.001,
+    0.6
+   ],
+   [
+    0.01,
+    0.72
+   ],
+   [
+    0.1,
+    0.955
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.855
+  ],
+  "ir_max": [
+   80,
+   5e-07
+  ],
+  "ct": [
+   6.5e-13,
+   0
+  ],
+  "ct_max": [
+   2e-12,
+   0
+  ],
+  "vrrm": 100,
+  "iave": 0.215
+ },
+ "meta": {
+  "parts": [
+   "BAS16HY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/bas16hyt116-e.pdf",
+  "datasheet_rev": "2022/06/17 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single switching diode, SOT-23 (SSD3). Datasheet gives trr only as a max (4.0 ns at IF=IR=10 mA, RL=100 ohm, Irr=1 mA) with no typical, so trr is left out (diode_tt needs a typ value); add it if a typ is accepted. Other VF limits: 1 mA 715 mV, 50 mA 1.00 V, 150 mA 1.25 V max. IR max 0.5 uA at 80 V (25 C). Curve readings by pixel measurement of the 300 dpi rendering; 25 C curve also reads 0.88 V at 50 mA.",
+  "minutes": 8,
+  "verified": true
+ }
+}

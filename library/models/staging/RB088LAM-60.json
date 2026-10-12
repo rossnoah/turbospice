@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB088LAM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB088LAM-60 Schottky Barrier Diode data sheet, SOD-128 (PMDTM), taping code TR (2022/01/18 Rev.003; file rb088lam-60tr-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 60 V, Io 5 A, IFSM 90 A); Characteristics table (VF max 0.71 V at IF=5 A, IR max 4 uA at VR=60 V); Fig. 'VF-IF characteristics' Tj=25C curve (4th from left) read at 0.01 A -> 0.372 V, 0.1 A -> 0.436 V, 0.3 A -> 0.472 V, 1.1 A -> 0.531 V, 3 A -> 0.607 V, 5 A -> 0.669 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25C) read ~420 pF at 1 V, ~312 pF at 2 V, ~225 pF at 4 V, ~144 pF at 10 V, ~104 pF at 20 V",
+  "vf": [
+   [
+    0.01,
+    0.372
+   ],
+   [
+    0.3,
+    0.472
+   ],
+   [
+    3.0,
+    0.607
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.71
+  ],
+  "ct": [
+   2.25e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 5,
+  "ir_max": [
+   60,
+   4e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB088LAM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb088lam-60tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 5 A / 60 V SBD in SOD-128. Table gives only max VF and IR; typical forward points traced off the Tj=25C curve of the VF-IF figure by pixel scanning a 400 dpi grayscale render (log axis 100 A..0.1 mA, linear 0..1200 mV), readings checked at adjacent rows; 5 A typ 0.669 V is consistent with the 0.71 V max. Ct read from the VR-Ct figure. Curves are practically identical to the RB058LAM-60 datasheet (same die family, Io 5 A vs 3 A). trr dispersion map (avg 35.3 ns at IF=IR=0.1 A, Irr=0.01 A) not entered, as for other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

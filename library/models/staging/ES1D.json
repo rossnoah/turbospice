@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "ES1D",
+  "mfg": "Vishay",
+  "type": "silicon",
+  "ds": "Vishay General Semiconductor ES1A, ES1B, ES1C, ES1D Surface-Mount Ultrafast Plastic Rectifier (Document Number 88586, Revision 01-Apr-2020)",
+  "fig": "Maximum Ratings (ES1D: VRRM 200 V, IF(AV) 1.0 A); Electrical Characteristics table (VF max 0.865 V at 0.6 A, 0.920 V at 1.0 A; IR max 5.0 uA at rated DC blocking voltage 25 C; trr max 15 ns (IF = 0.5 A, IR = 1.0 A, Irr = 0.25 A); trr max 25 ns, Qrr max 10 nC (IF = 0.6 A, VR = 30 V, dI/dt = 50 A/us, 25 C); CJ typ 10 pF at 4.0 V, 1 MHz); Fig. 3 'Typical Instantaneous Forward Characteristics' TJ = 25 C curve read at 0.01/0.1/1.0 A (0.54/0.665/0.81 V); Fig. 5 'Typical Junction Capacitance' (about 10.5 pF at 0.1 V, about 9.7 pF at 4 V, consistent with the table)",
+  "vf": [
+   [
+    0.01,
+    0.54
+   ],
+   [
+    0.1,
+    0.665
+   ],
+   [
+    1.0,
+    0.81
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.92
+  ],
+  "ct": [
+   1e-11,
+   4
+  ],
+  "vrrm": 200,
+  "iave": 1,
+  "ir_max": [
+   200,
+   5e-06
+  ],
+  "trr_note": "datasheet gives only trr maxima (15 ns at IF = 0.5 A, IR = 1.0 A, Irr = 0.25 A; 25 ns at IF = 0.6 A, VR = 30 V, dI/dt = 50 A/us) and Qrr max 10 nC, no typical value, so no trr block / Tt is set (MURS120 precedent)"
+ },
+ "meta": {
+  "parts": [
+   "ES1D"
+  ],
+  "datasheet_url": "https://www.vishay.com/doc/?88586=",
+  "datasheet_rev": "Document Number 88586, Revision 01-Apr-2020",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: a web search for the Vishay ES1A-ES1J datasheet returned the Vishay datasheet URL vishay.com/doc/?88586= directly (and product page vishay.com/en/product/88586/); the document number was not guessed. Checked it is a 5-page PDF titled ES1A, ES1B, ES1C, ES1D (Vishay General Semiconductor). Single diode in SMA. The catalogue type 'silicon' is kept (it is an ultrafast glass-passivated p-n rectifier). Fig. 3 read from a 400/800 dpi render; the 25 C curve has a visible kink near 1 A.",
+  "minutes": 8,
+  "verified": true
+ }
+}

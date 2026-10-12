@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ30TB45BNZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ30TB45BNZ Schottky Barrier Diode datasheet, TO-220FN (2pin) (2017.07 - Rev.B; file rbq30tb45bnz-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 45 V, Io 30 A, IFSM 100 A); Electrical and Thermal Characteristics table (VF 0.53 typ / 0.59 max V at IF=30 A, IR 100 typ / 350 max uA at VR=45 V); VF-IF Characteristics Tj=25 C curve (~0.213 V at 10 mA, ~0.275 V at 0.1 A, ~0.341 V at 1 A, ~0.379 V at 3 A, ~0.443 V at 10 A); VR-Ct Characteristics (Tj=25 C, f=1 MHz: ~2.68 nF at 1 V, ~1.51 nF at 4 V, ~0.967 nF at 10 V, ~0.678 nF at 20 V, ~0.554 nF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.213
+   ],
+   [
+    1.0,
+    0.341
+   ],
+   [
+    30.0,
+    0.53
+   ]
+  ],
+  "vf_max": [
+   30.0,
+   0.59
+  ],
+  "ct": [
+   9.67e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 30,
+  "ir_max": [
+   45,
+   0.00035
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ30TB45BNZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq30tb45bnz-e.pdf",
+  "datasheet_rev": "2017.07 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 A / 45 V Schottky in 2-pin TO-220FN (one cathode, one anode; not a dual). Low-current VF points read off the Tj=25 C curve (fourth from left; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..10 mA, linear 0..1000 mV). Above ~20 A the temperature curves merge, so the high-current point is the table typical 0.53 V at 30 A. Ct read from the VR-Ct figure at 10 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

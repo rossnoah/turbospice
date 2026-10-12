@@ -1,0 +1,5 @@
+{"family": "mosfets",
+ "entry": {},
+ "meta": {"datasheet_url": "", "datasheet_rev": "", "status": "no_datasheet", "missing": ["datasheet"], "defaults_used": [],
+  "notes": "No public Infineon datasheet found for BSO180N10NS3 (G). Tried: web searches (standard + extended, 4 queries); Infineon dgdl URL patterns (Infineon-BSO180N10NS3[_G|G|%20G]-DS-v02_0x-en.pdf) and part pages /part/BSO180N10NS3G and /part/BSO180N10NS3-G (Page Not Found); Mouser datasheet path; alldatasheet, datasheetarchive, jotrin, octopart searches; Wayback CDX prefix searches for infineon.com/dgdl/Infineon-BSO1* (only BSO110/130/150 archived) and mouser.com/datasheet/2/196/*BSO180*. The only web mentions are ordering-code catalogue listings and an Infineon simulation-model index (not opened, per clean-room rules). The part looks discontinued without a hosted datasheet; sibling BSZ160N10NS3/BSC160N10NS3 datasheets are different parts and were not used.",
+  "minutes": 15}}

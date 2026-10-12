@@ -1,0 +1,29 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "BSC027N04LS",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon BSC027N04LS G OptiMOS 3 Power-Transistor, 40 V (Final Data Sheet Rev. 2.0, 2020-08-14); datasheet spells the part BSC027N04LS G",
+    "fig": "Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode; Diagram 10 Typ. gate threshold voltage (25 C: ~1.6 V at 49 uA)",
+    "vds": 40,
+    "id": 139,
+    "vth": [1.2, 1.6, 2.0, 4.9e-05],
+    "ron": [[10, 50, 0.0023, 0.0027], [4.5, 50, 0.0033, 0.0041]],
+    "gfs": [140, 70, 0.27, 50],
+    "caps": {"vds": 20, "ciss": [5.1e-09, 6.8e-09], "coss": [1.1e-09, 1.5e-09], "crss": [5.9e-11, null]},
+    "qg": {"typ": 6.4e-08, "max": 8.5e-08, "vgs": 10, "vds": 20, "id": 30, "qgd": 6.5e-09},
+    "vsd": [50, 0.83, 1.2],
+    "rg": 1.6,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://cdn.eicom.ru/media/PDF/8053276.pdf",
+    "datasheet_rev": "Final Data Sheet Rev. 2.0, 2020-08-14",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.005 (library default for power MOSFETs)"],
+    "notes": "Archived mirror of Infineon's own final datasheet (Infineon branding, Rev. 2.0). ID=139 A is VGS=10 V, TC=25 C. VGS(th) table gives only min 1.2/max 2.0 V at ID=49 uA; typ 1.6 V read off Diagram 10 at Tj=25 C. RDS(on) 2.3/2.7 mOhm at 10 V/50 A and 3.3/4.1 mOhm at 4.5 V/50 A. gfs 70 min/140 typ at ID=50 A, |VDS|>2|ID|RDS(on)max = 0.27 V. Caps at VDS=20 V, 1 MHz. Qg(0-10 V) 64 typ/85 max nC at VDD=20 V, ID=30 A; Qgd 6.5 nC. RG 1.6 ohm typ. VSD 0.83 typ/1.2 max at IF=50 A. Datasheet gives Qrr=45 nC (VR=20 V, IF=IS, di/dt=400 A/us) but no trr, so trr is omitted (optional field).",
+    "minutes": 5
+  }
+}

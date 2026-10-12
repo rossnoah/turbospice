@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSL020P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSL020P03 / RSL020P03FRA 4V Drive Pch MOSFET, TUMT6 (20190527-Rev.C); same tables in the older RSL020P03 Rev.B copy",
+  "fig": "Absolute maximum ratings, Electrical characteristics and Body diode tables; Fig.4 Typical Transfer Characteristics (VDS = -10 V, 25 C: -VGS ~1.9 V at -ID = 1 mA, used as VGS(th) typ); Fig.6 Reverse Drain Current vs. Source-Drain Voltage (25 C: -VSD ~0.9 V at 0.8 A)",
+  "vds": 30,
+  "id": 2.0,
+  "vth": [
+   1.0,
+   1.9,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2,
+    0.08,
+    0.12
+   ],
+   [
+    4.5,
+    1,
+    0.125,
+    0.19
+   ],
+   [
+    4.0,
+    1,
+    0.14,
+    0.21
+   ]
+  ],
+  "gfs": [
+   null,
+   1.4,
+   10,
+   1
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.5e-10,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 2,
+   "qgd": 1.1e-09
+  },
+  "vsd": [
+   0.8,
+   0.9,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSL020P03"
+  ],
+  "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2404171014_ROHM-Semicon-RSL020P03FRATR_C5896616.pdf",
+  "datasheet_rev": "20190527-Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no RG in datasheet, library default 2 ohm)",
+   "lambda 0.01"
+  ],
+  "notes": "ROHM-authored datasheet, archived copy on LCSC (rohm.com URL patterns returned 404; older Rev.B copy at cdn.eicom.ru/media/PDF/349835.pdf has identical tables). P-channel; magnitudes stored positive as in other P entries. No VGS(th) typ in table: read from Fig.4 at 1 mA, 25 C. Yfs only min (1.4 S at VDS=-10V, ID=-1A), no typ. Qg typ 3.9 nC at VGS=-5V, VDD=-15V, ID=-2A; no max given. Body diode VSD typ from Fig.6. Gate has an ESD protection diode (not modelled).",
+  "minutes": 8,
+  "verified": true
+ }
+}

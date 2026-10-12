@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB425D",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB425D Schottky Barrier Diode datasheet (2019/07/12 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 100 mA per diode); Characteristics table, per diode (VF max 0.34 V at 10 mA, 0.55 V at 100 mA; IR max 30 uA at 10 V; Ct typ 6 pF at 10 V, 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.190 V at 1 mA, 0.264 V at 10 mA, 0.426 V at 100 mA)",
+  "vf": [
+   [
+    0.001,
+    0.19
+   ],
+   [
+    0.01,
+    0.264
+   ],
+   [
+    0.1,
+    0.426
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.55
+  ],
+  "ct": [
+   6e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB425D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb425dt146-e.pdf",
+  "datasheet_rev": "2019/07/12 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky in SOT-346 (SC-59/SMD3); one diode modelled (all table values are per diode). Forward points read by pixel measurement of the 25 C VF-IF curve (page 2 rendered at 300 dpi, calibrated on the major gridlines). Other 25 C readings: ~0.21 V at 2 mA, ~0.31 V at 30 mA. Near 100 mA the four temperature curves converge, so the 100 mA reading (0.426 V) is the merged trace; well under the 0.55 V table max. Ct from the table typical (6 pF at 10 V), consistent with the VR-Ct curve (~25 pF at 0 V, ~3.6 pF at 40 V). No trr given. Datasheet fetched from Rohm's part-name datasheet URL (fscdn.rohm.com .../schottky_barrier/<part>t146-e.pdf, the T146 taping code), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

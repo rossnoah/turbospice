@@ -1,0 +1,28 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si9428DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si9428DY N-Channel 2.5-V (G-S) MOSFET (Document Number 70810, S-03950-Rev. C, 26-May-03)",
+  "fig": "MOSFET Specifications table (Static, Dynamic); Capacitance figure (p.3) read at VDS = 10 V: Ciss ~1190 pF, Coss ~440 pF, Crss ~115 pF",
+  "vds": 20,
+  "id": 6,
+  "ron": [[4.5, 6, 0.023, 0.03], [2.5, 5.2, 0.028, 0.04]],
+  "gfs": [24, null, 10, 6],
+  "caps": {"vds": 10, "ciss": [1.19e-09, null], "coss": [4.4e-10, null], "crss": [1.15e-10, null]},
+  "qg": {"typ": 2.1e-08, "max": 4e-08, "vgs": 4.5, "vds": 10, "id": 6, "qgd": 6.5e-09},
+  "vsd": [1.7, 0.75, 1.2],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si9428DY"],
+  "datasheet_url": "https://web.archive.org/web/2019id_/https://www.vishay.com/docs/70810/70810.pdf",
+  "datasheet_rev": "Document Number 70810, S-03950-Rev. C, 26-May-03",
+  "status": "partial",
+  "missing": ["vth"],
+  "defaults_used": ["lambda"],
+  "notes": "Retry pass: alldatasheet blocked by Cloudflare; Vishay product page vishay.com/ppg?70810 (found by search) is gone live but its 2019 Wayback copy has a 'Datasheet' link to /docs/70810/70810.pdf, fetched via Wayback (live URL returns HTML). Verified PDF is the Vishay Siliconix Si9428DY datasheet. Partial because VGS(th) is given only as a minimum (0.6 V at VDS = VGS, ID = 250 uA) with no typ or max, and fit_models.py needs a typical (or min+max); the Threshold Voltage figure only shows variance vs temperature. vth left out. Rg is given as 1 (min) to 3.4 (max) ohm with no typical, so rg was left out (fit default 2 ohm). trr 70 ns typ given but no Qrr, so trr omitted. Capacitances read from the Capacitance curve (no table values). A search result also pointed to a Vishay 'SPICE Device Model' PDF for this part; it was NOT opened or used.",
+  "minutes": 10
+ }
+}

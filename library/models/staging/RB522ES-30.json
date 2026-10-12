@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB522ES-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB522ES-30 Schottky Barrier Diode Data Sheet (2016.12 - Rev.A)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 30 V, IO 100 mA); Electrical Characteristics table (VF max 370 mV at IF 10 mA, IR max 7 uA at VR 10 V); Fig. 'VF-IF CHARACTERISTICS' Tj=25 C curve read at 1 mA 0.210 V, 10 mA 0.292 V, 100 mA 0.60 V (temperature curves cross near 90 mA); Fig. 'VR-Ct CHARACTERISTICS' (f=1 MHz, Tj=25 C) read 3.86 pF at VR 10 V (about 9 pF near 0 V)",
+  "vf": [
+   [
+    0.001,
+    0.21
+   ],
+   [
+    0.01,
+    0.292
+   ],
+   [
+    0.1,
+    0.6
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.37
+  ],
+  "ct": [
+   3.86e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   7e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB522ES-30"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/7612/A700000007495395.pdf",
+  "datasheet_rev": "2016.12 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Small-signal Schottky in SMD0603 (0201). Rohm datasheet PDF via RS Components mirror (Mouser copy returned HTML). Curve points read by pixel-scanning the 300 dpi render against the frame and major grid lines; Tj=25 C identified as the 4th curve from the left at low current (label arrow). The 100 mA point sits where the five temperature curves merge (run spans ~0.58-0.63 V), so it is +/- ~25 mV. Datasheet gives a trr dispersion map (avg 5.6 ns at IF=IR=0.1 A, Irr/IR=0.1) but no trr is used, matching the other Rohm Schottky entries. IO 100 mA used as iave.",
+  "minutes": 9,
+  "verified": true
+ }
+}

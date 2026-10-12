@@ -1,0 +1,4 @@
+{"family": "jfets", "entry": {},
+ "meta": {"datasheet_url": "", "datasheet_rev": "", "status": "no_datasheet", "missing": ["Linear Systems 2N5462 datasheet"], "defaults_used": [],
+  "notes": "Linear Integrated Systems does not appear to make or publish a datasheet for the 2N5462. linearsystems.com/products/2n5462 is an empty Wix template page whose only PDF is the site-wide Data Book link; the site search says 'No results found for 2N5462'; the Single JFETs page lists only the LSJ/SST74 and LSJ289 P-channel parts; web searches found no LIS 2N546x datasheet. Datasheets do exist from onsemi (2N5460/D), Central, Vishay (2N/SST5460), InterFET and Fairchild. Note that 2N5462 can also be built as same_as 2N5460 (onsemi) with the 2N5462 column of onsemi 2N5460/D, but that would be an onsemi part, not a Linear Systems one. Nothing extracted; no vendor model opened.",
+  "minutes": 8}}

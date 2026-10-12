@@ -1,0 +1,117 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2N4126",
+  "mfg": "Fairchild",
+  "pol": "PNP",
+  "ds": "Fairchild 2N4126 / MMBT4126 PNP General Purpose Amplifier (2N4126/MMBT4126, Rev A, 2001)",
+  "fig": "Absolute Maximum Ratings (VCEO 25 V, IC 200 mA); Electrical Characteristics table (hFE 120-360 at 2 mA, 1 V; hFE min 60 at 50 mA, 1 V; VCE(sat) max 0.4 V and VBE(sat) max 0.95 V at 50 mA/5 mA; fT min 250 MHz at 10 mA, 20 V; Cibo max 10 pF at VEB 0.5 V; Ccb max 4.5 pF at VCB 5 V); Fig. 'Typical Pulsed Current Gain vs Collector Current' (VCE = 1 V, 25 C: 110 at 0.1 mA, 126 at 1 mA, 131 at 2 mA, 138 at 10 mA, 112 at 50 mA, 88 at 100 mA); Fig. 'Collector-Emitter Saturation Voltage vs Collector Current' (beta = 10, 25 C: 0.05 V at 10 mA, 0.10 V at 50 mA, 0.15 V at 100 mA); Fig. 'Base Emitter ON Voltage vs Collector Current' (VCE = 1 V, 25 C: 0.60 V at 0.1 mA, 0.66 V at 1 mA, 0.72 V at 10 mA); Fig. 'Output Admittance' (VCE = 10 V, f = 1 kHz: hoe about 30 umho at 1 mA, giving VA = IC/hoe - VCE about 23 V)",
+  "hfe": [
+   [
+    0.0001,
+    1,
+    110,
+    null,
+    null
+   ],
+   [
+    0.001,
+    1,
+    126,
+    null,
+    null
+   ],
+   [
+    0.002,
+    1,
+    131,
+    120,
+    360
+   ],
+   [
+    0.01,
+    1,
+    138,
+    null,
+    null
+   ],
+   [
+    0.05,
+    1,
+    112,
+    60,
+    null
+   ],
+   [
+    0.1,
+    1,
+    88,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   1,
+   0.72,
+   null
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.05,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.1,
+    0.4
+   ],
+   [
+    0.1,
+    0.01,
+    0.15,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.05,
+    0.005,
+    null,
+    0.95
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.01,
+   20
+  ],
+  "cobo": [
+   4.5e-12,
+   5
+  ],
+  "cibo": [
+   1e-11,
+   0.5
+  ],
+  "vaf": 23,
+  "vceo": 25,
+  "icmax": 0.2
+ },
+ "meta": {
+  "parts": [
+   "2N4126"
+  ],
+  "datasheet_url": "https://media.digikey.com/pdf/Data%20Sheets/Fairchild%20PDFs/2N4126_MMBT4126.pdf",
+  "datasheet_rev": "2N4126/MMBT4126, Rev A (2001)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: Fairchild datasheet found via web search as a Digi-Key-hosted copy (original Fairchild PDF, 10 pages, PageMaker; onsemi URLs were denied in the first pass). All figures from the table and 25 C typical curves. Cobo uses the table Ccb max (4.5 pF at 5 V, f=100 kHz); fT and capacitances are table limits (fT min, C max), the same convention as existing entries. vbesat curve reads about 0.86 V typ at 50 mA (beta 10) - only the table max is entered. vaf from the Output Admittance figure (hoe ~30 umho at 1 mA, VCE 10 V), not a default. Switching: the datasheet has no switching table, only a 'Switching Times vs Collector Current' curve (IB1 = IB2 = IC/10: ts about 110 ns at 10 mA) with no VCC printed, so 'sw' is omitted (fit falls back to Tr = 50 Tf).",
+  "minutes": 8,
+  "verified": true
+ }
+}

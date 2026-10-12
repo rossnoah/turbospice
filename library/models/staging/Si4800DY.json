@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4800DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4800DY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 70856, S-31062-Rev. B, 26-May-03)",
+  "fig": "Absolute Maximum Ratings and MOSFET Specifications table (Static, Dynamic), pages 1-2; Capacitance figure (page 3) read at VDS = 15 V: Ciss ~635 pF, Coss ~240 pF, Crss ~155 pF",
+  "vds": 30,
+  "id": 9,
+  "vth": [0.8, null, null, 0.00025],
+  "ron": [[10, 9, 0.0155, 0.0185], [4.5, 7, 0.0275, 0.033]],
+  "gfs": [16, null, 15, 9],
+  "caps": {"vds": 15, "ciss": [6.35e-10, null], "coss": [2.4e-10, null], "crss": [1.55e-10, null]},
+  "qg": {"typ": 8.7e-09, "max": 1.3e-08, "vgs": 5, "vds": 15, "id": 9, "qgd": 4.2e-09},
+  "vsd": [2.3, 0.71, 1.2],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4800DY"],
+  "datasheet_url": "https://datasheet4u.com/pdf/839240/Si4800DY.pdf",
+  "datasheet_rev": "Document Number 70856, S-31062-Rev. B, 26-May-03",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda"],
+  "notes": "Archived copy (datasheet4u mirror) of the original Vishay Siliconix datasheet; checked as a genuine 5-page PDF datasheet, doc 70856 Rev. B. VGS(th) is given as 0.8 V min only (VDS=VGS, ID=250uA), no typ or max; the Threshold Voltage figure shows only variance vs TJ, so fit_models.py cannot get vth_typ: partial (same treatment as IRF7401). Everything else from the table at TJ=25C: ID 9 A at TA=25C (VGS max +/-25 V); rDS(on) 15.5/18.5 mOhm at 10V/9A, 27.5/33 mOhm at 4.5V/7A; gfs 16 S typ at VDS=15V ID=9A; VSD 0.71 typ/1.2 max at IS=2.3A; Qg 8.7/13 nC, Qgs 2.25 nC, Qgd 4.2 nC at VDS=15V VGS=5V ID=9A; Rg 0.5/1.5/2.6 ohm. No capacitance table: Ciss/Coss/Crss read off the Capacitance curve at 15 V. trr 50/80 ns at IF=2.3A but no Qrr, so trr omitted. Transfer curve (25C) for reference: ~4 A at VGS=2.5 V, ~12 A at 3 V, ~30 A at 4 V (not entered).",
+  "minutes": 12
+ }
+}

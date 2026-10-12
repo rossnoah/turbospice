@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFP240",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFP240 HEXFET Power MOSFET, PD-9.444C (TO-247AC, third-generation)",
+  "fig": "Absolute Maximum Ratings (p. 1); Electrical Characteristics and Source-Drain Ratings tables (p. 2); Fig 6 Typical Gate Charge (ID=18A, VDS=160V: ~46 nC at VGS=10V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~1.0 V at 20 A)",
+  "vds": 200,
+  "id": 20,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    12,
+    null,
+    0.18
+   ]
+  ],
+  "gfs": [
+   null,
+   6.9,
+   50,
+   12
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.3e-09,
+    null
+   ],
+   "coss": [
+    4e-10,
+    null
+   ],
+   "crss": [
+    1.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.6e-08,
+   "max": 7e-08,
+   "vgs": 10,
+   "vds": 160,
+   "id": 18,
+   "qgd": 3.9e-08
+  },
+  "vsd": [
+   20,
+   1.0,
+   2.0
+  ],
+  "trr": [
+   3e-07,
+   3.4e-06,
+   18
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFP240"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2012id_/http://www.irf.com/product-info/datasheets/data/irfp240.pdf",
+  "datasheet_rev": "PD-9.444C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 200 V TO-247AC HEXFET (0.18 ohm / 20 A). Datasheet is an image-only scan (archived irf.com copy, 1997); values read from rendered pages. Table gives RDS(on) max only (0.18 ohm at VGS=10V, ID=12A), VGS(th) min/max only (2.0-4.0 V at 250 uA), gfs min 6.9 S only (VDS=50V, ID=12A). Qg table gives max only (70 nC, Qgs max 13 nC, Qgd max 39 nC at ID=18A, VDS=160V, VGS=10V); qg.typ 46 nC read from Fig 6 (VDS=160V curve at VGS=10V, plateau ~6.5 V); qgd recorded is the table max. VSD max 2.0 V at IS=20A; typ ~1.0 V read from Fig 7 (25 C curve at 20 A, 10 A at ~0.90 V). trr/Qrr typ 300 ns / 3.4 uC at IF=18A, di/dt=100A/us. Caps typ at VDS=25V, VGS=0, 1 MHz (Ciss 1300 pF, Coss 400 pF, Crss 130 pF).",
+  "minutes": 7,
+  "verified": true
+ }
+}

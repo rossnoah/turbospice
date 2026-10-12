@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC020N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC020N03MS G OptiMOS 3 M-Series Power-MOSFET 30 V, PG-TDSON-8 (SuperSO8), Final Data Sheet Rev. 2.1, 2020-08-14; datasheet spells the part 'BSC020N03MS G'",
+  "fig": "Tables 2/4/5/6/7 (ID, VGS(th), RDS(on), RG, gfs, Ciss/Coss/Crss, gate charge, VSD, Qrr); Diagram 10 typ. gate threshold voltage vs Tj (typ VGS(th) at 25 C read as 1.47 V)",
+  "vds": 30,
+  "id": 176,
+  "vth": [
+   1.0,
+   1.47,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0017,
+    0.002
+   ],
+   [
+    4.5,
+    30,
+    0.002,
+    0.0025
+   ]
+  ],
+  "gfs": [
+   120,
+   60,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.2e-09,
+    9.6e-09
+   ],
+   "coss": [
+    1.9e-09,
+    2.5e-09
+   ],
+   "crss": [
+    1.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.5e-08,
+   "max": 6e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 9.7e-09
+  },
+  "vsd": [
+   30,
+   0.81,
+   1.1
+  ],
+  "trr": [
+   null,
+   2e-08,
+   87
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC020N03MS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc020n03ms-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2020-08-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet. Table gives VGS(th) only as min 1 / max 2 V at 250 uA; typ 1.47 V read off Diagram 10 at Tj=25 C. RDS(on) typ/max at ID=30 A: VGS=10 V 1.7/2.0 mOhm, VGS=4.5 V 2.0/2.5 mOhm. gfs 60 min / 120 typ at ID=30 A with |VDS|>2|ID|RDS(on)max. Caps at VDS=15 V, f=1 MHz (Crss typ only). Qg used is the VGS=0-4.5 V test (VDD=15 V, ID=30 A: 45 typ / 60 max nC, Qgd 9.7 typ); datasheet also gives Qg 93 typ / 124 max nC for VGS=0-10 V. Rg 1.9 ohm typ (0.9-3.3). Qrr is a max only (20 nC at VR=15 V, IF=IS, 400 A/us); IS=87 A (TC=25 C) used as the Qrr test current; trr not given. VSD 0.81 typ / 1.1 max at IF=30 A. id = 176 A (VGS=10 V, TC=25 C).",
+  "minutes": 5,
+  "verified": true
+ }
+}

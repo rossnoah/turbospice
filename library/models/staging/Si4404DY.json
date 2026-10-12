@@ -1,0 +1,101 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4404DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4404DY N-Channel 30-V (D-S) MOSFET, Document Number 71247, S09-0228-Rev. H, 09-Feb-09",
+  "fig": "Absolute Maximum Ratings p.1 (ID 15 A steady state at TA = 25 C); Specifications table p.2 (Static, Dynamic); Capacitance figure p.3 read at VDS = 15 V (Ciss ~4600 pF, Coss ~920 pF, Crss ~390 pF); Transfer Characteristics p.2, 25 C curve (VGS, ID) read at 3.0 V/10 A, 3.2 V/20 A, 3.35 V/30 A, 3.45 V/40 A",
+  "vds": 30,
+  "id": 15,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    23,
+    0.0045,
+    0.0065
+   ],
+   [
+    4.5,
+    17,
+    0.0068,
+    0.008
+   ]
+  ],
+  "gfs": [
+   80,
+   null,
+   null,
+   23
+  ],
+  "transfer": [
+   [
+    3.0,
+    10
+   ],
+   [
+    3.2,
+    20
+   ],
+   [
+    3.35,
+    30
+   ],
+   [
+    3.45,
+    40
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.6e-09,
+    null
+   ],
+   "coss": [
+    9.2e-10,
+    null
+   ],
+   "crss": [
+    3.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.6e-08,
+   "max": 5.5e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 23,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   2.9,
+   0.8,
+   1.2
+  ],
+  "rg": 2.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4404DY"
+  ],
+  "datasheet_url": "https://www.mpartn.com/wp-content/uploads/2020/06/Si4404DY.pdf",
+  "datasheet_rev": "S09-0228-Rev. H, 09-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry found the Vishay Siliconix datasheet (doc 71247 Rev. H) via web search; the Mouser link (mouser.com/datasheet/2/427/si4404dy-1765613.pdf) returned HTML to curl, so the identical Rev. H PDF was taken from a distributor copy (mpartn.com); verified as the Vishay datasheet for this exact part. No capacitance table: Ciss/Coss/Crss read off the Capacitance curve at VDS = 15 V. Rg typ 2.2 ohm from the table (min 1.5, max 3.7). trr 50 ns typ (IF = 2.9 A) given but no Qrr, so trr omitted. VGS(th) has min/max only (typ null). gfs typ 80 S at ID = 23 A, no min. Earlier attempt's accidental unrelated file was not reused.",
+  "minutes": 8,
+  "verified": true
+ }
+}

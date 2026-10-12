@@ -1,0 +1,20 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "STZ",
+  "mfg": "Rohm",
+  "ds": "Rohm STZ6.8T Zener diode datasheet (cathode common twin type, SMD3/SC-59, 2018.12 Rev.D); catalogue name STZ6_8T = Rohm STZ6.8T (orderable STZ6.8TT146); dual part, one element modelled",
+  "fig": "Electrical characteristics table (VZ 6.47-7.14 V at IZ = 5 mA, ZZ max 40 ohm at 5 mA, ZZK max 60 ohm at IZ = 0.5 mA, IR max 0.50 uA at VR = 3.5 V); Absolute maximum ratings (P = 200 mW total of 2 elements, 100 mW per element used); 'Vz DISPERSION MAP' (25 C, IZ = 5 mA, AVE 6.80 V); 'Ct DISPERSION MAP' (25 C, f = 1 MHz, VR = 0 V, AVE 18.10 pF). The datasheet gives no forward (VF-IF) data.",
+  "tol": 0.05,
+  "pd": 0.1,
+  "ct": [1.81e-11, 0],
+  "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+  "rows": [["6_8T", 6.8, 0.005, 40, 0.0005, 60, 5e-07, 3.5]]
+ },
+ "meta": {"parts": ["STZ6_8T"],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/stz6.8t.pdf",
+  "datasheet_rev": "2018.12 Rev.D",
+  "status": "partial",
+  "missing": ["vf"],
+  "defaults_used": [],
+  "notes": "Dual common-cathode zener; one element modelled, pd = 200 mW total / 2 = 100 mW per element. tol 0.05 from the 6.47-7.14 V limits around 6.8 V. Ct uses the 18.10 pF average from the dispersion map (the VR-Ct curve reads ~16 pF at 0 V). The datasheet has no forward-voltage table or VF-IF curve, so vf is missing and the part is partial.",
+  "minutes": 6}}

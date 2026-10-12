@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF305BGE6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RF305BGE6S Super Fast Recovery Diode data sheet, 2020/03/10 Rev.001 (TO-252GE / DPAK; orderable RF305BGE6STL)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 3 A at Tc=115 C); Electrical Characteristics table (VF typ 1.3 V / max 1.7 V at IF=3 A, IR max 10 uA at 600 V, trr typ 20 ns / max 30 ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 A (0.741 V) and 1 A (1.041 V) (curve reads 1.27 V at 3 A vs table typ 1.3 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (23 pF)",
+  "vf": [
+   [
+    0.1,
+    0.741
+   ],
+   [
+    1.0,
+    1.041
+   ],
+   [
+    3.0,
+    1.3
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   1.7
+  ],
+  "ct": [
+   2.3e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 3,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF305BGE6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf305bge6s-e.pdf",
+  "datasheet_rev": "2020/03/10 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue kind 'Silicon'; the datasheet calls it a super fast recovery diode, so type 'fastrecovery' as for the other ROHM RF* entries (RF601BM2D, RFVS8TJ6S). Curve points read by pixel position on a 400 dpi render of page 2 (Tj=25 C curve is the right-most). Single diode.",
+  "minutes": 8,
+  "verified": true
+ }
+}

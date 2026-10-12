@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOB2500L",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOT2500L/AOB2500L 150V N-Channel MOSFET (Rev.1.1, May 2024)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters; RDS(ON) TO263 rows)",
+  "vds": 150,
+  "id": 152,
+  "vth": [
+   2.3,
+   2.8,
+   3.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0051,
+    0.0062
+   ],
+   [
+    6,
+    20,
+    0.0056,
+    0.0073
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    6.46e-09,
+    null
+   ],
+   "coss": [
+    5.86e-10,
+    null
+   ],
+   "crss": [
+    2.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.7e-08,
+   "max": 1.36e-07,
+   "vgs": 10,
+   "vds": 75,
+   "id": 20,
+   "qgd": 1.7e-08
+  },
+  "vsd": [
+   1.0,
+   0.66,
+   1.0
+  ],
+  "trr": [
+   9e-08,
+   1.09e-06,
+   20
+  ],
+  "rg": 2.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOB2500L"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOB2500L.pdf",
+  "datasheet_rev": "Rev.1.1, May 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Datasheet covers AOT2500L (TO220) and AOB2500L (TO263/D2PAK); RDS(on) taken from the TO263 rows (5.1/6.2 mOhm at 10V, 5.6/7.3 mOhm at 6V, ID=20A). VSD typ 0.66 V / max 1 V at IS=1A. Rg typ 2.1 ohm from table. trr 90 ns, Qrr 1090 nC at IF=20A. lambda 0.005 is the library default used by other AOS power FETs.",
+  "minutes": 4,
+  "verified": true
+ }
+}

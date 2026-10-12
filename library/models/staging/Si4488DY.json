@@ -1,0 +1,44 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4488DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4488DY N-Channel 150-V (D-S) MOSFET, SO-8 (Document Number 71240, S09-0705-Rev. C, 27-Apr-09)",
+  "fig": "Specifications table (VGS(th) min, RDS(on), gfs, VSD, Qg, Qgd, Rg); Capacitance figure (page 3) read at VDS = 75 V: Ciss ~1650 pF, Coss ~125 pF, Crss ~50 pF",
+  "vds": 150,
+  "id": 5.0,
+  "vth": [2.0, null, null, 0.00025],
+  "ron": [
+   [10, 5, 0.041, 0.050]
+  ],
+  "gfs": [18, null, 15, 5],
+  "caps": {
+   "vds": 75,
+   "ciss": [1.65e-09, null],
+   "coss": [1.25e-10, null],
+   "crss": [5.0e-11, null]
+  },
+  "qg": {
+   "typ": 3.0e-08,
+   "max": 3.6e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 5,
+   "qgd": 8.5e-09
+  },
+  "vsd": [2.8, 0.75, 1.1],
+  "rg": 0.85,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4488DY"],
+  "datasheet_url": "https://web.archive.org/web/20220820024200id_/https://www.vishay.com/docs/71240/71240.pdf",
+  "datasheet_rev": "S09-0705-Rev. C, 27-Apr-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda"],
+  "notes": "Official Vishay datasheet (archived copy; vishay.com/docs/71240/71240.pdf now returns 404, latest archived 2022 copy is still Rev. C). VGS(th) gives only min 2.0 V at 250 uA, no typ or max, so fit_models.py cannot set Vto: partial. Everything else is from the table: RDS(on) 0.041 typ / 0.050 max at VGS = 10 V, ID = 5 A (only one gate voltage); gfs 18 S at VDS = 15 V, ID = 5 A; VSD 0.75 typ / 1.1 max at IS = 2.8 A; Qg 30 typ / 36 max nC, Qgs 8.5, Qgd 8.5 nC at VDS = 75 V, VGS = 10 V, ID = 5 A; Rg 0.85 typ (0.2-1.2). No capacitance table: Ciss/Coss/Crss read off the typical Capacitance curve at VDS = 75 V (Qg test VDS). ID 5.0 A is the TA = 25 C 10 s rating (3.5 A steady state). trr 40 ns typ at IF = 2.8 A but no Qrr, so no trr entry. Transfer curve (page 2) shows conduction starting near VGS ~4.5 V at 25 C but gives no current at 250 uA, so not used as a threshold.",
+  "minutes": 8
+ }
+}

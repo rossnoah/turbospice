@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR10T40ANZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR10T40ANZ Schottky Barrier Diode datasheet, TO-220FN, cathode-common dual (2017.07 - Rev.B; file rbr10t40anz-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 40 V, Io 10 A total with IO/2 per diode, IFSM 50 A per diode); Electrical and Thermal Characteristics table (VF max 0.62 V at IF=5 A, IR max 120 uA at VR=40 V); VF-IF Characteristics Tj=25 C curve (~0.240 V at 10 mA, ~0.304 V at 0.1 A, ~0.391 V at 1 A, ~0.463 V at 2.5 A, ~0.552 V at 5 A; VF dispersion map avg 551 mV at 5 A); VR-Ct Characteristics (Tj=25 C, f=1 MHz: ~94 pF at 10 V; Ct dispersion avg 458 pF at 0 V)",
+  "vf": [
+   [
+    0.01,
+    0.24
+   ],
+   [
+    0.1,
+    0.304
+   ],
+   [
+    5.0,
+    0.552
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.62
+  ],
+  "ct": [
+   9.4e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 5,
+  "ir_max": [
+   40,
+   0.00012
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR10T40ANZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr10t40anz-e.pdf",
+  "datasheet_rev": "2017.07 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (10 A total, 5 A per diode); one diode modelled, iave = IO/2 = 5 A as for RBQ30T65ANZ. Table gives only max VF and IR (IR unit printed as uA; mu lost in text extraction, confirmed by IR dispersion map scale). Typical VF points read by pixel scan of a 300 dpi render of the VF-IF figure, Tj=25 C curve (4th from left: 150/125/75/25/-25 C), log axis 0.01..10 A, linear 0..800 mV; the 5 A reading (552 mV) agrees with the VF dispersion map average 551 mV. Ct read from the VR-Ct figure at 10 V by pixel scan (log 10..1000 pF). trr dispersion (avg 8.9 ns at IF=0.5 A, IR=1 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

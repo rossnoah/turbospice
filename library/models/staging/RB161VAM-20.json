@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB161VAM-20",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB161VAM-20 Schottky Barrier Diode data sheet, SOD-323HE (TUMD2M), taping code TR (2017/05/16 Rev.001; file rb161vam-20tr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM 30 V, VR 20 V, Io 1 A, IFSM 5 A); Characteristics table (VF typ 0.33 V / max 0.37 V at IF=0.7 A, typ 0.38 V / max 0.42 V at IF=1.0 A; IR typ 0.2 mA / max 1.0 mA at VR=20 V); VF-IF Characteristics Tj=25 C curve (~94 mV at 1 mA, ~125 mV at 3 mA, ~158 mV at 10 mA, ~192 mV at 30 mA, ~229 mV at 0.1 A, ~277 mV at 0.3 A, ~331 mV at 0.7 A, ~360 mV at 1 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~100 pF at 1 V, ~75 pF at 2 V, ~54 pF at 4 V, ~47 pF at 5 V, ~34 pF at 10 V, ~25 pF at 20 V)",
+  "vf": [
+   [
+    0.001,
+    0.094
+   ],
+   [
+    0.1,
+    0.229
+   ],
+   [
+    1.0,
+    0.38
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.42
+  ],
+  "ct": [
+   3.4e-11,
+   10
+  ],
+  "vrrm": 20,
+  "iave": 1,
+  "ir_max": [
+   20,
+   0.001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB161VAM-20"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb161vam-20tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A / 20 V low-VF Schottky in SOD-323HE. vrrm uses the 20 V DC reverse-voltage rating (VRM 30 V is the repetitive peak at duty<=0.5). Low/mid VF points read off the Tj=25 C curve (third from left; 125/75 C to its left, -25 C to its right) of the VF-IF figure by pixel measurement of a 400 dpi render (log axis 10 A..0.1 mA, linear 0..800 mV); the 1 A point is the table typical 0.38 V (the curve reads ~0.36 V there, and ~0.331 V at 0.7 A, matching the 0.33 V table typ). Ct typical read from the VR-Ct figure at 10 V. trr dispersion map (avg 11.3 ns at IF=IR=0.1 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

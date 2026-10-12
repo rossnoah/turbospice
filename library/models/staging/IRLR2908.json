@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLR2908",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLR2908PbF/IRLU2908PbF HEXFET Power MOSFET (PD-95552B, 10/01/10); datasheet spells the part IRLR2908PbF",
+  "fig": "Absolute Maximum Ratings, Static, Dynamic and Diode Characteristics tables (pages 1-2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~1.0 V at 23 A)",
+  "vds": 80,
+  "id": 30,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    23,
+    0.0225,
+    0.028
+   ],
+   [
+    4.5,
+    20,
+    0.025,
+    0.03
+   ]
+  ],
+  "gfs": [
+   null,
+   35,
+   25,
+   23
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.89e-09,
+    null
+   ],
+   "coss": [
+    2.6e-10,
+    null
+   ],
+   "crss": [
+    3.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 3.3e-08,
+   "vgs": 4.5,
+   "vds": 64,
+   "id": 23,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   23,
+   1.0,
+   1.3
+  ],
+  "trr": [
+   7.5e-08,
+   2.1e-07,
+   23
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRLR2908"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlr2908pbf.pdf",
+  "datasheet_rev": "PD-95552B, 10/01/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel logic-level 80 V MOSFET, D-Pak (IRLU2908 is the I-Pak version). VGS(th) 1.0 min / 2.5 max at 250 uA (no typ). RDS(on) typ/max: 22.5/28 mOhm @10V 23A, 25/30 mOhm @4.5V 20A. gfs min 35 S at VDS=25V, ID=23A. Caps at VDS=25V, 1 MHz: Ciss 1890, Coss 260, Crss 35 pF. Qg 22 typ / 33 max nC, Qgd 11 nC at VDS=64V, VGS=4.5V, ID=23A. VSD max 1.3 V at 23 A; typ ~1.0 V read off Fig 7 (25 C curve). trr 75 ns, Qrr 210 nC typ at IF=23A, di/dt 100 A/us. ID 30 A is the package-limited rating (39 A silicon-limited). No Rg in datasheet: library default rg=2.",
+  "minutes": 3,
+  "verified": true
+ }
+}

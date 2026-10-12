@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN1LAM7S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFN1LAM7S Super Fast Recovery Diode datasheet (2017.04 - Rev.B), PMDTM / SOD-128",
+  "fig": "Absolute Maximum Ratings (VRM 700 V, Io 0.8 A); Electrical Characteristics table (VF 0.8 min / 1.15 typ / 1.5 max at 0.8 A, IR max 1 uA at 700 V, trr 45 typ / 80 max ns at IF=0.5 A, IR=1 A, Irr=0.25*IR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA (0.660 / 0.841 V; 0.8 A point uses the table typ 1.15 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (3.7 pF)",
+  "vf": [
+   [
+    0.01,
+    0.66
+   ],
+   [
+    0.1,
+    0.841
+   ],
+   [
+    0.8,
+    1.15
+   ]
+  ],
+  "vf_max": [
+   0.8,
+   1.5
+  ],
+  "ct": [
+   3.7e-12,
+   10
+  ],
+  "trr": {
+   "typ": 4.5e-08,
+   "max": 8e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 700,
+  "iave": 0.8,
+  "ir_max": [
+   700,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN1LAM7S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn1lam7s-e.pdf",
+  "datasheet_rev": "2017.04 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery (silicon epitaxial planar) diode. Curves digitized by pixel scan of a 300 dpi render of page 2 (VF axis 0-2000 mV linear, IF log 0.001-10 A; Ct axis log 1-100 pF, VR 0-30 V). Tj=25 C is the 4th curve from the left (arrow-labelled). The 25 C curve reads 1.11 V at 0.8 A and 1.16 V at 1 A, slightly below the table typ 1.15 V at 0.8 A; the table value was used for the high-current point. Ct also read at 5 V (4.6 pF) and 20 V (3.0 pF). IR limit prints as '1 mA' in the text layer (mu glyph lost); rendered table shows 1 uA, consistent with the VR-IR curve (~10 nA at 700 V, 25 C).",
+  "minutes": 6,
+  "verified": true
+ }
+}

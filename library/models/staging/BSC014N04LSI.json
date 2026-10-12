@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC014N04LSI",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon OptiMOS Power-MOSFET, 40 V BSC014N04LSI, Final Data Sheet Rev. 2.4, 2020-05-15",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics (VGS(th), RDS(on) at 10 V and 4.5 V, RG, gfs); Table 5 Dynamic characteristics (Ciss/Coss/Crss at VDS = 20 V); Table 6 Gate charge (Qg, Qgd at VDD = 20 V, ID = 50 A, VGS = 0..10 V); Table 7 Reverse diode (VSD at IF = 12 A, Qrr at IF = 12 A)",
+  "vds": 40,
+  "id": 195,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0012,
+    0.00145
+   ],
+   [
+    4.5,
+    50,
+    0.0015,
+    0.002
+   ]
+  ],
+  "gfs": [
+   220,
+   110,
+   0.145,
+   50
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    4e-09,
+    5.6e-09
+   ],
+   "coss": [
+    1.2e-09,
+    1.68e-09
+   ],
+   "crss": [
+    9e-11,
+    1.8e-10
+   ]
+  },
+  "qg": {
+   "typ": 5.5e-08,
+   "max": 7.7e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 50,
+   "qgd": 8.9e-09
+  },
+  "vsd": [
+   12,
+   0.56,
+   0.7
+  ],
+  "trr": [
+   null,
+   2e-08,
+   12
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC014N04LSI"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc014n04lsi-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2020-05-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01, no output-conductance data used)"
+  ],
+  "notes": "N-channel logic-level 40 V OptiMOS with integrated monolithic Schottky-like diode (hence low VSD 0.56 V typ at 12 A). VGS(th) table gives only 1.2..2.0 V at 250 uA (no typ); Diagram 10 shows ~1.8 V typ at 25 C but at ID = 10 mA, so it is not used as the typical. gfs condition |VDS| > 2|ID|RDS(on)max -> 0.145 V recorded as the VDS slot (Infineon convention used elsewhere). trr not given (Qrr 20 nC typ at IF = 12 A, VR = 20 V, 400 A/us). id = 195 A at VGS = 10 V, TC = 25 C. Rg = 0.9 ohm typ from the table. No transfer points recorded (Diagram 7 available if needed).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "HAT2244WP",
+  "mfg": "Renesas",
+  "pol": "N",
+  "ds": "Renesas HAT2244WP Silicon N Channel Power MOS FET, Preliminary Datasheet (REJ03G1549-0410, Rev.4.10, May 13, 2010)",
+  "fig": "Electrical Characteristics table (VGS(off), RDS(on), |yfs|, Ciss/Coss/Crss, Rg, Qg/Qgd, VDF)",
+  "vds": 80,
+  "id": 30,
+  "vth": [
+   0.8,
+   null,
+   2.3,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.01,
+    0.0125
+   ],
+   [
+    4.5,
+    15,
+    0.0115,
+    0.0155
+   ]
+  ],
+  "gfs": [
+   70,
+   42,
+   10,
+   15
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.52e-09,
+    null
+   ],
+   "coss": [
+    4.1e-10,
+    null
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 25,
+   "id": 30,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   30,
+   0.83,
+   1.08
+  ],
+  "rg": 1.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "HAT2244WP"
+  ],
+  "datasheet_url": "https://www.renesas.com/us/en/document/dst/hat2244wp-datasheet",
+  "datasheet_rev": "REJ03G1549-0410 Rev.4.10, May 13, 2010 (Preliminary)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table at Ta=25C. Threshold is specified as VGS(off) 0.8-2.3 V at VDS=10 V, ID=1 mA with no typical value and no threshold-vs-temperature figure, so vth typ is null. ID=30 A is the absolute max rating (Ta=25C). |yfs| 42 min / 70 typ at ID=15 A, VDS=10 V. Capacitances at VDS=10 V, VGS=0, f=1 MHz (typ only). Qg 60 nC typ / Qgd 9.0 nC at VDD=25 V, VGS=10 V, ID=30 A. Rg 1.2 ohm typ given. Body diode VDF 0.83 typ / 1.08 max at IF=30 A. trr 50 ns typ given but no Qrr, so trr is omitted. Datasheet is marked Preliminary.",
+  "minutes": 5,
+  "verified": true
+ }
+}

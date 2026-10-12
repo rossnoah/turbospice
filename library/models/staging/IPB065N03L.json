@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB065N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP065N03L G / IPB065N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 2.0, 2010-04-22); datasheet spells the part IPB065N03L G",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3); Fig. 10 Typ. gate threshold voltage (25 C: ~1.7 V at 250 uA)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0054,
+    0.0065
+   ],
+   [
+    4.5,
+    30,
+    0.0076,
+    0.0095
+   ]
+  ],
+  "gfs": [
+   67,
+   34,
+   0.39,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.8e-09,
+    2.4e-09
+   ],
+   "coss": [
+    7.2e-10,
+    9.6e-10
+   ],
+   "crss": [
+    3.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.6e-09
+  },
+  "vsd": [
+   30,
+   0.89,
+   1.1
+  ],
+  "trr": [
+   null,
+   1e-08,
+   50
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB065N03L"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/IPP065N03LG-Infineon-datasheet-12544291.pdf",
+  "datasheet_rev": "Rev. 2.0, 2010-04-22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of Infineon's datasheet (Infineon dgdl link not reachable). Values identical to Rev. 1.02 (2007-08-29). Qg typ 23 nC is the VGS=0..10 V row (VDD=15 V, ID=30 A); Qgd 2.6 nC is from the 0..4.5 V block at the same VDD/ID. gfs VDS condition = 2*ID*RDS(on)max = 2*30*0.0065 = 0.39 V. Qrr is a max (10 nC) at IF=IS=50 A, VR=15 V, di/dt=400 A/us; no trr given. Rg 1.4 ohm typ from table. VGS(th) typ read from Fig. 10 at 25 C.",
+  "minutes": 8,
+  "verified": true
+ }
+}

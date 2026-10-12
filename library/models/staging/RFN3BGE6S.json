@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN3BGE6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFN3BGE6S Super Fast Recovery Diode data sheet, 2020/03/12 Rev.001 (TO-252GE)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 3 A at Tc=112 C, IFSM 20 A); Electrical Characteristics table (VF typ 1.35 V / max 1.55 V at IF=3 A, IR max 10 uA at VR=600 V, trr typ 18 ns / max 30 ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA/0.1 A/0.3 A/1 A/3 A (0.602/0.805/0.940/1.123/1.377 V; 1.377 V at 3 A vs table typ 1.35 V, table value used); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (23.5 pF)",
+  "vf": [
+   [
+    0.1,
+    0.805
+   ],
+   [
+    1.0,
+    1.123
+   ],
+   [
+    3.0,
+    1.35
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   1.55
+  ],
+  "ct": [
+   2.35e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 3,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN3BGE6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn3bge6s-e.pdf",
+  "datasheet_rev": "2020/03/12 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single silicon epitaxial planar fast recovery diode (TO-252GE, one anode pin open), modelled as one diode. Datasheet series label reads 'Standard Fast Recovery' while the title says 'Super Fast Recovery'. VF-IF (linear VF axis 0-2500 mV, log IF) and VR-Ct curves digitised by pixel scan of page 2 rendered at 200 dpi against the plot frame; the Tj=25 C curve is the rightmost of the four.",
+  "minutes": 5,
+  "verified": true
+ }
+}

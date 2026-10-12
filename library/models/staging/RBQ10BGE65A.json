@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ10BGE65A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ10BGE65A Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/20 Rev.003; file rbq10bge65atl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 65 V duty<=0.5, VR 65 V DC, Io 10 A total (Io/2 per diode) at Tc=131 C, IFSM 50 A per diode, Tj 150 C); Electrical Characteristics table, per diode (VF 0.63 typ / 0.69 max V at IF=5 A, IR 5 typ / 40 max uA at VR=60 V, IR 10 typ / 70 max uA at VR=65 V); VF-IF Characteristics, per diode, Tj=25 C curve (~0.243 V at 2 mA, ~0.288 V at 10 mA, ~0.351 V at 0.1 A, ~0.444 V at 1 A; 10 mA and 1 A points used); VR-Ct Characteristics, per diode (f=1 MHz, Tj=25 C: ~230 pF at 1 V, ~130 pF at 4 V, ~83 pF at 10 V, ~60 pF at 20 V, ~50 pF at 30 V, ~44 pF at 40 V)",
+  "vf": [
+   [
+    0.01,
+    0.288
+   ],
+   [
+    1.0,
+    0.444
+   ],
+   [
+    5.0,
+    0.63
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.69
+  ],
+  "ct": [
+   8.3e-11,
+   10
+  ],
+  "vrrm": 65,
+  "iave": 5,
+  "ir_max": [
+   65,
+   7e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ10BGE65A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq10bge65atl-e.pdf",
+  "datasheet_rev": "2026/04/20 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 5 A / 65 V) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 5 A). VF points at 10 mA and 1 A read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left, -25 C right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 1 mA..100 A, linear 0..1200 mV); 5 A point is the table typical 0.63 V. The 0.1 A curve reading (~0.351 V) was dropped because diode_iv_fit takes exactly three points; the fit through the kept three (Is 1.66e-7, N 1.01, Rs 0.036) reproduces it at 0.351 V. Ct typical read from the VR-Ct figure at 10 V. ir_max uses the 65 V row (70 uA max). trr dispersion map (avg 10.2 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

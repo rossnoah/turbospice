@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC047N08NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC047N08NS3 G OptiMOS 3 Power-Transistor, 80 V, PG-TDSON-8 (Final Data Sheet Rev. 2.8, 2020-11-12); datasheet spells the part 'BSC047N08NS3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 80,
+  "id": 125,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0039,
+    0.0047
+   ],
+   [
+    6,
+    25,
+    0.0056,
+    0.0089
+   ]
+  ],
+  "gfs": [
+   120,
+   60,
+   0.94,
+   100
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    3.6e-09,
+    4.8e-09
+   ],
+   "coss": [
+    9.6e-10,
+    1.3e-09
+   ],
+   "crss": [
+    3.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-08,
+   "max": 6.9e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 25,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   50,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   6.1e-08,
+   1.09e-07,
+   25
+  ],
+  "rg": 2.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC047N08NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC047N08NS3G-DS-v02_07-en.pdf",
+  "datasheet_rev": "Rev. 2.8, 2020-11-12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet PDF (served Rev. 2.8 despite v02_07 in URL); image-only PDF, values read from rendered table pages. VGS(th) 2.0/2.8/3.5 V at VDS=VGS, ID=90 uA. RDS(on) 3.9 typ / 4.7 max mOhm at VGS=10 V, ID=50 A; 5.6 / 8.9 mOhm at VGS=6 V, ID=25 A. gfs 60 min / 120 typ at ID=100 A, |VDS|>2|ID|RDS(on)max (= 0.94 V). Caps at VDS=40 V, VGS=0, f=1 MHz (Crss max not given). Qg 52 typ / 69 max nC, VGS 0-10 V, VDD=40 V, ID=25 A; Qgd 10 nC typ. RG 2.2 ohm typ. VSD 1.0 typ / 1.2 max at IF=50 A. trr 61 ns, Qrr 109 nC typ at IF=25 A, VR=40 V, 100 A/us. ID 125 A is the TC=25 C rating. lambda 0.005 follows the existing Infineon OptiMOS entries.",
+  "minutes": 5,
+  "verified": true
+ }
+}

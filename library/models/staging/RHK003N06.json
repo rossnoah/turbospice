@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RHK003N06",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RHK003N06FRA Nch 60V 300mA Small Signal MOSFET datasheet (20160915 - Rev.001); AEC-Q101 variant of the catalogue part RHK003N06 (taping code T146, marking RKS), no separate non-FRA datasheet found",
+  "fig": "Absolute maximum ratings (VDSS 60 V, ID 300 mA); Electrical characteristics tables (VGS(th) 1.0-2.5 V at 1 mA, RDS(on) at VGS=10 V and 4 V, |Yfs| min 200 mS, Ciss/Coss/Crss typ at VDS=10 V, 1 MHz); Gate charge table (Qg 3/6 nC, Qgd 0.5 nC at VDD 30 V, ID 300 mA, VGS 10 V); Body diode table (VSD max 1.2 V at 300 mA); Fig.6 Gate Threshold Voltage vs. Junction Temperature (~1.9 V at 25 C); Fig.7 Forward Transfer Admittance vs. Drain Current (~0.45 S at 0.3 A, 25 C); Fig.15 Source Current vs. Source Drain Voltage (25 C: ~0.84 V at 0.3 A)",
+  "vds": 60,
+  "id": 0.3,
+  "vth": [
+   1.0,
+   1.9,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    0.3,
+    0.7,
+    1.0
+   ],
+   [
+    4,
+    0.3,
+    1.1,
+    1.5
+   ]
+  ],
+  "gfs": [
+   0.45,
+   0.2,
+   10,
+   0.3
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.3e-11,
+    null
+   ],
+   "coss": [
+    1.4e-11,
+    null
+   ],
+   "crss": [
+    9e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3e-09,
+   "max": 6e-09,
+   "vgs": 10,
+   "vds": 30,
+   "id": 0.3,
+   "qgd": 5e-10
+  },
+  "vsd": [
+   0.3,
+   0.84,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RHK003N06"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rhk003n06fra-e.pdf",
+  "datasheet_rev": "20160915 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Only the RHK003N06FRA (automotive) datasheet is published; it is the same die/package as RHK003N06 (SOT-346/SMT3, T146, marking RKS). VGS(th) typ, gfs typ and VSD typ read off Figs. 6, 7 and 15 at 25 C. No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDW2503NZ",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDW2503NZ Dual N-Channel 2.5V Specified PowerTrench MOSFET 20 V 5.5 A (FDW2503NZ Rev C(W), October 2001)",
+  "fig": "Absolute Maximum Ratings (ID continuous, Note 1a) and Electrical Characteristics table (VGS(th), RDS(on), gFS, Ciss/Coss/Crss, Qg/Qgd, VSD)",
+  "vds": 20,
+  "id": 5.5,
+  "vth": [
+   0.6,
+   1.0,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    5.5,
+    0.014,
+    0.02
+   ],
+   [
+    2.5,
+    5,
+    0.019,
+    0.026
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   5,
+   5.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.286e-09,
+    null
+   ],
+   "coss": [
+    3.05e-10,
+    null
+   ],
+   "crss": [
+    1.61e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.2e-08,
+   "max": 1.7e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 5.5,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDW2503NZ"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Fairchild/MOSFETs_Arrays_Modules/FDW2503NZ.pdf",
+  "datasheet_rev": "FDW2503NZ Rev C(W), October 2001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual N-channel part (two identical MOSFETs in TSSOP-8); one device modelled. onsemi/Fairchild/Mouser URLs blocked (Cloudflare/HTML), so the original Fairchild datasheet PDF was fetched from an archive mirror (rlocman.ru). All values from the Electrical Characteristics table at TA=25C: VGS(th) 0.6/1.0/1.5 V at 250 uA; rDS(on) typ/max 14/20 mOhm at VGS=4.5V ID=5.5A and 19/26 mOhm at VGS=2.5V ID=5A; gFS 30 S typ at VDS=5V ID=5.5A; Ciss/Coss/Crss 1286/305/161 pF at VDS=10V f=1MHz (typ only); Qg 12 nC typ / 17 max at VDS=10V VGS=4.5V ID=5.5A, Qgd 3 nC; VSD 0.7 typ / 1.2 max at IS=1.0A. No RG and no trr/Qrr given in the datasheet. Gate has an ESD protection diode (not modelled).",
+  "minutes": 5,
+  "verified": true
+ }
+}

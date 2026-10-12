@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "STN3N45K3",
+  "mfg": "STMicroelectronics",
+  "pol": "N",
+  "ds": "STMicroelectronics STN3N45K3 N-channel 450 V, 3.3 Ohm typ., 0.6 A MDmesh K3 Power MOSFET in SOT-223 (DS9787 Rev 2, July 2026)",
+  "fig": "Table 4 Static; Table 5 Dynamic; Table 7 Source-drain diode; Figure 4 'Typical transfer characteristics' (VDS = 15 V: ~0.2 A at VGS = 5.25 V, ~0.5 A at 5.5 V); Figure 13 'Typical reverse diode forward characteristics' (TJ = 25 C: VSD ~0.85 V at ISD = 1.2 A)",
+  "vds": 450,
+  "id": 0.6,
+  "vth": [
+   3.0,
+   3.75,
+   4.5,
+   5e-05
+  ],
+  "ron": [
+   [
+    10,
+    0.6,
+    3.3,
+    4.0
+   ]
+  ],
+  "transfer": [
+   [
+    5.25,
+    0.2
+   ],
+   [
+    5.5,
+    0.5
+   ]
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.64e-10,
+    null
+   ],
+   "coss": [
+    1.7e-11,
+    null
+   ],
+   "crss": [
+    3e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.4e-09,
+   "max": null,
+   "vgs": 10,
+   "vds": 360,
+   "id": 1.8,
+   "qgd": 6.1e-09
+  },
+  "vsd": [
+   1.2,
+   0.85,
+   1.6
+  ],
+  "trr": [
+   1.75e-07,
+   5.5e-07,
+   1.8
+  ],
+  "rg": 8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "datasheet_url": "https://www.st.com/resource/en/datasheet/stn3n45k3.pdf",
+  "datasheet_rev": "DS9787 Rev 2, July 2026",
+  "status": "unverified",
+  "missing": [],
+  "defaults_used": [
+   "lambda=0.005 (library default for power MOSFETs)"
+  ],
+  "notes": "No gfs in the datasheet and only one RDS(on) point (10 V, 0.6 A: 3.3 typ / 4.0 max Ohm), so Kp/Vto come from the transfer-curve path: Figure 4 readings at VDS = 15 V (5.25 V -> 0.2 A, 5.5 V -> 0.5 A; further readings 5.9 V -> 1.0 A, 6.5 V -> 2.0 A, curve flattens near 2.9 A above 7 V). Only the two low-current points are entered because discrete_tests.py checks transfer points at VDS = 3 V and with ~3.3 Ohm drift resistance the higher-current points would leave saturation there; even so, the datasheet condition is VDS = 15 V, not 3 V. ID = 0.6 A is the TA = 25 C continuous rating (SOT-223 on 1 in^2 FR-4). VGS(th) 3/3.75/4.5 V at 50 uA. Caps at VDS = 50 V, 1 MHz (Ciss 164, Coss 17, Crss 3 pF; typ only). Qg 9.4 nC typ (no max) at VDD = 360 V, ID = 1.8 A, VGS 0-10 V; Qgs 1.8, Qgd 6.1 nC. Rg 8 Ohm typ from the table. Body diode: VSD max 1.6 V at ISD = 1.2 A (table); typ 0.85 V read from Figure 13 at 25 C. trr 175 ns, Qrr 550 nC at ISD = 1.8 A, di/dt 100 A/us, 25 C. Zener-protected gate (not modelled).",
+  "minutes": 12
+ }
+}

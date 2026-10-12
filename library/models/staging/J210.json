@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "J210",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems J210, J211, J212 / SSTJ210, SSTJ211, SSTJ212 Low Noise N-Channel JFET General Purpose Amplifier (Doc 201113 07/25/2019 Rev A8, ECN# JS210_211_212). Current table header says SSTJ210 columns; the older undated LIS J210/J211/J212 sheet has identical numbers with J210 headings",
+  "fig": "Electrical Characteristics table p.1, J210 column (min/max only for DC parameters): VGS(off) -1..-3 V at VDS = 15 V, ID = 1 nA; IDSS 2-15 mA at VDS = 15 V, VGS = 0 (pulsed); gfs 4000-12000 umho and gos <= 150 umho at f = 1 kHz; Ciss 4 pF typ, Crss 1 pF typ at VDS = 15 V, VGS = 0, f = 1 MHz, so Cgs = Ciss - Crss = 3 pF, Cgd = Crss = 1 pF. The 1-page datasheet has no typical-characteristics figures",
+  "vds": 15,
+  "idss_lim": [0.002, 0.015],
+  "vgsoff_lim": [-3, -1],
+  "gfs_lim": [0.004, 0.012],
+  "cgs": 3e-12,
+  "cgd": 1e-12,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["J210"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_85c5ef3e4e9844d3843d54412cb97b74.pdf",
+  "datasheet_rev": "Doc 201113 07/25/2019 Rev A8",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto"],
+  "defaults_used": ["lambda"],
+  "notes": "Datasheet gives only min/max limits for IDSS, VGS(off) and gfs (no typicals, no curves), so there is no typical point to fit Vto/Beta; those are left out rather than invented. Capacitances are table typicals (Ciss 4 pF, Crss 1 pF). gos is only a max (150 umho) with no matching ID, so the library JFET lambda default 0.02 is used. Cross-checked against an older undated LIS J210/J211/J212 sheet (docs.ampnuts.ru mirror) with identical values.",
+  "minutes": 5}}

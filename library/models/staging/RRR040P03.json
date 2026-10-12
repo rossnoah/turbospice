@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRR040P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRR040P03FRA Pch -30V -4A Small Signal MOSFET (TSMT3) Datasheet, 20180703 - Rev.002 (AEC-Q101 grade of RRR040P03; datasheet spells the part RRR040P03FRA)",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.85 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C, VDS = -10 V: ~7 S at -ID = 4 A); Fig.21 Source Current vs. Source Drain Voltage (25 C, VGS = 0 V: ~0.84 V at -IS = 4 A)",
+  "vds": 30,
+  "id": 4.0,
+  "vth": [
+   1.0,
+   1.85,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.0,
+    0.032,
+    0.045
+   ],
+   [
+    4.5,
+    2.0,
+    0.045,
+    0.063
+   ],
+   [
+    4.0,
+    2.0,
+    0.052,
+    0.072
+   ]
+  ],
+  "gfs": [
+   7.0,
+   2.7,
+   null,
+   4.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1e-09,
+    null
+   ],
+   "coss": [
+    1.5e-10,
+    null
+   ],
+   "crss": [
+    1.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.05e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 4.0,
+   "qgd": 3.3e-09
+  },
+  "vsd": [
+   4.0,
+   0.84,
+   1.2
+  ],
+  "rg": 13,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRR040P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrr040p03fratl-e.pdf",
+  "datasheet_rev": "20180703 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel TSMT3; magnitudes, signs dropped for pchan. ROHM no longer hosts a datasheet under the plain RRR040P03 name (rrr040p03.pdf / -e.pdf return 404); used ROHM's current datasheet for RRR040P03FRA (AEC-Q101 version, same marking UG, same TSMT3, same ratings: -30 V, +-4 A, 45 mOhm max). An older 2012-2016 copy of the FRA datasheet (static.mercateo.com mirror) exists but was not used. Table at Ta=25C: VGS(th) 1.0-2.5 V at VDS=-10V, ID=-1mA, no typ: 1.85 V read from Fig.9 (2.0 V at -25 C to 1.5 V at 125 C). RDS(on) typ/max 32/45 mOhm at -10V/-4A, 45/63 at -4.5V/-2A, 52/72 at -4.0V/-2A. |Yfs| min 2.7 S at VDS=-10V, ID=-4A; typ ~7 S read from Fig.10 25C curve; no max specified (gfs max null). Caps at VDS=-10V, VGS=0, 1MHz: Ciss 1000, Coss 150, Crss 130 pF typ. Qg 10.5 nC typ (Qgs 3.0, Qgd 3.3) at VDD=-15V, ID=-4A, VGS=-5V. VSD max 1.2 V at IS=-4A; typ ~0.84 V read from Fig.21 25C curve. RG 13 ohm typ from table. No trr/Qrr given. Has built-in G-S ESD protection diode (not modelled).",
+  "minutes": 6,
+  "verified": true
+ }
+}

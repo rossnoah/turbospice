@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFS60TZ6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFS60TZ6S Ultra Fast Recovery Diode data sheet (2021/10/19_Rev.001); file name rfs60tz6sgc13-e.pdf (ordering code RFS60TZ6SGC13)",
+  "fig": "Absolute Maximum Ratings (VRM 650 V, Io 60 A at Tc = 105 C, IFSM 250 A); Electrical Characteristics table (VF min/typ/max 1.5/1.9/2.3 V at IF = 60 A, Tj = 25 C; IR max 10 uA at 650 V; trr typ/max 42/55 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 10 mA (0.435 V) and 1 A (0.76 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C) read at 10 V (176 pF)",
+  "vf": [
+   [
+    0.01,
+    0.435
+   ],
+   [
+    1.0,
+    0.76
+   ],
+   [
+    60.0,
+    1.9
+   ]
+  ],
+  "vf_max": [
+   60.0,
+   2.3
+  ],
+  "ct": [
+   1.76e-10,
+   10
+  ],
+  "trr": {
+   "typ": 4.2e-08,
+   "max": 5.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 650,
+  "iave": 60,
+  "ir_max": [
+   650,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFS60TZ6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfs60tz6sgc13-e.pdf",
+  "datasheet_rev": "2021/10/19_Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-247-2L (TO-247GE-2L), ultra-fast / ultra-soft-recovery type. Forward points at 10 mA and 1 A read off the 25 C VF-IF curve (log IF, linear VF in mV; page rendered at 400 dpi and traced against the gridlines). The 60 A point is the table VF typ 1.9 V; the 25 C curve reads about 1.98 V there. Ct read off the VR-Ct curve at 10 V. The datasheet also gives trr typ 48 ns at IF = 60 A, VR = 400 V, dIF/dt = -200 A/us, and IRp 10.8 A, Qrr 638 nC at Tj = 125 C, tfr 440 ns, VFR 7.4 V; not used. The -e.pdf URL without the GC13 suffix returns 404.",
+  "minutes": 7,
+  "verified": true
+ }
+}

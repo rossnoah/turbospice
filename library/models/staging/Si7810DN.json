@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7810DN",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7810DN N-Channel 100-V (D-S) MOSFET, Document Number 70689, S-81544-Rev. C, 07-Jul-08",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (pages 1-2); page 3 'Capacitance' curve read at VDS = 50 V (Ciss ~595 pF, Coss ~85 pF, Crss ~50 pF)",
+  "vds": 100,
+  "id": 5.4,
+  "vth": [
+   2.0,
+   null,
+   4.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5.4,
+    0.052,
+    0.062
+   ],
+   [
+    6,
+    4.6,
+    0.07,
+    0.084
+   ]
+  ],
+  "gfs": [
+   12,
+   null,
+   15,
+   5.4
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    5.95e-10,
+    null
+   ],
+   "coss": [
+    8.5e-11,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.35e-08,
+   "max": 1.7e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 5.4,
+   "qgd": 4.6e-09
+  },
+  "vsd": [
+   3.2,
+   0.78,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7810DN"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/70689/70689.pdf",
+  "datasheet_rev": "Document Number 70689, S-81544-Rev. C, 07-Jul-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Retry pass: URL came straight from a web search result (not guessed). Datasheet has no capacitance table, so Ciss/Coss/Crss were read off the page-3 Capacitance curve at VDS = 50 V (same VDS as the Qg test). ID 5.4 A is the TA = 25 C 10 s rating. No Qrr given, so no trr entry (trr typ 45 ns at IF = 3.2 A only). Body-diode VSD at IS = 3.2 A: typ 0.78 V, max 1.2 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

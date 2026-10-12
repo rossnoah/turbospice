@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "STP8NM60",
+  "mfg": "STMicroelectronics",
+  "pol": "N",
+  "ds": "STMicroelectronics STD5NM60, STB8NM60 - STP8NM60 N-channel 650 V@Tjmax, 0.9 Ohm, 8 A MDmesh Power MOSFET (datasheet 7135, Rev 17, October 2008)",
+  "fig": "Table 1 Absolute maximum ratings, Table 4 On/off states, Table 5 Dynamic, Table 7 Source drain diode (TO-220 column); Figure 10 Transconductance consistent with the table gfs",
+  "vds": 600,
+  "id": 8,
+  "vth": [
+   3,
+   4,
+   5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    2.5,
+    0.9,
+    1.0
+   ]
+  ],
+  "gfs": [
+   2.4,
+   null,
+   null,
+   2.5
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    4e-10,
+    null
+   ],
+   "coss": [
+    1e-10,
+    null
+   ],
+   "crss": [
+    1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 1.8e-08,
+   "vgs": 10,
+   "vds": 400,
+   "id": 5,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   5,
+   null,
+   1.5
+  ],
+  "trr": [
+   3e-07,
+   1.95e-06,
+   5
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "STP8NM60"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/505036/STP8NM60.pdf (archived copy of the ST datasheet; st.com and mouser direct URLs refused curl)",
+  "datasheet_rev": "Rev 17, October 2008",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel TO-220 (document shared with STD5NM60/STB8NM60/STP8NM60FP; TO-220 column used). vds = V(BR)DSS min 600 V at ID=250uA, 25C (650 V in the title is the rating at Tjmax). ID 8 A at TC=25C. VGS(th) 3/4/5 V at ID=250uA. RDS(on) 0.9 typ / 1.0 max at VGS=10V ID=2.5A (only RDS(on) point given; Fig. 11 shows 0.86-0.98 ohm over 1-5 A). gfs 2.4 S typ at ID=2.5A; test VDS given only as ID(on) x RDS(on)max, so gfs vds left null (Fig. 10 is at VDS=15V, ~2.4 S at 2.5 A at 25C). Ciss/Coss/Crss 400/100/10 pF typ at VDS=25V, f=1MHz, VGS=0 (no max). Coss eq 50 pF (0-480 V) not used. Qg 13 typ / 18 max nC at VDD=400V ID=5A VGS=10V; Qgs 5 nC, Qgd 6 nC. VSD max 1.5 V at ISD=5A (no typ). trr 300 ns, Qrr 1.95 uC, IRRM 13 A at ISD=5A di/dt=100A/us VDD=100V, 25C (150C: 445 ns / 3.00 uC not used). No Rg value printed (only 'low gate input resistance'), rg left to library default. Switching times (VDD=300V ID=2.5A RG=4.7 VGS=10V): td(on) 14, tr 10, td(off) 23, tf 10 ns - possible test checks.",
+  "minutes": 8,
+  "verified": true
+ }
+}

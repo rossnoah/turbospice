@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTF025N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTF025N03 Nch 30V 2.5A Small Signal MOSFET, TUMT3 (Datasheet 20190527 - Rev.004)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 2.5 A); Electrical characteristics table (VGS(th) 0.5/1.5 V at VDS=10 V, ID=1 mA; RDS(on) 48/67, 50/70, 70/98 mOhm at VGS=4.5 V, 4.0 V, 2.5 V, ID=2.5 A; RG 7.8 ohm typ; |Yfs| min 2 S at VDS=10 V, ID=2.5 A; Ciss/Coss/Crss 270/70/40 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 3.7/5.2 nC, Qgs 0.7 nC, Qgd 1.2 nC at VDD=15 V, ID=2.5 A, VGS=4.5 V); Body diode table (VSD max 1.2 V at IS=0.6 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~0.95 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve: ~5.6 S at 2.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.74 V at 0.6 A)",
+  "vds": 30,
+  "id": 2.5,
+  "vth": [
+   0.5,
+   0.95,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    2.5,
+    0.048,
+    0.067
+   ],
+   [
+    4.0,
+    2.5,
+    0.05,
+    0.07
+   ],
+   [
+    2.5,
+    2.5,
+    0.07,
+    0.098
+   ]
+  ],
+  "gfs": [
+   5.6,
+   2.0,
+   10,
+   2.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.7e-10,
+    null
+   ],
+   "coss": [
+    7e-11,
+    null
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.7e-09,
+   "max": 5.2e-09,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 2.5,
+   "qgd": 1.2e-09
+  },
+  "vsd": [
+   0.6,
+   0.74,
+   1.2
+  ],
+  "rg": 7.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTF025N03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rtf025n03tl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (TUMT3/SOT-323T). Datasheet URL is the TL (taping code) variant filename; document title is RTF025N03. VGS(th) typ (Fig.9 at 25 C, line from 1.04 V at -25 C to 0.79 V at 125 C), gfs typ (Fig.10, 25 C curve, second from top, at 2.5 A; curves span ~5-6.3 S) and VSD typ (Fig.21, 25 C curve at 0.6 A, curve end) are curve readings; all other values are table figures. Capacitances typ only.",
+  "minutes": 6,
+  "verified": true
+ }
+}

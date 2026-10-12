@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M51_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8M51FRA 100V Nch+Pch Power MOSFET datasheet (20161221-Rev.001, SOP8, AEC-Q101); this entry is the N-channel half (Tr1) of the complementary pair; the datasheet names the part SP8M51FRA (marking SP8M51)",
+  "fig": "Absolute maximum ratings (Tr1:Nch column, p.1); Electrical characteristics table (Tr1 rows, p.2); Tr1 capacitance/switching table (p.3); Tr1 gate charge and body diode tables (p.4); Tr1 Fig.9 Gate Threshold Voltage vs. Junction Temperature (25 C reading); Tr1 Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve at 3 A); Tr1 Fig.21 Source Current vs. Source Drain Voltage (25 C curve at IS=3 A)",
+  "vds": 100,
+  "id": 3.0,
+  "vth": [
+   1.0,
+   1.67,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.0,
+    0.12,
+    0.17
+   ],
+   [
+    4.5,
+    3.0,
+    0.13,
+    0.18
+   ],
+   [
+    4.0,
+    3.0,
+    0.135,
+    0.19
+   ]
+  ],
+  "gfs": [
+   7.3,
+   3.5,
+   null,
+   3.0
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    6.1e-10,
+    null
+   ],
+   "coss": [
+    5.5e-11,
+    null
+   ],
+   "crss": [
+    3.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.5e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 50,
+   "id": 3.0,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   3.0,
+   0.81,
+   1.2
+  ],
+  "rg": 6.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M51_N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m51fra-e.pdf",
+  "datasheet_rev": "20161221-Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Dual complementary part (Nch Tr1 + Pch Tr2 in SOP8); modelled the N-channel Tr1 only. ROHM does not host sp8m51-e.pdf (HTML/404); the hosted sp8m51fra-e.pdf (SP8M51FRA, marking SP8M51) is used. Table: VDSS 100 V, ID 3.0 A; VGS(th) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ) -> typ 1.67 V read from Fig.9 at Tj=25 C (line 1.85 V at -25 C to 1.31 V at 125 C); RDS(on) typ/max 120/170, 130/180, 135/190 mOhm at VGS 10/4.5/4.0 V, ID=3 A; |Yfs| min 3.5 S at VDS=10 V, ID=3 A, typ ~7.3 S read from Fig.10 25 C curve at 3 A; Ciss/Coss/Crss 610/55/35 pF typ at VDS=25 V, VGS=0, 1 MHz; Qg 8.5 nC typ (no max), Qgs 1.8, Qgd 3.5 nC at VDD~50 V, ID=3 A, VGS=5 V (Fig.20 consistent: 5 V reached at ~8.5 nC); RG 6.9 ohm typ (f=1 MHz, open drain); VSD max 1.2 V at IS=3 A, typ ~0.81 V read from Fig.21 25 C curve at 3 A. No trr/Qrr in the datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

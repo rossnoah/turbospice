@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFR2307Z",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFR2307ZPbF/IRFU2307ZPbF HEXFET Power MOSFET (PD-96191B, 09/16/10); datasheet spells the part IRFR2307ZPbF",
+  "fig": "Absolute Maximum Ratings, Electrical Characteristics and Source-Drain tables (pages 1-2); Fig 14 Threshold Voltage vs Temperature (VGS(th) ~3.55 V typ at 25 C, ID = 100 uA); Fig 4 Typical Forward Transconductance (~71 S at ID = 32 A, VDS = 10 V, 25 C); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.87 V at 32 A)",
+  "vds": 75,
+  "id": 42,
+  "vth": [
+   2.0,
+   3.55,
+   4.0,
+   0.0001
+  ],
+  "ron": [
+   [
+    10,
+    32,
+    0.0128,
+    0.016
+   ]
+  ],
+  "gfs": [
+   71,
+   30,
+   25,
+   32
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.19e-09,
+    null
+   ],
+   "coss": [
+    2.8e-10,
+    null
+   ],
+   "crss": [
+    1.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5e-08,
+   "max": 7.5e-08,
+   "vgs": 10,
+   "vds": 60,
+   "id": 32,
+   "qgd": 1.9e-08
+  },
+  "vsd": [
+   32,
+   0.87,
+   1.3
+  ],
+  "trr": [
+   3.1e-08,
+   3.1e-08,
+   32
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFR2307Z"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IRFR2307Z-DataSheet-v01_01-EN.pdf",
+  "datasheet_rev": "PD-96191B, 09/16/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR/Infineon datasheet (D-Pak IRFR2307ZPbF; I-Pak IRFU2307ZPbF shares it). id = 42 A package-limited continuous rating (silicon-limited 53 A). Table VGS(th) 2.0 min / 4.0 max at ID = 100 uA with no typ; typ 3.55 V read from Fig 14 100 uA curve at 25 C. RDS(on) 12.8 typ / 16 max mOhm at VGS = 10 V, ID = 32 A. gfs table gives only min 30 S (VDS = 25 V, ID = 32 A); typ 71 S read from Fig 4 at ID = 32 A (VDS = 10 V). Qg 50 typ / 75 max nC at VDS = 60 V, ID = 32 A, VGS = 10 V; Qgd 19 nC. Caps at VDS = 25 V (Coss also 1070 pF at 1 V, 190 pF at 60 V). trr 31 ns / Qrr 31 nC typ at IF = 32 A, di/dt = 100 A/us. VSD typ ~0.87 V read from Fig 7 at 32 A, 25 C (table max 1.3 V).",
+  "minutes": 5,
+  "verified": true
+ }
+}

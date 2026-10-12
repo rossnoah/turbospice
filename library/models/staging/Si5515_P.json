@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si5515_P",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si5515DC Complementary 20 V (D-S) MOSFET, 1206-8 ChipFET (Document Number 72221, S10-0547-Rev. C, 08-Mar-10); this entry is the P-channel half of the complementary pair (catalogue name Si5515_P; the datasheet names the part Si5515DC)",
+  "fig": "Product Summary / Absolute Maximum Ratings (P-ch VDS -20 V, ID -4.1 A at TA=25C, 5 s); Specifications table P-Ch rows (VGS(th), RDS(on) at -4.5/-2.5/-1.8 V, gfs, VSD, Qg/Qgd), page 2; P-Channel 'Capacitance' figure (page 6) read at VDS = -10 V (Ciss ~450 pF, Coss ~104 pF, Crss ~66 pF)",
+  "vds": 20,
+  "id": 4.1,
+  "vth": [
+   0.4,
+   null,
+   1.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    3,
+    0.069,
+    0.086
+   ],
+   [
+    2.5,
+    2.5,
+    0.097,
+    0.121
+   ],
+   [
+    1.8,
+    0.6,
+    0.137,
+    0.171
+   ]
+  ],
+  "gfs": [
+   8,
+   null,
+   10,
+   3
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.5e-10,
+    null
+   ],
+   "coss": [
+    1.04e-10,
+    null
+   ],
+   "crss": [
+    6.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.5e-09,
+   "max": 8.5e-09,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 3,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   0.9,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si5515_P"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/72221/si5515dc.pdf",
+  "datasheet_rev": "S10-0547-Rev. C, 08-Mar-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Retry pass: web search returned Vishay's own PDF URL for the Si5515DC (not guessed). Dual N+P part; modelled the P-channel device only. No typical VGS(th) (only a variance-vs-TJ figure), so vth typ left null. No Rg in the datasheet (rg default). trr 30 ns typ is given but no Qrr, so no trr entry. Capacitances read from the P-channel Capacitance curve by pixel measurement at VDS = 10 V. Vishay lists Si5515CDC as the replacement; this entry follows the Si5515DC datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

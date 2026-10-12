@@ -1,0 +1,29 @@
+{
+  "family": "zener_families",
+  "entry": {
+    "prefix": "UMZ",
+    "mfg": "Rohm",
+    "ds": "Rohm UMZxxN Zener diode data sheets, one per part (2 pp. each + precautions): UMZ5.1N (no rev printed, PDF 2008-11), UMZ8.2N (Rev.B), UMZ16N (no rev printed, PDF 2008-11), UMZ18N (2010.01 Rev.A), UMZ27N (Rev.A), UMZ30N (2009.12 Rev.A). Datasheets spell 'UMZ5.1N'/'UMZ8.2N' (catalogue UMZ5_1N/UMZ8_2N). Common-anode twin zener in UMD3 (SOT-323)",
+    "fig": "Per-part Electrical characteristic table (VZ min/max at IZ = 5 mA, IR max at VR; UMZ8.2N and UMZ16N also ZZ max at 5 mA and ZZk max at 0.5 mA); Absolute maximum ratings (P = 200 mW, total of 2 elements); 'Vz dispersion map' AVE at 5 mA (5.09, 8.206, 16.15, 17.90, 26.89, 30.01 V); 'Ct dispersion map' AVE at VR = 0 V, 1 MHz (33.5, 24.75, 16.04, 13.98, 9.64, 9.09 pF); 'Zz-Iz characteristics' typical curve read at 5 mA and 0.5 mA for parts without table ZZ/ZZk (UMZ5.1N ~7/~100 ohm, UMZ18N ~240/~400 ohm, UMZ27N ~60/~200 ohm, UMZ30N ~130/~200 ohm)",
+    "pd": 0.2,
+    "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr", "tol", "ct"],
+    "rows": [
+      ["5_1N", 5.09, 0.005, 7, 0.0005, 100, 2.0e-6, 1.5, 0.05, [3.35e-11, 0]],
+      ["8_2N", 8.206, 0.005, 30, 0.0005, 60, 5.0e-7, 5, 0.05, [2.475e-11, 0]],
+      ["16N", 16.15, 0.005, 50, 0.0005, 80, 1.0e-7, 12, 0.02, [1.604e-11, 0]],
+      ["18N", 17.90, 0.005, 240, 0.0005, 400, 1.0e-7, 13, 0.022, [1.398e-11, 0]],
+      ["27N", 26.89, 0.005, 60, 0.0005, 200, 1.0e-7, 21, 0.025, [9.64e-12, 0]],
+      ["30N", 30.01, 0.005, 130, 0.0005, 200, 1.0e-7, 23, 0.025, [9.09e-12, 0]]
+    ]
+  },
+  "meta": {
+    "parts": ["UMZ16N", "UMZ18N", "UMZ27N", "UMZ30N", "UMZ5_1N", "UMZ8_2N"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/umz16n.pdf (and umz18n.pdf, umz27n.pdf, umz30n.pdf, umz5.1n.pdf, umz8.2n.pdf in the same folder)",
+    "datasheet_rev": "UMZ5.1N n/a; UMZ8.2N Rev.B; UMZ16N n/a; UMZ18N 2010.01 Rev.A; UMZ27N Rev.A; UMZ30N 2009.12 Rev.A",
+    "status": "partial",
+    "missing": ["vf"],
+    "defaults_used": [],
+    "notes": "Separate datasheet per part; all common-anode dual zeners, one element modelled. None of the six datasheets gives a forward (VF-IF) curve or VF spec, so the forward fit cannot be done (same as UMZ6_8EN). VZ is the Vz dispersion-map average at 5 mA. ir/vr are table max values. zzt/zzk for UMZ8.2N and UMZ16N are table maxima (ZZ at 5 mA, ZZk at 0.5 mA); for UMZ5.1N, UMZ18N, UMZ27N, UMZ30N the tables give no impedance, so zzt/zzk are typical readings off the Zz-Iz curve at 5 mA / 0.5 mA (typical, not max; UMZ18N's curve is unusually high, ~230-240 ohm at 5-10 mA). tol and ct are per-row columns (tol = half-width of the VZ min/max window relative to nominal; ct = Ct dispersion-map average at VR = 0 V). pd 0.2 W is the datasheet total for both elements (not split).",
+    "minutes": 10
+  }
+}

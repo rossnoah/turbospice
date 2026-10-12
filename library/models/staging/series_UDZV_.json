@@ -1,0 +1,82 @@
+{
+ "family": "zener_families",
+ "entry": {
+  "prefix": "UDZV",
+  "mfg": "Rohm",
+  "ds": "Rohm UDZV43 and UDZV47 Zener Diode data sheets (UDZV series, 2021/01/08 Rev.005); datasheet table spells them 'UDZV 43' / 'UDZV 47' (no B grade); orderable UDZVTE-1743 / UDZVTE-1747",
+  "fig": "Series characteristic table (UDZV 43: VZ 40.000-45.000 V at IZ = 2 mA, ZZ max 550 ohm at 2 mA, IR max 0.1 uA at VR = 33 V; UDZV 47: VZ 44.000-49.000 V at 2 mA, ZZ max 600 ohm at 2 mA, IR max 0.1 uA at VR = 36 V; ZZK not specified ('-')); Absolute maximum ratings (PD = 200 mW); per-part 'VZ-IZ characteristics' (25 C curve at 2 mA: UDZV43 ~40.6 V, UDZV47 ~46.7 V); per-part 'Zz-Iz characteristics' (Zz at 0.1 mA: UDZV43 ~5000 ohm, UDZV47 ~2500 ohm, read as izk/zzk); 'VF-IF characteristics' (25 C, same on both sheets: ~0.743 V at 1 mA, ~0.822 V at 10 mA, ~0.94 V at 100 mA); per-part 'VR-Ct characteristics' (f = 1 MHz, Ct at VR = 0: UDZV43 ~6.5 pF, UDZV47 ~5.8 pF); tol per row = (VZmax - VZmin)/(VZmax + VZmin) from the table limits",
+  "vf": [
+   [
+    0.001,
+    0.743
+   ],
+   [
+    0.01,
+    0.822
+   ],
+   [
+    0.1,
+    0.94
+   ]
+  ],
+  "pd": 0.2,
+  "cols": [
+   "suffix",
+   "vz",
+   "izt",
+   "zzt",
+   "izk",
+   "zzk",
+   "ir",
+   "vr",
+   "tol",
+   "ct"
+  ],
+  "rows": [
+   [
+    "43",
+    40.6,
+    0.002,
+    550,
+    0.0001,
+    5000,
+    1e-07,
+    33,
+    0.059,
+    [
+     6.5e-12,
+     0
+    ]
+   ],
+   [
+    "47",
+    46.7,
+    0.002,
+    600,
+    0.0001,
+    2500,
+    1e-07,
+    36,
+    0.054,
+    [
+     5.8e-12,
+     0
+    ]
+   ]
+  ]
+ },
+ "meta": {
+  "parts": [
+   "UDZV43",
+   "UDZV47"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/udzvte-1743-e.pdf ; https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/udzvte-1747-e.pdf",
+  "datasheet_rev": "2021/01/08 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "43 V and 47 V members have no B voltage grade and a wide VZ window (40-45 V, 44-49 V), so tol and ct are per-row columns rather than family level. Table gives no ZZK for these two, so izk/zzk come from each part's typical Zz-Iz curve at 0.1 mA (as done for TFZV6_8B). vz is the typical 25 C VZ-IZ curve reading at IZT = 2 mA (on the UDZV47 sheet the 25 C label arrow points at the second curve from the left; curves ordered -25/25/75/125 C). VF curve identical on both sheets. No VF limit printed (no vf_max).",
+  "minutes": 15,
+  "verified": true
+ }
+}

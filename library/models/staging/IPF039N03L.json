@@ -1,0 +1,106 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPF039N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPF039N03L G / IPU039N03L G OptiMOS 3 Power-Transistor 30 V, PG-TO252-3-23 (Rev. 0.9 target datasheet, 2006-10-23); datasheet names the part 'IPF039N03L G'",
+  "fig": "Maximum ratings (ID 50 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on) 3.3/3.9 mOhm at VGS=10 V and 4.2/5.2 mOhm at VGS=4.5 V, ID=30 A, RG 1.6 ohm, gfs 48/96 S at ID=30 A, |VDS|>2|ID|RDS(on)max); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 51 nC 0-10 V at VDD=15 V ID=30 A, Qgd 5.6 nC); Reverse diode (VSD 0.85/1.1 V at IF=30 A; Qrr max 20 nC at IF=IS=50 A); Fig. 10 typ. gate threshold voltage read at Tj=25 C: ~1.65 V; Fig. 7 typ. transfer characteristics 25 C curve (~13 A at 2.75 V, ~30 A at 3.0 V, ~69 A at 3.33 V, ~95 A at 3.5 V)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   1.65,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0033,
+    0.0039
+   ],
+   [
+    4.5,
+    30,
+    0.0042,
+    0.0052
+   ]
+  ],
+  "transfer": [
+   [
+    2.75,
+    13
+   ],
+   [
+    3.0,
+    30
+   ],
+   [
+    3.33,
+    69
+   ],
+   [
+    3.5,
+    95
+   ]
+  ],
+  "gfs": [
+   96,
+   48,
+   0.234,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4e-09,
+    5.3e-09
+   ],
+   "coss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "crss": [
+    8.1e-11,
+    1.2e-10
+   ]
+  },
+  "qg": {
+   "typ": 5.1e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 5.6e-09
+  },
+  "vsd": [
+   30,
+   0.85,
+   1.1
+  ],
+  "trr": [
+   null,
+   2e-08,
+   50
+  ],
+  "rg": 1.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPF039N03L"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20080225162450id_/http://www.infineon.com/dgdl/IPF039N03LG_rev0.9.pdf?folderId=db3a304313b8b5a60113cee8ed2a02db&fileId=db3a30431441fb5d0114633cd1d905a3",
+  "datasheet_rev": "Rev. 0.9 target datasheet, 2006-10-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: found the original Infineon datasheet PDF (IPF039N03LG_rev0.9.pdf, 10 pages) via a Wayback CDX prefix search of infineon.com/dgdl/ (snapshot 2008-02-25). It is a Rev. 0.9 *target* datasheet but carries full electrical tables and typical curves. VGS(th) typ is read from Fig. 10 (1.65 V at 25 C); transfer points read from Fig. 7 (25 C curve, read accuracy about +/-5 A). Qrr is the only reverse-recovery figure and is a max (20 nC at IF=IS=50 A); trr not given. RDS(on) is measured drain tab to source pin. Datasheet also covers IPU039N03L G (TO-251), not modelled separately.",
+  "minutes": 10,
+  "verified": true
+ }
+}

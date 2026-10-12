@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "R6020PNJ",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM R6020PNJ Nch 600V 20A Power MOSFET, TO-263S/LPT(S), AEC-Q101 (20190527 - Rev.004; file r6020pnjfratl-e.pdf, ordering code R6020PNJFRATL)",
+  "fig": "Absolute maximum ratings (VDSS 600 V, ID 20 A at Tc=25 C); Electrical characteristics (VGS(th) 2.5/4.5 V at 1 mA, RDS(on) 0.19/0.25 ohm at VGS=10 V ID=10 A, RG 13.4 ohm, |Yfs| 7/14 S at VDS=10 V ID=10 A, Ciss/Coss/Crss at VDS=25 V); Gate charge table (Qg 65 nC, Qgd 25 nC at VDD 300 V, ID 20 A, VGS 10 V); Body diode table (VSD max 1.5 V at 20 A, trr 493 ns, Qrr 7.43 uC at 20 A); Fig.10 Typical Transfer Characteristics (25 C curve reaches 1 mA at VGS ~3.3 V, VDS=10 V, used as VGS(th) typ); Fig.19 Inverse Diode Forward Current vs. Source-Drain Voltage (25 C: ~1.08 V at 20 A)",
+  "vds": 600,
+  "id": 20,
+  "vth": [
+   2.5,
+   3.3,
+   4.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.19,
+    0.25
+   ]
+  ],
+  "gfs": [
+   14,
+   7,
+   10,
+   10
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.04e-09,
+    null
+   ],
+   "coss": [
+    1.66e-09,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.5e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 300,
+   "id": 20,
+   "qgd": 2.5e-08
+  },
+  "vsd": [
+   20,
+   1.08,
+   1.5
+  ],
+  "trr": [
+   4.93e-07,
+   7.43e-06,
+   20
+  ],
+  "rg": 13.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "R6020PNJ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/r6020pnjfratl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Datasheet title is R6020PNJ (AEC-Q101 FRA ordering variant R6020PNJFRATL); the r6020pnj-e.pdf URL is gone (404). VGS(th) typ not tabulated: read 3.3 V from Fig.10 25 C transfer curve at ID=1 mA (consistent with Fig.11 normalization at 25 C). VSD typ read from Fig.19. Only one RDS(on) point in the table; Fig.13 is flat above ~6.5 V, so no second point taken. Qg max not given.",
+  "minutes": 8,
+  "verified": true
+ }
+}

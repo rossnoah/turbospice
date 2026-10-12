@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4425DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4425DY P-Channel 30-V (D-S) MOSFET, SO-8 (Document Number 71817, S-50402-Rev. F, 07-Mar-05)",
+  "fig": "Product Summary and Absolute Maximum Ratings (ID -11 A at TA=25C, 10 s); Specifications table (VGS(th) at -250 uA, rDS(on) at -10 V/-11 A and -4.5 V/-8.5 A, gfs at -15 V/-11 A, VSD at -2.7 A, Qg/Qgd at VDS=-15 V VGS=-4.5 V ID=-11 A, Rg 3.2 ohm); page 3 'Capacitance' curve read at VDS = -15 V (Ciss ~4000 pF, Coss ~770 pF, Crss ~410 pF)",
+  "vds": 30,
+  "id": 11,
+  "vth": [
+   1.0,
+   1.9,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11,
+    0.01,
+    0.014
+   ],
+   [
+    4.5,
+    8.5,
+    0.017,
+    0.023
+   ]
+  ],
+  "gfs": [
+   23,
+   null,
+   15,
+   11
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4e-09,
+    null
+   ],
+   "coss": [
+    7.7e-10,
+    null
+   ],
+   "crss": [
+    4.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.3e-08,
+   "max": 5e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 11,
+   "qgd": 1.3e-08
+  },
+  "vsd": [
+   2.7,
+   0.75,
+   1.1
+  ],
+  "rg": 3.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4425DY"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2020id_/https://www.mouser.com/datasheet/2/427/SI4425DY-254872.pdf",
+  "datasheet_rev": "Document Number 71817, S-50402-Rev. F, 07-Mar-05",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: web search found Mouser's hosted copy of the original Vishay Siliconix datasheet (mouser.com/datasheet/2/427/SI4425DY-254872.pdf). Mouser returned an HTML block page; the Wayback Machine id_ fetch of the same URL returned the 6-page PDF, which was checked as the Vishay Siliconix Si4425DY datasheet. The VGS(th) test current prints as '-250 mA' (the PDF's micro glyph renders as m), taken as 250 uA like the other Siliconix entries. The datasheet gives no capacitance table, so Ciss/Coss/Crss come from the page 3 Capacitance curve at 15 V, the gate-charge VDS. trr is 50/80 ns at IF=-2.1 A but there is no Qrr, so trr is left out. RDS(on) at -4.5 V lists ID = 8.5 A (sign omitted in the PDF). Single P-channel device.",
+  "minutes": 6,
+  "verified": true
+ }
+}

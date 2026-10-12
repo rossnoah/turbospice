@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB068M-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB068M-60 Schottky Barrier Diode data sheet, PMDU (SOD-123), 2015.08 Rev.B (NRND copy, file datasheet-nrnd/.../rb068m-60.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 60 V, Io 2 A, IFSM 30 A); Electrical characteristics (VF typ 715 mV / max 765 mV at IF=2.0 A, IR typ 0.1 uA / max 1.5 uA at VR=60 V); VF-IF characteristics Tj=25 C curve (~0.310 V at 1.2 mA, ~0.366 V at 10 mA, ~0.438 V at 0.1 A, ~0.581 V at 1 A, ~0.678 V at 1.9 A); VF dispersion map (Tj=25 C, IF=2 A, n=30: average 679.1 mV); VR-Ct characteristics (f=1 MHz: ~124 pF at 1 V, ~72 pF at 4 V, ~45 pF at 10 V, ~33 pF at 20 V, ~27 pF at 30 V)",
+  "vf": [
+   [
+    0.0012,
+    0.31
+   ],
+   [
+    0.1,
+    0.438
+   ],
+   [
+    1.9,
+    0.678
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.765
+  ],
+  "ct": [
+   4.5e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 2,
+  "ir_max": [
+   60,
+   1.5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB068M-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet-nrnd/discrete/diode/schottky_barrier/rb068m-60.pdf",
+  "datasheet_rev": "2015.08 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 2 A / 60 V low-IR Schottky, PMDU (SOD-123). Part is NRND (successor RB068MM-60); the datasheet is still hosted by ROHM under datasheet-nrnd. Typical VF points read off the Tj=25 C curve (4th from left; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.001..10 A, linear 100..800 mV). The 1.9 A reading (678 mV) agrees with the VF dispersion map average (679.1 mV at 2 A); the table VF typ is 715 mV at 2 A, given via vf_max only as the max 765 mV. Ct read from the VR-Ct figure at 10 V. No trr data in the datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

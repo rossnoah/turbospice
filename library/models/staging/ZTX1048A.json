@@ -1,0 +1,47 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "ZTX1048A",
+    "mfg": "Zetex",
+    "pol": "NPN",
+    "ds": "Diodes Incorporated ZTX1048A NPN silicon planar medium-power high-gain transistor, E-Line (DS33326 Rev. 4 - 3, June 2026; not recommended for new designs); Zetex part now published by Diodes Inc.",
+    "fig": "Absolute maximum ratings (VCEO 17.5 V, IC 4 A continuous, ICM 20 A) and Electrical characteristics table (hFE min/typ 280/440 at 10 mA 2 V, 300/450 at 0.5 A 2 V, 300/450/1200 at 1 A 2 V, 220/330 at 4 A 2 V, 50/80 at 20 A 2 V; VCE(sat) typ/max 27/45 mV at 0.5 A/10 mA, 55/75 mV at 1 A/10 mA, 110/150 mV at 2 A/10 mA, 210/245 mV at 4 A/20 mA; VBE(sat) typ/max 0.86/0.95 V at 4 A/20 mA; VBE(on) typ/max 0.86/0.95 V at 4 A, 2 V; fT typ 150 MHz at 50 mA, 10 V; Cobo typ/max 60/80 pF at VCB 10 V; ton 130 ns / toff 180 ns typ at 4 A, IB = +/-40 mA); 'hFE v IC' figure (VCE 2 V, +25 C curve, read off a 400 dpi render: ~400 at 1 mA, ~470 at 100 mA, ~200 at 10 A, the last approximate as the curves steepen and converge there; table typicals kept at 10 mA/0.5 A/1 A/4 A/20 A); 'VBE(on) v IC' figure (VCE 2 V, +25 C curve: ~0.60 V at 10 mA, ~0.68 V at 100 mA, ~0.775 V at 1 A)",
+    "hfe": [
+      [1.0, 2, 450, 300, 1200],
+      [0.001, 2, 400, null, null],
+      [0.01, 2, 440, 280, null],
+      [0.1, 2, 470, null, null],
+      [0.5, 2, 450, 300, null],
+      [4.0, 2, 330, 220, null],
+      [10.0, 2, 200, null, null],
+      [20.0, 2, 80, 50, null]
+    ],
+    "vbe_on": [4.0, 2, 0.86, 0.95],
+    "vbe_low": [0.01, 2, 0.60],
+    "vcesat": [
+      [0.5, 0.01, 0.027, 0.045],
+      [1.0, 0.01, 0.055, 0.075],
+      [2.0, 0.01, 0.11, 0.15],
+      [4.0, 0.02, 0.21, 0.245]
+    ],
+    "vbesat": [
+      [4.0, 0.02, 0.86, null],
+      [4.0, 0.02, null, 0.95]
+    ],
+    "ft": [150000000.0, 0.05, 10],
+    "cobo": [6.0e-11, 10],
+    "vaf": 100,
+    "vceo": 17.5,
+    "icmax": 4.0
+  },
+  "meta": {
+    "parts": ["ZTX1048A"],
+    "datasheet_url": "https://www.diodes.com/assets/Datasheets/ZTX1048A.pdf",
+    "datasheet_rev": "DS33326 Rev. 4 - 3 (June 2026)",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance Cib/Cibo in the table or any figure; only Cobo 60 pF typ is given)"],
+    "defaults_used": ["vaf=100 (no output-characteristics / Early-voltage data in datasheet; hFE figure is at VCE 2 V only; library default)"],
+    "notes": "Single NPN, Zetex part now published by Diodes Inc. (NRND). hFE anchor is the table typ at 1 A (450, limits 300-1200); other table typicals kept, extra points (1 mA, 100 mA, 10 A) read from the +25 C curve of the 'hFE v IC' figure; the 10 A reading is approximate. VBE(on) high-current typ 0.86 V at 4 A from the table; vbe_low 0.60 V at 10 mA from the 'VBE(on) v IC' figure. VBE(sat) table typ placed in the min slot (as in other entries) and the 0.95 V max as a separate row. fT is the table typical. Switching gives only ton/toff, no storage time, so no sw block. icmax is the 4 A continuous rating. CAUTION: page 4 of this datasheet PDF prints a vendor SPICE parameter block (it is part of the datasheet, not a separate model file); none of its values were used, every number here comes from the characteristics table and typical-characteristic figures. Coordinator may want to judge whether that counts as exposure.",
+    "minutes": 10
+  }
+}

@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M6_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8M6FRA / SP8M6 4V Drive Nch+Pch MOSFET datasheet (Rev.C, SOP8; one document covers SP8M6 and the AEC-Q101 SP8M6FRA); this entry is the N-channel half (Tr1) of the complementary pair; the datasheet names the part SP8M6",
+  "fig": "Absolute maximum ratings (Nchannel column); N-ch Electrical characteristics and Body diode tables (page 2); N-ch Fig.4 Typical Transfer Characteristics (25 C curve at ID=1 mA, VDS=10 V: ~1.52 V); N-ch Fig.6 Source Current vs. Source-Drain Voltage (curves end near 5 A, below the 6.4 A table condition); Fig.3 Dynamic Input Characteristics (cross-check of Qg)",
+  "vds": 30,
+  "id": 5.0,
+  "vth": [
+   1.0,
+   1.5,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5.0,
+    0.036,
+    0.051
+   ],
+   [
+    4.5,
+    5.0,
+    0.052,
+    0.073
+   ],
+   [
+    4.0,
+    5.0,
+    0.058,
+    0.082
+   ]
+  ],
+  "gfs": [
+   null,
+   3.0,
+   10,
+   5.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.3e-10,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 5.0,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   6.4,
+   null,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M6_N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m6fra-e.pdf",
+  "datasheet_rev": "Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (no Rg given; 2 ohm)"
+  ],
+  "notes": "Dual complementary part (Nch Tr1 + Pch Tr2 in SOP8); modelled the N-channel Tr1 only. ROHM does not host sp8m6-e.pdf (404); the hosted sp8m6fra-e.pdf is one datasheet titled 'SP8M6FRA / SP8M6'. Table: VDSS 30 V, ID 5.0 A; VGS(th) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ) -> typ 1.5 V read from Fig.4 25 C curve at 1 mA (125 C ~1.21, 75 C ~1.39, 25 C ~1.52, -25 C ~1.65 V); RDS(on) typ/max 36/51, 52/73, 58/82 mOhm at VGS 10/4.5/4 V, ID=5 A; |Yfs| min 3.0 S at VDS=10 V, ID=5 A, no typ and no gfs curve, so typ left null; Ciss/Coss/Crss 230/80/50 pF typ at VDS=10 V; Qg 3.9 nC typ (no max), Qgs 1.1, Qgd 1.4 nC at VDD 15 V, VGS=5 V, ID=5 A (Fig.3 at VDD 15 V, ID 5 A: plateau ~2.9 V from ~1.0 to ~2.5 nC, ~4 nC at 5 V, consistent). VSD max 1.2 V at IS=6.4 A; Fig.6 curves stop near 5 A (25 C ~0.96 V at ~5 A), so no typ at 6.4 A is printed and vsd typ is left null. No Rg, no trr/Qrr in the datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

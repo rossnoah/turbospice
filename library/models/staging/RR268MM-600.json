@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR268MM-600",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR268MM-600 Rectifier Diode (General Rectifying, PMDU / SOD-123FL) datasheet, 2018.12 Rev.B",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 400 V, Io 1 A at Tl=123 C); Electrical Characteristics table (VF 0.8 min / 0.93 typ / 0.98 max V at IF=1 A, IR 0.02 typ / 10 max uA at VR=400 V); Fig. 'VF-IF characteristics' Tj=25 C curve (rightmost) read at 1 mA / 100 mA / 1 A (0.576 / 0.808 / 0.969 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (5.25 pF)",
+  "vf": [
+   [
+    0.001,
+    0.576
+   ],
+   [
+    0.1,
+    0.808
+   ],
+   [
+    1.0,
+    0.969
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.98
+  ],
+  "ct": [
+   5.25e-12,
+   10
+  ],
+  "vrrm": 600,
+  "iave": 1,
+  "ir_max": [
+   400,
+   1e-05
+  ],
+  "trr_note": "datasheet gives no reverse-recovery time (general rectifier), so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RR268MM-600"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/RR268MM-600TR-Rohm-datasheet-142144397.pdf",
+  "datasheet_rev": "2018.12 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 600 V / 1 A general-purpose rectifier. The PDF is ROHM's own datasheet (www.rohm.com footer, 2018.12 Rev.B), served from Octopart's datasheet mirror. Curves read by pixel measurement of page 2 rendered at 220 dpi, calibrated against the gridlines (VF axis 0-1500 mV, IF 1 mA-10 A log). The Tj=25 C curve gives 0.576 V at 1 mA, 0.618 V at 2 mA, 0.694 V at 10 mA, 0.770 V at 50 mA, 0.808 V at 100 mA, 0.907 V at 500 mA and 0.969 V at 1 A. That 1 A reading sits ~40 mV above the table typ (0.93 V) and inside the 0.98 V max; the curve value is used for consistency with the lower points. Ct curve: ~15 pF at 0 V, 8.6 pF at 2 V, 5.25 pF at 10 V, 3.7 pF at 30 V. The datasheet gives no trr.",
+  "minutes": 7,
+  "verified": true
+ }
+}

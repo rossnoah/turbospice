@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IXTH500N04T2",
+  "mfg": "IXYS",
+  "pol": "N",
+  "ds": "IXYS IXTH500N04T2/IXTT500N04T2 TrenchT2 Power MOSFET 40V 500A, Advance Technical Information, DS100218(12/09); IXTH500N04T2 is the TO-247 version",
+  "fig": "Characteristic Values tables (TJ=25C); Fig. 9 'Forward Voltage Drop of Intrinsic Diode' (25 C: VSD ~0.84 V at IS = 100 A)",
+  "vds": 40,
+  "id": 500,
+  "vth": [
+   1.5,
+   null,
+   3.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    null,
+    0.0016
+   ]
+  ],
+  "gfs": [
+   125,
+   75,
+   10,
+   60
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.5e-08,
+    null
+   ],
+   "coss": [
+    4.41e-09,
+    null
+   ],
+   "crss": [
+    9.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.05e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 20,
+   "id": 250,
+   "qgd": 1.18e-07
+  },
+  "vsd": [
+   100,
+   0.84,
+   1.2
+  ],
+  "trr": [
+   8.4e-08,
+   1.3e-07,
+   100
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IXTH500N04T2"
+  ],
+  "datasheet_url": "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/IXT500N04T2-MOSFET-IXYS.PDF",
+  "datasheet_rev": "DS100218(12/09), Advance Technical Information",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of the IXYS datasheet (now Littelfuse; the Littelfuse-hosted PDF could not be fetched). Table values: VGS(th) 1.5-3.5 V at 250uA (no typ); RDS(on) max 1.6 mOhm at VGS=10V, ID=100A (includes lead resistance, no typ given); gfs 75 min / 125 typ at VDS=10V, ID=60A; Ciss 25 nF, Coss 4410 pF, Crss 970 pF at VDS=25V; RGi 1.1 ohm typ; Qg(on) 405 nC, Qgs 105 nC, Qgd 118 nC at VGS=10V, VDS=0.5*VDSS=20V, ID=0.5*ID25=250A; VSD max 1.2 V at IF=100A (typ 0.84 V read off Fig. 9); trr 84 ns, QRM 130 nC at IF=100A, -di/dt=100A/us, VR=20V. ID25=500 A is chip capability (lead limit 160 A RMS). Datasheet shared with IXTT500N04T2 (TO-268).",
+  "minutes": 6,
+  "verified": true
+ }
+}

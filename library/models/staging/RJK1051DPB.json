@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RJK1051DPB",
+  "mfg": "Renesas",
+  "pol": "N",
+  "ds": "Renesas RJK1051DPB Silicon N Channel Power MOS FET, Power Switching, Preliminary Datasheet (R07DS0082EJ0200, Rev.2.00, Apr 11, 2013)",
+  "fig": "Absolute Maximum Ratings and Electrical Characteristics table (VGS(off), RDS(on), |yfs|, Ciss/Coss/Crss, Rg, Qg/Qgd, VDF)",
+  "vds": 100,
+  "id": 15,
+  "vth": [
+   1.2,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7.5,
+    0.03,
+    0.039
+   ],
+   [
+    4.5,
+    7.5,
+    0.033,
+    0.046
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   10,
+   7.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.06e-09,
+    null
+   ],
+   "coss": [
+    1.8e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 15,
+   "qgd": 4.6e-09
+  },
+  "vsd": [
+   15,
+   0.83,
+   1.1
+  ],
+  "rg": 0.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RJK1051DPB"
+  ],
+  "datasheet_url": "https://www.renesas.com/us/en/document/dst/rjk1051dpb-datasheet",
+  "datasheet_rev": "R07DS0082EJ0200 Rev.2.00, Apr 11, 2013 (Preliminary)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Renesas datasheet (marked Preliminary). All values from the Electrical Characteristics table at Ta=25C. Threshold given as VGS(off) 1.2-2.5 V at VDS=10 V, ID=1 mA (no typ). RDS(on) 30/39 mOhm at VGS=10 V and 33/46 mOhm at VGS=4.5 V, both ID=7.5 A. gfs is |yfs| 30 S typ (no min) at ID=7.5 A, VDS=10 V. Capacitances typ only at VDS=10 V, f=1 MHz. Rg 0.7 ohm typ given. Qg 15 nC typ at VDD=10 V, VGS=4.5 V, ID=15 A; Qgd 4.6 nC. Body diode VDF 0.83 typ / 1.1 max at IF=15 A. trr 40 ns given but no Qrr, so trr field omitted. LFPAK package; ID 15 A rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

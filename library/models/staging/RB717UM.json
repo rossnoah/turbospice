@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB717UM",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB717UM Schottky Barrier Diode datasheet (2016.08 Rev.A)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V duty<=0.5, VR 40 V DC, Io 30 mA per diode, IFSM 0.2 A); Electrical Characteristics table (VF max 0.37 V at 1 mA; IR max 1 uA at 30 V; Ct typ 1.4 pF at VR = 1 V, f = 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.320 V at 1 mA, 0.477 V at 10 mA, 0.811 V at 100 mA)",
+  "vf": [
+   [
+    0.001,
+    0.32
+   ],
+   [
+    0.01,
+    0.477
+   ],
+   [
+    0.1,
+    0.811
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   1.4e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   30,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB717UM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb717um-e.pdf",
+  "datasheet_rev": "2016.08 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual Schottky (common anode) in UMD3F (SOT-323FL, SC-85): pins 1 and 2 cathodes, pin 3 anode; ratings are per diode. One diode modelled. vrrm uses the 40 V DC VR (VRM 45 V is the repetitive peak), as sibling Rohm entries do. The table IR unit extracts as 'mA' (symbol-font mu); the VR-IR curve axis is uA and its 25 C curve is ~0.1 uA at 30 V, so ir_max is 1 uA at 30 V. Forward points read by pixel measurement of page 2 rendered at 400 dpi, calibrated on gridlines (0-1200 mV linear, 0.1-200 mA log). The 25 C curve is third from the left below the ~10-20 mA crossing and second from the left above it (temperature order reverses). Further 25 C readings: 0.246 V at 0.1 mA, 0.279 V at 0.3 mA, 0.350 V at 2 mA, 0.407 V at 5 mA, 0.672 V at 30 mA, 0.733 V at 50 mA, 0.860 V at 150 mA. The 1 mA reading sits under the 0.37 V table maximum. Ct from the table typical (a VR-Ct curve exists on page 3, not needed). No trr given (no Tt).",
+  "minutes": 6,
+  "verified": true
+ }
+}

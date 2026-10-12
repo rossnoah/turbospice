@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ10T65ANZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBQ10T65ANZ Schottky Barrier Diode datasheet (2017.08 - Rev.B)",
+  "fig": "Absolute Maximum Ratings (VRM 65 V, Io 10 A total = 5 A per diode); Electrical and Thermal Characteristics table (VF 0.63 typ / 0.69 max at 5 A, IR2 10 typ / 70 max uA at 65 V); 'VF-IF characteristics' Tj = 25 C curve (0.351 V at 0.1 A, 0.451 V at 1 A) and 'VR-Ct characteristics' curve (Tj = 25 C, 1 MHz: 130 pF at 4 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.1,
+    0.351
+   ],
+   [
+    1.0,
+    0.451
+   ],
+   [
+    5.0,
+    0.63
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.69
+  ],
+  "ct": [
+   1.3e-10,
+   4
+  ],
+  "vrrm": 65,
+  "iave": 5,
+  "ir_max": [
+   65,
+   7e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ10T65ANZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq10t65anz-e.pdf",
+  "datasheet_rev": "2017.08 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Common-cathode dual (TO-220FN); one diode modelled, iave = Io/2 = 5 A per diode. VF points at 0.1 A and 1 A read off the 25 C VF-IF curve (pixel-measured, 4th curve from left; label arrows identified at 400 dpi); 5 A point is the table typical, which matches the curve. Ct read off the VR-Ct curve at 4 V (same bias as the RBQ30T65ANZ sibling entry). No trr given (Schottky).",
+  "minutes": 8,
+  "verified": true
+ }
+}

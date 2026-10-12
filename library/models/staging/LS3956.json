@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "LS3956",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS3954A/LS3954/LS3955/LS3956/LS3958 Low Noise Low Drift Monolithic Dual N-Channel JFET Amplifier (Doc 201130 07/25/2019 Rev# A13)",
+  "fig": "Electrical Characteristics table p.1 (common to the series; LS3956 column only sets drift <= 50 uV/C and |VGS1-2| <= 15 mV): VDS/VDG = 20 V: IDSS 0.5 / 2 typ / 5 mA at VGS = 0; gfss 1000 / 2000 typ / 4000 uS at VGS = 0, f = 1 kHz; gfs 500 / 700 typ / 1250 uS at ID = 200 uA; VGS(off) -1 / -2 typ / -4.5 V at ID = 1 nA. p.2: gos 0.5 uS typ (1 uS max) at VDG = 20 V, ID = 200 uA, so lambda = 0.5 uS / 200 uA = 0.0025; goss <= 35 uS at VGS = 0; Ciss <= 6 pF, Crss <= 2 pF at VDS = 20 V, VGS = 0, f = 1 MHz (max only). No typical-characteristics figures in the datasheet",
+  "vds": 20,
+  "idss": 0.002,
+  "gfs": 0.002,
+  "idss_lim": [0.0005, 0.005],
+  "vgsoff_lim": [-4.5, -1.0],
+  "gfs_lim": [0.001, 0.004],
+  "lambda": 0.0025
+ },
+ "meta": {"parts": ["LS3956"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_bbacdc24c0b24590b14a2c8a386d3c95.pdf",
+  "datasheet_rev": "Doc 201130 07/25/2019 Rev# A13",
+  "status": "partial",
+  "missing": ["cgs", "cgd"],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET; one device modelled. Typical IDSS 2 mA and gfss 2 mS (both VDS = 20 V, VGS = 0) give Vto = -2 V, consistent with the typical VGS(off) of -2 V. Lambda from the typical gos/ID at 200 uA. Capacitances are printed only as maxima (Ciss <= 6 pF, Crss <= 2 pF) with no typical values and no curves, so cgs/cgd are left out rather than invented -> partial. The 2-page datasheet has no typical-characteristics figures.",
+  "minutes": 5}}

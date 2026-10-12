@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB075BGE40S",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB075BGE40S Schottky Barrier Diode datasheet (2024/03/07 Rev.002)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 5 A); Electrical Characteristics table (VF max 0.75 V at 5 A, IR max 5 uA at 40 V); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 10 mA = 0.365 V, 100 mA = 0.429 V, 5 A = 0.658 V; Fig. 'VR-Ct characteristics' (1 MHz, 25 C) read 110 pF at 20 V",
+  "vf": [
+   [
+    0.01,
+    0.365
+   ],
+   [
+    0.1,
+    0.429
+   ],
+   [
+    5.0,
+    0.658
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.75
+  ],
+  "ct": [
+   1.1e-10,
+   20
+  ],
+  "vrrm": 40,
+  "iave": 5,
+  "ir_max": [
+   40,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB075BGE40S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb075bge40stl-e.pdf",
+  "datasheet_rev": "2024/03/07 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, TO-252 (TO-252GE), datasheet URL uses the TL taping-code suffix. VF points read off the 25 C VF-IF curve (log axis, pixel-traced at 400 dpi, +/- ~10 mV); other 25 C readings: 1 A ~0.516 V, 3 A ~0.595 V, 10 A ~0.78 V. Ct curve readings: ~375 pF at 1 V, 151 pF at 10 V, 84 pF at 39 V. Datasheet also gives a trr dispersion map (avg 14.7 ns at IF=0.5 A, IR=1 A, Irr=0.25 A); not entered as trr, matching the other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

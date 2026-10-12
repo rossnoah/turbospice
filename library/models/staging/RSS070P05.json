@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSS070P05",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSS070P05FRA Pch -45V -7A Power MOSFET (20170116 - Rev.001; AEC-Q101 grade of RSS070P05, marking RSS070P05); tables identical to ROHM RSH070P05 (2009.12 - Rev.A), the listed replacement",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~2.0 V at 25 C, ID = 1 mA); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.80 V at 7 A)",
+  "vds": 45,
+  "id": 7.0,
+  "vth": [
+   1.0,
+   2.0,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7.0,
+    0.019,
+    0.027
+   ],
+   [
+    4.5,
+    7.0,
+    0.025,
+    0.035
+   ],
+   [
+    4.0,
+    7.0,
+    0.028,
+    0.039
+   ]
+  ],
+  "gfs": [
+   null,
+   10.0,
+   10,
+   7.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.1e-09,
+    null
+   ],
+   "coss": [
+    5.1e-10,
+    null
+   ],
+   "crss": [
+    3.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.4e-08,
+   "max": 4.76e-08,
+   "vgs": 5,
+   "vds": 25,
+   "id": 7.0,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   7.0,
+   0.8,
+   1.2
+  ],
+  "rg": 2.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSS070P05"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rss070p05fra-e.pdf",
+  "datasheet_rev": "20170116 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel SOP8. Rohm's plain RSS070P05 (NRND) datasheet was not downloadable (fscdn returns blocked/HTML); used the RSS070P05FRA automotive-grade datasheet, whose package marking is RSS070P05, and cross-checked against the RSH070P05 Rev.A datasheet (farnell.com/datasheets/2197987.pdf) which has identical table values. Magnitudes, signs dropped for pchan. VGS(th) min/max 1.0/2.5 V at VDS=-10V, ID=-1mA; typ 2.0 V read from Fig.9 at 25 C. RDS(on) typ/max 19/27, 25/35, 28/39 mOhm at VGS=-10/-4.5/-4.0 V, ID=-7A. |Yfs| min 10 S at VDS=-10V, ID=-7A (Fig.10 shows ~20 S typ at 7 A, not used, kept null typ like RSS095N05). Ciss/Coss/Crss 4100/510/330 pF at VDS=-10V, 1MHz. Qg 34.0 typ / 47.6 max nC at VDD=-25V, ID=-7A, VGS=-5V; Qgs 9.5, Qgd 12 nC. VSD max 1.2 V at IS=-7A; typ 0.80 V read from Fig.21 at 25 C. RG 2.5 ohm typ (FRA table). No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

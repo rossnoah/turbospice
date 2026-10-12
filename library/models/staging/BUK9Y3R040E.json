@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK9Y3R040E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) BUK9Y3R0-40E N-channel 40 V 3.0 mOhm logic level MOSFET in LFPAK56 (product data sheet, 11 November 2014) (catalog name BUK9Y3R040E)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 40,
+  "id": 100,
+  "vth": [
+   1.4,
+   1.7,
+   2.1,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00198,
+    0.0025
+   ],
+   [
+    5,
+    25,
+    0.00247,
+    0.003
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    4.471e-09,
+    5.962e-09
+   ],
+   "coss": [
+    5.63e-10,
+    6.76e-10
+   ],
+   "crss": [
+    2.51e-10,
+    3.44e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.55e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 32,
+   "id": 25,
+   "qgd": 1.07e-08
+  },
+  "vsd": [
+   25,
+   0.81,
+   1.2
+  ],
+  "trr": [
+   3e-08,
+   2.5e-08,
+   20
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BUK9Y3R040E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK9Y3R0-40E.pdf",
+  "datasheet_rev": "Product data sheet, 11 November 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg",
+   "lambda"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet is Nexperia (spelled BUK9Y3R0-40E). All values from Table 7 at Tj=25 C. No gfs or internal Rg in the datasheet; Kp/Rx come from the two RDS(on) points (VGS=10 V and 5 V, ID=25 A). Qg(tot) 35.5 nC typ at VGS=5 V, VDS=32 V, ID=25 A. trr/Qr at IS=20 A, dIS/dt=-100 A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

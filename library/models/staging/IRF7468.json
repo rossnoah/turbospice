@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF7468",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF7468PbF SMPS HEXFET Power MOSFET (PD-95344, 8/17/04); datasheet title spells the part IRF7468PbF",
+  "fig": "Absolute Maximum Ratings (page 1); Static, Dynamic and Diode Characteristics tables (page 2)",
+  "vds": 40,
+  "id": 9.4,
+  "vth": [
+   0.8,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    9.4,
+    0.0117,
+    0.0155
+   ],
+   [
+    4.5,
+    7.5,
+    0.013,
+    0.017
+   ]
+  ],
+  "gfs": [
+   null,
+   27,
+   null,
+   8.0
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2.46e-09,
+    null
+   ],
+   "coss": [
+    4.9e-10,
+    null
+   ],
+   "crss": [
+    3.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.4e-08,
+   "vgs": 4.5,
+   "vds": 20,
+   "id": 8.0,
+   "qgd": 6.7e-09
+  },
+  "vsd": [
+   8.0,
+   0.81,
+   1.3
+  ],
+  "trr": [
+   4.5e-08,
+   7.6e-08,
+   8.0
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRF7468"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf7468pbf.pdf",
+  "datasheet_rev": "PD-95344, 8/17/04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel 40 V SO-8 SMPS MOSFET. All values from the page-2 tables at TJ=25C. VGS(th) has min/max only (0.8/2.0 V at 250 uA), typ left null. ID 9.4 A is at TA=25C (SO-8, no case rating). The third RDS(on) row prints 'VGS = 4.5V, ID = 4.7A' with 18.0 typ / 35.0 max mOhm, which contradicts the 4.5V/7.5A row (13/17 mOhm) and is evidently a misprinted VGS condition; it was left out. gfs is min only (27 S at VDS=20V, ID=8A). Qg 23 nC typ / 34 max at VGS=4.5V, VDS=20V, ID=8A; Qgd 6.7 nC. trr/Qrr 45 ns / 76 nC typ at IF=8A, di/dt=100A/us. No gate resistance given, so library default rg=2.",
+  "minutes": 4,
+  "verified": true
+ }
+}

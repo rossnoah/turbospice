@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB511VM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB511VM-30 Schottky Barrier Diode data sheet, 2016/09/26 Rev.001 (SOD-323FL / SC-90A / UMD2)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 100 mA, IFSM 0.5 A); Characteristics table (VF max 0.37 V at IF=10 mA, IR max 7 uA at VR=10 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.216/0.300/0.56 V; at 100 mA the four temperature curves cross, reading +-0.02 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (1.88 pF)",
+  "vf": [
+   [
+    0.001,
+    0.216
+   ],
+   [
+    0.01,
+    0.3
+   ],
+   [
+    0.1,
+    0.56
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.37
+  ],
+  "ct": [
+   1.88e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   7e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB511VM-30"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/9535/0900766b815f0a02.pdf",
+  "datasheet_rev": "2016/09/26 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. Datasheet is ROHM's own sheet, archived copy hosted by RS Components (ROHM product page: rohm.com/products/diodes/schottky-barrier-diodes/ultra-low-vf/rb511vm-30-product). VF-IF and Ct values read by pixel measurement of a 300 dpi render. No trr given, so no trr block.",
+  "minutes": 8,
+  "verified": true
+ }
+}

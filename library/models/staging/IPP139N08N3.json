@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP139N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP139N08N3 G / IPI139N08N3 G / IPB136N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO220-3 (Data Sheet Rev. 2.3, 2008-06-24); datasheet spells the part 'IPP139N08N3 G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables (pages 1-3)",
+  "vds": 80,
+  "id": 45,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   3.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    45,
+    0.0118,
+    0.0139
+   ],
+   [
+    6,
+    22.5,
+    0.016,
+    0.026
+   ]
+  ],
+  "gfs": [
+   48,
+   24,
+   1.251,
+   45
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.3e-09,
+    1.73e-09
+   ],
+   "coss": [
+    3.53e-10,
+    4.69e-10
+   ],
+   "crss": [
+    1.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 45,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   45,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5e-08,
+   7.4e-08,
+   45
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP139N08N3"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/IPP139N08N3-G-Infineon-datasheet-8434021.pdf (archived copy of Infineon's own datasheet; part obsolete)",
+  "datasheet_rev": "Rev. 2.3, 2008-06-24",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared datasheet with IPI139N08N3 G / IPB136N08N3 G; the non-SMD (TO-220/TO-262) RDS(on) rows are used for IPP139N08N3 (TO-220). All values from tables at Tj=25C, verified from pdftotext of pages 1-3. VGS(th) 2/2.8/3.5 V at ID=33uA. RDS(on) 11.8/13.9 mOhm at VGS=10V, ID=45A and 16.0/26 mOhm at VGS=6V, ID=22.5A. gfs 24 min / 48 typ S at ID=45A, |VDS|>2|ID|RDS(on)max = 2*45*0.0139 = 1.251 V. Ciss 1300/1730, Coss 353/469, Crss 15 typ pF at VDS=40V, f=1MHz. Qg 19 typ / 25 max nC, Qgd 4 nC at VDD=40V, ID=45A, VGS 0-10V. VSD 1.0/1.2 V at IF=45A. trr 50 ns, Qrr 74 nC at VR=40V, IF=IS (45 A), 100 A/us. Rg 2 ohm typ. ID 45 A is the TC=25C rating. lambda 0.005 as other Infineon OptiMOS 3 entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

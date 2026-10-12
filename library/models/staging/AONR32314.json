@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONR32314",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONR32314 30V N-Channel MOSFET (Rev 2.1, September 2022)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.25,
+   1.75,
+   2.25,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    17,
+    0.0072,
+    0.0087
+   ],
+   [
+    4.5,
+    14,
+    0.0098,
+    0.0123
+   ]
+  ],
+  "gfs": [
+   53,
+   null,
+   5,
+   17
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.42e-09,
+    null
+   ],
+   "coss": [
+    1.5e-10,
+    null
+   ],
+   "crss": [
+    9.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 3.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 17,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   7.5e-09,
+   9e-09,
+   17
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONR32314"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONR32314.pdf",
+  "datasheet_rev": "Rev 2.1 September 2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=30 A at TC=25C. VGS(th) 1.25/1.75/2.25 V at ID=250uA (pdftotext renders uA as mA). RDS(on) 7.2/8.7 mohm at 10V/17A, 9.8/12.3 mohm at 4.5V/14A. gFS 53 S at VDS=5V ID=17A. Caps typ only at VDS=15V f=1MHz: Ciss 1420 pF, Coss 150 pF, Crss 95 pF (Crss is unusually close to Coss but is as printed). Qg(10V) 22 typ/32 max at VDS=15V ID=17A; Qgd 4 nC typ. Rg 2 ohm typ (1-3). Body diode VSD 0.7 typ / 1 max at IS=1A; trr 7.5 ns, Qrr 9.0 nC at IF=17A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

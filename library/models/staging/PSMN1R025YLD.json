@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN1R025YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN1R0-25YLD N-channel 25 V, 1.0 mOhm, 240 A logic level MOSFET in LFPAK56 using NextPowerS3 Technology (Product data sheet, 23 June 2020); datasheet spells the part PSMN1R0-25YLD",
+  "fig": "Table 7 Characteristics (Static, Dynamic, Source-drain diode) at Tj=25C; Ciss/Coss/Crss at VDS=12 V from Table 7 (Fig. 14)",
+  "vds": 25,
+  "id": 240,
+  "vth": [
+   1.2,
+   1.75,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00089,
+    0.001
+   ],
+   [
+    4.5,
+    25,
+    0.00119,
+    0.00143
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    5.308e-09,
+    null
+   ],
+   "coss": [
+    1.979e-09,
+    null
+   ],
+   "crss": [
+    3.42e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.18e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   25,
+   0.79,
+   1.2
+  ],
+  "trr": [
+   3.69e-08,
+   3.67e-08,
+   25
+  ],
+  "rg": 1.14,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN1R025YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN1R0-25YLD.pdf",
+  "datasheet_rev": "Product data sheet, 23 June 2020",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) part; catalogue mfg NXP kept. All values from Table 7 at Tj=25C. No gfs is printed, so the two RDSon points (10 V and 4.5 V at ID=25 A) set Kp/Rx; gfs omitted. QG(tot) 71.8 nC typ at VGS=10 V, VDS=12 V, ID=25 A (also 33.2 nC at 4.5 V); QGD 8 nC (given at the 4.5 V condition). RG 1.14 ohm typ at 1 MHz. Body diode is Nexperia 'SchottkyPlus'; VSD 0.79 typ/1.2 max at IS=25 A; trr 36.9 ns, Qr 36.7 nC at IS=25 A, dIS/dt=-100 A/us. ID 240 A is the Tmb=25C package/silicon rating. Fig. 9 transfer curve not used.",
+  "minutes": 5,
+  "verified": true
+ }
+}

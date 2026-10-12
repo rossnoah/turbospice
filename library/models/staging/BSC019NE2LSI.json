@@ -1,0 +1,16 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "BSC019NE2LSI"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "No manufacturer datasheet found. Infineon URL patterns (dgdl DS/DataSheet v02_00..v02_05, assets/row/public/documents/24/49 and non-assigned/49) all return HTML; the infineon.com/part/BSC019NE2LSI page is 404. Web searches return only neighbouring 25 V OptiMOS parts (BSC009NE2LS5I, BSC010NE2LSI, BSC014NE2LSI, BSC018NE2LSI); there is no listing or archived PDF for BSC019NE2LSI. The part may be discontinued or mis-numbered. No values taken from sibling parts. Retry pass (2026-10-11): web searches for 'BSC019NE2LSI', 'BSC019NE2LSIATMA1' and the OptiMOS 25 V title return only sibling parts; Wayback CDX has no captures for infineon.com dgdl/assets/cms URLs containing bsc019ne2lsi; datasheetarchive.com search returns zero results; LCSC and Mouser searches show no listing; alldatasheet and datasheets360 are behind a Cloudflare challenge. No manufacturer datasheet found; the part number may not exist (possibly a mis-numbered BSC018NE2LSI/BSC010NE2LSI). No sibling values used.",
+    "minutes": 11
+  }
+}

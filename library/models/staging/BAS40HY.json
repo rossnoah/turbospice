@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAS40HY",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM BAS40HY Schottky Barrier Diode data sheet, 2020/05/20 Rev.001 (SOT-23 / SSD3, taping T116)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, IF 120 mA, IFSM 600 mA); Characteristics table (VF max 0.38 V at 1 mA, 0.50 V at 10 mA, 1.00 V at 40 mA; IR max 1 uA at 30 V, 10 uA at 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/10 mA (0.265/0.327/0.425 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=1 V (4.2 pF; 6.2 pF at 0 V, 1.95 pF at 10 V)",
+  "vf": [
+   [
+    0.0001,
+    0.265
+   ],
+   [
+    0.001,
+    0.327
+   ],
+   [
+    0.01,
+    0.425
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.5
+  ],
+  "ct": [
+   4.2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.12,
+  "ir_max": [
+   30,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "BAS40HY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/bas40hyt116-e.pdf",
+  "datasheet_rev": "2020/05/20 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode in SOT-23 (inner circuit: one diode). Web search budget was exhausted; datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/schottky_barrier/<part>t116-e.pdf), verified as the PDF datasheet. Curves read visually from page 2/3 renders at 300-800 dpi against the grid; forward points are approximate (+/-10 mV). Above ~30 mA the forward curves of all temperatures cross and the 25 C curve bends, so the 10 mA point is the highest used. No trr given (Schottky), no Ct table value, so ct comes from the curve and no ct_max.",
+  "minutes": 9,
+  "verified": true
+ }
+}

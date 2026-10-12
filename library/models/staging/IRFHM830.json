@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFHM830",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier / Infineon IRFHM830PbF IRMOSFET, 30 V, PQFN 3.3x3.3 mm (Rev. 2.4, 2021-03-17); datasheet spells the part IRFHM830PbF",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.80 V at 20 A)",
+  "vds": 30,
+  "id": 77,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   5e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.003,
+    0.0038
+   ],
+   [
+    4.5,
+    20,
+    0.0048,
+    0.006
+   ]
+  ],
+  "gfs": [
+   null,
+   52,
+   15,
+   20
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.155e-09,
+    null
+   ],
+   "coss": [
+    3.5e-10,
+    null
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": 2.3e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 20,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   20,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   1.7e-08,
+   2.3e-08,
+   20
+  ],
+  "rg": 2.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFHM830"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfhm830pbf.pdf?fileId=5546d462533600a4015356292c7a2771",
+  "datasheet_rev": "Rev. 2.4, 2021-03-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 30 V PQFN 3.3x3.3 IRMOSFET. ID 77 A at TC(bottom)=25C (21 A at TA=25C). RDS(on) typ/max 3.0/3.8 mOhm at VGS=10V ID=20A and 4.8/6.0 mOhm at VGS=4.5V ID=20A. VGS(th) 1.35/1.8/2.35 V at 50 uA. gfs min 52 S at VDS=15V ID=20A (no typ). Caps typ at VDS=25V, VGS=0, 1 MHz. Qg typ/max 15/23 nC at VGS=4.5V VDS=15V ID=20A, Qgd typ 5.0 nC (Qg typ 31 nC at VGS=10V also given). RG typ 2.5 ohm. VSD max 1.0 V at 20 A; typ ~0.80 V read from Fig 7 (25 C curve). trr/Qrr typ 17 ns / 23 nC at IF=20A, di/dt=300A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

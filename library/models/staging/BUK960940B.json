@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK960940B",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) BUK9609-40B N-channel TrenchMOS logic level FET, product data sheet Rev. 02, 7 June 2010 (catalog name BUK960940B)",
+  "fig": "Table 6 Characteristics (static, dynamic, source-drain diode); Table 1/3 ID rating (75 A, package-limited); Fig 8 'Forward transconductance as a function of drain current' (VDS = 25 V: ~66 S at ID = 25 A)",
+  "vds": 40,
+  "id": 75,
+  "vth": [
+   1.1,
+   1.5,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0062,
+    0.007
+   ],
+   [
+    5,
+    25,
+    0.0076,
+    0.009
+   ]
+  ],
+  "gfs": [
+   66,
+   null,
+   25,
+   25
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.7e-09,
+    3.6e-09
+   ],
+   "coss": [
+    4.5e-10,
+    5.4e-10
+   ],
+   "crss": [
+    2.07e-10,
+    2.83e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.2e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 32,
+   "id": 25,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   25,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   5.7e-08,
+   4.7e-08,
+   20
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BUK960940B"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK9609-40B.pdf",
+  "datasheet_rev": "Rev. 02, 7 June 2010",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no internal gate resistance in datasheet; library default 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet now published by Nexperia. RDS(on) uses the 10 V and 5 V rows (4.5 V row gives max only, 10 mOhm). gfs read off Fig 8 at ID = 25 A (~66 S, VDS = 25 V); no gfs in the table. ID 75 A is the package-limited continuous rating (95 A silicon-limited). Qg(tot) at VGS = 5 V.",
+  "minutes": 5,
+  "verified": true
+ }
+}

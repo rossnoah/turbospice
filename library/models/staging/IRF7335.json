@@ -1,0 +1,45 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IRF7335",
+    "mfg": "International_Rectifier",
+    "pol": "N",
+    "ds": "International Rectifier IRF7335D1 Dual FETKY Co-Packaged Dual MOSFET Plus Schottky Diode, SO-14 (PD-94546, 9/11/02); the datasheet spells the part IRF7335D1; Q1 (control FET) modelled",
+    "fig": "Absolute Maximum Ratings; Electrical Characteristics and Source-Drain Rating tables, Q1-Control FET columns (page 2)",
+    "vds": 30,
+    "id": 10,
+    "vth": [1.0, null, null, 0.00025],
+    "ron": [
+      [4.5, 10, 0.0134, 0.0175]
+    ],
+    "gfs": [null, 21, 15, 8.0],
+    "caps": {
+      "vds": 15,
+      "ciss": [1.5E-9, null],
+      "coss": [3.1E-10, null],
+      "crss": [1.4E-10, null]
+    },
+    "qg": {
+      "typ": 1.3E-8,
+      "max": 2.0E-8,
+      "vgs": 4.5,
+      "vds": 15,
+      "id": 8.0,
+      "qgd": 4.1E-9
+    },
+    "vsd": [1.0, 1.0, 1.25],
+    "trr": [2.8E-8, 2.4E-8, 8.0],
+    "rg": 4.3,
+    "lambda": 0.005
+  },
+  "meta": {
+    "parts": ["IRF7335"],
+    "datasheet_url": "https://web.archive.org/web/20211205013354/http://www.irf.com/product-info/datasheets/data/irf7335d1.pdf",
+    "datasheet_rev": "PD-94546, 9/11/02",
+    "status": "partial",
+    "missing": ["vth typ", "vth max"],
+    "defaults_used": ["lambda (0.005)"],
+    "notes": "No separate 'IRF7335' datasheet exists; the IR part sold under that number is the IRF7335D1 Dual FETKY (distributor listings of IRF7335 also give SO-14). Archived official IR datasheet (irf.com via Wayback). Dual N-channel in SO-14: Q1 control FET (pn body diode) and Q2 synchronous FET with a co-packaged Schottky (VSD 0.43 V). Modelled Q1 only, since Q2's VSD/Qrr are the Schottky's. VGS(th) for Q1 is given only as 1.0 V min (VDS=VGS, ID=250uA), no typ/max and no VGS(th) figure, so fit_models.py cannot get vth_typ: partial (same as IRF7201/IRF7343N). Q1 values: id 10 A at TA=25 C, VGS=10 V; RDS(on) 13.4 typ/17.5 max mOhm at VGS=4.5 V, ID=10 A (only RDS(on) table row); gfs 21 S min at VGS=5 V, ID=8 A, VDS=15 V; Ciss/Coss/Crss 1500/310/140 pF typ at VDS=15 V; Qg 13 typ/20 max nC at VGS=4.5 V, ID=8 A, VDS=15 V, Qgd 4.1 nC; Rg 4.3 typ/10 max ohm (table); VSD 1.0 typ/1.25 max V at IS=1 A, 25 C (Fig 11 curve reads lower, ~0.72 V at 1 A); trr 28 ns, Qrr 24 nC typ at TJ=125 C, IF=8 A, di/dt=100 A/us (only test temperature given). Fig 23 (RDS(on) vs VGS, ID=10 A) readings if useful: ~9 mOhm at VGS=10 V, ~11.5 mOhm at 4.5 V (curve sits below the 13.4 mOhm table typ), so no 10 V row was added. Q2 table for reference: RDS(on) 9.6/12.8 mOhm at 4.5 V, Vth 1.1 min, gfs 28 min, Ciss/Coss/Crss 2300/450/180 pF, Qg 18/27 nC, Rg 2.6 ohm.",
+    "minutes": 10
+  }
+}

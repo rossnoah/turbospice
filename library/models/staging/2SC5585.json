@@ -1,0 +1,122 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC5585",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC5663 / 2SC5585 Low frequency transistor (12V, 500mA), 2SC5585 in SOT-416/EMT3 (20150904 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 500 mA; hFE 270-680 at VCE 2 V, IC 10 mA; VCE(sat) 90 mV typ / 250 mV max at IC 200 mA, IB 10 mA; fT 320 MHz typ at VCE 2 V, IE -10 mA; Cob 7.5 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = 2 V, 25 C: VBE ~0.58 V at 1 mA, ~0.64 V at 10 mA, ~0.735 V at 100 mA); Fig.2 'Typical Output Characteristics' (slope 0.5 -> 2 V: IB = 100 uA 36.6 -> 38.1 mA, IB = 200 uA 73 -> 76 mA, IB = 300 uA 109.5 -> 114.4 mA, IB = 400 uA 146 -> 152 mA; VA ~33-36 V, taken as 35 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (VCE = 2 V, 25 C: ~410 at 1 mA, ~406 at 10 mA, ~393 at 100 mA, ~373 at 200 mA, ~286 at 500 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 20: ~26 mV at 50 mA, ~96 mV at 200 mA (table typ 90 mV used), ~224 mV at 500 mA; pixel-measured on the middle (IC/IB = 20) curve); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.69 V at 10 mA, ~0.91 V at 200 mA, ~1.0 V at 500 mA); Fig.8 fT vs. IE (VCE = 2 V: ~300 MHz at 10 mA, peak ~560 MHz near 100 mA; table 320 MHz at 10 mA used); Fig.9 Cib/Cob vs. reverse voltage (Cib ~35 pF at VEB 0.5 V; Cob ~7.8 pF at 10 V, agrees with table)",
+  "hfe": [
+   [
+    0.01,
+    2,
+    406,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    410,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    393,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    373,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    286,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   2,
+   0.64,
+   null
+  ],
+  "vcesat": [
+   [
+    0.2,
+    0.01,
+    0.09,
+    0.25
+   ],
+   [
+    0.05,
+    0.0025,
+    0.026,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.224,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.69,
+    null
+   ],
+   [
+    0.2,
+    0.01,
+    0.91,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    1.0,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.01,
+   2
+  ],
+  "cobo": [
+   7.5e-12,
+   10
+  ],
+  "cibo": [
+   3.5e-11,
+   0.5
+  ],
+  "vaf": 35,
+  "vceo": 12,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SC5585"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc5585tl-e.pdf",
+  "datasheet_rev": "20150904 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Low-frequency NPN, EMT3 (SOT-416), marking BX. Shared datasheet with 2SC5663 (VMT3); 2sc5585-e.pdf and 2sc5585.pdf on fscdn.rohm.com return HTML, the datasheet is hosted as 2sc5585tl-e.pdf. hFE anchor typ (406 at 10 mA, 2 V) read off Fig.3; table gives only 270-680 limits. Fig.4 (VCE 1/2/5 V) shows a lower 2 V curve above 500 mA (~170 at 1 A vs ~220 on Fig.3), so points stop at 500 mA (IC rating) and use Fig.3 only. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vaf read from Fig.2 (not a default). Cibo read from Fig.9 at VEB = 0.5 V. No switching-time data, so no sw block.",
+  "minutes": 12,
+  "verified": true
+ }
+}

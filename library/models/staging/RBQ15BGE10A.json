@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ15BGE10A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ15BGE10A Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/20 Rev.003; file rbq15bge10atl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 100 V, Io 15 A with Io/2 per diode, IFSM 100 A per diode); Electrical characteristics per diode (VF max 0.71 V at IF=7.5 A, IR max 140 uA at VR=100 V); VF-IF Characteristics per diode, Tj=25 C curve (~0.216 V at 2 mA, ~0.258 V at 10 mA, ~0.327 V at 0.12 A, ~0.358 V at 0.3 A, ~0.407 V at 0.93 A, ~0.464 V at 2 A, ~0.505 V at 3 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C, per diode: ~700 pF at 1 V, ~330 pF at 4 V, ~198 pF at 10 V, ~141 pF at 20 V, ~90 pF at 50 V)",
+  "vf": [
+   [
+    0.01,
+    0.258
+   ],
+   [
+    0.3,
+    0.358
+   ],
+   [
+    3,
+    0.505
+   ]
+  ],
+  "vf_max": [
+   7.5,
+   0.71
+  ],
+  "ct": [
+   1.98e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 7.5,
+  "ir_max": [
+   100,
+   0.00014
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ15BGE10A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq15bge10atl-e.pdf",
+  "datasheet_rev": "2026/04/20 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 7.5 A / 100 V) in TO-252; one diode modelled, per-diode values (iave = Io/2 = 7.5 A). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left at low current; 150/125/75 C lie left, -40 C right) of the VF-IF figure by pixel tracing a 300 dpi render (log axis 100 A..1 mA, linear 0..1400 mV). The five curves cross near 5.5 A / 0.6 V and the 25 C and -40 C curves cannot be told apart above it, so no point was taken above 3 A. Ct typical read from the VR-Ct figure at 10 V. trr dispersion map (avg 14.7 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

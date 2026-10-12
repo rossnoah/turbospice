@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RRD20TJ10S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RRD20TJ10S Rectifier Diode (Standard Rectifier, TO-220ACFP) datasheet, 2016.09 Rev.A",
+  "fig": "Absolute Maximum Ratings (VRM 1000 V, Io 20 A); Electrical Characteristics table (VF 0.8 min / 0.97 typ / 1.05 max V at IF=20 A, IR max 10 mA at VR=1000 V as printed); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 A / 1 A (0.71 / 0.79 V; curve reads ~0.915 V at 10 A); 20 A point is the table typ 0.97 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (100 pF)",
+  "vf": [
+   [
+    0.1,
+    0.71
+   ],
+   [
+    1.0,
+    0.79
+   ],
+   [
+    20.0,
+    0.97
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   1.05
+  ],
+  "ct": [
+   1e-10,
+   10
+  ],
+  "vrrm": 1000,
+  "iave": 20,
+  "ir_max": [
+   1000,
+   0.01
+  ],
+  "trr_note": "datasheet gives no reverse-recovery time (standard rectifier), so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RRD20TJ10S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rrd20tj10s-e.pdf",
+  "datasheet_rev": "2016.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Standard 1000 V / 20 A rectifier (NRND). Forward points read off the 25 C VF-IF curve (0.1 A, 1 A) plus table typ at 20 A. IR max printed as 10 mA at 1000 V (the 25 C VR-IR curve shows ~60 nA there); recorded as printed. No trr in datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

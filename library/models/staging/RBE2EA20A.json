@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBE2EA20A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBE2EA20A Schottky Barrier Diode data sheet, SOT-25T (TSMD5), taping code TR (2017/05/16 Rev.001; file rbe2ea20atr-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V duty<=0.5, VR 20 V, Io 2 A with Io/2 per diode, IFSM 5 A per diode, Tj 125 C); Characteristics table, value per diode (VF max 0.39 V at IF=1 A, IR max 700 uA at VR=20 V); Fig. 'VF-IF characteristics' (per diode) Tj=25 C curve (~0.094 V at 1 mA, ~0.123 V at 3 mA, ~0.187 V at 30 mA, ~0.224 V at 0.1 A, ~0.266 V at 0.3 A, ~0.339 V at 1 A); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode: ~99 pF at 1 V, ~55 pF at 4 V, ~36 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.094
+   ],
+   [
+    0.1,
+    0.224
+   ],
+   [
+    1.0,
+    0.339
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.39
+  ],
+  "ct": [
+   3.6e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 1,
+  "ir_max": [
+   20,
+   0.0007
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBE2EA20A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbe2ea20atr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Two independent Schottky diodes in TSMD5 (pin1 A->pin5 K, pin3 A->pin4 K, pin2 N/C); one diode modelled, iave = Io/2 = 1 A per diode. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (third from left; 125/75 C lie left, -25 C right, identified by the label arrows) by pixel scan of a 300 dpi grayscale render (frame/gridlines located; log axis 10 A..0.1 mA at 141.8 px/decade, linear 0..700 mV). Typical 0.339 V at 1 A vs table max 0.39 V. Ct read from the VR-Ct figure at 10 V by pixel scan (log axis 10..1000 pF). vrrm uses VRM 30 V (repetitive peak, duty<=0.5) following existing Rohm entries; the DC VR rating is 20 V. trr dispersion map (avg 10.8 ns at IF=IR=0.1 A, Irr=0.01 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

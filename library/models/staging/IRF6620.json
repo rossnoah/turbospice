@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF6620",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF6620PbF/IRF6620TRPbF DirectFET Power MOSFET, 20 V (PD-97092, 5/11/06; Infineon-hosted copy); datasheet spells the part IRF6620PbF",
+  "fig": "Absolute Maximum Ratings (ID @ TC=25C), Static, Dynamic and Diode Characteristics tables (p. 2)",
+  "vds": 20,
+  "id": 150,
+  "vth": [
+   1.55,
+   null,
+   2.45,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    27,
+    0.0021,
+    0.0027
+   ],
+   [
+    4.5,
+    22,
+    0.0028,
+    0.0036
+   ]
+  ],
+  "gfs": [
+   null,
+   110,
+   10,
+   22
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.13e-09,
+    null
+   ],
+   "coss": [
+    1.16e-09,
+    null
+   ],
+   "crss": [
+    5.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.8e-08,
+   "max": 4.2e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 22,
+   "qgd": 8.8e-09
+  },
+  "vsd": [
+   22,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   2.3e-08,
+   1.3e-08,
+   22
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRF6620"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf6620pbf.pdf?fileId=5546d462533600a4015355ec2a7a1a2b",
+  "datasheet_rev": "PD-97092, 5/11/06",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "DirectFET (MX can) single N-channel, 20 V. VGS(th) min/max only (1.55/2.45 V at 250 uA), typ null. Two RDS(on) points: 2.1/2.7 mOhm at VGS=10V, ID=27A and 2.8/3.6 mOhm at VGS=4.5V, ID=22A. gfs only min 110 S at VDS=10V, ID=22A. Caps at VDS=10V, 1 MHz: Ciss 4130, Coss 1160, Crss 560 pF. Qg 28 typ / 42 max nC, Qgd 8.8 nC at VDS=10V, VGS=4.5V, ID=22A. VSD 0.8 typ / 1.0 max V at IS=22A. trr 23 ns, Qrr 13 nC typ at IF=22A, 100 A/us. No gate resistance in datasheet: library default rg=2. ID 150 A is the TC=25C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

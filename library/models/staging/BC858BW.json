@@ -1,0 +1,164 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BC858BW",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM BC858BW / BC858B PNP General Purpose Transistor (UMT3/SOT-323 and SST3/SOT-23), Rev.A",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -0.1 A; hFE 210-480 at IC -2 mA, VCE -5 V; VCE(sat) max -0.3 V at -10/-0.5 mA and -0.65 V at -100/-5 mA; VBE(on) -0.6 to -0.75 V at VCE -5 V, IC -10 mA (row mislabelled 'Base-emitter saturation voltage'); fT 250 MHz typ at VCE -5 V, IE 20 mA; Cob 4.5 pF typ at VCB -10 V); Fig.2 'Grounded emitter output characteristics (II)' (Early slope 0.4-1.9 V, IB 10-50 uA curves give VA 12-66 V, median ~23 V); Fig.4 'DC current gain vs. collector current (II)' (VCE = -5 V, 25 C curve, read by interpolating between adjacent drawn gridlines: 150 at 0.2 mA, 167 at 0.5 mA, 175 at 1 mA, 183 at 2 mA, 190 at 5 mA, 191 at 10 mA, 190 at 20 mA, 178 at 50 mA, 150 at 100 mA, 135 at 150 mA); Fig.6 'Collector-emitter saturation voltage vs. collector current' (IC/IB = 10, 25 C: 0.056 V at 10 mA, 0.147 V at 100 mA); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 10, 25 C: 0.736 V at 10 mA, 0.88 V at 100 mA); Fig.8 'Grounded emitter propagation characteristics' (VCE = -10 V, 25 C: 0.63 V at 1 mA, 0.70 V at 10 mA, 0.785 V at 100 mA); Fig.11 'Storage time vs. collector current' (IC = 10 IB1 = 10 IB2, VCE = 3 V curve: ~210 ns at 10 mA); Fig.13 'Input/output capacitance vs. voltage' (Cib ~16 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.002,
+    5,
+    183,
+    210,
+    480
+   ],
+   [
+    0.0002,
+    5,
+    150,
+    null,
+    null
+   ],
+   [
+    0.0005,
+    5,
+    167,
+    null,
+    null
+   ],
+   [
+    0.001,
+    5,
+    175,
+    null,
+    null
+   ],
+   [
+    0.005,
+    5,
+    190,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    191,
+    null,
+    null
+   ],
+   [
+    0.02,
+    5,
+    190,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    178,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    150,
+    null,
+    null
+   ],
+   [
+    0.15,
+    5,
+    135,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   10,
+   0.7,
+   null
+  ],
+  "vcesat": [
+   [
+    0.1,
+    0.01,
+    0.147,
+    null
+   ],
+   [
+    0.01,
+    0.0005,
+    null,
+    0.3
+   ],
+   [
+    0.1,
+    0.005,
+    null,
+    0.65
+   ],
+   [
+    0.01,
+    0.001,
+    0.056,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.736,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   4.5e-12,
+   10
+  ],
+  "cibo": [
+   1.6e-11,
+   0.5
+  ],
+  "vaf": 23,
+  "sw": {
+   "vcc": 3,
+   "ic": 0.01,
+   "ib1": 0.001,
+   "ib2": 0.001,
+   "ts_typ": 2.1e-07
+  },
+  "vceo": 30,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "BC858BW"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bc858bw.pdf",
+  "datasheet_rev": "Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP, SOT-323 (UMT3, marking G3K); same datasheet covers BC858B (SST3). Values given as magnitudes. Curve readings by pixel measurement of 200 dpi renders. The log grids on this datasheet are drawn non-uniformly (the 2x/3x gridlines in each decade sit several px off a true log scale); readings interpolate between the adjacent drawn gridlines (a true-log reading would be ~10% lower for hFE, e.g. 171 instead of 191 at 10 mA). Note the Fig.4 typical hFE curve (183 at 2 mA) sits BELOW the table minimum of 210; the anchor uses the curve value as printed. VCE(sat) table limits are at IC/IB = 20 while the Fig.6 typical curve is at IC/IB = 10, so they are separate rows (typical row first, which sets Rc). vbe_on is the Fig.8 typical (0.70 V at IC -10 mA, VCE -10 V) stored at its own VCE = 10 V; the table VBE(on) limits (-0.6 min, -0.75 max) are at VCE -5 V, IC -10 mA and are not stored in the vbe_on row because they are a different condition and the table gives no typical. vaf is the median of the Fig.2 output-curve slopes (scattered 12-66 V). Storage time read from Fig.11 VCE = 3 V curve. Cib read from Fig.13 at the 0.5 V left edge.",
+  "minutes": 15,
+  "verified": true
+ }
+}

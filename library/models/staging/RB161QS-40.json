@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB161QS-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB161QS-40 Schottky Barrier Diode datasheet (2016.02 - Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 1 A); Electrical Characteristics table (VF max 600 mV at 1 A; IR max 100 uA at 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.206 V at 10 mA, 0.285 V at 0.1 A, 0.51 V at 1 A); Fig. 'VR-Ct characteristics' (Tj = 25 C, f = 1 MHz: 19.6 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.206
+   ],
+   [
+    0.1,
+    0.285
+   ],
+   [
+    1.0,
+    0.51
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.6
+  ],
+  "ct": [
+   1.96e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 1,
+  "ir_max": [
+   10,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB161QS-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb161qs-40-e.pdf",
+  "datasheet_rev": "2016.02 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 1 A Schottky in SMD1006. Curves read by pixel measurement of pages 2-3 rendered at 300 dpi, calibrated on the axis frame (Tj = 25 C is the fourth of five forward curves from the left, per its label arrow; all curves converge near 1 A, 0.5 V). Additional 25 C forward readings: 0.172 V at 3 mA, 0.239 V at 30 mA, 0.353 V at 0.3 A; curve ends at ~2 A. Additional Ct readings: 39.2 pF at 1 V, 24.0 pF at 5 V, 16.5 pF at 20 V, 14.7 pF at 40 V. No reverse-recovery data in the datasheet, so trr is omitted (optional field). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>-e.pdf), verified as the PDF datasheet.",
+  "minutes": 5,
+  "verified": true
+ }
+}

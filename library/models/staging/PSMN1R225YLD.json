@@ -1,0 +1,104 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN1R225YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN1R2-25YLD N-channel 25 V, 1.2 mOhm, 230 A logic level MOSFET in LFPAK56 using NextPowerS3 Technology (product data sheet, 23 April 2021); catalogue name PSMN1R225YLD, datasheet spells it PSMN1R2-25YLD; originally an NXP part, now Nexperia",
+  "fig": "Table 6 Limiting values (VDS, ID); Table 8 Characteristics (static, dynamic, source-drain diode, all Tj=25 C); Fig. 9 Transfer characteristics (Tj=25 C, VDS=12 V): ID ~12 A at 2.34 V, ~27 A at 2.48 V, ~58 A at 2.66 V, ~88 A at 2.80 V, ~120 A at 2.91 V",
+  "vds": 25,
+  "id": 230,
+  "vth": [
+   1.2,
+   1.73,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00103,
+    0.0012
+   ],
+   [
+    4.5,
+    25,
+    0.0014,
+    0.00169
+   ]
+  ],
+  "transfer": [
+   [
+    2.34,
+    12.0
+   ],
+   [
+    2.48,
+    27.0
+   ],
+   [
+    2.66,
+    58.0
+   ],
+   [
+    2.8,
+    88.0
+   ],
+   [
+    2.91,
+    120.0
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    4.327e-09,
+    null
+   ],
+   "coss": [
+    1.734e-09,
+    null
+   ],
+   "crss": [
+    2.92e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.03e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   3.35e-08,
+   2.97e-08,
+   25
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN1R225YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN1R2-25YLD.pdf",
+  "datasheet_rev": "Product data sheet, 23 April 2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values Tj=25 C. id = continuous ID at VGS=10 V, Tmb=25 C (230 A). RDSon 1.03 typ / 1.2 max mOhm at VGS=10 V and 1.4 / 1.69 mOhm at VGS=4.5 V, both ID=25 A. No gfs in the table, so gfs is omitted (fit uses the RDSon pair plus the Fig. 9 transfer points, read by pixel measurement of the 25 C curve). Caps at VDS=12 V, VGS=0, 1 MHz (typ only). QG(tot) 60.3 nC at VGS=10 V, VDS=12 V, ID=25 A; QGD 7 nC (listed under the VGS=4.5 V condition, same ID/VDS). RG 1.1 ohm typ (f=1 MHz). Body diode VSD 0.8 typ / 1.2 max at IS=25 A; trr 33.5 ns, Qr 29.7 nC at IS=25 A, dIS/dt=-100 A/us. Diode is Nexperia 'SchottkyPlus' (Schottky-like recovery), modelled as the ordinary body diode.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP015N04N",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP015N04N G / IPB015N04N G OptiMOS 3 Power-Transistor 40 V, PG-TO220-3, Rev. 2.2 (2009-11-16); catalogue name IPP015N04N = datasheet IPP015N04N G",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables; Fig. 6 Typ. drain-source on resistance (7 V curve)",
+  "vds": 40,
+  "id": 120,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.0002
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0012,
+    0.0015
+   ],
+   [
+    7,
+    100,
+    0.00138,
+    null
+   ]
+  ],
+  "gfs": [
+   230,
+   120,
+   0.3,
+   100
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.5e-08,
+    2e-08
+   ],
+   "coss": [
+    4e-09,
+    5.3e-09
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.88e-07,
+   "max": 2.5e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 100,
+   "qgd": 2.3e-08
+  },
+  "vsd": [
+   100,
+   0.88,
+   1.2
+  ],
+  "trr": [
+   null,
+   1.41e-07,
+   120
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPP015N04N"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp015n04n-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2009-11-16",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "PDF text layer is scrambled; values read from rendered pages. VGS(th) 2..4 V at 200 uA, no typ in table (Fig. 10 gives ~3.0 V at 25 C but at ID=1 mA, so typ left null). RDS(on) 1.2 typ / 1.5 max mOhm at VGS=10 V, ID=100 A (table); second point read from Fig. 6: 7 V curve at ID=100 A ~1.38 mOhm (6 V curve ~1.65 mOhm). gfs 120 min / 230 typ S at ID=100 A, |VDS|>2*ID*RDS(on)max = 0.3 V. Ciss 15000/20000, Coss 4000/5300, Crss 160 pF at VDS=20 V. Qg 188 typ / 250 max nC, Qgd 23 nC at VDD=20 V, ID=100 A, VGS=0..10 V. VSD 0.88 typ / 1.2 max at IF=100 A. Qrr 141 nC at IF=IS=120 A, VR=15 V, 400 A/us; trr not given. Rg 1.5 ohm typ. ID 120 A at TC=25 C (package-limited).",
+  "minutes": 6,
+  "verified": true
+ }
+}

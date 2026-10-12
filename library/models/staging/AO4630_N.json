@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AO4630_N",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AO4630 30V Complementary MOSFET (Rev 1.1, January 2024), N-channel half; datasheet names the part AO4630",
+  "fig": "N-Channel Electrical Characteristics table (page 2)",
+  "vds": 30,
+  "id": 7,
+  "vth": [
+   0.65,
+   1.05,
+   1.45,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7,
+    0.0178,
+    0.023
+   ],
+   [
+    4.5,
+    6,
+    0.019,
+    0.028
+   ],
+   [
+    2.5,
+    5,
+    0.024,
+    0.036
+   ]
+  ],
+  "gfs": [
+   35,
+   null,
+   5,
+   7
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6.7e-10,
+    null
+   ],
+   "coss": [
+    7.5e-11,
+    null
+   ],
+   "crss": [
+    4.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 7,
+   "qgd": 1.8e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   6.5e-09,
+   7.5e-09,
+   7
+  ],
+  "rg": 3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AO4630_N"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4630.pdf",
+  "datasheet_rev": "Rev.1.1, January 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AO4630 is a complementary N+P dual in SO-8; this entry models the N-channel device only (catalogue name AO4630_N). VGS(th) test current is printed as 'ID=250mA' in the table, an evident typo for 250uA (VDS=VGS threshold test, same as AO3400A); 250e-6 used. Qg taken at VGS=10V (13 nC typ / 20 nC max, VDS=15V, ID=7A); Qg(4.5V)=6 nC typ also given. Rg 3 ohm typ from table. trr/Qrr at IF=7A, di/dt=500A/us. RDS(on) at TJ=125C (28/40 mOhm at 10V) not used.",
+  "minutes": 4,
+  "verified": true
+ }
+}

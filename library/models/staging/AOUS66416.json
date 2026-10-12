@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOUS66416",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOUS66416 40V N-Channel AlphaSGT MOSFET, UltraSO-8 (Rev.1.1, September 2023)",
+  "fig": "Absolute Maximum Ratings (ID at TC=25C) and Electrical Characteristics table (Static, Dynamic, Switching parameters)",
+  "vds": 40,
+  "id": 69,
+  "vth": [
+   1.4,
+   1.95,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0027,
+    0.0033
+   ],
+   [
+    4.5,
+    20,
+    0.0039,
+    0.005
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2.575e-09,
+    null
+   ],
+   "coss": [
+    4.4e-10,
+    null
+   ],
+   "crss": [
+    2.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": 5e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.4e-08,
+   3e-08,
+   20
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOUS66416"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOUS66416.pdf",
+  "datasheet_rev": "Rev.1.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "40 V N-channel UltraSO-8. All from the Electrical Characteristics table (TJ=25C): VGS(th) 1.4/1.95/2.5 V (test current printed as 250mA, micro glyph lost in extraction; 250 uA used as in other AOS entries); RDS(on) 2.7/3.3 mOhm at 10 V/20 A, 3.9/5.0 mOhm at 4.5 V/20 A; gFS 100 S at VDS=5 V, ID=20 A; Ciss/Coss/Crss 2575/440/25 pF typ at VDS=20 V; Rg 1/2/3 Ohm (typ used); Qg(10V) 31/50 nC, Qgd 2 nC at VDS=20 V, ID=20 A (Qg(4.5V) 13.5/24 nC not used); VSD 0.7 typ/1 max at IS=1 A; trr 14 ns, Qrr 30 nC at IF=20 A. id = continuous ID at TC=25C (69 A, package limited). lambda 0.005 matches other AlphaSGT 40V staging entries (AONS66406).",
+  "minutes": 3,
+  "verified": true
+ }
+}

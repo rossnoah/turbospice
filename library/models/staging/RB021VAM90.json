@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB021VAM90",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB021VAM90 Schottky Barrier Diode data sheet, 2017/05/16 Rev.001 (SOD-323HE / TUMD2M)",
+  "fig": "Absolute Maximum Ratings (VRM 90 V, Io 0.2 A, IFSM 5 A); Characteristics table (VF max 0.49 V at IF=0.2 A, IR max 900 uA at VR=90 V); Fig. 'VF-IF characteristics' Tj=25 C curve (the middle of the three curves that bundle above the ~0.2 A crossover; the Tj=125 C curve is the one that breaks away to 5 A) read at 1/100/500 mA (0.156/0.355/0.70 V; also 0.226 V at 10 mA and ~1.06 V at 1 A, not used: the fit takes exactly three points); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (12.1 pF)",
+  "vf": [
+   [
+    0.001,
+    0.156
+   ],
+   [
+    0.1,
+    0.355
+   ],
+   [
+    0.5,
+    0.7
+   ]
+  ],
+  "vf_max": [
+   0.2,
+   0.49
+  ],
+  "ct": [
+   1.21e-11,
+   10
+  ],
+  "vrrm": 90,
+  "iave": 0.2,
+  "ir_max": [
+   90,
+   0.0009
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10): average 4.60 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB021VAM90"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb021vam90tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read from the datasheet curves by pixel measurement of a 200 dpi render. The four VF-IF temperature curves converge near 0.2 A, so no 0.2 A point is taken from the curve; the table VF max (0.49 V at 0.2 A) is given as vf_max. The 25 C curve shows significant series resistance above 0.2 A (0.70 V at 0.5 A). vf holds exactly three points (1 mA, 100 mA, 0.5 A) as fit_models.py diode_iv_fit requires; the dropped 10 mA reading (0.226 V) lies within 1 mV of the fit through the other three. An independent re-read at 400 dpi gave 0.154/0.223/0.352/~0.69 V, within reading tolerance.",
+  "minutes": 12,
+  "verified": true
+ }
+}

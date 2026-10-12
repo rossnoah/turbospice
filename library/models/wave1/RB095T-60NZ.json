@@ -1,0 +1,13 @@
+{"family": "diodes",
+ "entry": {"name": "RB095T-60NZ", "mfg": "Rohm", "type": "schottky",
+  "ds": "Rohm RB095T-60NZ Schottky Barrier Diode datasheet (2016.09 - Rev.A)",
+  "fig": "Absolute maximum ratings (VRM 60 V, Io 6 A total, 1/2 Io per diode); Electrical characteristics table (VF max 0.58 V at 3 A, IR max 300 uA at 60 V); 'VF-IF characteristics' Ta = 25 C curve (0.31 V at 0.1 A, 0.414 V at 1 A) and 'VF dispersion map' (AVE 532.4 mV at 3 A); 'VR-Ct characteristics' (f = 1 MHz, ~93 pF at 10 V); per diode of the common-cathode pair",
+  "vf": [[0.1, 0.31], [1.0, 0.414], [3.0, 0.532]],
+  "vf_max": [3.0, 0.58],
+  "ct": [9.3e-11, 10],
+  "vrrm": 60, "iave": 3,
+  "ir_max": [60, 0.0003]},
+ "meta": {"datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb095t-60nz-e.pdf", "datasheet_rev": "2016.09 - Rev.A",
+  "status": "ok", "missing": [], "defaults_used": [],
+  "notes": "Dual common-cathode Schottky in TO-220FN; one diode modelled (iave = 1/2 of Io 6 A, as for RBQ30T65ANZ). Forward points: 0.1 A and 1 A read off the 25 C VF-IF curve by pixel tracing (log axis); 3 A point is the VF dispersion-map average 532.4 mV (curve reads ~0.533 V there, consistent). Ct read off the VR-Ct curve at 10 V (~93 pF; ~67 pF at 20 V; Ct dispersion map gives 514 pF avg at 0 V). The PDF text renders IR unit as mA but the table image shows uA. No trr given.",
+  "minutes": 8}}

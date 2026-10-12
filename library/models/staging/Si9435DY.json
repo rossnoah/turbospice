@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si9435DY"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NOT A REAL NO-DATASHEET RESULT: retry this unit again. On both the first pass and this retry pass the shared WebSearch budget (200 calls per turn) was already exhausted, so no search ran. No datasheet URL for Si9435DY exists in the repo (staging, datasheet_figures.json, PROVENANCE.md, batches) or under /tmp/ds. The brief forbids guessing Vishay document-number URLs, and the search limit forbids working around it via curl'd search engines or archive search pages, so Wayback/distributor/archive copies could not be located either. Nothing was downloaded.",
+  "minutes": 2
+ }
+}

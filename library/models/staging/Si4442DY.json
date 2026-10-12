@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4442DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4442DY N-Channel 30-V (D-S) MOSFET (Document Number 71358, S09-0228-Rev. E, 09-Feb-09)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2; Ciss/Coss/Crss read off the Capacitance figure (page 3) at VDS=15 V",
+  "vds": 30,
+  "id": 22,
+  "vth": [
+   0.6,
+   null,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    22,
+    0.0035,
+    0.0045
+   ],
+   [
+    4.5,
+    19,
+    0.0041,
+    0.005
+   ],
+   [
+    2.5,
+    17,
+    0.0062,
+    0.0075
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   15,
+   22
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.23e-09,
+    null
+   ],
+   "coss": [
+    8.8e-10,
+    null
+   ],
+   "crss": [
+    4.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.6e-08,
+   "max": 5e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 22,
+   "qgd": 1.05e-08
+  },
+  "vsd": [
+   2.9,
+   0.75,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4442DY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/71358/si4442dy.pdf",
+  "datasheet_rev": "S09-0228-Rev. E, 09-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Catalogue mfg Siliconix (datasheet header: Vishay Siliconix). ID=22 A is the 10 s TA=25C rating (15 A steady state). VGS(th) 0.6 min / 1.5 max at 250 uA, no typ. RDS(on) typ/max 3.5/4.5 mohm @10V 22A, 4.1/5.0 @4.5V 19A, 6.2/7.5 @2.5V 17A. gfs 100 S typ at VDS=15V ID=22A. Capacitances are not in the table: read off the Capacitance figure at VDS=15 V (Ciss ~4230 pF, Coss ~880 pF, Crss ~490 pF). Qg 36 typ/50 max nC, Qgd 10.5 nC at VDS=15V VGS=4.5V ID=22A. Rg 0.5/1.5/2.6 ohm. VSD 0.75 typ/1.1 max at IS=2.9A. trr 50 ns typ at IF=2.9A but no Qrr given, so trr omitted.",
+  "minutes": 6,
+  "verified": true
+ }
+}

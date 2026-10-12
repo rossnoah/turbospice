@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K22",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K22 Transistor Switching (45V, 4.5A) datasheet (2005, Rev.A, 4 pages); curves from ROHM SP8K22FRA 45V Nch+Nch Power MOSFET datasheet (20190830 - Rev.003, marking SP8K22, identical tables)",
+  "fig": "SP8K22 Rev.A electrical characteristics and body diode tables (Ta=25C); SP8K22FRA Rev.003 table RG 5.0 ohm typ; FRA Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.83 V at 25 C, ID = 1 mA); FRA Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve ~8.0 S at 4.5 A, VDS = 10 V); FRA Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.82 V at 4.5 A, consistent with SP8K22 Rev.A Fig.6)",
+  "vds": 45,
+  "id": 4.5,
+  "vth": [
+   1.0,
+   1.83,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10.0,
+    4.5,
+    0.033,
+    0.046
+   ],
+   [
+    4.5,
+    4.5,
+    0.041,
+    0.057
+   ],
+   [
+    4.0,
+    4.5,
+    0.046,
+    0.064
+   ]
+  ],
+  "gfs": [
+   8.0,
+   3.5,
+   10,
+   4.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.5e-10,
+    null
+   ],
+   "coss": [
+    1.4e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.8e-09,
+   "max": 9.6e-09,
+   "vgs": 5,
+   "vds": 25,
+   "id": 4.5,
+   "qgd": 2.9e-09
+  },
+  "vsd": [
+   4.5,
+   0.82,
+   1.2
+  ],
+  "rg": 5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K22"
+  ],
+  "datasheet_url": "https://pdf.jiepei.com/pdf/download/?id=10152069_619110",
+  "datasheet_rev": "SP8K22 Rev.A (2005); curves from SP8K22FRA 20190830 - Rev.003 (https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8k22fratb-e.pdf)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel (Tr1 and Tr2 identical per datasheet); one device modelled. ROHM no longer hosts the plain SP8K22 sheet (fscdn 404, rohm.com 403), so the original ROHM Rev.A sheet was taken from an archive copy (pdf.jiepei.com). Its tables (VGS(th) 1.0-2.5 V, RDS(on) 33/41/46 typ 46/57/64 max mOhm at 10/4.5/4.0 V and 4.5 A, |Yfs| min 3.5 S, Ciss/Coss/Crss 550/140/70 pF at VDS=10V, Qg 6.8 typ 9.6 max nC at VDD=25V ID=4.5A VGS=5V, Qgd 2.9 nC, VSD max 1.2 V at 4.5 A) match the ROHM SP8K22FRA Rev.003 sheet (automotive variant, same marking SP8K22) exactly. The Rev.A sheet has no Vth-vs-T, Yfs or Rg data, so VGS(th) typ 1.83 V (Fig.9), |Yfs| typ 8.0 S (Fig.10) and RG 5.0 ohm typ (table) come from the FRA sheet; VSD typ 0.82 V read off FRA Fig.21 (Rev.A Fig.6 agrees). Built-in G-S protection diode not modelled.",
+  "minutes": 12,
+  "verified": true
+ }
+}

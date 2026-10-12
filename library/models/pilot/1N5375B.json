@@ -1,0 +1,23 @@
+{
+  "family": "zener_families",
+  "entry": {
+    "prefix": "1N", "mfg": "onsemi",
+    "ds": "onsemi 1N5333B Series 5 W Surmetic 40 zener (1N5333B/D, Rev. 10, January 2008)",
+    "fig": "Electrical Characteristics table (VZ nom at IZT, ZZT at IZT, ZZK at IZK = 1 mA, IR at VR; VF <= 1.2 V at 1 A for all types); Fig. 9 'Zener Voltage versus Zener Current' (82-200 V) consistent with VZ nom",
+    "tol": 0.05,
+    "vf": null,
+    "vf_max": [1.0, 1.2],
+    "pd": 5.0,
+    "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+    "rows": [
+      ["5375B", 82, 0.015, 65, 0.001, 720, 5e-07, 62.2]
+    ]
+  },
+  "meta": {
+    "datasheet_url": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf (onsemi URL returned HTML to curl; identical archived copy fetched from https://catedra.ing.unlp.edu.ar/electrotecnia/electronicos2/download/Hojas%20de%20datos/1N5333B-D.pdf)",
+    "datasheet_rev": "1N5333B/D Rev. 10 (January 2008)",
+    "status": "partial",
+    "notes": "Row: VZ 77.9/82/86.1 V at IZT 15 mA, ZZT 65 ohm max, ZZK 720 ohm max at IZK 1 mA, IR 0.5 uA max at VR 62.2 V; also surge IR 1.8 A (8.3 ms), dVZ 1.8 V, IZM 58 mA. GAP: the datasheet has no forward-voltage curve, only VF <= 1.2 V at 1 A, so `vf` is null; fit_models.zener() calls diode_iv_fit(z['vf']) and will fail until the coordinator supplies assumed forward points (as was evidently done for the Vishay 1N47xxA family, whose datasheet also gives only a VF limit) and labels them as assumed. No capacitance data (fit_models defaults ct to 100 pF at 0 V when absent). Part is listed obsolete at distributors. The same table covers the whole 1N5333B-1N5388B series if a fuller family is wanted later.",
+    "minutes": 8
+  }
+}

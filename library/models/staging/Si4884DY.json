@@ -1,0 +1,10 @@
+{"family": "mosfets",
+ "entry": {},
+ "meta": {"parts": ["Si4884DY"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "contaminated",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass. The Arrow copy (static6.arrow.com/.../si4884dy.pdf) still fails: HTTP/2 INTERNAL_ERROR, and HTTP/1.1 times out. Wayback has no capture of it. The Mouser datasheet URL (mouser.com/datasheet/2/427/SI4884DY-254867.pdf, which search lists as Vishay doc 70946 Rev. C 26-May-03) returns an HTML bot-block page, and Wayback has no capture. The Wayback URL for vishay.com/docs/70946/70946.pdf returned only the Wayback HTML page. pdf.datasheet.support/d3a37398/vishay.com/SI4884DY.pdf is labelled as the datasheet, but its PDF is actually Vishay's 'SPICE Device Model SI4884DY' document (Document 71601), not the product datasheet. It was opened by mistake, so I stopped, deleted it and extracted nothing. Do not use that datasheet.support link for this part. Future retry: a browser download of the Mouser URL, or another distributor copy of doc 70946, but check the PDF title says 'Si4884DY' and 'Document Number: 70946' before reading further.",
+  "minutes": 6}}

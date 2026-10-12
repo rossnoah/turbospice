@@ -1,0 +1,16 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "BSZ0905NS"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "No manufacturer datasheet found for BSZ0905NS (two attempts). Infineon URL patterns that serve siblings (assets/row/public/documents/24/49/infineon-<part>-datasheet-en.pdf, dgdl/Infineon-<PART>-DataSheet/DS-v02_0x-EN.pdf) return HTML, not a PDF; infineon.com/part/BSZ0905NS has no datasheet link and no mention of the part. Web searches (standard and extended) return only sibling parts (BSZ0901NS, BSZ0901NSI, BSZ0506NS, BSZ0589NS) and a distributor listing for a different P-channel part BSZ0905PNS; LCSC PDFs from the results were checked and are BSZ0901NSI and BSZ0506NS, not this part. alldatasheet returned 403. The part appears discontinued or unlisted; no values were taken from siblings. Retry pass (3rd attempt): searches 'BSZ0905NS datasheet', '\"BSZ0905NS\" OptiMOS', 'BSZ0905NSATMA1', 'Infineon BSZ0905NS 30V N-channel TSDSON pdf' returned only siblings (BSZ0901NS/0902NS/0904NSI/0909NS) and the different P-channel BSZ0905PNSATMA1 (Digi-Key, obsolete); the only direct mention was a Chalmers thesis using the part in a simulation (no specs). datasheetarchive.com search for BSZ0905NS returns no documents; datasheet4u search returned no BSZ0905 links; alldatasheet 403 even with browser UA; Mouser and LCSC searches no hits; Wayback availability/CDX for infineon.com/dgdl/Infineon-BSZ0905NS* and infineon.com/cms/en/product/*bsz0905ns* have no captures. No datasheet exists publicly as far as can be found.",
+    "minutes": 19
+  }
+}

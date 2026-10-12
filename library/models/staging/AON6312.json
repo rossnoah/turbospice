@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6312",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6312 30V N-Channel MOSFET, DFN5x6 (Rev.2.0, September 2017)",
+  "fig": "Absolute Maximum Ratings and Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 30,
+  "id": 130,
+  "vth": [
+   1.3,
+   1.75,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0015,
+    0.00185
+   ],
+   [
+    4.5,
+    20,
+    0.002,
+    0.0025
+   ]
+  ],
+  "gfs": [
+   125,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.1e-09,
+    null
+   ],
+   "coss": [
+    8.75e-10,
+    null
+   ],
+   "crss": [
+    1.05e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.3e-08,
+   "max": 6.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   1.0,
+   0.68,
+   1.0
+  ],
+  "trr": [
+   1.7e-08,
+   3.6e-08,
+   20
+  ],
+  "rg": 2.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AON6312"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6312.pdf",
+  "datasheet_rev": "Rev.2.0 September 2017",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=130 A at TC=25C. VGS(th) 1.3/1.75/2.2 V at 250uA. RDS(on) 1.5 typ/1.85 max mOhm at 10V, 2.0/2.5 mOhm at 4.5V (ID=20A). gFS 125 S at VDS=5V, ID=20A. Caps at VDS=15V. Rg typ 2.3 ohm (1.1/2.3/3.5). Body diode VSD 0.68 typ / 1.0 max at IS=1A; trr 17 ns, Qrr 36 nC at IF=20A, di/dt=500A/us. Qg(10V) 43 typ/65 max nC, Qgd 6 nC at VDS=15V, ID=20A.",
+  "minutes": 2,
+  "verified": true
+ }
+}

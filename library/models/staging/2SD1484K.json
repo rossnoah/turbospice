@@ -1,0 +1,123 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD1484K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD1949 / 2SD1484K Middle Power Transistor (50V, 500mA), SMT3/SOT-346 (20160824 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 500 mA; hFE 120-390 at 10 mA, 3 V; VCE(sat) max 400 mV at 150 mA/15 mA; fT 250 MHz typ at IE = -20 mA, VCE = 5 V; Cob 6.5 pF typ at VCB = 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 3 V: VBE 0.605 V at 1 mA, 0.665 V at 10 mA, 0.73 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope 2-4.85 V: IB = 0.5 mA 0.1158 -> 0.1190 A, VA ~100 V; IB = 1.0 mA 3-4.85 V 0.2143 -> 0.2197 A, VA ~70 V; higher-IB curves still in quasi-saturation); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 3 V: 244 at 1 mA, 255 at 10 mA, 238 at 100 mA, 223 at 200 mA, 184 at 300 mA, 110 at 490 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.056 V at 100 mA, 0.074 V at 150 mA, 0.19 V at ~480 mA); page-4 lower-left plot titled 'Fig.7 Emitter Input Capacitance' but actually VBE(sat) vs IC (IC/IB = 10, 25 C: 0.80 V at 100 mA, 0.91 V at ~500 mA); page-4 lower-right plot titled 'Fig.8' but actually fT vs IE (VCE = 5 V: ~256 MHz at 20 mA, peak ~300 MHz near 80 mA); page-5 plot titled 'Fig.9' but actually Cob/Cib vs VCB/VEB (Cib 37 pF at 0.5 V; Cob curve ~4.4 pF at 10 V vs 6.5 pF table typ)",
+  "hfe": [
+   [
+    0.01,
+    3,
+    255,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    244,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    238,
+    null,
+    null
+   ],
+   [
+    0.2,
+    3,
+    223,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    184,
+    null,
+    null
+   ],
+   [
+    0.49,
+    3,
+    110,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   3,
+   0.665,
+   null
+  ],
+  "vcesat": [
+   [
+    0.15,
+    0.015,
+    0.074,
+    0.4
+   ],
+   [
+    0.1,
+    0.01,
+    0.056,
+    null
+   ],
+   [
+    0.48,
+    0.048,
+    0.19,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.01,
+    0.8,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.91,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   6.5e-12,
+   10
+  ],
+  "cibo": [
+   3.7e-11,
+   0.5
+  ],
+  "vaf": 85,
+  "vceo": 50,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SD1484K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd1484k-e.pdf",
+  "datasheet_rev": "20160824 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Shared datasheet with 2SD1949 (UMT3); 2SD1484K is the SMT3 package, same electrical data. hFE anchor typ (255 at 10 mA, 3 V) read off Fig.4; the table gives only 120-390 limits (Q 120-270 / R 180-390 ranks). VBE(sat) curve typicals placed in the min slot as in the existing ROHM entries. Figure titles on pages 4-5 are shifted in this revision (the plot titled Fig.7 is VBE(sat), Fig.8 is fT, Fig.9 is capacitance); readings were taken from the plotted axes. Cob uses the table typical 6.5 pF at 10 V; the capacitance curve reads ~4.4 pF at 10 V. Cib (37 pF at 0.5 V) from the curve only, no table value. vaf 85 V read from Fig.2 low-IB output curves (~70-100 V), not a default. No switching-time data, so no sw block. Curve readings by pixel measurement of 400 dpi renders.",
+  "minutes": 15,
+  "verified": true
+ }
+}

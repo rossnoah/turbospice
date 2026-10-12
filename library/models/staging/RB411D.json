@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB411D",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB411D Schottky Barrier Diode datasheet (2017/05/16 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 20 V, Io 0.5 A, IFSM 3 A); Characteristics table (VF max 0.50 V at 0.5 A, 0.30 V at 10 mA; IR max 30 uA at 10 V; Ct typ 20 pF at 10 V, 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.202 V at 10 mA, 0.286 V at 0.1 A, 0.424 V at 0.5 A); 'trr dispersion map' (Ave 6.15 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.202
+   ],
+   [
+    0.1,
+    0.286
+   ],
+   [
+    0.5,
+    0.424
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.5
+  ],
+  "ct": [
+   2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 6.15e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 0.5,
+  "ir_max": [
+   10,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB411D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb411dt146-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 0.5 A low-VF Schottky in SOT-346 (SC-59). Forward curve read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the gridlines (78.8 px/100 mV, 142 px/decade); all readings under the table maxima. Above ~0.7 A the four temperature curves merge (~0.73 V at 1.4 A). vrrm uses the datasheet's repetitive peak reverse voltage VRM = 40 V (duty <= 0.5); the DC reverse-voltage rating VR is 20 V, and the VR-IR curve runs to 40 V without breakdown. Ct from the table typical (20 pF at 10 V), consistent with the VR-Ct curve (~110 pF at 0 V, ~13 pF at 40 V). trr is the average of a 10-piece dispersion map, used as typical. Datasheet fetched from Rohm's part-name datasheet URL (taping code T146), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

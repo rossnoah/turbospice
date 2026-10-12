@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR2VWM40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR2VWM40A Schottky Barrier Diode data sheet, PMDE package, taping code TR (2022/01/18 Rev.004; file rbr2vwm40atr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 40 V, Io 2 A, IFSM 20 A); Characteristics (VF max 0.62 V at IF=2 A; IR max 50 uA at VR=40 V); VF-IF Characteristics Tj=25 C curve (~0.202 V at 1 mA, ~0.263 V at 10 mA, ~0.330 V at 0.1 A, ~0.444 V at 1 A, ~0.526 V at 2 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~39 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.202
+   ],
+   [
+    0.1,
+    0.33
+   ],
+   [
+    2.0,
+    0.526
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.62
+  ],
+  "ct": [
+   3.9e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 2,
+  "ir_max": [
+   40,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR2VWM40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr2vwm40atr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, 40 V 2 A, PMDE. Datasheet gives only VF max (no typ), so forward points are read off the Tj=25 C curve (fourth from left of five: 150/125/75/25/-25 C) of the VF-IF figure by pixel measurement of a 400 dpi render (linear 0..1200 mV at 0.793 px/mV, log 100 A..0.1 mA at 156.7 px/decade); the 2 A reading (~0.526 V) is below the 0.62 V max, consistent. Near 2-3 A the curves converge (150/125 C merge), 25 C taken as the third of four runs at the 2 A row. Ct read from the VR-Ct figure at 10 V (~39.4 pF). trr dispersion map (avg 10.9 ns at IF=IR=0.1 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

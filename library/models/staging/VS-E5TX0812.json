@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5TX0812",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5TX0812-M3 Hyperfast Rectifier, 8 A FRED Pt G5 (Document Number 96607, Revision 30-Mar-2022); datasheet part number is VS-E5TX0812-M3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 8 A); Electrical Specifications table (VF 2.5 V typ / 3.4 V max at 8 A, 25 C; CT 5 pF typ at VR = 200 V; IR max 50 uA at rated VR); Fig. 1 'Forward Voltage Drop Characteristics' TJ = 25 C curve read at 0.5 A = 1.30 V, 2 A = 1.75 V, 8 A = 2.48 V (table typ 2.5 V used)",
+  "vf": [
+   [
+    0.5,
+    1.3
+   ],
+   [
+    2.0,
+    1.75
+   ],
+   [
+    8.0,
+    2.5
+   ]
+  ],
+  "vf_max": [
+   8.0,
+   3.4
+  ],
+  "ct": [
+   5e-12,
+   200
+  ],
+  "vrrm": 1200,
+  "iave": 8,
+  "ir_max": [
+   1200,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "VS-E5TX0812"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96607/vs-e5tx0812-m3.pdf",
+  "datasheet_rev": "Document Number 96607, Revision 30-Mar-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1200 V / 8 A hyperfast (FRED Pt G5) rectifier, TO-220AC 2L. Fig. 1 read by pixel measurement of page 3 rendered at 300 dpi, calibrated on the gridlines (0-6 V, 0.1-100 A log); the 25 C curve is the third from the left (curve order 175/125/25/-40 C), confirmed by its 7.8 A reading 2.48 V vs table typ 2.5 V and the 125 C curve's 2.09 V vs table 2.1 V. Other 25 C readings: 1.0 A = 1.50 V, 4.9 A = 2.19 V, 16 A = 3.04 V, 29 A = 3.67 V, 49 A = 4.40 V. trr not encoded (the datasheet gives trr 27 ns typ / 38 ns max at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V, and 55 ns / Qrr 350 nC / IRRM 14 A at IF = 8 A, dIF/dt = 1000 A/us, VR = 800 V; these dI/dt test conditions do not map onto the trr {if, ir, irr} fields), matching the existing VS-E5PX entries. Fig. 3 Ct also ~5 pF at 200 V.",
+  "minutes": 6,
+  "verified": false,
+  "excluded": "no usable LTspice golden for its test circuit (docs/parity/engine-todo.md)"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS2734",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDS2734 Single N-Channel UltraFET Trench MOSFET 250V, 3.0A, 117mOhm (FDS2734 Rev. B, August 2006; onsemi-hosted copy)",
+  "fig": "Maximum Ratings and Electrical Characteristics table (VGS(th), rDS(on), gFS, Ciss/Coss/Crss, RG, Qg/Qgd, VSD, trr/Qrr)",
+  "vds": 250,
+  "id": 3.0,
+  "vth": [
+   2,
+   3,
+   4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    3.0,
+    0.097,
+    0.117
+   ],
+   [
+    6,
+    2.8,
+    0.101,
+    0.126
+   ]
+  ],
+  "gfs": [
+   15.1,
+   null,
+   10,
+   3.0
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    1.96e-09,
+    2.61e-09
+   ],
+   "coss": [
+    8.5e-11,
+    1.3e-10
+   ],
+   "crss": [
+    2.6e-11,
+    4e-11
+   ]
+  },
+  "qg": {
+   "typ": 3.2e-08,
+   "max": 4.5e-08,
+   "vgs": 10,
+   "vds": 125,
+   "id": 3.0,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   3.0,
+   0.74,
+   1.2
+  ],
+  "trr": [
+   7.2e-08,
+   1.85e-07,
+   3.0
+  ],
+  "rg": 0.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS2734"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fds2734-d.pdf",
+  "datasheet_rev": "FDS2734 Rev. B, August 2006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "onsemi.com download URL returned Access Denied; the same Fairchild datasheet (with onsemi cover page) was fetched from onsemi.cn. All values from the Electrical Characteristics table at TJ=25C. rDS(on) typ/max 97/117 mOhm at VGS=10V ID=3A and 101/126 mOhm at VGS=6V ID=2.8A. gFS 15.1 S typ at VDS=10V ID=3A. Caps at VDS=100V f=1MHz. RG 0.7 ohm typ. Qg 32 nC typ / 45 max at VDS=125V VGS=10V ID=3A, Qgd 8 nC. VSD 0.74 typ / 1.2 max at ISD=3A. trr 72 ns, Qrr 185 nC at IF=3A, di/dt=100A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

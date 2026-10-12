@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PMEG4005AEA",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "Nexperia (formerly NXP) PMEG4005AEA 40 V, 0.5 A very low VF Schottky barrier rectifier, Product data sheet v.4 (13 February 2023)",
+  "fig": "Table 5 Limiting values (VR 40 V, IF 0.5 A); Table 7 Characteristics at 25 C (VF typ 155 mV at 1 mA, 295 mV at 100 mA, 420 mV at 500 mA; VF max 470 mV at 500 mA; IR max 100 uA at 40 V; Cd typ 43 pF at VR 1 V, 1 MHz)",
+  "vf": [
+   [
+    0.001,
+    0.155
+   ],
+   [
+    0.1,
+    0.295
+   ],
+   [
+    0.5,
+    0.42
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.47
+  ],
+  "ct": [
+   4.3e-11,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.5,
+  "ir_max": [
+   40,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PMEG4005AEA"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PMEG4005AEA.pdf",
+  "datasheet_rev": "v.4, 20230213",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet now issued by Nexperia (ex-NXP); catalogue mfg NXP kept. All values from Table 7 typical/max columns (pulsed, Tamb 25 C); other typ VF points: 95 mV at 0.1 mA, 220 mV at 10 mA; IR typ 7 uA at 10 V, 30 uA at 40 V. Single diode, no trr given (Schottky).",
+  "minutes": 3,
+  "verified": true
+ }
+}

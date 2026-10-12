@@ -1,0 +1,133 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2656",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2656 General purpose amplification (30V, 1A), UMT3/SOT-323 (20150730 - Rev.002; file 2sd2656t106-e.pdf)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 1 A; hFE 270-680 at 100 mA, 2 V; VCE(sat) typ 140 / max 350 mV at 500 mA/25 mA; fT 400 MHz typ at IE = -100 mA, VCE = 2 V; Cob 5 pF typ at VCB = 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.585 V at 1 mA, 0.64 V at 10 mA, 0.71 V at 100 mA, 0.79 V at 500 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 2 V curve: 391 @1 mA, 392 @10 mA, 385 @100 mA, 363 @300 mA, 336 @500 mA, 280 @600 mA, 204 @700 mA, 153 @800 mA; 600-800 mA re-traced on a 600 dpi render); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.048 V at 100 mA, 0.127 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.79 V at 100 mA, 0.90 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE = 2 V: ~420 MHz at 100 mA, agrees with table); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 72 pF at 0.5 V; Cob curve ~4.6 pF at 10 V, table 5 pF used)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    385,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    391,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    392,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    363,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    336,
+    null,
+    null
+   ],
+   [
+    0.6,
+    2,
+    280,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    204,
+    null,
+    null
+   ],
+   [
+    0.8,
+    2,
+    153,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.71,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.14,
+    0.35
+   ],
+   [
+    0.1,
+    0.005,
+    0.048,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.9,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.79,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   5e-12,
+   10
+  ],
+  "cibo": [
+   7.2e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SD2656"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2656t106-e.pdf",
+  "datasheet_rev": "20150730 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only reach VCE 2 V and are in quasi-saturation; Fig.4 5 V/2 V gain curves coincide below ~30 mA, so no reliable Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN. Table gives only hFE limits at 100 mA, VCE(sat), fT and Cob; hFE typicals, VBE(on), VBE(sat) and Cib are curve readings by pixel tracing of 200 dpi renders (Fig.1/4/6/7/9); the steep Fig.4 VCE = 2 V roll-off (600-800 mA) was re-traced on a 600 dpi render against the 200-900 mA minor gridlines. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vcesat lists the table point first (Fig.6 reads 0.127 V there). No switching-time data, so no sw block. mfg written as catalogue 'Rohm' (existing ROHM entries use 'ROHM').",
+  "minutes": 15,
+  "verified": true
+ }
+}

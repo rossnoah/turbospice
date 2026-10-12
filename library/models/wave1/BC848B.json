@@ -1,0 +1,29 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "BC848B",
+    "mfg": "ROHM",
+    "pol": "NPN",
+    "ds": "ROHM BC848B NPN General purpose transistor, SOT-23/SST3 (20160606 - Rev.002); page 2 header misprinted as 'BC848BW'",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 100 mA; hFE 200-450 at 2 mA, 5 V; VBE(on) 580-770 mV at 10 mA, 5 V; VCE(sat) max 250 mV at 10/0.5 mA and 600 mV at 100/5 mA; fT 200 MHz typ at IE = -20 mA, VCE = 5 V; Cob 3.0 pF typ at VCB = 10 V; Cib 8.0 pF typ at VEB = 0.5 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C: VBE ~0.70 V at 10 mA), Fig.2 'Grounded Emitter Output Characteristics' (Early slope: IB = 50 uA 25.6 -> 26.6 mA from 1 to 5 V, IB = 100 uA 37.2 -> 38.9 mA, VA ~88-98 V), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 5 V: 267 flat from 0.1 to ~20 mA, ~265 at 50 mA, ~245 at 100 mA), Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.054 V at 10 mA, 0.146 V at 100 mA), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 20, 25 C: 0.73 V at 10 mA, 0.87 V at 100 mA)",
+    "hfe": [[0.002, 5, 267, 200, 450], [0.0001, 5, 267, null, null], [0.01, 5, 267, null, null], [0.05, 5, 265, null, null], [0.1, 5, 245, null, null]],
+    "vbe_on": [0.01, 5, 0.7, 0.77],
+    "vcesat": [[0.01, 0.0005, 0.054, 0.25], [0.1, 0.005, 0.146, 0.6]],
+    "vbesat": [[0.01, 0.0005, 0.73, null], [0.1, 0.005, 0.87, null]],
+    "ft": [200000000.0, 0.02, 5],
+    "cobo": [3e-12, 10],
+    "cibo": [8e-12, 0.5],
+    "vaf": 95,
+    "vceo": 30,
+    "icmax": 0.1
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bc848bt116-e.pdf",
+    "datasheet_rev": "20160606 - Rev.002",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "All values from the ROHM BC848B datasheet (ROHM CDN copy, Rev.002). hFE typical points read off Fig.4 (VCE = 5 V curve, pixel-measured at 300 dpi); VBE(on) typical 0.70 V at 10 mA from Fig.1 (25 C), max 0.77 V from the table. VCE(sat) typicals from Fig.6 (IC/IB = 20, matches the table's test ratio), maxima from the table. VBE(sat) from Fig.7 (25 C curve). fT uses the table's 200 MHz typ at IE = -20 mA; note Fig.8 shows roughly 350-450 MHz in that region, so the curve and table disagree and I kept the table value. Cob/Cib are the table typicals. vaf 95 V is read from the Fig.2 output-curve slopes (not the library default). No switching-time data in the datasheet, so no `sw` block (fit uses Tr = 50 Tf). The curves are identical to ROHM's BC847B sheet. No SPICE/model links were opened; the product page HTML was fetched only to look for the datasheet link (it returned a stub with no links), and the PDF was then taken from ROHM's datasheet CDN path.",
+    "minutes": 12
+  }
+}

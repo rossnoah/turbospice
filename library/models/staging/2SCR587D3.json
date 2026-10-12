@@ -1,0 +1,136 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR587D3",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR587D3 NPN 3A 120V Power Transistor, TO-252/DPAK (20190527 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 120 V, IC 3 A; hFE 120-390 at 100 mA, 5 V; VCE(sat) 60/120 mV typ/max at 1 A/100 mA; fT 250 MHz typ at VCE 10 V, IE -1 A; Cob 35 pF typ at VCB 10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 5 V, 25 C: ~192 at 1 mA, ~199 at 10 mA, ~204 at 100 mA, ~200 at 1 A, ~172 at 2 A, ~104 at 3 A; 10 V curve coincides below 1 A); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE 5 V, 25 C: VBE ~0.58 V at 10 mA, ~0.65 V at 100 mA, ~0.70 V at 1 A, ~0.84 V at 3 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.015 V at 100 mA, ~0.055 V at 1 A, ~0.165 V at 3 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.72 V at 100 mA, ~0.89 V at 1 A, ~0.94 V at 3 A); Fig.8 fT peak ~245 MHz near IE -0.8 A (consistent with table); Fig.9 (Cib ~1180 pF at VEB 0.5 V; Cob ~37 pF at VCB 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.1,
+    5,
+    204,
+    120,
+    390
+   ],
+   [
+    0.001,
+    5,
+    192,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    199,
+    null,
+    null
+   ],
+   [
+    1.0,
+    5,
+    200,
+    null,
+    null
+   ],
+   [
+    2.0,
+    5,
+    172,
+    null,
+    null
+   ],
+   [
+    3.0,
+    5,
+    104,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   1.0,
+   5,
+   0.7,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   5,
+   0.58
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.1,
+    0.06,
+    0.12
+   ],
+   [
+    0.1,
+    0.01,
+    0.015,
+    null
+   ],
+   [
+    3.0,
+    0.3,
+    0.165,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.01,
+    0.72,
+    null
+   ],
+   [
+    1.0,
+    0.1,
+    0.89,
+    null
+   ],
+   [
+    3.0,
+    0.3,
+    0.94,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   1.0,
+   10
+  ],
+  "cobo": [
+   3.5e-11,
+   10
+  ],
+  "cibo": [
+   1.18e-09,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 120,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR587D3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr587d3tl1-e.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only reach VCE 2 V and show quasi-saturation/self-heating slope at IB >= 2 mA; Fig.4 5 V/10 V gain curves coincide below ~1 A, so no Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN power transistor (complement 2SAR587D3). Table gives hFE limits at 100 mA, VCE(sat) at 1 A/100 mA, fT and Cob; other points are curve readings from 400 dpi renders (Fig.1/4/6/7/8/9). vbe_low (10 mA) sets Is; vbe_on at 1 A from Fig.1 25 C curve. No switching times in the datasheet, so no sw block. mfg written as catalogue 'Rohm'.",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M8_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8M8FRA / SP8M8 4V Drive Nch+Pch MOSFET datasheet (20190527-Rev.D, SOP8; one datasheet covers both SP8M8 and the AEC-Q101 SP8M8FRA); this entry is the N-channel half (Tr1) of the complementary pair; the datasheet names the part SP8M8",
+  "fig": "Absolute maximum ratings (Nchannel column), N-ch Electrical characteristics and Body diode tables page 2; Fig.4 Typical Transfer Characteristics (25 C curve at ID=1 mA for VGS(th) typ); Fig.6 Source Current vs. Source-Drain Voltage (25 C curve, cross-check of VSD)",
+  "vds": 30,
+  "id": 6.0,
+  "vth": [
+   1.0,
+   1.57,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    6.0,
+    0.021,
+    0.03
+   ],
+   [
+    4.5,
+    6.0,
+    0.03,
+    0.042
+   ],
+   [
+    4.0,
+    6.0,
+    0.033,
+    0.047
+   ]
+  ],
+  "gfs": [
+   null,
+   4.0,
+   null,
+   6.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.2e-10,
+    null
+   ],
+   "coss": [
+    1.5e-10,
+    null
+   ],
+   "crss": [
+    9.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.2e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 6.0,
+   "qgd": 2.8e-09
+  },
+  "vsd": [
+   6.4,
+   null,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M8_N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m8fra-e.pdf",
+  "datasheet_rev": "20190527-Rev.D",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual complementary part (Nch Tr1 + Pch Tr2 in SOP8); modelled the N-channel Tr1 only. The ROHM URL sp8m8-e.pdf 404s; the sp8m8fra-e.pdf datasheet is titled 'SP8M8FRA / SP8M8' and covers both. Table: VDSS 30 V, ID 6.0 A; VGS(th) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ) -> typ 1.57 V read from Fig.4 (25 C curve, third from left at 1 mA; curves at 1 mA ~1.18/1.39/1.57/1.74 V for 125/75/25/-25 C, hotter curves leftmost); RDS(on) typ/max 21/30, 30/42, 33/47 mOhm at VGS 10/4.5/4.0 V, ID=6.0 A; |Yfs| min 4.0 S at VDS=10 V, ID=6.0 A (no typ, no Yfs figure); Ciss/Coss/Crss 520/150/95 pF typ at VDS=10 V; Qg 7.2 nC typ at VGS=5 V, VDD~15 V, ID=6 A, Qgs 1.8 nC, Qgd 2.8 nC; VSD max 1.2 V at IS=6.4 A (no typ; Fig.6 25 C curve reads ~0.95 V at ~6 A, its end point, so typ left null rather than extrapolated). No RG given -> library default rg. trr/Qrr not given, so no trr block. Transfer curve points not used (three distinct RDS(on) points suffice).",
+  "minutes": 7,
+  "verified": true
+ }
+}

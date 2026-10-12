@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "B520C",
+  "mfg": "Diodes_Inc.",
+  "type": "schottky",
+  "ds": "Diodes Inc. B520C - B560C 5.0A Surface-Mount Schottky Barrier Rectifier (DS13012 Rev. 18-2, March 2023)",
+  "fig": "Maximum Ratings (VRRM 20 V, IO 5.0 A); Electrical Characteristics table (VF typ 0.475 V / max 0.55 V at IF 5.0 A, IR max 0.5 mA at rated VR, CT max 300 pF at 4 V); Fig. 1 'Typical Forward Characteristics (B520C - B540C)' 25 C curve (~0.215 V at 10 mA, ~0.309 V at 0.3 A; ~0.485 V at 5 A, table typ 0.475 V used); Fig. 3 'Total Capacitance vs. Reverse Voltage (B520C - B540C)' (~290 pF at 4 V)",
+  "vf": [
+   [
+    0.01,
+    0.215
+   ],
+   [
+    0.3,
+    0.309
+   ],
+   [
+    5.0,
+    0.475
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.55
+  ],
+  "ct": [
+   2.9e-10,
+   4
+  ],
+  "vrrm": 20,
+  "iave": 5,
+  "ir_max": [
+   20,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "B520C"
+  ],
+  "datasheet_url": "https://www.diodes.com/assets/Datasheets/ds13012.pdf",
+  "datasheet_rev": "DS13012 Rev. 18-2 (March 2023)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, SMC. Datasheet covers B520C-B560C; B520C shares the B520C-B540C curves (Fig. 1, Fig. 3). Forward points: 10 mA and 0.3 A read from Fig. 1 25 C curve, 5 A point is the table typical VF. Ct read from Fig. 3 at 4 V (within the 300 pF table max). Web search budget was exhausted; the URL is the Diodes datasheet path for the document number printed in the PDF (DS13012), and the downloaded file was byte-identical to a copy a sibling agent (B530C) had fetched.",
+  "minutes": 8,
+  "verified": true
+ }
+}

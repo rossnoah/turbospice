@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["SiR466DP"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: still not located. WebSearch was again unavailable (the turn's shared 200-search budget was used up), so no datasheet URL could be found. No local copy in /tmp/ds. Did not guess vishay.com/docs/<n>/ document numbers (the brief forbids it), and did not query search engines, distributor search pages or archive sites through curl (that would be working around the search limit). Next retry needs working search: look for the Vishay Siliconix SiR466DP PDF (PowerPAK SO-8 N-channel) or a distributor-hosted copy (Mouser, Digi-Key) and use its exact URL, or the Wayback copy of it.",
+  "minutes": 2
+ }
+}

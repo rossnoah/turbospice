@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR1MM30A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBR1MM30A Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 1 A); Characteristics table (VF max 0.48 V at 1 A, IR max 50 uA at 30 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.262 V at 10 mA, 0.326 V at 0.1 A, 0.420 V at 1 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 49 pF at 10 V); 'trr dispersion map' (Ave 11.95 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.262
+   ],
+   [
+    0.1,
+    0.326
+   ],
+   [
+    1.0,
+    0.42
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.48
+  ],
+  "ct": [
+   4.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.195e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 30,
+  "iave": 1,
+  "ir_max": [
+   30,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR1MM30A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr1mm30atr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 V / 1 A low-VF Schottky in SOD-123FL (PMDU). Curves read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the frame/major gridlines; 25 C forward curve traced by continuity (4th curve from the left at low current). Additional 25 C forward readings: ~0.20 V at 1 mA, ~0.14 V at 0.1 mA (curves converge/cross above ~2 A, so no reading taken there). Additional Ct readings: ~140 pF at 1 V, ~76 pF at 4 V, ~36 pF at 20 V, ~31.6 pF at 30 V. trr is the average (11.95 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern, verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6992_Bottom",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6992 30V Dual Asymmetric N-Channel MOSFET (Rev.1.0, October 2014); this entry is Q2, the low-side (bottom) SRFET with integrated Schottky (catalogue name AON6992_Bottom)",
+  "fig": "Q2 Electrical Characteristics table p.6 (Static, Dynamic, Switching parameters); Absolute Maximum Ratings p.1 (VDS 30 V, ID 85 A at TC=25C, Q2 column)",
+  "vds": 30,
+  "id": 85,
+  "vth": [
+   1.1,
+   1.5,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0016,
+    0.002
+   ],
+   [
+    4.5,
+    20,
+    0.002,
+    0.0025
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.11e-09,
+    null
+   ],
+   "coss": [
+    9.3e-10,
+    null
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.9e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 5.6e-09
+  },
+  "vsd": [
+   1.0,
+   0.45,
+   0.7
+  ],
+  "trr": [
+   1.75e-08,
+   4.3e-08,
+   20
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6992_Bottom"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6992.pdf",
+  "datasheet_rev": "Rev.1.0, October 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual asymmetric half-bridge part; modelled Q2 only (low-side/bottom FET: source to S2, drain on PHASE=S1/D2). Q2 is an SRFET with integrated Schottky, hence VSD 0.45 typ / 0.7 max at IS=1A and IDSS 0.5 mA max. All values from the Q2 table: Ciss 3110/Coss 930/Crss 100 pF at 15 V; Qg(10V) 49 nC typ (no max printed), Qgd 5.6 nC; Rg 1.9 ohm typ; trr 17.5 ns, Qrr 43 nC at IF=20 A. No curves needed. lambda 0.005 as other AON entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4433DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4433DY P-Channel 1.8-V (G-S) MOSFET (Document Number 71663, S-40932-Rev. C, 17-May-04)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2; Capacitance figure (page 3) read at VDS=10 V for Ciss/Coss/Crss",
+  "vds": 20,
+  "id": 3.9,
+  "vth": [
+   0.45,
+   null,
+   1.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    2.7,
+    0.095,
+    0.11
+   ],
+   [
+    2.5,
+    2.2,
+    0.137,
+    0.16
+   ],
+   [
+    1.8,
+    1,
+    0.205,
+    0.24
+   ]
+  ],
+  "gfs": [
+   7,
+   null,
+   10,
+   2.7
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.9e-10,
+    null
+   ],
+   "coss": [
+    9.8e-11,
+    null
+   ],
+   "crss": [
+    4.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.1e-09,
+   "max": 7.7e-09,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 2.7,
+   "qgd": 1e-09
+  },
+  "vsd": [
+   0.9,
+   0.8,
+   1.2
+  ],
+  "rg": 6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4433DY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/71663/si4433dy.pdf",
+  "datasheet_rev": "S-40932-Rev. C, 17-May-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Magnitudes (P-channel), Specifications table at TJ=25C. VDS -20 V; ID -3.9 A (TA=25C, 10 s, 1in2 FR4). VGS(th) -0.45 min / -1.0 max at ID=-250uA, no typ. RDS(on) typ/max 95/110 mohm @ -4.5V,-2.7A; 137/160 @ -2.5V,-2.2A; 205/240 @ -1.8V,-1A. gfs 7 S typ at VDS=-10V, ID=-2.7A. VSD -0.8 typ / -1.2 max at IS=-0.9A. Qg 5.1 typ / 7.7 max nC, Qgs 1.2, Qgd 1.0 nC at VDS=-10V, VGS=-4.5V, ID=-2.7A. Rg 3/6/9.7 ohm (typ 6 used). No capacitance table: Ciss/Coss/Crss read off the typical Capacitance figure at VDS=10 V (pixel-measured at 300 dpi): Ciss ~590 pF, Coss ~98 pF, Crss ~46 pF (values at 0 V: ~780/370/235 pF; at 20 V: ~577/80/40 pF). trr 20 ns typ at IF=-0.9A but no Qrr printed, so trr omitted (fit needs qrr).",
+  "minutes": 6,
+  "verified": true
+ }
+}

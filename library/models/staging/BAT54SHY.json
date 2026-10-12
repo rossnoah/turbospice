@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAT54SHY",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM BAT54SHY Schottky Barrier Diode data sheet, 2020/05/08 Rev.001 (SOT-23 SSD3, series pair, marking 7B, taping T116)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, IF 200 mA per diode); Characteristics table per diode (VF max 0.24/0.32/0.40/0.50/0.80 V at 0.1/1/10/30/100 mA, IR max 2 uA at 25 V, Ct max 12 pF at 1 V 1 MHz, trr max 50 ns); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/10/30/100 mA (0.219/0.282/0.349/0.392/0.468 V); Fig. 'VR-Ct characteristics' (Tj=25 C, 1 MHz) read at VR=1 V (10.8 pF; 4.4 pF at 10 V)",
+  "vf": [
+   [
+    0.0001,
+    0.219
+   ],
+   [
+    0.01,
+    0.349
+   ],
+   [
+    0.1,
+    0.468
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.4
+  ],
+  "ct": [
+   1.08e-11,
+   1
+  ],
+  "ct_max": [
+   1.2e-11,
+   1
+  ],
+  "vrrm": 30,
+  "iave": 0.2,
+  "ir_max": [
+   25,
+   2e-06
+  ],
+  "trr_note": "datasheet gives only trr max 50 ns (IF=10 mA, RL=50 ohm, Irr=0.1xIR) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "BAT54SHY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/bat54shyt116-e.pdf",
+  "datasheet_rev": "2020/05/08 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Series-connected dual Schottky in SOT-23; one diode modelled (all datasheet values are per diode). Curve points from pixel scans of the 600 dpi rendered VF-IF and VR-Ct figures; 1 mA (0.282 V) and 30 mA (0.392 V) readings also recorded in fig for checking.",
+  "minutes": 12,
+  "verified": true
+ }
+}

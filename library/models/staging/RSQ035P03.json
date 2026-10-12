@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSQ035P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSQ035P03 Transistor, DC-DC Converter (-30V, -3.5A), TSMT6 datasheet (4 pages, original non-automotive issue; no revision code printed)",
+  "fig": "Absolute maximum ratings and Electrical characteristics tables (incl. gate charge and body diode VSD); Fig.1 (Typical Transfer Characteristics, VDS=-10V), Fig.6 (Reverse Drain Current vs Source-Drain Voltage)",
+  "vds": 30,
+  "id": 3.5,
+  "vth": [
+   1.0,
+   1.78,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.5,
+    0.045,
+    0.065
+   ],
+   [
+    4.5,
+    3.5,
+    0.065,
+    0.09
+   ],
+   [
+    4.0,
+    1.75,
+    0.07,
+    0.095
+   ]
+  ],
+  "gfs": [
+   null,
+   2.0,
+   10,
+   1.75
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    7.8e-10,
+    null
+   ],
+   "coss": [
+    1.8e-10,
+    null
+   ],
+   "crss": [
+    1.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.2e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 3.5,
+   "qgd": 3.4e-09
+  },
+  "vsd": [
+   1.0,
+   0.9,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSQ035P03"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Rohm/MOSFETs_Single/RSQ035P03TR.pdf",
+  "datasheet_rev": "original ROHM RSQ035P03 datasheet (no rev code); archived copy, rohm.com no longer hosts it",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (no Rg given; 2 ohm)"
+  ],
+  "notes": "Single P-channel TSMT6, magnitudes (signs dropped for pchan). Archived copy of the ROHM datasheet (fscdn.rohm.com no longer serves rsq035p03-e.pdf); the current ROHM RSQ035P03FRA (AEC-Q101 variant, 20180806 Rev.003) datasheet prints identical table values and was used only to confirm two typos in the original: Yfs condition 'ID=-1.75mA' and Qg condition 'ID=-3.5mA' are -1.75A and -3.5A. VGS(th) min/max 1.0/2.5 V at VDS=-10V, ID=-1mA, no typ in table; 1.78 V read from Fig.1 25C curve at ID=1mA (VDS=-10V, same as the Vth test condition). RDS(on) typ/max: 45/65 mohm at -10V/-3.5A, 65/90 at -4.5V/-3.5A, 70/95 at -4.0V/-1.75A. |Yfs| min 2.0 S at VDS=-10V, ID=-1.75A; no typ and no Yfs curve. Caps typ only at VGS=0, VDS=-10V, 1MHz: Ciss 780, Coss 180, Crss 130 pF. Qg 9.2 nC typ (Qgs 2.2, Qgd 3.4) at VDD=-15V, ID=-3.5A, VGS=-5V; no max. VSD max 1.2 V at IS=-1A; typ 0.90 V read from Fig.6 25C (dashed) curve at 1A. ID 3.5 A continuous. No trr/Qrr. Built-in G-S ESD protection diode not modelled.",
+  "minutes": 8,
+  "verified": true
+ }
+}

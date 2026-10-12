@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB015N04L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB015N04L G OptiMOS 3 Power-Transistor, 40 V, PG-TO263-3 (Rev. 1.2, 2009-11-13); datasheet spells the part IPB015N04L G",
+  "fig": "Maximum ratings (ID 120 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1.2/2 V at 200 uA, RDS(on) at 10 V and 4.5 V, ID=100 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=25 V); Gate charge characteristics (Qg, Qgd at VDD=20 V, ID=80 A, VGS=0..10 V); Reverse diode (VSD at IF=100 A)",
+  "vds": 40,
+  "id": 120,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.0002
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0012,
+    0.0015
+   ],
+   [
+    4.5,
+    100,
+    0.0014,
+    0.0018
+   ]
+  ],
+  "gfs": [
+   120,
+   60,
+   0.09,
+   30
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.1e-08,
+    2.8e-08
+   ],
+   "coss": [
+    3.4e-09,
+    4.5e-09
+   ],
+   "crss": [
+    1.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-07,
+   "max": 3.46e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 80,
+   "qgd": 2.5e-08
+  },
+  "vsd": [
+   100,
+   0.85,
+   1.2
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB015N04L"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-ipb015n04l-ds-en.pdf",
+  "datasheet_rev": "Rev. 1.2, 2009-11-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (text layer font-scrambled; values read from rendered pages). All values at Tj=25 C. VGS(th) table gives min 1.2 / max 2.0 V at ID=200 uA with no typ; Diagram 10 gives typ VGS(th) only at ID=1 mA (~1.72 V at 25 C), a different test current, so typ left null (fit uses the midpoint). gfs 60 min / 120 typ S at ID=30 A, |VDS|>2|ID|RDS(on)max recorded as 0.09 V (2*30 A*1.5 mOhm); unused by fit. Qg 260 typ / 346 max nC at VDD=20 V, ID=80 A, VGS=0..10 V; Qgd 25 nC. Also given: Qg(sync) 109/146 nC at VDS=0.1 V, VGS=0..4.5 V; Qoss 171 nC. Qrr 150 nC typ (VR=15 V, IF=IS, 400 A/us) but no trr and IF ambiguous, so 'trr' omitted. RG typ 1.5 ohm. Crss has no max. Part is obsolete (IPB015N04LGATMA1).",
+  "minutes": 6,
+  "verified": true
+ }
+}

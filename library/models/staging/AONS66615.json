@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS66615",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS66615 60V N-Channel AlphaSGT, DFN5x6 (Rev.1.1, December 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C; Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 85,
+  "vth": [
+   2.6,
+   3.2,
+   3.8,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0028,
+    0.0035
+   ],
+   [
+    8,
+    20,
+    0.003,
+    0.004
+   ]
+  ],
+  "gfs": [
+   78,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    2.71e-09,
+    null
+   ],
+   "coss": [
+    7.4e-10,
+    null
+   ],
+   "crss": [
+    2.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 1.05e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   2.45e-08,
+   8.8e-08,
+   20
+  ],
+  "rg": 1.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS66615"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS66615.pdf",
+  "datasheet_rev": "Rev.1.1 December 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=85 A at TC=25C. VGS(th) 2.6/3.2/3.8 V; condition printed as ID=250mA, read as 250uA (AOS mu rendering, as on sibling datasheets). RDS(on) 2.8/3.5 mohm at 10V/20A, 3.0/4.0 mohm at 8V/20A (4.3/5.4 mohm at TJ=125C, not used). gFS 78 S at VDS=5V ID=20A. Caps typ only at VDS=30V f=1MHz: Ciss 2710 pF, Coss 740 pF, Crss 23 pF. Qg(10V) 39 typ/55 max at VDS=30V ID=20A; Qgs 12 nC; Qgd 10.5 nC; Qoss 49 nC. Rg 0.9/1.8/2.7 ohm. Body diode VSD 0.7 typ / 1 max at IS=1A; trr 24.5 ns, Qrr 88 nC at IF=20A, di/dt=500A/us. lambda 0.005 library default as for other 60V AlphaSGT entries.",
+  "minutes": 2,
+  "verified": true
+ }
+}

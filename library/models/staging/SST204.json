@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SST204",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems J/SST201/2/4 High Gain, Single N-Channel JFET Amplifier (Doc 201112 10/20/21 Rev# A14 ECN# J/SST201); SST204 is the SOT-23 package of the J/SST204 column",
+  "fig": "Electrical Characteristics table p.1-2, J/SST204 column (min/max only): BVGSS <= -25 V; VGS(off) -0.2..-2.0 V at VDS = 15 V, ID = 10 nA (max printed as '2.0' without sign); IDSS 0.2-3.0 mA at VDS = 15 V, VGS = 0; gfs >= 0.5 mS (J/SST201, 204) at VDS = 15 V, VGS = 0, f = 1 kHz; series-wide Ciss 4.5 pF typ, Crss 1.3 pF typ at VDS = 15 V, VGS = 0, f = 1 MHz -> cgs = 4.5 - 1.3 = 3.2 pF, cgd = 1.3 pF. Typical-characteristics figures (p.3-5) cover only J201/J/SST201 and J202/J/SST202 samples, none for 204",
+  "vds": 15,
+  "idss_lim": [0.0002, 0.003],
+  "vgsoff_lim": [-2.0, -0.2],
+  "gfs_lim": [0.0005, null],
+  "cgs": 3.2e-12,
+  "cgd": 1.3e-12,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["SST204"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_eac72fcda83f42c7942bbf15c07a36c7.pdf",
+  "datasheet_rev": "Doc 201112 10/20/21 Rev# A14",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto"],
+  "defaults_used": ["lambda"],
+  "notes": "Amplifier-type JFET (idss + gfs fit path). The shared J/SST201/2/4 datasheet gives only min/max limits for the 204 grade (no typical IDSS, gfs or VGS(off)) and its typical curves are for 201 and 202 samples only, so no typical idss/gfs/vto can be taken without inventing values. Capacitances are the series-wide typicals. No gos data for 204, so the library JFET lambda default 0.02 is used. Datasheet URL is the same Linear Systems copy used for J202 (found via the product page j/sst201-series 'Datasheet' button); web search budget was exhausted so no separate search was made.",
+  "minutes": 5}}

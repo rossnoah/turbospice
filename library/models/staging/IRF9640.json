@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF9640",
+  "mfg": "International_Rectifier",
+  "pol": "P",
+  "ds": "International Rectifier IRF9640 HEXFET Power MOSFET, PD-9.422B (scanned data book pages 383-388)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics and Source-Drain Ratings tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C curve: ~3.5 V at 11 A)",
+  "vds": 200,
+  "id": 11,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6.6,
+    null,
+    0.5
+   ]
+  ],
+  "gfs": [
+   null,
+   4.1,
+   50,
+   6.6
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.2e-09,
+    null
+   ],
+   "coss": [
+    3.7e-10,
+    null
+   ],
+   "crss": [
+    8.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": null,
+   "max": 4.4e-08,
+   "vgs": 10,
+   "vds": 160,
+   "id": 11,
+   "qgd": 2.7e-08
+  },
+  "vsd": [
+   11,
+   3.5,
+   5.0
+  ],
+  "trr": [
+   2.5e-07,
+   2.9e-06,
+   11
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF9640"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2005id_/http://www.irf.com/product-info/datasheets/data/irf9640.pdf",
+  "datasheet_rev": "PD-9.422B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Archived original IR datasheet (scanned image PDF, read from rendered pages). P-channel; magnitudes stored positive as in IRF9540N entry. RDS(on) max 0.50 ohm (VGS=-10V, ID=-6.6A), no typ; VGS(th) -2 to -4 V at -250 uA, no typ; gfs min 4.1 S at VDS=-50V, ID=-6.6A. Ciss/Coss/Crss typ 1200/370/81 pF at VDS=-25V. Qg max 44 nC, Qgs max 7.1 nC, Qgd max 27 nC (ID=-11A, VDS=-160V, VGS=-10V); no typ Qg. VSD max 5.0 V at 11 A; typ ~3.5 V read off Fig 7 25 C curve at 11 A (log interpolation between ~5 A at 3.0 V and ~20 A at 4.0 V; +/-0.1 V). trr/Qrr typ 250 ns / 2.9 uC at IF=-11A, di/dt=100 A/us. No Rg given: rg=2 library default; lambda=0.005 as other IR parts.",
+  "minutes": 5,
+  "verified": true
+ }
+}

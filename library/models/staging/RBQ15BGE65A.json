@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ15BGE65A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ15BGE65A Schottky Barrier Diode data sheet, 2026/04/20 Rev.003 (TO-252GE, cathode common dual, low IR; marking BQ15BM65A)",
+  "fig": "Absolute Maximum Ratings (VRM 65 V duty<=0.5, VR 65 V, Io 15 A total with Io/2 per diode at Tc=138 C, IFSM 100 A per diode); Electrical Characteristics per diode (VF typ/max 0.56/0.63 V at IF=7.5 A; IR typ/max 20/80 uA at VR=60 V, 30/140 uA at VR=65 V); Fig. 'VF-IF characteristics' per diode, Tj=25 C curve (fourth from left) read at 10 mA/30 mA/0.3 A/2 A/3 A/5 A/7.5 A (0.264/0.294/0.360/0.438/0.463/0.509/0.558 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at 4/5/10/20/30 V (~287/258/184/132/109 pF)",
+  "vf": [
+   [
+    0.01,
+    0.264
+   ],
+   [
+    0.3,
+    0.36
+   ],
+   [
+    7.5,
+    0.558
+   ]
+  ],
+  "vf_max": [
+   7.5,
+   0.63
+  ],
+  "ct": [
+   1.84e-10,
+   10
+  ],
+  "vrrm": 65,
+  "iave": 7.5,
+  "ir_max": [
+   65,
+   0.00014
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ15BGE65A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq15bge65atl-e.pdf",
+  "datasheet_rev": "2026/04/20 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 7.5 A / 65 V) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 7.5 A). Datasheet found via ROHM product page (orderable RBQ15BGE65ATL), fetched from ROHM's datasheet path and verified as PDF datasheet with file/pdftotext. VF points read off the Tj=25 C curve by pixel measurement of page 3 rendered at 330 dpi (frame calibrated: log axis 100 A..1 mA at 154.4 px/decade, linear 0..1400 mV at 0.557 px/mV; readings ~+/-5 mV). Curve reading at 7.5 A (0.558 V) matches table typ 0.56 V. Ct read from the VR-Ct curve at 10 V (log axis calibrated). trr dispersion map (avg 15.7 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used, as for other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

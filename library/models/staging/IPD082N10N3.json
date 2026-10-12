@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD082N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP086N10N3 G / IPI086N10N3 G / IPB083N10N3 G / IPD082N10N3 G OptiMOS 3 Power-Transistor, 100 V (Rev. 2.6, 2013-07-09); combined datasheet, IPD082N10N3 G is the PG-TO252-3 (DPAK) type; datasheet spells it 'IPD082N10N3 G'",
+  "fig": "Maximum ratings (ID 80 A at TC=25 C, p.1); Static characteristics (VGS(th) 2/2.7/3.5 V at 75 uA, TO252 RDS(on) rows at VGS=10 V/73 A and 6 V/36 A, RG, gfs, p.2); Dynamic characteristics (Ciss/Coss/Crss at VDS=50 V), Gate Charge Characteristics (Qg 0-10 V, Qgd), Reverse Diode (VSD, trr, Qrr) (p.3)",
+  "vds": 100,
+  "id": 80,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   7.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    73,
+    0.007,
+    0.0082
+   ],
+   [
+    6,
+    36,
+    0.0089,
+    0.015
+   ]
+  ],
+  "gfs": [
+   89,
+   45,
+   1.312,
+   80
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    2.99e-09,
+    3.98e-09
+   ],
+   "coss": [
+    5.23e-10,
+    6.96e-10
+   ],
+   "crss": [
+    2.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 73,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   80,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7.1e-08,
+   1.23e-07,
+   73
+  ],
+  "rg": 1.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD082N10N3"
+  ],
+  "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/9da7bb85cf1205f157956b4d49709f1b.pdf?productCode=C88067 (distributor-hosted copy of the Infineon datasheet; Infineon product page lists no datasheet PDF and dgdl/assets URL patterns returned HTML)",
+  "datasheet_rev": "Rev. 2.6, 2013-07-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon combined datasheet (IPP086N10N3 G/IPI086N10N3 G/IPB083N10N3 G/IPD082N10N3 G), text layer clean. All table values at Tj=25 C. RDS(on) uses the TO 252 rows: 7.0 typ / 8.2 max mOhm at VGS=10 V, ID=73 A; 8.9 / 15 mOhm at 6 V, 36 A. gfs 45 min / 89 typ S at ID=80 A, |VDS|>2|ID|RDS(on)max recorded as 1.312 V (2*80 A*8.2 mOhm). Ciss 2990/3980, Coss 523/696, Crss 21 (no max) pF at VDS=50 V, 1 MHz. Qg 42 typ / 55 max nC, Qgd 8 nC at VDD=50 V, ID=73 A, VGS 0-10 V. VSD 1.0 typ / 1.2 max at IF=80 A. trr 71 ns, Qrr 123 nC at VR=50 V, IF=73 A, diF/dt=100 A/us. RG 1 ohm typ. Dynamic/charge/diode rows are shared across the four package types. lambda 0.005 as other 100 V OptiMOS 3 entries. A UMW second-source 'IPD082N10N3G' datasheet exists but was not used.",
+  "minutes": 8,
+  "verified": true
+ }
+}

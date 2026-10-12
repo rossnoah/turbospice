@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiR800DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiR800DP N-Channel 20 V (D-S) MOSFET (Document Number 65738, S10-0637-Rev. A, 22-Mar-2010)",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (Static, Dynamic, Drain-source body diode)",
+  "vds": 20,
+  "id": 35.4,
+  "vth": [
+   0.6,
+   null,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0019,
+    0.0023
+   ],
+   [
+    4.5,
+    12,
+    0.0021,
+    0.0026
+   ],
+   [
+    2.5,
+    10,
+    0.0028,
+    0.0034
+   ]
+  ],
+  "gfs": [
+   96,
+   null,
+   10,
+   15
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.125e-09,
+    null
+   ],
+   "coss": [
+    1.05e-09,
+    null
+   ],
+   "crss": [
+    5.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.1e-08,
+   "max": 6.2e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 10,
+   "qgd": 7.6e-09
+  },
+  "vsd": [
+   5,
+   0.65,
+   1.1
+  ],
+  "trr": [
+   3e-08,
+   1.7e-08,
+   10
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "SiR800DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/65738/sir800dp.pdf",
+  "datasheet_rev": "S10-0637-Rev. A, 22-Mar-2010",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: datasheet URL found via web search (also mirrored at mouser.com/datasheet/2/427/SIR800DP-244520.pdf); the separate Vishay SPICE document 66535 was not opened. Single N-channel PowerPAK SO-8. VGS(th) 0.6 min / 1.5 max at 250 uA, no typ (null). RDS(on) typ/max at 10V/15A, 4.5V/12A, 2.5V/10A. gfs 96 S typ at VDS=10V, ID=15A. Ciss/Coss/Crss 5125/1050/510 pF typ at VDS=10V. Qg used is the 4.5 V figure (41 typ / 62 max nC at VDS=15V, ID=10A) because Qgs/Qgd (7.4/7.6 nC) are specified at that condition; Qg at VGS=10V is 89 typ / 133 max nC (VDS=10V). Rg 1.2 typ (0.4-2.4). VSD 0.65 typ / 1.1 max at IS=5A. trr 30 ns, Qrr 17 nC typ at IF=10A, 100 A/us. id = 35.4 A at TA=25C (t<=10 s); 50 A at TC=25C is package limited.",
+  "minutes": 4,
+  "verified": true
+ }
+}

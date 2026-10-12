@@ -1,0 +1,29 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4822DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4822DY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 70789, S-56946-Rev. C, 23-Nov-98)",
+  "fig": "Absolute Maximum Ratings and Specifications tables; Capacitance figure (p.3) read at VDS=15 V",
+  "vds": 30,
+  "id": 12.0,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [[10, 12.0, 0.008, 0.010], [4.5, 9.9, 0.011, 0.015]],
+  "gfs": [40, null, 15, 12.0],
+  "caps": {"vds": 15, "ciss": [3.5e-09, null], "coss": [1.0e-09, null], "crss": [4.5e-10, null]},
+  "qg": {"typ": 3.1e-08, "max": 4.7e-08, "vgs": 5, "vds": 15, "id": 12.0, "qgd": 1.0e-08},
+  "vsd": [2.3, 0.7, 1.1],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": ["Si4822DY"],
+  "datasheet_url": "http://www.vishay.com/docs/70789/70789.pdf (fetched via web.archive.org id_ snapshot; vishay.com now returns 404; URL found via elecena.pl datasheet index)",
+  "datasheet_rev": "S-56946-Rev. C, 23-Nov-98",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda", "rg"],
+  "notes": "Single N-channel 30 V SO-8. The datasheet gives VGS(th) as 1.0 V min only (VDS=VGS, ID=250uA): no typical, no maximum; the threshold figure is VGS(th) variance vs temperature only, so fit_models.py cannot get vth_typ -> partial. Table values: RDS(on) 8/10 mOhm typ/max at 10V/12A, 11/15 mOhm at 4.5V/9.9A; gfs 40 S typ at VDS=15V, ID=12A; VSD 0.7 typ / 1.1 max at IS=2.3A; Qg 31/47 nC, Qgs 15 nC, Qgd 10 nC typ at VDS=15V, VGS=5V, ID=12A; trr 50/90 ns at IF=2.3A (no Qrr, so no trr field). No Rg given (rg default applies). Capacitance figure readings at VDS=15V: Ciss ~3500 pF, Coss ~1000 pF, Crss ~450 pF (no table values). ID 12 A at TA=25C (9.7 A at 70C), IDM 80 A. Transfer figure (25 C) readings, should they help: ~6 A at 3.0 V, ~28 A at 3.5 V, ~53 A at 4.0 V; the low-current region is not readable so no VGS(th) can be taken from it. Datasheet title misspells 'Swithcing'. Catalogue mfg 'Siliconix' kept.",
+  "minutes": 8
+ }
+}

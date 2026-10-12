@@ -1,0 +1,112 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BC858B",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM BC858B PNP General purpose transistor Datasheet, 20160606 - Rev.002 (SOT-23/SST3, T116)",
+  "fig": "Absolute maximum ratings (VCEO -30 V, IC -100 mA); Electrical characteristics table (hFE min 210 max 480 at IC -2 mA, VCE -5 V, no typ; VCE(sat) max 300 mV at 10/0.5 mA and 650 mV at 100/5 mA; VBE(on) min 600 max 750 mV at IC -10 mA, VCE -5 V; fT typ 250 MHz at IE 20 mA, VCE -5 V; Cob typ 4.5 pF at VCB -10 V); Fig.1 VBE vs IC, 25 C curve (~0.688 V at 10 mA); Fig.3 hFE vs IC VCE -5 V, 25 C curve (~230 at 0.1-2 mA, ~226 at 10 mA, ~206 at 50 mA, ~175 at 100 mA); Fig.6 VCE(sat) IC/IB=20 (~0.080 V at 10 mA, ~0.34 V at 100 mA); Fig.7 VBE(sat) IC/IB=20, 25 C (~0.74 V at 10 mA, ~0.855 V at 100 mA); Fig.9 Cib (~16 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.002,
+    5,
+    230,
+    210,
+    480
+   ],
+   [
+    0.0001,
+    5,
+    230,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    226,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    206,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    175,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   5,
+   0.688,
+   0.75
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.0005,
+    0.08,
+    0.3
+   ],
+   [
+    0.1,
+    0.005,
+    0.34,
+    0.65
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.74,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.855,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   4.5e-12,
+   10
+  ],
+  "cibo": [
+   1.6e-11,
+   0.5
+  ],
+  "vaf": 50,
+  "vceo": 30,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "BC858B"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bc858bt116-e.pdf",
+  "datasheet_rev": "20160606 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=50 (no Early-voltage data; same value as the existing PNP BC557B entry; Fig.2 output curves not used)"
+  ],
+  "notes": "Single PNP, SOT-23. Table gives no hFE typical (only 210-480 at 2 mA), so all hFE typicals come from the Fig.3 25 C curve (VCE -5 V); the 2 mA anchor (~230) sits near the table minimum, as printed. VBE(on) typ read off Fig.1 at 10 mA (the table's test current). VCE(sat)/VBE(sat) typicals read from Figs 6/7 at the table conditions (IC/IB=20). fT uses the table typical 250 MHz at IE 20 mA; Fig.8 reads higher (~380 MHz at 10 mA, ~430 MHz at 20 mA), so the table value was kept. Cob uses the table 4.5 pF at 10 V (Fig.9 curve reads ~2.7 pF there). Cibo read off Fig.9 at VEB 0.5 V. No switching-time data.",
+  "minutes": 8,
+  "verified": true
+ }
+}

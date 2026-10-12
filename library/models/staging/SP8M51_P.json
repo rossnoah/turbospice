@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M51_P",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8M51HZG 100V Nch+Pch Power MOSFET (20190716 - Rev.001); AEC-Q101 grade of SP8M51 (marking SP8M51); Tr2 (P-channel) half of the dual (catalogue name SP8M51_P)",
+  "fig": "Absolute maximum ratings; Electrical characteristics, Tr2 capacitance, Tr2 gate charge and Tr2 body diode tables; Tr2 Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~2.0 V at 25 C, ID = -1 mA); Tr2 Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~6.8 S at -2.5 A, VDS = -10 V); Tr2 Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.81 V at -2.5 A)",
+  "vds": 100,
+  "id": 2.5,
+  "vth": [
+   1.0,
+   2.0,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2.5,
+    0.21,
+    0.29
+   ],
+   [
+    4.5,
+    1.25,
+    0.23,
+    0.32
+   ],
+   [
+    4.0,
+    1.25,
+    0.24,
+    0.34
+   ]
+  ],
+  "gfs": [
+   6.8,
+   3.5,
+   10,
+   2.5
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.55e-09,
+    null
+   ],
+   "coss": [
+    6.5e-11,
+    null
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.25e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 50,
+   "id": 2.5,
+   "qgd": 3.2e-09
+  },
+  "vsd": [
+   2.5,
+   0.81,
+   1.2
+  ],
+  "rg": 6.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M51_P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m51hzgtb-e.pdf",
+  "datasheet_rev": "20190716 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Only datasheet ROHM hosts for SP8M51 is the SP8M51HZG (AEC-Q101) version, marking SP8M51 (plain sp8m51-e.pdf returns 404). Dual N+P part (SOP8); this entry models only Tr2, the P-channel device, values as magnitudes per library convention. VGS(th) min/max 1.0/2.5 V at ID=-1mA from table; typ 2.0 V read off Tr2 Fig.9 at 25 C. RDS(on) typ/max 210/290 mOhm @ -10V/-2.5A, 230/320 @ -4.5V/-1.25A, 240/340 @ -4.0V/-1.25A. |Yfs| min 3.5 S at VDS=-10V, ID=-2.5A (table); typ ~6.8 S read off Fig.10 25 C curve at 2.5 A. Caps at VDS=-25V: Ciss 1550, Coss 65, Crss 40 pF (typ only). Qg 12.5 nC typ (no max) at VGS=-5V, VDD=-50V, ID=-2.5A; Qgs 3.8, Qgd 3.2 nC. Body diode VSD max 1.2 V at IS=-2.5A, typ ~0.81 V read off Fig.21 25 C curve. RG 6.8 Ohm typ. No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RN142SM",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "Rohm RN142SM PIN Diodes datasheet (2019/06/28 Rev.004)",
+  "fig": "Absolute Maximum Rating (VR 60 V, IF 100 mA); Characteristic table (VF max 1.0 V at 10 mA, IR max 100 nA at 60 V, Ct max 0.45 pF at VR 1 V 1 MHz, rF max 3.0 ohm at 3 mA / 2.0 ohm at 10 mA, 100 MHz); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1 mA 0.749 V, 10 mA 0.842 V, 100 mA 0.966 V (also 0.1 mA 0.641 V, 30 mA 0.899 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read 0.325 pF at VR 1 V (about 0.29 pF at 6 V)",
+  "vf": [
+   [
+    0.001,
+    0.749
+   ],
+   [
+    0.01,
+    0.842
+   ],
+   [
+    0.1,
+    0.966
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   1.0
+  ],
+  "ct": [
+   3.25e-13,
+   1
+  ],
+  "ct_max": [
+   4.5e-13,
+   1
+  ],
+  "vrrm": 60,
+  "iave": 0.1,
+  "ir_max": [
+   60,
+   1e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RN142SM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/pin/rn142smt2r-e.pdf",
+  "datasheet_rev": "2019/06/28 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "RF PIN switching diode (epitaxial planar silicon, SOD-523/EMD2), modelled as a plain silicon diode; the PIN conductivity modulation (rF vs IF at 100 MHz) is not represented by the SPICE diode. No trr given, so no Tt. IF 100 mA (absolute max forward current) used as iave. Curve values read by pixel measurement of the rendered datasheet figures; the 100 mA point is where the 25 C curve meets the top of the plot frame.",
+  "minutes": 8,
+  "verified": true
+ }
+}

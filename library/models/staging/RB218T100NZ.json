@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB218T100NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB218T100NZ Schottky Barrier Diode data sheet, TO-220FN, cathode common (2017.07 Rev.B; file rb218t100nz-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM 110 V, VR 100 V, Io 20 A with IO/2 per diode, IFSM 100 A per diode); Electrical characteristics table (VF max 0.87 V at IF=10 A, IR max 7 uA at VR=100 V); VF-IF Characteristics Tj=25 C curve (~0.315 V at 3 mA, ~0.348 V at 10 mA, ~0.415 V at 0.1 A, ~0.457 V at 0.3 A, ~0.528 V at 1 A, ~0.638 V at 3 A, ~0.694 V at 5 A, ~0.762 V at 10 A); VF dispersion map (Tj=25 C, IF=10 A, n=30, ave 764.3 mV); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~500 pF at 1 V, ~283 pF at 4 V, ~183 pF at 10 V, ~130 pF at 20 V, ~109 pF at 29 V)",
+  "vf": [
+   [
+    0.01,
+    0.348
+   ],
+   [
+    0.3,
+    0.457
+   ],
+   [
+    10.0,
+    0.762
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.87
+  ],
+  "ct": [
+   1.83e-10,
+   10
+  ],
+  "vrrm": 110,
+  "iave": 10,
+  "ir_max": [
+   100,
+   7e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB218T100NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb218t100nz-e.pdf",
+  "datasheet_rev": "2017.07 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky (pins 1,3 anodes, 2 cathode) in TO-220FN; one diode modelled. iave = Io/2 = 10 A per diode (Io 20 A is the package total, IO/2 per diode). vrrm uses VRM 110 V as other entries do (VR DC rating 100 V). Table gives only max VF/IR (IR unit glyph lost in text extraction; the VR-IR figure axis is uA, so 7 uA). Typical VF points pixel-read from page 2 rendered at 300 dpi off the Tj=25 C curve (fourth from left; -25 C rightmost; log axis 0.001..100 A, linear 0..1200 mV). The 10 A reading (762 mV) agrees with the VF dispersion map average 764.3 mV. Ct pixel-read at 10 V from the VR-Ct figure (log 100..1000 pF); the figure does not say whether Ct is per diode, taken as per element. trr not given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

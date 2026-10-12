@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP057N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP057N08N3 G / IPI057N08N3 G / IPB054N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO220-3 (Rev. 1.2, 2010-01-14) (catalog name IPP057N08N3; datasheet spells it 'IPP057N08N3 G')",
+  "fig": "Maximum ratings (ID 80 A at TC=25 C); Static characteristics (VGS(th) 2/2.8/3.5 V at 90 uA, non-SMD RDS(on) at 10 V/80 A and 6 V/40 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=40 V); Gate charge characteristics (Qg 0-10 V, Qgd); Reverse diode (VSD, trr, Qrr)",
+  "vds": 80,
+  "id": 80,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    80,
+    0.0049,
+    0.0057
+   ],
+   [
+    6,
+    40,
+    0.0063,
+    0.0099
+   ]
+  ],
+  "gfs": [
+   103,
+   52,
+   0.912,
+   80
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    3.57e-09,
+    4.75e-09
+   ],
+   "coss": [
+    9.63e-10,
+    1.28e-09
+   ],
+   "crss": [
+    3.6e-11,
+    5.4e-11
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-08,
+   "max": 6.9e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 80,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   80,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7.2e-08,
+   1.3e-07,
+   80
+  ],
+  "rg": 2.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP057N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp057n08n3-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.2, 2010-01-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF shared by IPP057N08N3 G (TO-220), IPI057N08N3 G (TO-262) and IPB054N08N3 G (TO-263). Used the non-SMD (TO-220) RDS(on) rows: 4.9/5.7 mOhm at 10 V/80 A, 6.3/9.9 mOhm at 6 V/40 A (SMD rows 4.6/5.4 and 6.0/9.6 are for IPB054N08N3). All values at Tj=25 C from tables. gfs 52 min / 103 typ at ID=80 A, |VDS|>2|ID|RDS(on)max recorded as VDS=0.912 V (2*80 A*5.7 mOhm). Qg 0..10 V at VDD=40 V, ID=80 A (52 typ / 69 max nC), Qgd 11 nC. trr 72 ns, Qrr 130 nC at VR=40 V, IF=IS=80 A, 100 A/us. RG typ 2.2 ohm. PDF text layer is font-scrambled; values read from rendered pages 1-3. Curl needed a browser User-Agent.",
+  "minutes": 4,
+  "verified": true
+ }
+}

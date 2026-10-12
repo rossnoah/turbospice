@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC440N10NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC440N10NS3 G OptiMOS 3 Power-Transistor 100 V, PG-TDSON-8, Data Sheet Rev. 2.4 (2009-10-30); datasheet spells the part 'BSC440N10NS3 G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate charge characteristics; Reverse diode (pages 1-3 tables)",
+  "vds": 100,
+  "id": 18,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   1.2e-05
+  ],
+  "ron": [
+   [
+    10,
+    12,
+    0.038,
+    0.044
+   ],
+   [
+    6,
+    6,
+    0.0483,
+    0.086
+   ]
+  ],
+  "gfs": [
+   15,
+   8,
+   1.056,
+   12
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    6.1e-10,
+    8.1e-10
+   ],
+   "coss": [
+    1.2e-10,
+    1.6e-10
+   ],
+   "crss": [
+    6e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.1e-09,
+   "max": 1.08e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 6,
+   "qgd": 1.3e-09
+  },
+  "vsd": [
+   18,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   4.4e-08,
+   6.1e-08,
+   6
+  ],
+  "rg": 0.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC440N10NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc440n10ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2009-10-30",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 2/2.7/3.5 V at VDS=VGS, ID=12 uA. RDS(on) 38 typ/44 max mOhm at VGS=10 V, ID=12 A; 48.3 typ/86 max mOhm at VGS=6 V, ID=6 A. gfs 8 min/15 typ S at ID=12 A, |VDS|>2*ID*RDS(on)max = 1.056 V. Caps at VDS=50 V, f=1 MHz: Ciss 610/810, Coss 120/160, Crss 6 pF (no max). Qg 8.1 typ/10.8 max nC, Qgd 1.3 nC at VDD=50 V, ID=6 A, VGS 0-10 V. VSD 0.9 typ/1.2 max at IF=18 A. trr 44 ns, Qrr 61 nC at IF=6 A, di/dt=100 A/us. Rg 0.8 ohm typ. ID 18 A is the TC=25 C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

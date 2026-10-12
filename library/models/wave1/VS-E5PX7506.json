@@ -1,0 +1,25 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "VS-E5PX7506",
+    "mfg": "Vishay",
+    "type": "fastrecovery",
+    "ds": "Vishay VS-E5PX7506L-N3 Hyperfast Rectifier, 75 A FRED Pt G5 (Document Number 96759, Revision 29-Oct-2024); datasheet part number is VS-E5PX7506L-N3",
+    "fig": "Absolute Maximum Ratings (VRRM 600 V, IF(AV) 75 A); Electrical Specifications table (VF 1.6 V typ / 2.2 V max at 75 A, 25 C; CT 96 pF typ at VR = 200 V; IR max 25 uA at rated VR); Fig. 1 'Forward Voltage Drop Characteristics, Per Leg' TJ = 25 C curve read at 1 A = 0.71 V, 10 A = 1.05 V, 75 A = 1.60 V",
+    "vf": [[1.0, 0.71], [10.0, 1.05], [75.0, 1.60]],
+    "vf_max": [75.0, 2.2],
+    "ct": [9.6e-11, 200],
+    "vrrm": 600,
+    "iave": 75,
+    "ir_max": [600, 2.5e-5]
+  },
+  "meta": {
+    "datasheet_url": "https://www.vishay.com/docs/96759/vs-e5px7506l-n3.pdf",
+    "datasheet_rev": "Document Number 96759, Revision 29-Oct-2024",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Single diode, TO-247AD 2L. trr omitted from the entry (same treatment as VS-E5PX6006): the datasheet's trr is a dIF/dt test (29 ns typ at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V, 25 C), not the IF/IR/Irr test fit_models.diode_tt() needs, so the model gets no Tt. Recovery data available if a dI/dt-aware path is added (dIF/dt = 1000 A/us, VR = 400 V, 25 C): IF = 50 A: trr 44 ns, IRRM 18 A, Qrr 484 nC; IF = 75 A: trr 48 ns, IRRM 21 A, Qrr 573 nC. Fig. 1 read by pixel scan of a 300 dpi render; the 25 C curve at 75 A (1.60 V) matches the table's 1.6 V typ and the 125 C curve at 75 A (~1.40 V) matches the table's 1.4 V. Catalogue name VS-E5PX7506 used as model name.",
+    "minutes": 12
+  }
+}

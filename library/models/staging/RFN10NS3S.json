@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN10NS3S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFN10NS3S Super Fast Recovery Diode data sheet, 2011.10 Rev.A (LPDS / TO263S); copy of ROHM's PDF hosted by RS Components",
+  "fig": "Absolute Maximum Ratings (VRM 350 V, VR 350 V, Io 10 A at Tc=88 C, IFSM 100 A); Electrical Characteristics table (VF 1.25 typ / 1.5 max V at IF=10 A, IR 0.05 typ / 10 max uA at VR=350 V, trr 22 typ / 30 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.2/2/20 A (0.675/0.875/1.27 V; 10 A reading 1.106 V agrees with 'VF dispersion map' AVE 1091.5 mV at 10 A, below the table typ 1.25 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (42 pF; 'Ct dispersion map' AVE 161.2 pF at 0 V)",
+  "vf": [
+   [
+    0.2,
+    0.675
+   ],
+   [
+    2.0,
+    0.875
+   ],
+   [
+    20.0,
+    1.27
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   1.5
+  ],
+  "ct": [
+   4.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2.2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 350,
+  "iave": 10,
+  "ir_max": [
+   350,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN10NS3S"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/5979/0900766b81043487.pdf",
+  "datasheet_rev": "2011.10 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode (cathode common, TO263S/LPDS). rohm.com fscdn URL 404; used ROHM's own datasheet PDF (metadata author ROHM Co., Ltd., 2011-10-12) hosted by RS Components. Forward points pixel-read from the Tj=25 C curve; curve and VF dispersion map (1091.5 mV avg at 10 A) sit ~0.15 V below the table typ 1.25 V at 10 A, curve values used. Other 25 C curve readings: 0.5 A 0.745 V, 1 A 0.804 V, 3 A 0.92 V, 10 A 1.106 V, 50 A 1.625 V. Ct curve: 0 V ~145 pF, 1 V 99 pF, 5 V 55.6 pF, 20 V 31 pF, 30 V 26 pF. trr dispersion map AVE 18.5 ns.",
+  "minutes": 7,
+  "verified": true
+ }
+}

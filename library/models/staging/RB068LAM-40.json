@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB068LAM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB068LAM-40 Schottky Barrier Diode datasheet (2022/01/18 Rev.003; SOD-128 / PMDTM, taping code TR)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 2 A, IFSM 50 A); Characteristics table (VF max 0.69 V at IF = 2 A; IR max 1 uA at VR = 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.389 V at 10 mA, 0.453 V at 0.1 A, 0.562 V at 1 A, 0.629 V at 2 A, 0.684 V at 3 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~67.5 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.389
+   ],
+   [
+    0.1,
+    0.453
+   ],
+   [
+    2.0,
+    0.629
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.69
+  ],
+  "ct": [
+   6.75e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 2,
+  "ir_max": [
+   40,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB068LAM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb068lam-40tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Rohm's own datasheet PDF. VF points read off the 25 C VF-IF curve by pixel scan of a 400 dpi render (4th of 5 curves; 175/125/75/25/-25 C left to right), interpolated between rows just above/below each gridline. Typical 0.629 V at 2 A is consistent with the 0.69 V max. Ct read from VR-Ct curve (188 pF at 1 V, 105 pF at 4 V, 67.5 pF at 10 V, 48.6 pF at 20 V, 36 pF at 40 V). Super-low-IR part (1 uA max at 40 V). trr dispersion map gives only an average 16.2 ns (IF=IR=0.1 A, Irr=0.01 A, n=10), no typ/max spec; left out, as for the other Rohm Schottky entries. Io rating is at Tc=147 C, glass-epoxy mounted.",
+  "minutes": 6,
+  "verified": true
+ }
+}

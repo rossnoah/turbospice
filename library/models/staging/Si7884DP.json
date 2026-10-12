@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7884DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7884DP N-Channel 40-V (D-S) MOSFET, PowerPAK SO-8 (Document Number 71855, S-80440-Rev. G, 03-Mar-08)",
+  "fig": "Product Summary / Absolute Maximum Ratings (ID 20 A, 10 s, TA=25C); Specifications table (VGS(th), RDS(on) at 10/4.5 V, gfs, VSD, Qg/Qgd, Rg); 'Capacitance' figure (Ciss/Coss/Crss read at VDS=20 V)",
+  "vds": 40,
+  "id": 20,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    14,
+    0.0055,
+    0.007
+   ],
+   [
+    4.5,
+    12,
+    0.0075,
+    0.0095
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   15,
+   14
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.75e-09,
+    null
+   ],
+   "coss": [
+    4.45e-10,
+    null
+   ],
+   "crss": [
+    1.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.85e-08,
+   "max": 2.8e-08,
+   "vgs": 5,
+   "vds": 20,
+   "id": 14,
+   "qgd": 7.5e-09
+  },
+  "vsd": [
+   2.8,
+   0.75,
+   1.1
+  ],
+  "rg": 0.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7884DP"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2015id_/http://www.vishay.com/docs/71855/71855.pdf",
+  "datasheet_rev": "S-80440-Rev. G, 03-Mar-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: web search found the datasheet (Mouser copy labelled 'Document Number: 71855 S-80440-Rev. G'); the Mouser link returned HTML, so the Wayback archive of Vishay's own 71855 PDF (document number taken from that search result, not guessed) was used; Rev. F copy on datasheet.octopart.com also matches. The vishay.com/docs/71906 SPICE model result was not opened. Single N-channel PowerPAK SO-8. VGS(th) 1.0 min / 3.0 max at 250 uA, no typ. RDS(on) typ/max 5.5/7 mOhm at 10 V/14 A, 7.5/9.5 mOhm at 4.5 V/12 A. gfs 50 S typ at VDS=15 V, ID=14 A. Qg 18.5 typ / 28 max nC at VDS=20 V, VGS=5 V, ID=14 A; Qgs 6, Qgd 7.5 nC. Rg 0.2 min / 0.8 typ / 1 max Ohm (typ used). No capacitance table: read from 'Capacitance' figure at VDS=20 V (gate-charge VDS) by pixel measurement: Ciss ~1750 pF, Coss ~445 pF, Crss ~190 pF. VSD 0.75 typ / 1.1 max at IS=2.8 A. trr 30/60 ns at IF=2.8 A but no Qrr, so trr omitted. ID is the 10 s rating (12 A steady state).",
+  "minutes": 8,
+  "verified": true
+ }
+}

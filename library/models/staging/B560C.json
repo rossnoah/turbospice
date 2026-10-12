@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "B560C",
+  "mfg": "Diodes_Inc.",
+  "type": "schottky",
+  "ds": "Diodes Inc. B520C - B560C (DS13012 Rev. 18-2, March 2023)",
+  "fig": "Maximum Ratings (VRRM 60 V, IO 5 A); Electrical Characteristics table (VF typ 0.575 V / max 0.70 V at 5 A, IR max 0.5 mA at rated VR 25 C); Fig. 4 'Typical Forward Characteristics (B550C-B560C)' 25 C curve (0.1 A ~0.29 V, 1 A ~0.375 V); Fig. 6 'Total Capacitance vs. Reverse Voltage (B550C-B560C)' (~220 pF at 4 V)",
+  "vf": [
+   [
+    0.1,
+    0.29
+   ],
+   [
+    1.0,
+    0.375
+   ],
+   [
+    5.0,
+    0.575
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.7
+  ],
+  "ct": [
+   2.2e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 5,
+  "ir_max": [
+   60,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "B560C"
+  ],
+  "datasheet_url": "https://www.diodes.com/assets/Datasheets/ds13012.pdf",
+  "datasheet_rev": "DS13012 Rev. 18-2 (March 2023)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "VF points: 0.1 A and 1 A read off Fig. 4 25 C curve; 5 A uses table typical 0.575 V (consistent with curve). CT typical read off Fig. 6 at 4 V (~220 pF; table max is 300 pF). No trr given (Schottky).",
+  "minutes": 6,
+  "verified": true
+ }
+}

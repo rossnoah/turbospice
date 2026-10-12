@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK9Y38100E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) BUK9Y38-100E N-channel 100 V, 38 mOhm logic level MOSFET in LFPAK56, product data sheet, 9 May 2013 (catalog name BUK9Y38100E)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Table 1/5 ID = 30 A (VGS = 5 V, Tmb = 25 C)",
+  "vds": 100,
+  "id": 30,
+  "vth": [
+   1.4,
+   1.7,
+   2.1,
+   0.001
+  ],
+  "ron": [
+   [
+    5,
+    5,
+    0.0313,
+    0.038
+   ],
+   [
+    10,
+    5,
+    0.0302,
+    0.0375
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.905e-09,
+    2.541e-09
+   ],
+   "coss": [
+    1.37e-10,
+    1.65e-10
+   ],
+   "crss": [
+    9e-11,
+    1.23e-10
+   ]
+  },
+  "qg": {
+   "typ": 2.16e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 80,
+   "id": 5,
+   "qgd": 8.3e-09
+  },
+  "vsd": [
+   5,
+   0.78,
+   1.2
+  ],
+  "trr": [
+   3.1e-08,
+   4.4e-08,
+   10
+  ],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BUK9Y38100E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK9Y38-100E.pdf",
+  "datasheet_rev": "Product data sheet, 9 May 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005, library default for power MOSFETs)",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Catalogue mfg NXP kept; datasheet is now published by Nexperia. No gfs in the table, so Kp/Rx come from the two RDS(on) points (5 V and 10 V at 5 A). trr/Qr at IS = 10 A, dIS/dt = -100 A/us.",
+  "minutes": 5,
+  "verified": true
+ }
+}

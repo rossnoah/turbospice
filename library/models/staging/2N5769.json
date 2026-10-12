@@ -1,0 +1,39 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2N5769",
+    "mfg": "Fairchild",
+    "pol": "NPN",
+    "ds": "Fairchild 2N5769 NPN Switching Transistor, TO-92 (1997; packaging pages March 2001, Rev. B1). Sheet says 'Sourced from Process 21. See PN2369A for characteristics.' and has no typical-characteristic figures of its own",
+    "fig": "Absolute Maximum Ratings (VCEO 15 V, IC 200 mA) and Electrical Characteristics table (min/max only): hFE 40-120 at IC 10 mA, VCE 0.35 V; hFE min 30 at 30 mA, 0.40 V; min 20 at 100 mA, 1.0 V; VCE(sat) max 0.2 V at 10/1 mA, 0.25 V at 30/3 mA, 0.5 V at 100/10 mA; VBE(sat) 0.7-0.85 V at 10/1 mA, max 1.15 V at 30/3 mA, max 1.6 V at 100/10 mA; Ccb max 4.0 pF at VCB 5 V, 1 MHz; |hfe| min 5.0 at IC 10 mA, VCE 10 V, f 100 MHz (fT >= 500 MHz); ts max 13 ns at IC = IB1 = IB2 = 10 mA",
+    "hfe": [
+      [0.01, 0.35, null, 40, 120],
+      [0.03, 0.4, null, 30, null],
+      [0.1, 1.0, null, 20, null]
+    ],
+    "vcesat": [
+      [0.01, 0.001, null, 0.2],
+      [0.03, 0.003, null, 0.25],
+      [0.1, 0.01, null, 0.5]
+    ],
+    "vbesat": [
+      [0.01, 0.001, 0.7, 0.85],
+      [0.03, 0.003, null, 1.15],
+      [0.1, 0.01, null, 1.6]
+    ],
+    "cobo": [4e-12, 5],
+    "sw": {"vcc": null, "ic": 0.01, "ib1": 0.01, "ib2": 0.01, "ts_max": 1.3e-08},
+    "vceo": 15,
+    "icmax": 0.2
+  },
+  "meta": {
+    "parts": ["2N5769"],
+    "datasheet_url": "https://web.archive.org/web/2007id_/http://www.fairchildsemi.com:80/ds/2N/2N5769.pdf",
+    "datasheet_rev": "1997 (packaging pages March 2001 Rev. B1); identical copy at https://media.digikey.com/pdf/Data%20Sheets/Fairchild%20PDFs/2N5769.pdf",
+    "status": "partial",
+    "missing": ["hfe typical (anchor point)", "vbe_on", "ft (typical; only |hfe| >= 5 at 100 MHz, i.e. fT min 500 MHz)", "cibo", "vaf"],
+    "defaults_used": [],
+    "notes": "The 2N5769 sheet gives only min/max limits and no curves; it refers to the PN2369A datasheet (Process 21) for characteristics. No typical hFE (fit_models needs a typ anchor), no VBE(on), no input capacitance Cibo/Ceb, and only a minimum fT (|hfe| 5 at 100 MHz); no output-characteristic data for Vaf (could take the library default). Cobo is the Ccb max 4 pF at 5 V (a limit, not typical). Switching test: vcc not stated in the table (set null). Web search was unavailable (shared budget used up); the PDF was found via the archived Fairchild URL pattern. Completing it would need the Fairchild PN2369A sheet's typical curves, which is a different part's datasheet; left for the coordinator to decide.",
+    "minutes": 8
+  }
+}

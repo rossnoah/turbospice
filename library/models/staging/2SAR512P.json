@@ -1,0 +1,148 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR512P",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR512P PNP -2.0A -30V Middle Power Transistor datasheet (2013.04 - Rev.B, marked Not Recommended for New Designs)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -2.0 A; hFE 200-500 at IC -100 mA, VCE -2 V; VCE(sat) typ -0.20 V, max -0.40 V at -700 mA/-35 mA; fT typ 430 MHz at VCE -10 V, IE 100 mA; Cob typ 15 pF at VCB -10 V; tstg typ 170 ns at IC -1 A, IB1 -100 mA, IB2 100 mA, VCC -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.58 V at 1 mA, 0.64 V at 10 mA, 0.71 V at 100 mA, 0.78 V at 0.48 A, 0.86 V at 1.04 A); Fig.2 'Typical Output Characteristics' (Early slope between VCE -0.5 and -2 V on the IB = 0.5/1.0/1.5/2.0 mA curves: about 17/21/24/18 V, median 20 V); Fig.4 'DC current gain vs. output current (II)' (25 C, VCE = -2 V: 313 at 1 mA, 312 at 10 mA, 293 at 100 mA, 265 at 300 mA, 244 at 500 mA, 196 at 1 A, 170 at 1.26 A, 120 at 1.74 A; 1.5 A value 141 interpolated between the last two readings); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20, 25 C: 0.046 V at 100 mA, 0.21 V at 700 mA, 0.30 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.76 V at 100 mA, 0.89 V at 700 mA, 0.93 V at 1 A); Fig.9 Cib vs. VEB (f = 1 MHz: Cib 105 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    293,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    313,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    312,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    265,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    244,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    196,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    141,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.78,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.64
+  ],
+  "vcesat": [
+   [
+    0.7,
+    0.035,
+    0.2,
+    0.4
+   ],
+   [
+    0.1,
+    0.005,
+    0.046,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.3,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.76,
+    null
+   ],
+   [
+    0.7,
+    0.035,
+    0.89,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   430000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.05e-10,
+   0.5
+  ],
+  "vaf": 20,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.0,
+   "ib1": 0.1,
+   "ib2": 0.1,
+   "ts_typ": 1.7e-07
+  },
+  "vceo": 30,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR512P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet-nrnd/discrete/transistor/bipolar/2sar512p.pdf",
+  "datasheet_rev": "2013.04 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry: the earlier pass tried fscdn.rohm.com/.../datasheet/.../2sar512pt100-e.pdf (404). The part is NRND, so ROHM moved the datasheet to the datasheet-nrnd path; the URL was taken from the 'datasheet' download link on ROHM's 2sar512p product page. Mouser's copy returned an HTML bot page, Wayback was rate-limited and alldatasheet was behind Cloudflare. All values come from the ROHM datasheet tables and curves, read by tracing pixels in 300 dpi renders. Single PNP device (MPT3/SOT-89). Fig.4 is used for hFE because it shows the 25 C VCE = -2 V curve with clear axes. Early voltage from Fig.2 (about 20 V) is lower than the 40-42 V used for the 2SAR512P5/R siblings; that is what this datasheet's curves show.",
+  "minutes": 20,
+  "verified": true
+ }
+}

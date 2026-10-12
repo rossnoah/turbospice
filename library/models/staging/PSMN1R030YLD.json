@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN1R030YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN1R0-30YLD N-channel 30 V, 1.0 mOhm, 300 A logic level MOSFET in LFPAK56 using NextPowerS3 Technology (product data sheet, 21 April 2023) (catalog name PSMN1R030YLD)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 300,
+  "vth": [
+   1.2,
+   1.75,
+   2.2,
+   0.002
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00079,
+    0.00102
+   ],
+   [
+    4.5,
+    25,
+    0.001,
+    0.0013
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.732e-09,
+    8.598e-09
+   ],
+   "coss": [
+    2.424e-09,
+    3.636e-09
+   ],
+   "crss": [
+    3.4e-10,
+    5.1e-10
+   ]
+  },
+  "qg": {
+   "typ": 8.09e-08,
+   "max": 1.2135e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 1.09e-08
+  },
+  "vsd": [
+   25,
+   0.77,
+   1.2
+  ],
+  "trr": [
+   5.18e-08,
+   6.71e-08,
+   25
+  ],
+  "rg": 1.22,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN1R030YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN1R0-30YLD.pdf",
+  "datasheet_rev": "Product data sheet, 21 April 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet; catalogue mfg NXP kept. LFPAK56, 30 V, ID 300 A (VGS=10 V, Tmb=25 C). VGS(th) 1.2/1.75/2.2 V at ID=2 mA. RDS(on) at ID=25 A, Tj=25 C: 0.79 typ/1.02 max mOhm (VGS=10 V), 1.0/1.3 mOhm (VGS=4.5 V). RG 1.22 typ/2.44 max ohm. Ciss/Coss/Crss 5732/2424/340 pF typ (8598/3636/510 max) at VDS=15 V. QG(tot) 80.9 typ/121.35 max nC at VGS=10 V, VDS=15 V, ID=25 A (38.2 nC at 4.5 V); QGD 10.9 nC. VSD 0.77 typ/1.2 max at IS=25 A. trr 51.8 ns, Qr 67.1 nC typ at IS=25 A, dIS/dt=-100 A/us. No gfs in table; transfer curve not used (two RDS(on) points set Kp, as for sibling PSMN0R725YLD). lambda library default 0.005 (as sibling NextPower entries).",
+  "minutes": 4,
+  "verified": true
+ }
+}

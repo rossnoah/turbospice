@@ -1,0 +1,100 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN057200B",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN057-200B N-channel TrenchMOS SiliconMAX standard level FET, D2PAK/SOT404 (Product data sheet, 27 March 2023; originally NXP; catalogue name PSMN057200B = PSMN057-200B)",
+  "fig": "Table 5 Limiting values; Table 7 Characteristics (Static, Dynamic, Source-drain diode); Fig. 6 output characteristics (saturation ID at VGS = 4.2/4.4/4.6/4.8 V: ~4.9/9/14.7/21.8 A, 25 C); Fig. 9 gfs vs ID (~35 S at ID = 20 A, 25 C)",
+  "vds": 200,
+  "id": 39,
+  "vth": [
+   2,
+   3,
+   4,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    17,
+    0.041,
+    0.057
+   ]
+  ],
+  "gfs": [
+   35,
+   null,
+   null,
+   20
+  ],
+  "transfer": [
+   [
+    4.2,
+    4.9
+   ],
+   [
+    4.4,
+    9
+   ],
+   [
+    4.6,
+    14.7
+   ],
+   [
+    4.8,
+    21.8
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.75e-09,
+    5.036e-09
+   ],
+   "coss": [
+    3.85e-10,
+    5.2e-10
+   ],
+   "crss": [
+    1.8e-10,
+    2.52e-10
+   ]
+  },
+  "qg": {
+   "typ": 9.6e-08,
+   "max": 1.35e-07,
+   "vgs": 10,
+   "vds": 160,
+   "id": 39,
+   "qgd": 3.7e-08
+  },
+  "vsd": [
+   25,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   1.33e-07,
+   8.95e-07,
+   20
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN057200B"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN057-200B.pdf",
+  "datasheet_rev": "Product data sheet, 27 March 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia; official Nexperia datasheet PDF (needs a browser user-agent to download). Table values at Tj=25 C. Only one RDS(on) row (VGS=10 V, ID=17 A: 41 typ / 57 max mOhm). No gfs in the table: gfs typ 35 S read from Fig. 9 at ID=20 A (VDS > ID x RDSon, so gfs vds left null). Transfer points read from the flat saturation region of Fig. 6 (VDS up to 2 V). Rg 2 ohm typ (4.1 max). Qg 96/135 nC, Qgd 37 nC at ID=39 A, VDS=160 V, VGS=10 V. trr 133 ns, Qr 895 nC at IS=20 A, -100 A/us, VDS=30 V. id = 39 A at Tmb=25 C (27.5 A at 100 C).",
+  "minutes": 7,
+  "verified": true
+ }
+}

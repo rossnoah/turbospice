@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSQ035N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSQ035N03 4V Drive Nch MOS FET, TSMT6 (2-page Transistors databook sheet, 2006, Appendix1-Rev1.1)",
+  "fig": "Absolute maximum ratings (ID 3.5 A continuous); Electrical characteristics table (VGS(th) 1.0/2.5 V at 1 mA, RDS(on) at VGS=10/4.5/4 V and ID=3.5 A, |Yfs| min, Ciss/Coss/Crss at VDS=10 V, Qg/Qgs/Qgd); Body diode characteristics (VSD max at IS=1 A). This revision has no characteristic curves.",
+  "vds": 30,
+  "id": 3.5,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.5,
+    0.044,
+    0.062
+   ],
+   [
+    4.5,
+    3.5,
+    0.06,
+    0.084
+   ],
+   [
+    4.0,
+    3.5,
+    0.067,
+    0.094
+   ]
+  ],
+  "gfs": [
+   null,
+   2.0,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.9e-10,
+    null
+   ],
+   "coss": [
+    8.5e-11,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.3e-09,
+   "max": 7.4e-09,
+   "vgs": 5,
+   "vds": 15,
+   "id": 3.5,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   1.0,
+   null,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSQ035N03"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20061018142106id_/http://www.rohm.com/products/databook/tr/pdf/rsq035n03.pdf",
+  "datasheet_rev": "2006 databook sheet (PDF created 2006-01-26), Appendix1-Rev1.1",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Current fscdn.rohm.com URLs for the plain RSQ035N03 return 404 (part is Last Time Buy); used the Wayback Machine copy of ROHM's own databook PDF (identical copy also at store.comet.bg id=2494). The FRA/HZG automotive variants have newer datasheets but are different part numbers, so not used. Table values only (no curves in this revision): VGS(th) 1.0 min / 2.5 max at VDS=10 V, ID=1 mA, no typ (null; fit uses midpoint); RDS(on) 44/62 mOhm at 10 V, 60/84 at 4.5 V, 67/94 at 4 V, all ID=3.5 A; |Yfs| 2.0 S min at VDS=10 V, ID=3.5 A, no typ; Ciss/Coss/Crss 290/85/55 pF at VDS=10 V, 1 MHz; Qg 5.3 typ / 7.4 max nC, Qgs 1.0 nC, Qgd 1.4 nC at VDD=15 V, ID=3.5 A, VGS=5 V; VSD 1.2 V max at IS=1.0 A, no typ. No Rg, trr or Qrr given. Built-in G-S ESD protection diode not modelled. id = abs max continuous ID at Ta=25 C.",
+  "minutes": 8,
+  "verified": true
+ }
+}

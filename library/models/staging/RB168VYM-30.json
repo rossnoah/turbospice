@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB168VYM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB168VYM-30FH Schottky Barrier Diode (AEC-Q101 qualified) datasheet (2020/10/06 Rev.002); the catalogue name RB168VYM-30 is the datasheet's RB168VYM-30FH",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 1 A, IFSM 5 A); Characteristics table (VF max 0.73 V at 1 A; IR max 0.3 uA at 30 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.424 V at 10 mA, 0.495 V at 0.1 A, 0.633 V at 1 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 28.2 pF at 10 V); 'trr dispersion map' (Ave 4.7 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.424
+   ],
+   [
+    0.1,
+    0.495
+   ],
+   [
+    1.0,
+    0.633
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.73
+  ],
+  "ct": [
+   2.82e-11,
+   10
+  ],
+  "trr": {
+   "typ": 4.7e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 30,
+  "iave": 1,
+  "ir_max": [
+   30,
+   3e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB168VYM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb168vym-30fhtr-e.pdf",
+  "datasheet_rev": "2020/10/06 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 V / 1 A super-low-IR Schottky in SOD-323HE (TUMD2M). Rohm hosts no datasheet under the plain RB168VYM-30 name (rb168vym-30tr-e.pdf returns 404); the only datasheet found is the automotive RB168VYM-30FH, used here. Curves read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the plot frame (VF axis 0-1000 mV, IF axis 1e-4..10 A, 5 decades; Ct axis 10-1000 pF, 0-30 V); each reading is the average of rows 4 px above and below the target current. Additional 25 C forward readings: 0.358 V at 1 mA, 0.541 V at 0.3 A, 0.732 V at 2 A (1 A reading 0.633 V, under the 0.73 V max). Additional Ct readings: ~94 pF at 0.5 V, ~75 pF at 1 V, ~57 pF at 2 V, ~38 pF at 5 V, ~21 pF at 20 V, ~18 pF at 29 V. trr is the average (4.7 ns) of a 10-piece dispersion map, used as the typical; no max given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

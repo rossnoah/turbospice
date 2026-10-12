@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si7409DN"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NOT a genuine no-datasheet result (second time). Retry pass: the single WebSearch call ('Si7409DN datasheet Vishay P-Channel') was refused because the workflow turn's shared 200-search budget was already used up. Without a search result there is no legitimate URL: guessing vishay.com/docs/<number> is forbidden, and querying distributor or archive search pages through curl would work around the search limit, so nothing was fetched or downloaded. First pass: the budget was also exhausted; one guessed vishay.com/docs URL was fetched in error (HTML, not a PDF or model) and deleted unread. Retry this unit in a run that has search budget left: the Vishay product page 'Datasheet' link, or a Mouser/Digi-Key copy.",
+  "minutes": 2
+ }
+}

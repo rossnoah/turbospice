@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI045N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPI045N10N3 G OptiMOS 3 Power-Transistor, 100 V, I2-PAK PG-TO262-3 (Final Data Sheet Rev. 2.10, 2019-01-10); datasheet spells the part 'IPI045N10N3 G'",
+  "fig": "Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 100,
+  "id": 137,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0039,
+    0.0045
+   ],
+   [
+    6,
+    50,
+    0.0047,
+    0.0077
+   ]
+  ],
+  "gfs": [
+   145,
+   73,
+   0.9,
+   100
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    6.32e-09,
+    8.41e-09
+   ],
+   "coss": [
+    1.21e-09,
+    1.61e-09
+   ],
+   "crss": [
+    4.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.8e-08,
+   "max": 1.17e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 100,
+   "qgd": 1.6e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   6.8e-08,
+   1.35e-07,
+   137
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI045N10N3"
+  ],
+  "datasheet_url": "https://cdn.eicom.ru/media/PDF/8049934.pdf",
+  "datasheet_rev": "Rev. 2.10, 2019-01-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of the Infineon datasheet (Infineon direct dgdl links returned HTML). All values from tables at Tj=25C. VGS(th) 2/2.7/3.5 V at ID=150uA. RDS(on) 3.9/4.5 mOhm at VGS=10V, ID=100A and 4.7/7.7 mOhm at VGS=6V, ID=50A. gfs 73 min / 145 typ at ID=100A, |VDS|>2|ID|RDS(on)max = 0.9 V (same convention as the IPA045N10N3 entry). Caps at VDS=50V. Qg 88 typ / 117 max nC, VDD=50V, ID=100A, VGS 0-10V; Qgd 16 nC. VSD 1.0 typ / 1.2 max at IF=100A. trr 68 ns, Qrr 135 nC at IF=IS (IS=137 A per Table 7). Rg 1.4 ohm typ given. lambda uses the library default for Infineon power MOSFETs (0.005).",
+  "minutes": 4,
+  "verified": true
+ }
+}

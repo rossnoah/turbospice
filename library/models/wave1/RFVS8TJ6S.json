@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RFVS8TJ6S",
+    "mfg": "Rohm",
+    "type": "fastrecovery",
+    "ds": "ROHM RFVS8TJ6S Super Fast Recovery Diode data sheet (2014.10 - Rev.A), TO-220ACFP",
+    "fig": "Absolute Maximum Ratings (VRM 600 V, Io 8 A at Tc = 60 C); Electrical Characteristics table (VF 2.5 typ / 3.0 max V at 8 A, IR 0.03 typ / 10 max uA at 600 V, trr 12 typ / 20 max ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1/1 A (0.76/1.32 V, 8 A reads 2.51 V vs table typ 2.5 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (19 pF)",
+    "vf": [[0.1, 0.76], [1.0, 1.32], [8.0, 2.5]],
+    "vf_max": [8.0, 3.0],
+    "ct": [1.9e-11, 10],
+    "trr": {"typ": 1.2e-08, "max": 2e-08, "if": 0.5, "ir": 1.0, "irr": 0.25},
+    "vrrm": 600,
+    "iave": 8,
+    "ir_max": [600, 1e-05]
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfvs8tj6s.pdf",
+    "datasheet_rev": "2014.10 - Rev.A",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Single diode, TO-220ACFP (hard-recovery 'hyper fast' PFC diode, sister of RFV8TJ6S but a different datasheet). VF points by pixel measurement of a 300 dpi render of the 25 C VF-IF curve (0.01 A 0.52 V, 0.3 A 0.97 V, 3 A 1.85 V also read); the 8 A point uses the table typical 2.5 V (curve reads 2.51 V; 125 C curve reads 1.77 V vs table 1.8 V, confirming the calibration). Ct curve readings: 39 pF at 1 V, 23.4 pF at 5 V, 19.0 pF at 10 V, 15.5 pF at 20 V, 14.0 pF at 30 V; no Ct in the table so no ct_max. trr typ/max taken from the table's IF=0.5 A/IR=1 A/Irr=0.25 A line (no assumption needed); the table also gives trr 20/40 ns at IF=8 A, VR=400 V, dI/dt=-200 A/us, and Irp 5 A / Qrr 145 nC at Tj=125 C (not used). pdftotext renders the micro sign as 'm' (IR unit is uA, dI/dt is A/us), checked on the rendered page. The datasheet URL is the Rohm CDN file without the usual '-e' suffix; the product page was unreachable (403/503).",
+    "minutes": 25
+  }
+}

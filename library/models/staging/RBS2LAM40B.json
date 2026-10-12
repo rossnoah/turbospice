@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBS2LAM40B",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBS2LAM40B Schottky Barrier Diode data sheet, SOD-128 (PMDTM), taping code TR (2022/01/18 Rev.003; file rbs2lam40btr-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 20 V DC, Io 2 A, IFSM 50 A, Tj 125 C); Characteristics table (VF 0.37 typ / 0.41 max V at IF=2 A, IR 230 typ / 500 max uA at VR=20 V); Fig. 'VF-IF characteristics' Tj=25C curve (3rd from left) read at 1 mA -> ~0.083 V, 3 mA -> 0.112 V, 0.01 A -> 0.145 V, 0.03 A -> 0.175 V, 0.1 A -> 0.211 V, 0.3 A -> 0.249 V, 1 A -> 0.313 V, 2 A -> 0.373 V (matches 0.37 V typ in table); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25C) read ~160 pF at 1 V, ~118 pF at 2 V, ~85.5 pF at 4 V, ~55.4 pF at 10 V, ~40.5 pF at 20 V, ~34.6 pF at 40 V",
+  "vf": [
+   [
+    0.01,
+    0.145
+   ],
+   [
+    0.1,
+    0.211
+   ],
+   [
+    2.0,
+    0.373
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.41
+  ],
+  "ct": [
+   8.55e-11,
+   4
+  ],
+  "vrrm": 40,
+  "iave": 2,
+  "ir_max": [
+   20,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBS2LAM40B"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbs2lam40btr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 2 A super-low-VF SBD in SOD-128. Note the datasheet rates VRM 40 V (repetitive peak, duty<=0.5) but DC reverse voltage only 20 V; vrrm entered as the 40 V VRM, as other Rohm entries use VRM; IR limit is specified at 20 V. 2 A typical point is the table typ 0.37 V, confirmed by the curve (0.373 V). Forward points traced off the Tj=25C curve of the VF-IF figure by pixel scanning a 300 dpi grayscale render of page 2 (log axis 100 A..0.1 mA at 117.25 px/decade, linear 0..1000 mV at 0.7125 px/mV), checking rows 3 px above and below each current; slanted label arrows excluded, curve order left to right 125,75,25,-25C. Ct read from the VR-Ct figure by column scan (346.25 px/decade). trr dispersion map (avg 13.3 ns at IF=IR=0.1 A, Irr=0.01 A) not entered, as for other Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

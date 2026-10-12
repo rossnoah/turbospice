@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SI3443DV",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si3443DV P-Channel 2.5-V (G-S) MOSFET, Document Number 71741, S-32559 Rev. E, 29-Dec-03",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (page 1-2); page 3 'Capacitance' curve read at VDS = -10 V (Ciss ~860 pF, Coss ~235 pF, Crss ~135 pF)",
+  "vds": 20,
+  "id": 4.5,
+  "vth": [
+   0.6,
+   null,
+   1.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    4.5,
+    0.05,
+    0.065
+   ],
+   [
+    2.7,
+    3.8,
+    0.07,
+    0.09
+   ],
+   [
+    2.5,
+    3.7,
+    0.08,
+    0.1
+   ]
+  ],
+  "gfs": [
+   10,
+   null,
+   10,
+   4.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    8.6e-10,
+    null
+   ],
+   "coss": [
+    2.35e-10,
+    null
+   ],
+   "crss": [
+    1.35e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.3e-09,
+   "max": 1.5e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 4.5,
+   "qgd": 1.9e-09
+  },
+  "vsd": [
+   1.7,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SI3443DV"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2005id_/http://www.vishay.com/docs/71741/71741.pdf",
+  "datasheet_rev": "S-32559 Rev. E, 29-Dec-03",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel TSOP-6 (Vishay Siliconix original Si3443DV, not the Fairchild/onsemi or IR parts of the same name, nor the later B/C/DDV versions). Archived copy of Vishay doc 71741 (vishay.com no longer hosts it). Magnitudes, signs dropped for pchan. VGS(th) min 0.6 / max 1.4 V at ID=-250uA, no typ given (null). RDS(on) typ/max at -4.5V/-4.5A, -2.7V/-3.8A, -2.5V/-3.7A. gfs 10 S typ at VDS=-10V, ID=-4.5A. VSD 0.8 typ / 1.2 max at IS=-1.7A. Qg 7.3 typ / 15 max nC at VDS=-10V, VGS=-4.5V, ID=-4.5A; Qgs 2.0, Qgd 1.9 nC. Capacitances not tabulated: read from page 3 Capacitance curve at 10 V. Rg only given as min 3 / max 15 ohm with no typ, so rg left at library default. trr 35 ns typ at IF=-1.7A but no Qrr, so trr omitted. ID = 4.5 A (TA=25C, t<=5 s; steady state 3.4 A).",
+  "minutes": 8,
+  "verified": true
+ }
+}

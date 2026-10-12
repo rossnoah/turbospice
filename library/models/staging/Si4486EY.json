@@ -1,0 +1,45 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4486EY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4486EY N-Channel 100-V (D-S) MOSFET (Document Number 71234, S09-1341-Rev. E, 13-Jul-09)",
+  "fig": "Absolute Maximum Ratings and Specifications tables (pp. 1-2); Capacitance figure (p. 3) read at VDS=50 V: Ciss ~2520 pF, Coss ~190 pF, Crss ~95 pF",
+  "vds": 100,
+  "id": 7.9,
+  "vth": [2.0, null, null, 0.00025],
+  "ron": [
+   [10, 7.9, 0.021, 0.025],
+   [6.0, 7.5, 0.023, 0.028]
+  ],
+  "gfs": [35, null, 15, 7.9],
+  "caps": {
+   "vds": 50,
+   "ciss": [2.52e-09, null],
+   "coss": [1.9e-10, null],
+   "crss": [9.5e-11, null]
+  },
+  "qg": {
+   "typ": 3.6e-08,
+   "max": 4.4e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 7.9,
+   "qgd": 8.6e-09
+  },
+  "vsd": [3.1, 0.8, 1.2],
+  "rg": 1.27,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4486EY"],
+  "datasheet_url": "https://www.vishay.com/docs/71234/si4486ey.pdf",
+  "datasheet_rev": "S09-1341-Rev. E, 13-Jul-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda (0.01)"],
+  "notes": "Datasheet gives VGS(th) min 2.0 V only (VDS=VGS, ID=250 uA; no typ/max) and the Threshold Voltage figure shows only variance vs temperature, so vth typ/max are missing and the part is partial (same situation as Si4490DY). The transfer figure (25 C) starts rising near 3.5-4 V but VGS(th) at 250 uA cannot be read from it. Table values: RDS(on) 21/25 mOhm at 10 V/7.9 A, 23/28 mOhm at 6 V/7.5 A; gfs 35 S typ at VDS=15 V, ID=7.9 A; VSD 0.8 typ/1.2 max at IS=3.1 A; Qg 36/44 nC, Qgs 10, Qgd 8.6 nC at VDS=50 V, VGS=10 V, ID=7.9 A; Rg 0.5/1.27/2.2 ohm. No capacitance table: capacitances are curve readings at VDS=50 V. trr 50/80 ns at IF=3.1 A, 100 A/us but no Qrr, so trr field omitted. id is the 10 s TA=25 C rating (7.9 A; steady state 5.4 A). Replaces an earlier no_datasheet stub; this run found the datasheet via search (Vishay product 71234).",
+  "minutes": 5
+ }
+}

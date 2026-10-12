@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDMS8027S",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (formerly Fairchild) FDMS8027S, FDMS8027S-NC MOSFET N-Channel POWERTRENCH SyncFET 30 V, 22 A, 5.0 mOhm (FDMS8027S/D Rev. 3, April 2026)",
+  "fig": "Electrical Characteristics table (Off, On, Dynamic, Switching, Drain-Source Diode); Maximum Ratings (ID package limited at TC=25C)",
+  "vds": 30,
+  "id": 22,
+  "vth": [
+   1.2,
+   1.5,
+   3.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    0.0042,
+    0.005
+   ],
+   [
+    4.5,
+    16,
+    0.0054,
+    0.0062
+   ]
+  ],
+  "gfs": [
+   92,
+   null,
+   5,
+   18
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.365e-09,
+    1.815e-09
+   ],
+   "coss": [
+    5.5e-10,
+    7.3e-10
+   ],
+   "crss": [
+    7e-11,
+    1.05e-10
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.1e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 18,
+   "qgd": 3.7e-09
+  },
+  "vsd": [
+   18,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.3e-08,
+   2e-08,
+   18
+  ],
+  "rg": 0.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "FDMS8027S"
+  ],
+  "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fdms8027s-d.pdf",
+  "datasheet_rev": "FDMS8027S/D Rev. 3, April 2026",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel Fairchild part now published by onsemi (covers FDMS8027S and FDMS8027S-NC). All values from the Electrical Characteristics table at TJ=25C. VGS(th) 1.2/1.5/3.0 V at ID=1 mA. ID 22 A is the package-limited TC=25C rating (70 A silicon limited, 18 A at TA=25C). Rg 0.5 typ / 2.5 max ohm. Qg 23 typ / 31 max nC at VGS 0-10V, VDD=15V, ID=18A (11/16 nC at 4.5V); Qgs 3.3, Qgd 3.7 nC. VSD 0.8 typ / 1.2 max at IS=18A (0.63/0.8 at 2A also listed). trr 23 ns, Qrr 20 nC at IF=18A, di/dt=300A/us. Note: body diode is a monolithic Schottky (SyncFET), so the silicon-junction body-diode fit (N=1.2) will be approximate at low current. lambda 0.005 is the library default for this class.",
+  "minutes": 3,
+  "verified": true
+ }
+}

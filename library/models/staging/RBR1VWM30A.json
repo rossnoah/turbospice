@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR1VWM30A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR1VWM30A Schottky Barrier Diode data sheet, PMDE package, taping code TR (2022/01/18 Rev.004; file rbr1vwm30atr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 30 V, Io 1 A, IFSM 30 A); Characteristics (VF max 0.48 V at IF=1 A, IR max 50 uA at VR=30 V); VF-IF Characteristics, Tj=25 C curve (~0.200 V at 1 mA, ~0.262 V at 10 mA, ~0.293 V at 30 mA, ~0.362 V at 0.3 A, ~0.421 V at 1 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~136 pF at 1 V, ~75 pF at 4 V, ~49 pF at 10 V, ~35 pF at 20 V, ~32 pF at 29 V)",
+  "vf": [
+   [
+    0.001,
+    0.2
+   ],
+   [
+    0.03,
+    0.293
+   ],
+   [
+    1.0,
+    0.421
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.48
+  ],
+  "ct": [
+   4.9e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 1,
+  "ir_max": [
+   30,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR1VWM30A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr1vwm30atr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky in PMDE. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left, -25 C right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.0001..100 A, linear 0..1200 mV). Ct read from the VR-Ct figure at 10 V (log axis 10..1000 pF). trr dispersion map (avg 12.0 ns at IF=IR=0.1 A, Irr=0.01 A) not used for Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

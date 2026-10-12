@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB560VM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB560VM-40 Schottky Barrier Diode data sheet, 2017/05/16 Rev.002 (SOD-323FL / SC-90A / UMD2)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 0.5 A, IFSM 2 A); Characteristics table (VF1 max 0.51 V at IF=0.2 A, VF2 max 0.64 V at IF=0.5 A; IR1 max 12 uA at VR=10 V, IR2 max 40 uA at VR=40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA / 10 mA / 0.2 A (0.246/0.312/0.465 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (10.65 pF); Fig. 'trr dispersion map' (IF=IR=0.1 A, Irr=0.01 A, n=10, Ave. 4.90 ns)",
+  "vf": [
+   [
+    0.001,
+    0.246
+   ],
+   [
+    0.01,
+    0.312
+   ],
+   [
+    0.2,
+    0.465
+   ]
+  ],
+  "vf_max": [
+   0.2,
+   0.51
+  ],
+  "ct": [
+   1.065e-11,
+   10
+  ],
+  "trr": {
+   "typ": 4.9e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 0.5,
+  "ir_max": [
+   40,
+   4e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB560VM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb560vm-40te-17-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. Curves read by pixel measurement of page 2 rendered at 300 dpi grayscale, calibrated on the frame and decade gridlines; crossings averaged over rows 4 px above and below each current level. The 25 C forward curve is the 4th of 5 from the left at low current (order 150/125/75/25/-25 C). Other 25 C readings: ~0.408 V at 0.1 A. Above ~0.3 A the temperature curves merge and the 25 C trace could not be separated, so the top fit point is 0.2 A (0.465 V, consistent with the 0.51 V max). Second limits not in the schema: VF max 0.64 V at 0.5 A, IR max 12 uA at 10 V. Other Ct readings: ~30 pF at 1 V, ~14.7 pF at 5 V, ~7.8 pF at 20 V, ~5.9 pF at 40 V. trr is the average (4.90 ns) of the 10-piece dispersion map, used as typical; no max given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

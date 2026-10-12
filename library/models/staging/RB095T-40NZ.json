@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB095T-40NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB095T-40NZ Schottky Barrier Diode data sheet, TO-220 common cathode, 2016.09 Rev.A",
+  "fig": "Absolute maximum ratings (VRM 45 V, VR 40 V DC, Io 6 A total with 1/2 Io per diode, IFSM 100 A); Electrical characteristics (VF max 0.55 V at IF=3 A, IR max 0.1 mA at VR=40 V); VF-IF characteristics Ta=25 C curve (~0.242 V at 10 mA, ~0.321 V at 0.15 A, ~0.393 V at 1 A, ~0.441 V at 2 A, ~0.472 V at 3 A); VF dispersion map (Ta=25 C, IF=3 A, n=30: average 472.9 mV); VR-Ct characteristics (f=1 MHz: ~113 pF at 10 V); Ct dispersion map (VR=0 V average 617.9 pF); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.01,
+    0.242
+   ],
+   [
+    0.15,
+    0.321
+   ],
+   [
+    3.0,
+    0.472
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.55
+  ],
+  "ct": [
+   1.13e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 3,
+  "ir_max": [
+   40,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB095T-40NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb095t-40nz-e.pdf",
+  "datasheet_rev": "2016.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 6 A (3 A per diode) / 40 V low-IR Schottky in TO-220; one diode modelled (iave = 1/2 Io per the rating footnote). vrrm uses VRM 45 V (DC VR 40 V), matching other Rohm entries. Typical VF points read off the Ta=25 C curve (4th from left; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.01..10 A, linear 0..700 mV); the 3 A reading (472 mV) matches the VF dispersion map average 472.9 mV at 3 A. Ct read from the VR-Ct figure at 10 V (log axis 1..1000 pF). IR dispersion map avg 14.2 uA at 40 V; trr dispersion map avg 11.40 ns (not used for Schottky entries).",
+  "minutes": 6,
+  "verified": true
+ }
+}

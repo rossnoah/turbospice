@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSJ250P10",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSJ250P10 Pch -100V -25A Power MOSFET, TO-263S/LPT(S) (20191018 - Rev.003)",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.88 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~46 S at -ID = 25 A, VDS = -10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.9 V at 25 A)",
+  "vds": 100,
+  "id": 25,
+  "vth": [
+   1.0,
+   1.88,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.045,
+    0.063
+   ],
+   [
+    4.5,
+    12.5,
+    0.048,
+    0.067
+   ],
+   [
+    4.0,
+    12.5,
+    0.05,
+    0.07
+   ]
+  ],
+  "gfs": [
+   46,
+   20,
+   10,
+   25
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    8e-09,
+    null
+   ],
+   "coss": [
+    3e-10,
+    null
+   ],
+   "crss": [
+    2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 50,
+   "id": 25,
+   "qgd": 1.9e-08
+  },
+  "vsd": [
+   25,
+   0.9,
+   1.2
+  ],
+  "rg": 4.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSJ250P10"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsj250p10tl-e.pdf",
+  "datasheet_rev": "20191018 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel, magnitudes (signs dropped for pchan). Table: VGS(th) -1.0/-2.5 V min/max at VDS=-10V ID=-1mA (no typ; typ 1.88 V read from Fig.9 at 25 C). RDS(on) typ/max 45/63 mOhm @ -10V -25A, 48/67 @ -4.5V -12.5A, 50/70 @ -4.0V -12.5A. |Yfs| min 20 S at VDS=-10V ID=-25A (typ 46 S read from Fig.10, 25 C curve). Caps typ at VDS=-25V VGS=0 1MHz: Ciss 8000p, Coss 300p, Crss 200p. RG 4.3 ohm typ. Qg 60 nC typ (Qgs 17, Qgd 19) at VDD=-50V ID=-25A VGS=-5V (Fig.20 confirms 60 nC at 5 V). VSD max 1.2 V at IS=-25A; typ ~0.9 V read from Fig.21. ID 25 A at Tc=25C, VDSS -100V. No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

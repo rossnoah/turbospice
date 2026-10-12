@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4420DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4420DY N-Channel 30-V (D-S) MOSFET (Document Number 71818, S-31990-Rev. F, 13-Oct-03)",
+  "fig": "Specifications table (Static, Dynamic); Capacitance figure read at VDS = 15 V (Ciss ~3800 pF, Coss ~720 pF, Crss ~310 pF); Source-Drain Diode Forward Voltage figure, TJ = 25 C, read at IS = 2.3 A (VSD ~0.72 V)",
+  "vds": 30,
+  "id": 13.5,
+  "vth": [
+   1.0,
+   2.0,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    13.5,
+    0.0075,
+    0.009
+   ],
+   [
+    4.5,
+    11,
+    0.01,
+    0.013
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   15,
+   13.5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.8e-09,
+    null
+   ],
+   "coss": [
+    7.2e-10,
+    null
+   ],
+   "crss": [
+    3.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.8e-08,
+   "max": 9e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 13.5,
+   "qgd": 9.5e-09
+  },
+  "vsd": [
+   2.3,
+   0.72,
+   1.1
+  ],
+  "rg": 2.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "Si4420DY"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/SI4420DY-T1-Vishay-datasheet-181471598.pdf",
+  "datasheet_rev": "Document Number 71818, S-31990-Rev. F, 13-Oct-03",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass. Previous attempt had no web search. TEMIC 1997 CD archive (discmaster) has no SI4420.PDF; alldatasheet and datasheetq sit behind Cloudflare challenges. Octopart's product page for SI4420DY-T1 links distributor-hosted copies of the Vishay Siliconix datasheet; used Rev. F (doc 71818, 13-Oct-03, 4 pages, 'Rg tested'); an older revision (ID 12.5 A) was also present and not used. Single N-channel 30 V SO-8. ID 13.5 A is the 10 s rating at TA = 25 C (9.5 A steady state). No capacitance table: Ciss/Coss/Crss read off the Capacitance figure at VDS = 15 V. VSD has only a max (1.1 V at 2.3 A) in the table; typ read off the 25 C diode curve at 2.3 A (~0.72 V). Qg uses Total Gate Charge Qgt 58/90 nC at VGS = 10 V, VDS = 15 V, ID = 13.5 A (also Qg 29/45 nC at VGS = 5 V), Qgd 9.5 nC. Rg 2.1 ohm typ (0.5-4.6). trr 50/75 ns given but no Qrr, so trr field omitted. Datasheet test current for VGS(th) printed as 250 mA (font artifact for 250 uA).",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si9433DY"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": ["datasheet"],
+  "defaults_used": [],
+  "notes": "Retry pass: still no datasheet. Web search was again unavailable (the shared per-turn search budget was used up), so no Vishay/Siliconix, distributor (Mouser, Digi-Key, LCSC, RS, Farnell, Arrow, TME) or archive (alldatasheet, datasheetarchive, datasheet4u) URL could be found; those sites need a part-specific document ID or a search query, and the search limit forbids querying search engines with curl. No Si9433DY datasheet URL appears in any library file. Vishay's URL scheme needs a document number, which the brief forbids guessing, and with no known original URL there was nothing to look up on the Wayback Machine. A follow-up with search available should find the Vishay Siliconix Si9433DY (P-channel, SO-8) datasheet or an archived copy.",
+  "minutes": 3
+ }
+}

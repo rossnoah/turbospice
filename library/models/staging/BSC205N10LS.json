@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC205N10LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC205N10LS G OptiMOS 2 Power-Transistor, 100 V, PG-TDSON-8 (Rev. 2.05, 2008-07-14); datasheet spells the part 'BSC205N10LS G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate charge characteristics; Reverse diode tables",
+  "vds": 100,
+  "id": 45,
+  "vth": [
+   1.2,
+   1.85,
+   2.4,
+   4.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    45,
+    0.0169,
+    0.0205
+   ],
+   [
+    4.5,
+    23,
+    0.0205,
+    0.028
+   ]
+  ],
+  "gfs": [
+   72,
+   36,
+   1.845,
+   45
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    2.2e-09,
+    2.9e-09
+   ],
+   "coss": [
+    2.7e-10,
+    3.6e-10
+   ],
+   "crss": [
+    1.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": 4.1e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   45,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   8.6e-08,
+   2.38e-07,
+   25
+  ],
+  "rg": 1.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC205N10LS"
+  ],
+  "datasheet_url": "https://www.s-manuals.com/pdf/datasheet/b/s/bsc205n10lsg_infineon.pdf",
+  "datasheet_rev": "Rev. 2.05, 2008-07-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon-hosted PDF not reachable by URL pattern (Infineon/ibselectronics returned HTML); used an archived copy of the Infineon datasheet (Rev. 2.05) from s-manuals.com, text layer clean. Logic-level part. VGS(th) 1.2/1.85/2.4 V at ID=43 uA. RDS(on) 16.9 typ / 20.5 max mOhm at VGS=10 V, ID=45 A; 20.5 / 28 mOhm at VGS=4.5 V, ID=23 A. gfs 36 min / 72 typ S at ID=45 A, |VDS|>2|ID|RDS(on)max (= 1.845 V). Ciss 2200/2900, Coss 270/360, Crss 17 typ (no max) pF at VDS=50 V, f=1 MHz. Qg 31 typ / 41 max nC, VGS 0-10 V, VDD=50 V, ID=25 A; Qgd 5 nC, Qgs 8 nC; plateau 3.5 V. RG 1 ohm typ. VSD 1.0 typ / 1.2 max at IF=45 A. trr 86 ns, Qrr 238 nC typ at IF=25 A, VR=50 V, 100 A/us. ID 45 A is the TC=25 C rating. lambda 0.005 is the library default used for sibling 100 V entries.",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,20 @@
+{"family": "jfets",
+ "entry": {
+  "name": "J174",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems J/SST174 Series (J/SST174/175/176/177) Single P-Channel JFET Switch (Doc 20111 04/19/2022 Rev#A7, ECN# J SST174)",
+  "fig": "Specific Electrical Characteristics table p.1, J/SST174 column: VGS(off) 5..10 V (min/max only) at VDS = -15 V, ID = -10 nA; IDSS -20..-195 mA at VDS = -15 V, VGS = 0; rDS(on) <= 85 ohm (max only) at VGS = 0, VDS = -0.1 V. Common table p.1: BVGSS >= 30 V. The 2-page datasheet has no typical values for these, no gfs/gos, no capacitances and no typical-characteristics figures",
+  "vds": -15,
+  "idss_lim": [0.02, 0.195],
+  "vgsoff_lim": [5, 10],
+  "rds_max": 85
+ },
+ "meta": {"parts": ["J174"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_0f4d0aa8f4e8406d999bc4cdaa14aa1a.pdf",
+  "datasheet_rev": "Doc 20111 04/19/2022 Rev#A7",
+  "status": "partial",
+  "missing": ["vto", "rds", "cgs", "cgd", "lambda"],
+  "defaults_used": [],
+  "notes": "Switch-type P-channel JFET (would fit via vto + rds). The datasheet gives only min/max limits: VGS(off) 5..10 V, IDSS -20..-195 mA, rDS(on) <= 85 ohm; no typical values, no gfs/gos, no Ciss/Crss, no curves, and no VDS(on) from which a typical rds could be derived. vto, typical rds, cgs and cgd are therefore left out rather than estimated. lambda omitted (no output-conductance data; the library JFET lambda default could be applied by the coordinator, but the part is partial regardless). Datasheet found via linearsystems.com/jfetswitches -> J/SST174 Series product page 'Datasheet' button.",
+  "minutes": 6}}

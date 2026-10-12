@@ -1,0 +1,32 @@
+{
+ "family": "tvs",
+ "entry": {
+  "name": "SMCJ33A",
+  "mfg": "Littlefuse",
+  "ds": "Littelfuse TVS Diodes, Surface Mount - 1500W > SMCJ series datasheet, Revised: JC.10/29/20 (maker spells it Littelfuse)",
+  "fig": "Electrical Characteristics table row SMCJ33A (VR 33.0 V, VBR 36.70-40.60 V @ IT 1 mA, VC 53.3 V @ IPP 28.2 A, IR 1 uA @ VR); VF <= 3.5 V at 100 A single die (Maximum Ratings, Note 4); cj from Figure 5 Typical Junction Capacitance, uni-directional V=0V curve read at VBR 38.6 V: ~2400 pF",
+  "vrwm": 33.0,
+  "vbr": [
+   36.7,
+   40.6
+  ],
+  "it": 0.001,
+  "ir": 1e-06,
+  "ipp": 28.2,
+  "vc": 53.3,
+  "cj": 2.4e-09
+ },
+ "meta": {
+  "parts": [
+   "SMCJ33A"
+  ],
+  "datasheet_url": "https://download.siliconexpert.com/pdfs2/2020/11/14/4/19/38/287232/ltf_/manual/littelfuse_tvs_diode_smcj_datasheet.pdf.pdf",
+  "datasheet_rev": "JC.10/29/20",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Batch listed family 'diodes' with kind TVS; written to the 'tvs' list, matching the existing SMBJ entries. Datasheet is an archived copy of the Littelfuse SMCJ datasheet (Rev JC.10/29/20). littelfuse.com served HTML to curl, not the PDF. The 2025 revision on littelfuse.com was not checked. cj is a curve reading (Fig. 5, log-log; uni-directional 0 V bias at VBR 38.6 V, the middle of the VBR window), about +/-10%. The forward VF spec is at 100 A (the SMBJ entries use 50 A); fit_models uses a fixed Ron. Catalogue mfg spelling 'Littlefuse' kept.",
+  "minutes": 8,
+  "verified": true
+ }
+}

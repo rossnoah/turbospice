@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB228T100NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB228T100NZ Schottky Barrier Diode datasheet, TO220FN, cathode-common dual (2017.07 Rev.B; file rb228t100nz-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM 110 V, VR 100 V, Io 30 A total = 15 A per diode, IFSM 100 A per diode); Electrical characteristics (VF max 0.87 V at IF=5 A, IR max 5 uA at VR=100 V); VF-IF Characteristics Ta=25 C curve (~0.337 V at 1 mA, ~0.400 V at 10 mA, ~0.468 V at 0.1 A, ~0.591 V at 1 A, ~0.686 V at 3 A, ~0.734 V at 5 A, ~0.800 V at 10 A, ~0.849 V at 15 A); VF dispersion map (avg 731.5 mV at IF=5 A); VR-Ct Characteristics (f=1 MHz: ~135 pF at 5 V, ~94 pF at 10 V, ~72 pF at 20 V, ~56 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.4
+   ],
+   [
+    1.0,
+    0.591
+   ],
+   [
+    10.0,
+    0.8
+   ]
+  ],
+  "vf_max": [
+   5,
+   0.87
+  ],
+  "ct": [
+   9.4e-11,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 15,
+  "ir_max": [
+   100,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB228T100NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb228t100nz-e.pdf",
+  "datasheet_rev": "2017.07 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 15 A, 100 V) in TO220FN; one diode modelled (iave = Io/2 per diode, IFSM and VF/IR per diode). vrrm uses the 100 V DC reverse-voltage rating (VRM repetitive peak is 110 V). Typical VF points read off the Ta=25 C curve (4th from left; 150/125/75 C to the left, -25 C to the right) of the VF-IF figure by pixel measurement of a 200 dpi render (log axis 0.001..100 A, linear 100..900 mV); the 5 A reading (734 mV) matches the VF dispersion map average 731.5 mV. Ct read from the VR-Ct figure (log axis) at 10 V. IR unit printed as 'A' in the text layer (mu glyph lost); 5 uA is consistent with the IR dispersion map (avg 151 nA at 100 V). IR/Ct dispersion maps otherwise not used; no trr given.",
+  "minutes": 5,
+  "verified": true
+ }
+}

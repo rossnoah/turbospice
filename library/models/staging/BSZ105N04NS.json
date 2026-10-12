@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ105N04NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ105N04NS G OptiMOS 3 Power-Transistor, 40 V, PG-TSDSON-8 (Rev. 2.0, 2010-03-19); datasheet spells the part 'BSZ105N04NS G'",
+  "fig": "Static characteristics table; Dynamic characteristics table; Gate Charge Characteristics table; Reverse Diode table; Diagram 10 typ. gate threshold voltage vs Tj (typ VGS(th) at 25 C read as 3.0 V)",
+  "vds": 40,
+  "id": 40,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   1.4e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0088,
+    0.0105
+   ]
+  ],
+  "gfs": [
+   30,
+   15,
+   0.42,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1e-09,
+    1.3e-09
+   ],
+   "coss": [
+    3.3e-10,
+    4.4e-10
+   ],
+   "crss": [
+    1.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 1.7e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   20,
+   0.89,
+   1.2
+  ],
+  "trr": [
+   null,
+   1.4e-08,
+   29
+  ],
+  "rg": 1.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSZ105N04NS"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/BSZ105N04NS_G.pdf",
+  "datasheet_rev": "Rev. 2.0, 2010-03-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete part; original Infineon datasheet PDF (9 pages, Rev. 2.0 2010-03-19) taken from the rlocman.ru datasheet archive (infineon.com dgdl pattern returned nothing). PDF text layer is font-scrambled, so values were read from rendered pages. Values at Tj=25 C. VGS(th) table gives min 2 / max 4 V at 14 uA only; typ 3.0 V read off Diagram 10 at Tj=25 C. RDS(on) 8.8 typ / 10.5 max mOhm at VGS=10 V, ID=20 A (only one table point). gfs 15 min / 30 typ at ID=20 A with |VDS|>2|ID|RDS(on)max (= 0.42 V, same convention as other Infineon entries). Caps at VDS=20 V, VGS=0, f=1 MHz (Crss 11 pF typ only). Qg 13 typ / 17 max nC, VGS 0-10 V, VDD=20 V, ID=20 A, Qgd 1.7 nC. Rg 1 ohm typ. VSD 0.89 typ / 1.2 max at IF=20 A. Qrr 14 nC typ at VR=20 V, IF=IS=29 A, 400 A/us; trr not given. ID 40 A is the TC=25 C rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

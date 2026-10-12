@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF05VAM2S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF05VAM2S Super Fast Recovery Diode data sheet, 2015.09 Rev.B (TUMD2M)",
+  "fig": "Absolute maximum ratings (VRM 200 V, VR 200 V, Io 0.5 A, IFSM 6 A); Electrical characteristics table (VF 0.85 typ / 0.98 max V at 0.5 A, IR 0.01 typ / 10 max uA at 200 V, trr 11 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.01/0.1/1 A (0.60/0.73/0.92 V); Fig. 'VR-Ct characteristics' (Ta=25 C, f=1 MHz) read at VR=10 V (6.2 pF)",
+  "vf": [
+   [
+    0.01,
+    0.6
+   ],
+   [
+    0.1,
+    0.73
+   ],
+   [
+    1.0,
+    0.92
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.98
+  ],
+  "ct": [
+   6.2e-12,
+   10
+  ],
+  "trr": {
+   "typ": 1.1e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 0.5,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF05VAM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf05vam2s.pdf",
+  "datasheet_rev": "2015.09 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery rectifier (silicon epitaxial planar), TUMD2M. Rohm datasheet URL pattern (same as other Rohm fast-recovery entries); verified PDF datasheet. Curves read by pixel measurement of page 2 rendered at 300 dpi: Tj=25 C VF-IF curve (rightmost trace) gives 0.52 V at 1.5 mA, 0.60 V at 10 mA, 0.73 V at 0.1 A, 0.85 V at 0.5 A (matches table typ 0.85 V), 0.92 V at 1 A, 1.02 V at 2 A. VR-Ct curve: 21.9 pF at 0 V, 14.8 pF at 1 V, 8.3 pF at 5 V, 6.2 pF at 10 V, 4.5 pF at 20 V. pdftotext renders the IR unit as 'mA'; the rendered table shows uA (10 uA max at 200 V).",
+  "minutes": 6,
+  "verified": true
+ }
+}

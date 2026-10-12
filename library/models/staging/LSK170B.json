@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSK170B",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LSK170 A/B/C/D (Doc 201110, Rev A22, 11/19/2019)",
+  "fig": "Electrical Characteristics table p.2 (VDS = 10 V: IDSS(B) 6.0-12.0 mA, VGS(off) -0.2..-2 V at ID = 1 nA, Gfs >= 14 mS / 22 typ at VGS = 0; Ciss 20 pF typ, Crss 5 pF typ at VDS = 15 V); IDSS typ from Fig. 'Output Characteristics LSK170B ID vs VDS' p.4 (VGS = 0, VDS = 10 V ~10.4 mA; the p.3 GOS figure's top trace is likewise ID = 10.3 mA); gfs typ from Fig. 'GFS vs ID, LSK170A & B' p.5 (B curve ~27.0 mS at its end, ID = 10 mA), cross-checked with p.6 'IDSS/gfs vs VGS(off)' (IDSS 10.4 mA at VGS(off) ~ -0.81 V, vs fitted Vto -0.77 V); lambda from Fig. 'Output Conductance LSK170B GOS vs VDS' p.3 (ID = 10.3 mA: ~58 uS at VDS = 15 V, ~52 uS at 20 V, so ~55 uS / 10.3 mA)",
+  "vds": 10,
+  "idss": 0.0104,
+  "gfs": 0.027,
+  "idss_lim": [
+   0.006,
+   0.012
+  ],
+  "vgsoff_lim": [
+   -2.0,
+   -0.2
+  ],
+  "gfs_lim": [
+   0.014,
+   null
+  ],
+  "cgs": 1.5e-11,
+  "cgd": 5e-12,
+  "lambda": 0.0055
+ },
+ "meta": {
+  "parts": [
+   "LSK170B"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_a086ff7323054b5da3b91e364c90b3d4.pdf",
+  "datasheet_rev": "Doc 201110 Rev A22 (11/19/2019)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Same datasheet URL as the existing LSK170A pilot entry (web search was unavailable; the URL was reused from models/pilot/LSK170A.json, not guessed). Typicals read from the B-grade curves at 300 dpi (+/-5%): IDSS 10.4 mA (output characteristics, VGS = 0, VDS = 10 V); gfs 27 mS (GFS vs ID, B trace at 10 mA; the table 22 mS typ is series-wide). fit gives Vto = -2*IDSS/gfs = -0.77 V, consistent with p.6 VGS(off) ~ -0.81 V at IDSS 10.4 mA and with the output family (square law predicts 3.9 mA at VGS = -0.3 V vs ~3.5 read, 1.3 mA at -0.5 V vs ~0.9 read). Lambda = GOS/ID ~ 55 uS / 10.3 mA = 0.0055 (output-curve slope 10-22 V gives ~45 uS, ~0.0043). Caps are series-wide table typicals: cgs = Ciss - Crss = 15 pF, cgd = Crss = 5 pF, at VDS = 15 V (fit_models assumes 10 V reverse; small error). VGS(off) table limit is at ID = 1 nA, not a square-law Vto. Noise data not consumed.",
+  "minutes": 12,
+  "verified": true
+ }
+}

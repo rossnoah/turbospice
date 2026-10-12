@@ -1,0 +1,98 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK7Y4R440E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia BUK7Y4R4-40E N-channel 40 V, 4.4 mOhm standard level MOSFET in LFPAK56, Product data sheet, 7 May 2013 (catalogue name BUK7Y4R440E; datasheet spells it BUK7Y4R4-40E)",
+  "fig": "Table 7 Characteristics (Static, Dynamic, Source-drain diode); Table 5 Limiting values; Fig. 8 'Transfer characteristics' (VDS = 10 V, Tj = 25 C curve: ID ~20 A at VGS = 4.77 V, ~40 A at 5.09 V, ~60 A at 5.35 V, ~80 A at 5.59 V, ~120 A at 6.0 V)",
+  "vds": 40,
+  "id": 100,
+  "vth": [
+   2.4,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0033,
+    0.0044
+   ]
+  ],
+  "transfer": [
+   [
+    4.77,
+    20
+   ],
+   [
+    5.09,
+    40
+   ],
+   [
+    5.35,
+    60
+   ],
+   [
+    5.59,
+    80
+   ],
+   [
+    6.0,
+    120
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.085e-09,
+    2.781e-09
+   ],
+   "coss": [
+    4.44e-10,
+    5.33e-10
+   ],
+   "crss": [
+    2.53e-10,
+    3.46e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 32,
+   "id": 25,
+   "qgd": 1.3e-08
+  },
+  "vsd": [
+   25,
+   0.84,
+   1.2
+  ],
+  "trr": [
+   2.5e-08,
+   1.8e-08,
+   20
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BUK7Y4R440E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK7Y4R4-40E.pdf",
+  "datasheet_rev": "Product data sheet, 7 May 2013 (Nexperia copyright 2017 reissue)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Former NXP automotive TrenchMOS part, now Nexperia-hosted. LFPAK56, AEC-Q101, 40 V, ID 100 A (package-limited). Table 7 gives one RDS(on) point (VGS=10 V, ID=25 A: 3.3 typ / 4.4 max mOhm) and no gfs, so Kp comes from Fig. 8 transfer points (25 C curve, VDS = 10 V; read with ~0.05 V uncertainty). VGS(th) 2.4/3/4 V at ID=1 mA. QG(tot) 39 nC typ (no max), QGS 10 nC, QGD 13 nC at VDS=32 V, ID=25 A, VGS=10 V. Ciss/Coss/Crss 2085/444/253 pF typ (2781/533/346 max) at VDS=25 V. VSD 0.84 typ / 1.2 max at IS=25 A. trr 25 ns, Qr 18 nC at IS=20 A, -100 A/us. No Rg in datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOB66613L",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOT66613L/AOB66613L 60V N-Channel AlphaSGT (Rev.1.1, May 2024)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 120,
+  "vth": [
+   2.3,
+   2.85,
+   3.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.002,
+    0.0025
+   ],
+   [
+    8,
+    20,
+    0.0022,
+    0.003
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    5.3e-09,
+    null
+   ],
+   "coss": [
+    1.5e-09,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.8e-08,
+   "max": 1.1e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 2e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3e-08,
+   1.35e-07,
+   20
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOB66613L"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOB66613L.pdf",
+  "datasheet_rev": "Rev.1.1, May 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (TJ=25C). VGS(th) test current printed as 250mA in extracted text (font glyph for micro); 250uA used as in other AOS entries. RDS(on) at VGS=10V and 8V (no 4.5V rating). Rg typ 0.9 ohm from table. trr 30ns, Qrr 135nC at IF=20A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

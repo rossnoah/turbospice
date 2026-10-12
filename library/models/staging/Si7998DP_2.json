@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7998DP_2",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7998DP Dual N-Channel 30 V (D-S) MOSFET, PowerPAK SO-8 Dual (Document Number 68970, S25-0984-Rev. D, 25-Aug-2025); catalogue name Si7998DP_2 = Channel-2 (the larger die, 5.3 mOhm max at 10 V)",
+  "fig": "Absolute Maximum Ratings p.1 (Channel-2 VDS, ID TC=25C package-limited 30 A); Specifications tables p.2-3, Ch-2 rows (VGS(th), RDS(on) at 10/4.5 V, gfs, Ciss/Coss/Crss at VDS=15 V, Qg/Qgd at VGS=4.5 V VDS=15 V, Rg, VSD, trr/Qrr)",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.2,
+   null,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0044,
+    0.0053
+   ],
+   [
+    4.5,
+    18,
+    0.0058,
+    0.007
+   ]
+  ],
+  "gfs": [
+   71,
+   null,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2e-09,
+    null
+   ],
+   "coss": [
+    3.9e-10,
+    null
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.53e-08,
+   "max": 2.3e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 20,
+   "qgd": 4.7e-09
+  },
+  "vsd": [
+   10,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.7e-08,
+   2.2e-08,
+   10
+  ],
+  "rg": 3.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7998DP_2"
+  ],
+  "datasheet_url": "https://www.vishay.com/doc?68970",
+  "datasheet_rev": "S25-0984-Rev. D, 25-Aug-2025",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel 30 V PowerPAK SO-8 Dual; Channel-2 modelled only (Channel-1 is a separate, smaller die). Datasheet link taken from the Datasheet column of the vishay.com part search results (web search budget was exhausted). VGS(th) 1.2 min / 2.5 max at ID=250uA, no typ. RDS(on) typ/max 4.4/5.3 mOhm at 10V,20A; 5.8/7.0 mOhm at 4.5V,18A (product summary mislabels the second as 7.5 V; spec table says 4.5 V). gfs 71 S typ at VDS=10V, ID=20A. Ciss/Coss/Crss 2000/390/160 pF typ at VDS=15V, 1 MHz. Qg 15.3 typ/23 max nC at VGS=4.5V, VDS=15V, ID=20A (also 32/48 nC at VGS=10V); Qgs 6.3, Qgd 4.7 nC. Rg 3.5 typ/7 max ohm. VSD 0.8 typ/1.2 max at IS=10A. trr 27 ns typ, Qrr 22 nC typ at IF=10A, di/dt=100A/us. ID 30 A package-limited at TC=25C (21 A at TA=25C, 10 s).",
+  "minutes": 6,
+  "verified": true
+ }
+}

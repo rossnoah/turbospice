@@ -1,0 +1,10 @@
+{"family": "mosfets",
+ "entry": {},
+ "meta": {"parts": ["Si9407AEY"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: still not extracted. The shared per-turn WebSearch budget was already used up when this retry ran (the one search tried was refused), so no datasheet URL could be found. Not tried: Vishay document-number URLs (forbidden as guessed numbers), and getting around the search limit through curl to search engines, archives or reader proxies (the tool forbids this). No Wayback or distributor URL was known without a search. Retry when search is available: search for 'Si9407AEY datasheet' (Vishay Siliconix, P-channel SO-8), then try distributor copies or a Wayback copy of the vishay.com PDF that the search turns up.",
+  "minutes": 2}}

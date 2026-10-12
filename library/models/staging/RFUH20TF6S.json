@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFUH20TF6S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "Rohm RFUH20TF6S Super Fast Recovery Diode datasheet (2012.06 Rev.A)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 20 A); Electrical Characteristics table (VF typ 1.8 / max 2.8 V at 20 A, IR max 10 uA at 600 V, trr typ 18 / max 35 ns at IF 0.5 A, IR 1 A, Irr 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1 A = 0.64 V, 1 A = 0.95 V, 20 A = 1.94 V (VF dispersion map average at 20 A is 1915 mV); Fig. 'VR-Ct characteristics' (f = 1 MHz) read at VR = 4 V = 121 pF (Ct dispersion map average at 0 V is 315 pF)",
+  "vf": [
+   [
+    0.1,
+    0.64
+   ],
+   [
+    1.0,
+    0.95
+   ],
+   [
+    20.0,
+    1.94
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   2.8
+  ],
+  "ct": [
+   1.21e-10,
+   4
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 3.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 20,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFUH20TF6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfuh20tf6s.pdf",
+  "datasheet_rev": "2012.06 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 600 V / 20 A super fast recovery rectifier in TO-220NFM (Rohm lists it as not recommended for new designs). Curve points digitised from a 400 dpi render of page 2. Ct curve readings: 1 V 193 pF, 2 V 160 pF, 4 V 121 pF, 10 V 81 pF, 20 V 60 pF, 29 V 52 pF.",
+  "minutes": 12,
+  "verified": true
+ }
+}

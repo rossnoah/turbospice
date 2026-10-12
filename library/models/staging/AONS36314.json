@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS36314",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS36314 30V N-Channel MOSFET (Rev 1.1, December 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 30,
+  "id": 85,
+  "vth": [
+   1.1,
+   1.5,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0024,
+    0.0029
+   ],
+   [
+    4.5,
+    20,
+    0.0028,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.89e-09,
+    null
+   ],
+   "coss": [
+    3.95e-10,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.75e-08,
+   "max": 4e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.2e-08,
+   2.1e-08,
+   20
+  ],
+  "rg": 2.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS36314"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS36314.pdf",
+  "datasheet_rev": "Rev 1.1, December 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel trench MOSFET. VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=85A is the TC=25C rating (package limited). Rg typ 2.3 ohm (1.2-3.6). Qg(10V) typ 27.5nC max 40nC at VDS=15V ID=20A; Qg(4.5V) 11.5nC; Qgs 6nC, Qgd 2.5nC. trr 12ns, Qrr 21nC at IF=20A, 500A/us. VGS max +-12V. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si7489DP"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NOT a confirmed absence. Retry pass: the shared WebSearch budget was again exhausted (first search call refused), so no datasheet URL could be located. No local copy under /tmp/ds. Per the brief, Vishay document numbers were not guessed, and per the search-limit rule no curl-based search engine or archive-site query workaround was used. Retry once search budget is available (Vishay Siliconix Si7489DP, P-Channel PowerPAK SO-8; try vishay.com search, Mouser/Digi-Key product pages, Wayback copies).",
+  "minutes": 2
+ }
+}

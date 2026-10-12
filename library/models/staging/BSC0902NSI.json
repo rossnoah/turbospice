@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC0902NSI",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC0902NSI OptiMOS Power-MOSFET, 30 V (Final Data Sheet Rev. 2.4, 2019-11-13)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.01
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0023,
+    0.0028
+   ],
+   [
+    4.5,
+    30,
+    0.003,
+    0.0037
+   ]
+  ],
+  "gfs": [
+   100,
+   50,
+   0.168,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.5e-09,
+    2e-09
+   ],
+   "coss": [
+    6.3e-10,
+    8.4e-10
+   ],
+   "crss": [
+    8.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.22e-08,
+   "max": 1.62e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   4,
+   0.54,
+   0.7
+  ],
+  "trr": [
+   null,
+   5e-09,
+   4
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC0902NSI"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc0902nsi-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2019-11-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the datasheet tables at Tj=25C. VGS(th) gives only min 1.2 / max 2.0 V at ID=10 mA (VDS=VGS; no typ). RDS(on) 2.3/2.8 mOhm at VGS=10V and 3.0/3.7 mOhm at VGS=4.5V, both ID=30A. gfs 100 typ / 50 min S at ID=30A, VDS>2*ID*RDS(on)max = 0.168 V. Caps at VDS=15V. Qg uses the 0-4.5V row (12.2 typ / 16.2 max nC, VDD=15V, ID=30A, Qgd 4.0 nC); the 0-10V total is 24 typ / 32 max nC. Qrr 5 nC at IF=4A, VR=15V; no trr given. Rg typ 0.9 ohm (0.5-1.8). Integrated monolithic Schottky-like diode in parallel with the body diode (VSD 0.54 typ / 0.7 max at IF=4A); modelled through the VSD/Qrr figures only. ID 100 A is the VGS=10V, TC=25C rating. lambda 0.005 is the library default used by the other Infineon OptiMOS entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

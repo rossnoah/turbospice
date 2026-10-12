@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN6BGE2D",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFN6BGE2D Super Fast Recovery Diode datasheet, 2020/03/10 Rev.001 (TO-252GE, cathode-common dual)",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 6 A total = 1/2 Io 3 A per diode); Electrical characteristics table, per diode (VF 0.90 typ / 0.98 max V at IF=3 A, IR max 10 uA at 200 V, trr 12 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 A (0.654 V) and 1 A (0.790 V), 3 A from the table typ (curve reads 0.896 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C, per diode) read at VR=10 V (22 pF)",
+  "vf": [
+   [
+    0.1,
+    0.654
+   ],
+   [
+    1.0,
+    0.79
+   ],
+   [
+    3.0,
+    0.9
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.98
+  ],
+  "ct": [
+   2.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.2e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 3,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN6BGE2D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn6bge2d-e.pdf",
+  "datasheet_rev": "2020/03/10_Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual (two diodes in one TO-252GE package); one diode modelled, all values per diode; iave is per diode (Io 6 A total, 1/2 Io per diode). VF points digitized from a 400 dpi render of the 25 C VF-IF curve (pixel scan, axis-calibrated): 0.01 A -> 0.550 V, 0.1 A -> 0.654 V, 0.3 A -> 0.715 V, 1 A -> 0.790 V, 3 A -> 0.896 V, 6 A -> 0.988 V (curves merge above ~8 A). Ct curve: ~64 pF at 0.5 V, 44 pF at 2 V, 30 pF at 5 V, 22 pF at 10 V, 16 pF at 20 V, 14 pF at 29 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

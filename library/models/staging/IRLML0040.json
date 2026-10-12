@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLML0040",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLML0040TRPbF HEXFET Power MOSFET, PD-96309A, 02/29/12; datasheet spells the part IRLML0040TRPbF",
+  "fig": "Absolute Maximum Ratings; Electric Characteristics and Source-Drain tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.76 V at 1.3 A)",
+  "vds": 40,
+  "id": 3.6,
+  "vth": [
+   1.0,
+   1.8,
+   2.5,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    3.6,
+    0.044,
+    0.056
+   ],
+   [
+    4.5,
+    2.9,
+    0.062,
+    0.078
+   ]
+  ],
+  "gfs": [
+   null,
+   6.2,
+   10,
+   3.6
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.66e-10,
+    null
+   ],
+   "coss": [
+    4.9e-11,
+    null
+   ],
+   "crss": [
+    2.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-09,
+   "max": 3.9e-09,
+   "vgs": 4.5,
+   "vds": 20,
+   "id": 3.6,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   1.3,
+   0.76,
+   1.2
+  ],
+  "trr": [
+   1e-08,
+   9.3e-09,
+   1.3
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRLML0040"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlml0040pbf.pdf",
+  "datasheet_rev": "PD-96309A, 02/29/12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "N-channel 40 V logic-level SOT-23 (Micro3) HEXFET. All values from the p.2 tables: RDS(on) typ/max 44/56 mOhm at VGS=10V ID=3.6A and 62/78 mOhm at VGS=4.5V ID=2.9A; VGS(th) 1.0/1.8/2.5 V at 25 uA; gfs min 6.2 S at VDS=10V ID=3.6A (no typ); Ciss/Coss/Crss 266/49/29 pF at VDS=25V; Qg 2.6 typ / 3.9 max nC, Qgd 1.4 nC at ID=3.6A VDS=20V VGS=4.5V; RG 1.1 ohm typ; VSD max 1.2 V at IS=1.3A (typ 0.76 V read off Fig 7, 25 C curve); trr 10 ns, Qrr 9.3 nC at IF=1.3A di/dt=100A/us. ID is the TA=25C rating (3.6 A).",
+  "minutes": 4,
+  "verified": true
+ }
+}

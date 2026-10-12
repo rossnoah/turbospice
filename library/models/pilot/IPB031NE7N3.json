@@ -1,0 +1,74 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IPB031NE7N3",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon IPB031NE7N3 G OptiMOS 3 Power-Transistor (Rev. 2.2, 2009-12-16)",
+    "fig": "Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 2-3)",
+    "vds": 75,
+    "id": 100,
+    "vth": [
+      2.3,
+      3.1,
+      3.8,
+      0.000155
+    ],
+    "ron": [
+      [
+        10,
+        100,
+        0.0027,
+        0.0031
+      ]
+    ],
+    "gfs": [
+      150,
+      75,
+      0.62,
+      100
+    ],
+    "caps": {
+      "vds": 37.5,
+      "ciss": [
+        6.11e-09,
+        8.13e-09
+      ],
+      "coss": [
+        1.38e-09,
+        1.84e-09
+      ],
+      "crss": [
+        6.6e-11,
+        9.9e-11
+      ]
+    },
+    "qg": {
+      "typ": 8.8e-08,
+      "max": 1.17e-07,
+      "vgs": 10,
+      "vds": 37.5,
+      "id": 100,
+      "qgd": 1.8e-08
+    },
+    "vsd": [
+      100,
+      1.0,
+      1.2
+    ],
+    "trr": [
+      5e-08,
+      7.6e-08,
+      100
+    ],
+    "rg": 1.9,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb031ne7n3-g-datasheet-en.pdf",
+    "datasheet_rev": "Rev. 2.2, 2009-12-16",
+    "status": "ok",
+    "notes": "Text layer uses a garbled font encoding; values read visually from rendered pages 2-3. Single RDS(on) point at VGS=10 V, ID=100 A, so Kp comes from gfs (150 S typ at 100 A). Not used but available if a second RDS(on) point is wanted: Fig. 6 typ RDS(on) at VGS=7 V, ID=100 A ~3.2 mOhm. Fig. 5 output characteristic shows ~50 A at VGS=5 V and ~120 A at 5.5 V (VDS=5 V), much less than a square law with Vto~3.1 V and Kp from gfs predicts; the fit may overestimate current near threshold. gfs VDS = 2*ID*RDS(on)max = 0.62 V. trr/Qrr at IF=IS=100 A, VR=37.5 V, 100 A/us.",
+    "minutes": 6
+  }
+}

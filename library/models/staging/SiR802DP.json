@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiR802DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiR802DP N-Channel 20-V (D-S) MOSFET (Document Number 65671, S10-0217-Rev. A, 25-Jan-10)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic, Drain-Source Body Diode), pages 1-2",
+  "vds": 20,
+  "id": 30,
+  "vth": [
+   0.6,
+   null,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.0041,
+    0.005
+   ],
+   [
+    4.5,
+    8,
+    0.0046,
+    0.0057
+   ],
+   [
+    2.5,
+    6,
+    0.0063,
+    0.0076
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   10,
+   10
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.785e-09,
+    null
+   ],
+   "coss": [
+    4.6e-10,
+    null
+   ],
+   "crss": [
+    2.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-08,
+   "max": 2.35e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 10,
+   "qgd": 3.6e-09
+  },
+  "vsd": [
+   5,
+   0.71,
+   1.1
+  ],
+  "trr": [
+   2.1e-08,
+   1.05e-08,
+   5
+  ],
+  "rg": 0.75,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SiR802DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/65671/sir802dp.pdf",
+  "datasheet_rev": "S10-0217-Rev. A, 25-Jan-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: found via web search (the first agent had no search budget). Specifications table at TJ=25C: VGS(th) 0.6 min/1.5 max V at ID=250uA (no typ); RDS(on) 4.1/5.0 mohm at 10V/10A, 4.6/5.7 mohm at 4.5V/8A, 6.3/7.6 mohm at 2.5V/6A; gfs 70 S typ at VDS=10V ID=10A; Ciss/Coss/Crss 1785/460/210 pF at VDS=10V; Qg 15.5 typ/23.5 max nC, Qgs 3, Qgd 3.6 nC at VDS=15V VGS=4.5V ID=10A (Qg 32 nC typ at VGS=10V VDS=10V also given); Rg 0.2/0.75/1.5 ohm; VSD 0.71/1.1 V at IS=5A; trr 21 ns, Qrr 10.5 nC at IF=5A, 100A/us. ID=30 A is the package-limited TC=25C rating. Did not open the separate Vishay SPICE model document (65810).",
+  "minutes": 4,
+  "verified": true
+ }
+}

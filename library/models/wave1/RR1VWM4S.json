@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RR1VWM4S",
+    "mfg": "Rohm",
+    "type": "silicon",
+    "ds": "ROHM RR1VWM4S Rectifier Diode (Standard Rectifier, PMDE) datasheet, 2022.09 Rev.B",
+    "fig": "Absolute Maximum Ratings (VRM 400 V, Io 1 A); Electrical Characteristics table (VF 0.9 min / 1.08 typ / 1.2 max V at IF=1 A, IR max 10 uA at VR=400 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA / 100 mA (0.605 / 0.846 V; curve reads 1.084 V at 1 A, matching table typ); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (1.9 pF)",
+    "vf": [[0.001, 0.605], [0.1, 0.846], [1.0, 1.08]],
+    "vf_max": [1.0, 1.2],
+    "ct": [1.9e-12, 10],
+    "vrrm": 400,
+    "iave": 1,
+    "ir_max": [400, 1e-5],
+    "trr_note": "datasheet gives no reverse-recovery time (standard rectifier), so no trr block / Tt is set"
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr1vwm4s-e.pdf",
+    "datasheet_rev": "2022.09 Rev.B",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Single silicon diffused-junction rectifier, PMDE package. VF points read by pixel measurement of a 300 dpi render of the 25 C VF-IF curve (4th curve from left; 10 mA reads 0.722 V, 0.3 A reads 0.931 V); 1 A point uses the table typ 1.08 V (curve reads 1.084 V). Ct read off VR-Ct curve: 6.4 pF at 0 V, 4.4 pF at 1 V, 2.4 pF at 4 V, 1.9 pF at 10 V, 1.5 pF at 30 V; the curve has a knee near 5 V so a single-point m=0.33 fit will not track it well below 5 V. No trr is printed, so no Tt. vrrm uses VRM 400 V (VR DC also 400 V). Typical IR at 25 C from VR-IR curve is ~3 nA at low VR to ~9 nA at 400 V (not used by fit). pdftotext renders the IR unit as 'mA'; the rendered page shows uA.",
+    "minutes": 10
+  }
+}

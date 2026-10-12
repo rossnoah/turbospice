@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M4_P",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8M4HZG 30V Nch+Pch Power MOSFET (20200217 - Rev.001); this entry is the P-channel device Tr2 of the complementary dual (catalogue name SP8M4_P; datasheet names the part SP8M4HZG, marking SP8M4)",
+  "fig": "Absolute maximum ratings p.1; Electrical characteristics tables p.2-4 (Tr2 rows); Tr2 Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.85 V at 25 C, ID = -1 mA); Tr2 Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.73 V at 1.6 A)",
+  "vds": 30,
+  "id": 7.0,
+  "vth": [
+   1.0,
+   1.85,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7.0,
+    0.02,
+    0.028
+   ],
+   [
+    4.5,
+    3.5,
+    0.025,
+    0.035
+   ],
+   [
+    4.0,
+    3.5,
+    0.03,
+    0.042
+   ]
+  ],
+  "gfs": [
+   null,
+   6.0,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.6e-09,
+    null
+   ],
+   "coss": [
+    4.5e-10,
+    null
+   ],
+   "crss": [
+    3.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 7.0,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   1.6,
+   0.73,
+   1.2
+  ],
+  "rg": 3.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M4_P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m4hzgtb-e.pdf",
+  "datasheet_rev": "20200217 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary N+P part (SOP8); only the P-channel Tr2 is modelled, values as magnitudes. Only datasheet found on ROHM's CDN is the AEC-Q101 SP8M4HZG (marking SP8M4); sp8m4tb-e.pdf not hosted. VGS(th) 1.0/2.5 V min/max at 1 mA, typ ~1.85 V read off Tr2 Fig.9 (line 2.0 V at -25 C to 1.54 V at 125 C; table tempco 3.1 mV/C). RDS(on) typ/max 20/28 mOhm at -10 V/-7 A, 25/35 at -4.5 V/-3.5 A, 30/42 at -4 V/-3.5 A. |Yfs| min 6.0 S only at VDS -10 V, ID -3.5 A. Caps at VDS -10 V: 2600/450/350 pF. Qg 25 nC typ (no max) at VGS -5 V, VDD -15 V, ID -7 A; Qgs 5.5, Qgd 10 nC. VSD max 1.2 V at IS -1.6 A, typ ~0.73 V from Fig.21. RG 3.7 Ohm typ. No trr/Qrr given.",
+  "minutes": 5,
+  "verified": true
+ }
+}

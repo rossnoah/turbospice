@@ -1,0 +1,105 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BC847A",
+  "mfg": "NXP",
+  "pol": "NPN",
+  "ds": "NXP BC847 series, 45 V, 100 mA NPN general-purpose transistors, Product data sheet BC847_SER Rev. 8 (20 August 2012); BC847A = hFE group A, SOT23",
+  "fig": "Table 6 Limiting values (VCEO 45 V, IC 100 mA); Table 8 Characteristics (hFE group A typ 90 at 10 uA/5 V; 110/180/220 at 2 mA/5 V; VCEsat 90/200 mV at 10 mA/0.5 mA and 200/400 mV at 100 mA/5 mA; VBEsat typ 700 mV at 10 mA/0.5 mA and 900 mV at 100 mA/5 mA; VBE 580/660/700 mV at 2 mA/5 V; fT min 100 MHz at 10 mA/5 V; Cc max 1.5 pF at VCB 10 V; Ce typ 11 pF at VEB 0.5 V); Fig 1 'Group A: DC current gain vs collector current' (VCE 5 V, 25 C: about 165 at 50 mA, about 90 at 100 mA)",
+  "hfe": [
+   [
+    1e-05,
+    5,
+    90,
+    null,
+    null
+   ],
+   [
+    0.002,
+    5,
+    180,
+    110,
+    220
+   ],
+   [
+    0.05,
+    5,
+    165,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    90,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.002,
+   5,
+   0.66,
+   0.7
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.0005,
+    0.09,
+    0.2
+   ],
+   [
+    0.1,
+    0.005,
+    0.2,
+    0.4
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.7,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.9,
+    null
+   ]
+  ],
+  "ft": [
+   100000000.0,
+   0.01,
+   5
+  ],
+  "cobo": [
+   1.5e-12,
+   10
+  ],
+  "cibo": [
+   1.1e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 45,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "BC847A"
+  ],
+  "datasheet_url": "https://piekarz.pl/pdf/16983",
+  "datasheet_rev": "BC847_SER Rev. 8, 20 August 2012 (NXP Semiconductors)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet; library default)"
+  ],
+  "notes": "Single NPN, hFE group A. Nexperia/NXP hosted PDFs (assets.nexperia.com, nxp.com, Mouser, LCSC) returned bot-challenge HTML, so an archived copy of NXP's own BC847_SER Rev. 8 datasheet (piekarz.pl mirror) was used. hFE at 10 uA and 2 mA, VBE, VCEsat, VBEsat are table values; hFE at 50 mA and 100 mA are readings off Fig 1 (25 C curve; note the curve sits at about 193 at 2 mA vs the 180 table typical). VBEsat typicals placed in the min slot as in the BC547B entry. fT: the datasheet only gives a minimum (100 MHz at 10 mA, 5 V), no typical or curve, so the minimum is used. Cobo uses the Cc maximum (1.5 pF at VCB 10 V; no typical given). No switching-time data, so no sw block. icmax is the DC rating 100 mA (ICM 200 mA pulsed).",
+  "minutes": 12,
+  "verified": true
+ }
+}

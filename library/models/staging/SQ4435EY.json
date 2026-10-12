@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4435EY",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ4435EY Automotive P-Channel 30 V (D-S) 175 C MOSFET, SO-8 Single (Document Number 67932, S21-0849-Rev. C, 16-Aug-2021)",
+  "fig": "Absolute Maximum Ratings (VDS, ID at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at -10 V and -4.5 V, gfs, Ciss/Coss/Crss at VDS=-15 V, Qg/Qgd at VGS=-10 V, VSD)",
+  "vds": 30,
+  "id": 15,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    8,
+    0.013,
+    0.018
+   ],
+   [
+    4.5,
+    6,
+    0.023,
+    0.031
+   ]
+  ],
+  "gfs": [
+   22,
+   null,
+   15,
+   8
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.736e-09,
+    2.17e-09
+   ],
+   "coss": [
+    3.92e-10,
+    4.9e-10
+   ],
+   "crss": [
+    2.68e-10,
+    3.35e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.83e-08,
+   "max": 5.8e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 4.6,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   8,
+   0.84,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4435EY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67932/sq4435ey.pdf",
+  "datasheet_rev": "S21-0849-Rev. C, 16-Aug-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel SO-8. All values from the Specifications table at TC=25C, stored as magnitudes. VGS(th) 1.5/2.0/2.5 V at VDS=VGS, ID=-250uA. RDS(on) typ/max 13/18 mOhm at -10V,-8A; 23/31 mOhm at -4.5V,-6A. gfs 22 S typ at VDS=-15V, ID=-8A. Caps typ/max at VGS=0, VDS=-15V, 1MHz: Ciss 1736/2170, Coss 392/490, Crss 268/335 pF. Qg 38.3 typ/58 max nC at VGS=-10V, VDS=-15V, ID=-4.6A; Qgs 5.9, Qgd 9 nC. VSD 0.84 typ/1.2 max at IF=-8A. ID -15 A at TC=25C. Rg given only as min 2 / max 7 ohm (no typ), so library default rg=2 used (inside that range). No trr/Qrr given. No SPICE model fetched.",
+  "minutes": 3,
+  "verified": true
+ }
+}

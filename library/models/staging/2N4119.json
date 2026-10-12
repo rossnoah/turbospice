@@ -1,0 +1,20 @@
+{"family": "jfets",
+ "entry": {
+  "name": "2N4119",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems 2N/PN/SST 4117, 4118, 4119 Ultra-High Input Impedance N-Channel JFET Amplifier (Doc 201135, 07/25/2019, Rev A11); datasheet lists 2N4119A for the TO-72 2N series",
+  "fig": "Electrical Characteristics table p.1, 4119 column (VDS = 10 V: VGS(off) -2..-6 V at ID = 1 nA; IDSS 0.20-0.80 mA at VGS = 0; gfs 100-700 uS at VGS = 0, f = 1 kHz; gos <= 10 uS; Ciss <= 3 pF, Crss <= 1.5 pF at f = 1 MHz, not production tested). Min/max limits only: no typical values and no typical-characteristics figures in the datasheet (page 2 is package outlines and notes)",
+  "vds": 10,
+  "idss_lim": [0.0002, 0.0008],
+  "vgsoff_lim": [-6, -2],
+  "gfs_lim": [0.0001, 0.0007]
+ },
+ "meta": {"parts": ["2N4119"],
+  "datasheet_url": "https://linearsystems.com/_files/ugd/7e8069_12949627a6794d63a612d89b494fc997.pdf",
+  "datasheet_rev": "Doc 201135 07/25/2019 Rev A11",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto", "cgs", "cgd", "lambda"],
+  "defaults_used": [],
+  "notes": "The Linear Systems datasheet gives only min/max limits (IDSS, VGS(off), gfs) and max-only gos/Ciss/Crss; no typical column and no curves. fit_models.py jfet() needs typical idss+gfs (or vto+idss) plus cgs/cgd, which cannot be taken without inventing values (limit midpoints are not allowed). lambda not defaulted because the datasheet does give an output-conductance spec (max only), and with no typical ID it cannot be converted. Limits recorded for tests. Same treatment as staging/2N4118.json.",
+  "minutes": 5}}

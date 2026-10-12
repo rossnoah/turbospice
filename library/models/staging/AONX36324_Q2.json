@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONX36324_Q2",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONX36324 30V Dual Asymmetric N-Channel MOSFET (Rev.1.1, April 2021), Q2 (low-side) device; datasheet names the part AONX36324",
+  "fig": "Q2 Electrical Characteristics table, page 6 (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (Q2 ID at TC=25C)",
+  "vds": 30,
+  "id": 85,
+  "vth": [
+   1.2,
+   1.6,
+   2.1,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0015,
+    0.00195
+   ],
+   [
+    4.5,
+    20,
+    0.0026,
+    0.003
+   ]
+  ],
+  "gfs": [
+   110,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.265e-09,
+    null
+   ],
+   "coss": [
+    6.45e-10,
+    null
+   ],
+   "crss": [
+    9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.15e-08,
+   "max": 5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 4.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.45e-08,
+   3e-08,
+   20
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONX36324_Q2"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONX36324.pdf",
+  "datasheet_rev": "Rev.1.1, April 2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AONX36324 is a dual asymmetric N-channel MOSFET (Q1 high side, Q2 low side, DFN 5x6E); this entry models the Q2 device only (catalogue name AONX36324_Q2). VGS(th) test current printed as 'ID=250mA', an evident typo for 250uA; 250e-6 used. ID=85A is the Q2 TC=25C continuous rating (package limited). Qg at VGS=10V (31.5 nC typ / 50 nC max, VDS=15V, ID=20A); Qg(4.5V)=15/25 nC also given. Rg 0.7/1.4/2.4 ohm, typ used. trr 14.5 ns / Qrr 30 nC at IF=20A, di/dt=500A/us. RDS(on) at TJ=125C (2.3/2.95 mOhm at 10V) not used.",
+  "minutes": 3,
+  "verified": true
+ }
+}

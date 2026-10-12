@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "FDS4072N3",
+    "mfg": "Fairchild",
+    "pol": "N",
+    "ds": "Fairchild FDS4072N3 40V N-Channel PowerTrench MOSFET (February 2004, FDS4072N3 Rev B2 (W))",
+    "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching/gate charge, Drain-Source Diode)",
+    "vds": 40,
+    "id": 12.4,
+    "vth": [1.0, 1.3, 3.0, 0.00025],
+    "ron": [[10, 13.7, 0.0085, 0.010], [4.5, 12.4, 0.0097, 0.012]],
+    "gfs": [84, null, 10, 12.4],
+    "caps": {"vds": 20, "ciss": [4.299e-09, null], "coss": [3.51e-10, null], "crss": [1.49e-10, null]},
+    "qg": {"typ": 3.3e-08, "max": 4.6e-08, "vgs": 4.5, "vds": 20, "id": 12.4, "qgd": 8.1e-09},
+    "vsd": [2.5, 0.7, 1.2],
+    "trr": [3.0e-08, 9.0e-08, 12.4],
+    "rg": 2,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/927/FDS4072N3.pdf",
+    "datasheet_rev": "Rev B2 (W), February 2004",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["rg = 2 (datasheet gives no gate resistance)", "lambda = 0.005 (library default for power MOSFETs)"],
+    "notes": "All values from the Electrical Characteristics table: VGS(th) 1/1.3/3 V at 250 uA; RDS(on) 8.5/10 mOhm at VGS=10 V, ID=13.7 A and 9.7/12 mOhm at VGS=4.5 V, ID=12.4 A; gFS 84 S at VDS=10 V, ID=12.4 A; Ciss/Coss/Crss 4299/351/149 pF at VDS=20 V; Qg 33 typ/46 max nC at VGS=4.5 V, VDS=20 V, ID=12.4 A, Qgd 8.1 nC; VSD 0.7 typ/1.2 max at IS=2.5 A; trr 30 ns, Qrr 90 nC at IF=12.4 A. VDSS 40 V, ID 12.4 A continuous (Note 1a). Datasheet is a DigiKey-hosted copy of the original Fairchild PDF. FLMP SO-8 package. No curves needed.",
+    "minutes": 6
+  }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF1404Z",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF1404ZPbF/IRF1404ZSPbF/IRF1404ZLPbF HEXFET Power MOSFET (PD-96040C, 06/19/12); datasheet spells the part IRF1404ZPbF",
+  "fig": "Static, Dynamic and Source-Drain tables (page 2); Fig 14 Threshold Voltage vs Temperature (VGS(th) ~3.5 V typ at 25 C, ID = 250 uA); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.88 V at 75 A)",
+  "vds": 40,
+  "id": 120,
+  "vth": [
+   2.0,
+   3.5,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    75,
+    0.0027,
+    0.0037
+   ]
+  ],
+  "gfs": [
+   null,
+   170,
+   25,
+   75
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    4.34e-09,
+    null
+   ],
+   "coss": [
+    1.03e-09,
+    null
+   ],
+   "crss": [
+    5.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1e-07,
+   "max": 1.5e-07,
+   "vgs": 10,
+   "vds": 32,
+   "id": 75,
+   "qgd": 4.2e-08
+  },
+  "vsd": [
+   75,
+   0.88,
+   1.3
+  ],
+  "trr": [
+   2.8e-08,
+   3.4e-08,
+   75
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF1404Z"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf1404zpbf.pdf?fileId=5546d462533600a4015356218d4b1ec0",
+  "datasheet_rev": "PD-96040C, 06/19/12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR/Infineon datasheet. id = 120 A package-limited continuous rating (silicon-limited 180 A). Table VGS(th) min 2.0 / max 4.0 V is at ID = 150 uA; no typ in the table, so typ 3.5 V read from Fig 14 at 25 C (ID = 250 uA) and ith set to 250 uA. gfs is a table minimum only (170 S at VDS = 25 V, ID = 75 A); Fig 4 (VDS = 15 V) shows only ~105 S typ at 75 A, inconsistent with the table minimum, so not used. Qg 100 typ/150 max nC at VDS = 32 V, ID = 75 A, VGS = 10 V; Qgd 42 nC. Caps at VDS = 25 V (Coss also 3300 pF at 1 V, 920 pF at 32 V). trr 28 ns / Qrr 34 nC at IF = 75 A, di/dt = 100 A/us. VSD typ 0.88 V read from Fig 7.",
+  "minutes": 6,
+  "verified": true
+ }
+}

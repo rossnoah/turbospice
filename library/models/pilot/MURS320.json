@@ -1,0 +1,52 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "MURS320",
+    "mfg": "onsemi",
+    "type": "fastrecovery",
+    "ds": "onsemi MURS320T3G/MURS340T3G/MURS360T3G (MURS320T3/D, Rev. 16, June 2017)",
+    "fig": "Electrical Characteristics table (vF max 0.875 V at 3 A, iR max 5 mA at rated VR, trr max 25 ns at IF = 0.5 A, IR = 1 A, IREC = 0.25 A); Fig. 1 'Typical Forward Voltage' and Fig. 5 'Typical Capacitance' (MURS320T3G page, 25 C); trr typical assumed 0.7 x the limit",
+    "vf": [
+      [
+        0.1,
+        0.65
+      ],
+      [
+        1.0,
+        0.75
+      ],
+      [
+        3.0,
+        0.81
+      ]
+    ],
+    "vf_max": [
+      3.0,
+      0.875
+    ],
+    "ct": [
+      4.7e-11,
+      10
+    ],
+    "trr": {
+      "typ": 1.75e-08,
+      "max": 2.5e-08,
+      "if": 0.5,
+      "ir": 1.0,
+      "irr": 0.25
+    },
+    "vrrm": 200,
+    "iave": 3,
+    "ir_max": [
+      200,
+      0.005
+    ]
+  },
+  "meta": {
+    "datasheet_url": "https://static.chipdip.ru/lib/246/DOC005246244.pdf (onsemi-published PDF; onsemi.com blocked curl; Rev. 13 copy at docs.rs-online.com has an identical table)",
+    "datasheet_rev": "Rev. 16, June 2017",
+    "status": "ok",
+    "notes": "Fig. 1 only spans 0.1-5 A, so the lowest VF point is 0.1 A (0.65 V); 1 A ~0.75 V, 3 A ~0.81 V read off the 25 C curve. CT read at 10 V (47 pF, on a grid line) rather than 4 V (~70 pF, between lines); curve says 135 pF at 0 V. trr typ not given: 0.7 x 25 ns per the MUR120 convention. Also listed: trr max 35 ns at IF = 1 A, di/dt = 50 A/us and typical IRM 0.8 A at that condition (not used). Typical IR (Fig. 2) is ~0.6 uA at 200 V, far under the 5 mA limit used for ir_max.",
+    "minutes": 8
+  }
+}

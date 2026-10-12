@@ -1,0 +1,91 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB011N04N",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB011N04N G OptiMOS 3 Power-Transistor, 40 V, PG-TO263-7 (Rev. 1.4, 2010-07-26); datasheet name carries the ' G' suffix",
+  "fig": "Maximum ratings (ID 180 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 2/4 V at 200 uA, RDS(on) 0.9/1.1 mOhm at VGS=10 V ID=100 A, RG 1.5 ohm, gfs 110/220 S at ID=80 A); Dynamic (Ciss/Coss/Crss at VDS=20 V); Gate charge (Qg 0-10 V at VDD=20 V ID=80 A, Qgd); Reverse diode (VSD at IF=100 A); Fig. 10 'Typ. gate threshold voltage' (ID=1 mA curve read at Tj=25 C: ~3.17 V); Fig. 7 'Typ. transfer characteristics' 25 C curve (~40 A at VGS=4.75 V, ~87 A at 5.0 V, ~235 A at 5.5 V)",
+  "vds": 40,
+  "id": 180,
+  "vth": [
+   2.0,
+   3.17,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0009,
+    0.0011
+   ]
+  ],
+  "gfs": [
+   220,
+   110,
+   0.176,
+   80
+  ],
+  "transfer": [
+   [
+    4.75,
+    40
+   ],
+   [
+    5.0,
+    87
+   ],
+   [
+    5.5,
+    235
+   ]
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.6e-08,
+    2.1e-08
+   ],
+   "coss": [
+    4e-09,
+    5.3e-09
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.88e-07,
+   "max": 2.5e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 80,
+   "qgd": 2.3e-08
+  },
+  "vsd": [
+   100,
+   0.86,
+   1.2
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB011N04N"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb011n04n-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.4, 2010-07-26",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (text layer is font-scrambled; values read from rendered pages). All table values at Tj=25 C. VGS(th) table gives only min 2 / max 4 V at 200 uA (no typ); typ taken from Fig. 10, which is drawn at ID=1 mA (~3.2 V at 20 C, ~3.17 V at 25 C), so ith is recorded as 1 mA while min/max are the 200 uA table limits. Transfer points read off Fig. 7 25 C curve at 300 dpi (approximate). Only one RDS(on) table row (VGS=10 V); Fig. 6 also shows ~1.03 mOhm at 7 V, ~1.12 at 6.5 V, ~1.25 at 6 V (low ID), not entered. gfs condition |VDS|>2|ID|RDS(on)max at ID=80 A recorded as VDS=0.176 V (2*80 A*1.1 mOhm). Qrr 180 nC max (VR=20 V, IF=IS, 400 A/us) is given but no trr or typ, so 'trr' omitted. Crss has no max. Also given: Qgs 75 nC, Qg(sync) 177 nC, Qoss 147 nC, Vplateau 4.9 V.",
+  "minutes": 8,
+  "verified": true
+ }
+}

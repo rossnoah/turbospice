@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC035N04LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC035N04LS G OptiMOS 3 Power-Transistor 40 V, SuperSO8 (PG-TDSON-8), Final Data Sheet Rev. 2.0 (2020-08-14); datasheet names the part 'BSC035N04LS G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 40,
+  "id": 112,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   3.6e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0029,
+    0.0035
+   ],
+   [
+    4.5,
+    50,
+    0.0042,
+    0.0053
+   ]
+  ],
+  "gfs": [
+   120,
+   60,
+   0.35,
+   50
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.8e-09,
+    5.1e-09
+   ],
+   "coss": [
+    8.2e-10,
+    1.1e-09
+   ],
+   "crss": [
+    4.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.8e-08,
+   "max": 6.4e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   50,
+   0.84,
+   1.2
+  ],
+  "trr": [
+   null,
+   3.5e-08,
+   58
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC035N04LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc035n04ls-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2020-08-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 1.2..2.0 V at ID=36 uA, no typ given. RDS(on) 2.9/3.5 mOhm at VGS=10 V and 4.2/5.3 mOhm at 4.5 V, ID=50 A. gfs 60 min / 120 typ S at ID=50 A, |VDS|>2*ID*RDS(on)max = 0.35 V. ID 112 A is the VGS=10 V, TC=25 C rating. Ciss 3800/5100, Coss 820/1100, Crss 44 typ (no max) pF at VDS=20 V. Qg 48 typ / 64 max nC at VDD=20 V, ID=30 A, VGS 0..10 V; Qgd 5.0 nC. VSD 0.84 typ / 1.2 max at IF=50 A. Qrr 35 nC at IF=IS (IS = 58 A continuous rating), VR=20 V, diF/dt=400 A/us; trr not given. Rg 1.5 ohm typ.",
+  "minutes": 3,
+  "verified": true
+ }
+}

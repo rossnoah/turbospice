@@ -1,0 +1,45 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "AOB66919L",
+    "mfg": "AOS",
+    "pol": "N",
+    "ds": "Alpha & Omega AOB66919L 100V N-Channel AlphaSGT (Rev 1.1, August 2023)",
+    "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters)",
+    "vds": 100,
+    "id": 105,
+    "vth": [1.5, 2.0, 2.6, 0.00025],
+    "ron": [
+      [10, 20, 0.0051, 0.0065],
+      [4.5, 20, 0.0065, 0.0085]
+    ],
+    "gfs": [88, null, 5, 20],
+    "caps": {
+      "vds": 50,
+      "ciss": [3.42e-09, null],
+      "coss": [7.9e-10, null],
+      "crss": [1.4e-11, null]
+    },
+    "qg": {
+      "typ": 4.7e-08,
+      "max": 6.6e-08,
+      "vgs": 10,
+      "vds": 50,
+      "id": 20,
+      "qgd": 5e-09
+    },
+    "vsd": [1.0, 0.7, 1.0],
+    "trr": [3.6e-08, 2.14e-07, 20],
+    "rg": 1.7,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AOB66919L.pdf",
+    "datasheet_rev": "Rev 1.1, August 2023",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.005 (library default for power MOSFETs)"],
+    "notes": "All values from the page-2 Electrical Characteristics table. ID=105 A is the TC=25C package-limited rating. VGS(th) test current 250 uA. RDS(on) 5.1/6.5 mOhm at 10 V/20 A and 6.5/8.5 mOhm at 4.5 V/20 A. Caps at VDS=50 V, 1 MHz. Qg(10V) 47 typ/66 max nC at VDS=50 V, ID=20 A; Qgd 5 nC. Rg 1.7 ohm typ (0.8-2.7). Body diode VSD 0.7 typ/1.0 max at IS=1 A; trr 36 ns, Qrr 214 nC at IF=20 A, di/dt=500 A/us.",
+    "minutes": 4
+  }
+}

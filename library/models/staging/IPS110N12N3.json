@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPS110N12N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD110N12N3 G / IPS110N12N3 G OptiMOS 3 Power-Transistor, 120 V (combined datasheet IPD_S110N12N3G, Rev. 2.4, 2015-06-24); IPS = PG-TO251-3 package; catalogue name omits the ' G' suffix",
+  "fig": "Maximum ratings table (ID 75 A at TC=25 C); Static characteristics (VGS(th) 2/3/4 V at 83 uA, RDS(on) 9.2/11 mOhm at 10 V/75 A, RG 1.5 Ohm, gfs 42/83 S); Fig. 6 typ. RDS(on)=f(ID) (VGS=6 V curve read at ID=40 A: 11.6 mOhm); Dynamic characteristics (Ciss/Coss/Crss at VDS=60 V); Gate charge (Qg 0-10 V, VDD=60 V, ID=75 A, Qgd); Reverse diode (VSD, trr, Qrr)",
+  "vds": 120,
+  "id": 75,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   8.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    75,
+    0.0092,
+    0.011
+   ],
+   [
+    6,
+    40,
+    0.0116,
+    null
+   ]
+  ],
+  "gfs": [
+   83,
+   42,
+   1.65,
+   75
+  ],
+  "caps": {
+   "vds": 60,
+   "ciss": [
+    3.24e-09,
+    4.31e-09
+   ],
+   "coss": [
+    4.08e-10,
+    5.43e-10
+   ],
+   "crss": [
+    2.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.9e-08,
+   "max": 6.5e-08,
+   "vgs": 10,
+   "vds": 60,
+   "id": 75,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   75,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   9e-08,
+   2.49e-07,
+   75
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPS110N12N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd-s110n12n3-g-datasheet-cn.pdf",
+  "datasheet_rev": "Rev. 2.4, 2015-06-24",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Combined IPD110N12N3 G (TO-252) / IPS110N12N3 G (TO-251) datasheet Rev. 2.4; values shared by both packages. English Rev. 2.4 copy used for extraction (infineon.com English URL returned HTML; the listed URL is Infineon's Chinese translation of the same revision). All table values at Tj=25 C. Second RDS(on) point read off Fig. 6 (VGS=6 V curve, ~11.6 mOhm at 40 A, typ only). gfs condition |VDS|>2|ID|RDS(on)max at ID=75 A, recorded as VDS=1.65 V (2*75 A*11 mOhm). Qg 49 typ / 65 max nC at VGS 0..10 V, VDD=60 V, ID=75 A; Qgd 12 nC. trr 90 ns, Qrr 249 nC at IF=75 A, VR=60 V, 100 A/us. Crss 22 pF has no max.",
+  "minutes": 5,
+  "verified": true
+ }
+}

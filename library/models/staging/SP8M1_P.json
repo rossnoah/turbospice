@@ -1,0 +1,16 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "SP8M1_P"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "No public ROHM datasheet found for SP8M1 (P-channel half of an SOP8 Nch+Pch dual). fscdn.rohm.com patterns (sp8m1-e, sp8m1tb-e, sp8m1fra-e, sp8m1fratb-e, sp8m1fu6tb-e, sp8m1hzgtb-e, sp8m1.pdf, jp sp8m1-j) all return HTML; rohm.com product page is blocked by WAF (403). Wayback CDX has old rohm.com/products/databook/tr/pdf/ sheets for sp8m2..sp8m10, sp8m21, sp8m24 but none for sp8m1; no rohm.com/fscdn capture of SP8M1 at all. Web searches only surface sibling parts (SP8M2..SP8M10). Did not substitute a sibling part's datasheet. Retry pass: the shared web-search budget for this run was used up (search tool refused queries), so no new distributor or archive sources could be found; did not query search engines through curl or guess URLs. Sibling SP8M1_N retry notes: alldatasheet/globalspec/sierraic 403, no Wayback capture. Status stays no_datasheet; a follow-up run with search budget could try Mouser/Digi-Key/datasheetarchive copies.",
+    "minutes": 13
+  }
+}

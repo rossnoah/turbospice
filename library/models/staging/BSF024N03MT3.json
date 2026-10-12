@@ -1,0 +1,5 @@
+{"family": "mosfets", "entry": {},
+ "meta": {"parts": ["BSF024N03MT3"], "datasheet_url": "", "datasheet_rev": "", "status": "no_datasheet",
+  "missing": [], "defaults_used": [],
+  "notes": "No manufacturer datasheet found for BSF024N03MT3 (G) (Infineon OptiMOS 3 M-Series, CanPAK). First pass: Infineon dgdl/assets URL patterns (404 / bot challenge), DigiKey docus, s-manuals.com, datasheetarchive.com, web searches; every hit was the different logic-level part BSF024N03LT3 G (staged separately), and that datasheet was not used for MT3. Retry pass: web searches for 'BSF024N03MT3 G datasheet pdf', '\"BSF024N03MT3\" Infineon OptiMOS CanPAK', 'BSF024N03MT3G mouser/digikey/octopart' (only LT3G, BSF045N03MQ3G and CanPAK press releases came back); Wayback availability API (no snapshots for infineon.com/dgdl/BSF024N03MT3*) and CDX searches (429 rate-limited); alldatasheet.com/.net (search echo only / 403), datasheetspdf.com (no response), datasheet4u (404), datasheetarchive.com (no results), LCSC and Mouser search (no hits), Octopart (403). Status stays no_datasheet.",
+  "minutes": 6}}

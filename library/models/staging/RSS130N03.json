@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSS130N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSS130N03FRA Nch 30V 13A Power MOSFET, SOP8, AEC-Q101 (20200513 - Rev.002; marking RSS130N03); identical tables in RSS130N03HZGTB datasheet",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 13 A); Electrical characteristics (VGS(th) 1.0/2.5 V at 1 mA, RDS(on) 5.9/8.3 mohm at 10 V, 7.4/10.4 at 4.5 V, 7.9/11.1 at 4.0 V, all ID=13 A; RG 1.7 ohm; |Yfs| min 11 S at VDS=10 V ID=13 A; Ciss/Coss/Crss 2000/605/320 pF at VDS=10 V); Gate charge table (Qg 25/35 nC, Qgd 9.4 nC at VDD 15 V, ID 13 A, VGS 5 V); Body diode table (VSD max 1.2 V at 1.6 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.45 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~18 S at 13 A); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.76 V at 1.6 A)",
+  "vds": 30,
+  "id": 13,
+  "vth": [
+   1.0,
+   1.45,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    13,
+    0.0059,
+    0.0083
+   ],
+   [
+    4.5,
+    13,
+    0.0074,
+    0.0104
+   ],
+   [
+    4.0,
+    13,
+    0.0079,
+    0.0111
+   ]
+  ],
+  "gfs": [
+   18,
+   11,
+   10,
+   13
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2e-09,
+    null
+   ],
+   "coss": [
+    6.05e-10,
+    null
+   ],
+   "crss": [
+    3.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": 3.5e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 13,
+   "qgd": 9.4e-09
+  },
+  "vsd": [
+   1.6,
+   0.76,
+   1.2
+  ],
+  "rg": 1.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSS130N03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rss130n03fra-e.pdf",
+  "datasheet_rev": "20200513 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "No plain RSS130N03 datasheet on ROHM's CDN (404); used the RSS130N03FRA datasheet (part marking RSS130N03), whose tables match the RSS130N03HZGTB successor datasheet. VGS(th) typ read from Fig.9 at 25 C; gfs typ read from Fig.10 25 C curve at 13 A; VSD typ read from Fig.21 25 C curve at 1.6 A. No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

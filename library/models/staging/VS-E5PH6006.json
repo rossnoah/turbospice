@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5PH6006",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5PH6006L-N3 Hyperfast Rectifier, 60 A FRED Pt G5 (Document Number 96755, Revision 18-May-2022); datasheet part number is VS-E5PH6006L-N3",
+  "fig": "Absolute Maximum Ratings (VRRM 600 V, IF(AV) 60 A at TC = 110 C); Electrical Specifications table (VF 1.4 V typ / 1.7 V max at 60 A, 25 C; CT 65 pF typ at VR = 200 V; IR max 25 uA at rated VR, 25 C); Fig. 1 'Typical Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 0.74 V, 10 A = 1.03 V; 60 A point = table typ 1.4 V (curve reads ~1.40 V there)",
+  "vf": [
+   [
+    1.0,
+    0.74
+   ],
+   [
+    10.0,
+    1.03
+   ],
+   [
+    60.0,
+    1.4
+   ]
+  ],
+  "vf_max": [
+   60.0,
+   1.7
+  ],
+  "ct": [
+   6.5e-11,
+   200
+  ],
+  "vrrm": 600,
+  "iave": 60,
+  "ir_max": [
+   600,
+   2.5e-05
+  ],
+  "trr_note": "datasheet gives trr typ 29 ns only under dIF/dt-controlled conditions (IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; also 49/54 ns at IF = 40/60 A, 1000 A/us, VR = 400 V, 25 C, with Irrm 21/22 A and Qrr 640/790 nC), not the IF/IR/Irr charge-control test, so no trr block / Tt is set (as for VS-E5PH3006 and VS-E5PX6006)"
+ },
+ "meta": {
+  "parts": [
+   "VS-E5PH6006"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96755/vs-e5ph6006l-n3.pdf",
+  "datasheet_rev": "Revision 18-May-2022, Document Number 96755",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-247AD 2L. VF points pixel-traced from Fig. 1 (page 2 rendered at 300 dpi, axes calibrated on the frame and decade gridlines: 464 px/V, 186 px/decade); 25 C curve is the third from the left. Other 25 C readings: ~0.53 V at 0.1 A, ~0.625 V at 0.3 A, ~0.86 V at 3 A, ~1.21 V at 30 A. 125 C VF typ 1.2 V at 60 A and IR max 500 uA at 125 C also given (not used). Datasheet URL found by web search (direct PDF), verified as the 7-page PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

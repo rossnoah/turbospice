@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB520CM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB520CM-60 Schottky Barrier Diode data sheet, 2019/07/16 Rev.006 (SOD-923 / VMN2M)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 100 mA, IFSM 0.5 A); Characteristics table (VF typ/max 0.39/0.44 V at IF=10 mA, 0.42/0.47 V at IF=15 mA; IR typ/max 0.3/3 uA at VR=60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.289/0.372/0.60 V; also 0.222 V at 0.1 mA, 0.396 V at 15 mA, 0.446 V at 30 mA, not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (1.28 pF)",
+  "vf": [
+   [
+    0.001,
+    0.289
+   ],
+   [
+    0.01,
+    0.372
+   ],
+   [
+    0.1,
+    0.6
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.44
+  ],
+  "ct": [
+   1.28e-12,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 0.1,
+  "ir_max": [
+   60,
+   3e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB520CM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb520cm-60t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read from the datasheet curves by pixel measurement of a 400 dpi render (axis frame and gridlines located in the bitmap; Tj=25 C curve identified by its label arrow, 4th of 5 curves from the left at low current). The 100 mA point lies where the 75/25/-25 C curves cross and is read at 800 dpi as ~0.60 V (+/-10 mV). Note the 25 C typical curve sits ~20 mV below the table typicals (curve 0.372 V at 10 mA and 0.396 V at 15 mA vs table typ 0.39/0.42 V); curve values are used for vf, table max for vf_max. No trr given; no trr/Tt set, as for other Schottky entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

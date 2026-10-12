@@ -1,0 +1,110 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2226K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2226K General Purpose Transistor (50V, 150mA) (20250729 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 150 mA; hFE 560-2700 at 1 mA, 5 V; VCE(sat) max 300 mV at 50 mA/5 mA; fT 250 MHz typ at IE 10 mA, VCB 5 V; Cob 3.5 pF typ at VCB 5 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 5 V: VBE 0.556 V at 1 mA, 0.63 V at 10 mA, 0.734 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope between VCE 6 and 16 V on the IB = 50/100/150 uA curves: about 83/55/37 V, median 55 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 5 V: 1000 at 0.2 mA, 1160 at 1 mA, 1190 at 10 mA, 870 at 50 mA, 425 at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.065 V at 50 mA, 0.105 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.80 V at 50 mA, 0.71 V at 10 mA); Fig.9 'Collector Output Capacitance vs. Collector-Base Voltage' (Cib 14.6 pF at VEB 0.5 V; Cob curve 3.3 pF at 5 V, table typ 3.5 pF used)",
+  "hfe": [
+   [
+    0.001,
+    5,
+    1160,
+    560,
+    2700
+   ],
+   [
+    0.0002,
+    5,
+    1000,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    1190,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    870,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    425,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   5,
+   0.63,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.065,
+    0.3
+   ],
+   [
+    0.1,
+    0.01,
+    0.105,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.05,
+    0.005,
+    0.8,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.71,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.01,
+   5
+  ],
+  "cobo": [
+   3.5e-12,
+   5
+  ],
+  "cibo": [
+   1.46e-11,
+   0.5
+  ],
+  "vaf": 55,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SD2226K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2226kt146v-e.pdf",
+  "datasheet_rev": "20250729 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "High-hFE NPN (U/V/W ranks 560-1200/820-1800/1200-2700). Datasheet fetched from the T146V orderable URL (the plain 2sd2226k-e.pdf returns 404); the document covers 2SD2226K. hFE anchor typ 1160 at 1 mA, 5 V read off Fig.4 (table gives only 560-2700 limits); VCE = 3/5/10 V curves coincide below about 10 mA. VBE(sat) curve typicals placed in the min slot as in existing ROHM entries. fT uses the table typical (250 MHz at IE 10 mA); Fig.8 peaks near 270 MHz at about 20 mA. Cib read from Fig.9 (no table value). No switching-time data, so no sw block. vaf is the median Early slope from the Fig.2 output curves (not a default); slope rises with IB, likely self-heating in the pulsed curves.",
+  "minutes": 15,
+  "verified": true
+ }
+}

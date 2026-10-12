@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6278",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6278 80V N-Channel MOSFET (Rev.2.1, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 80,
+  "id": 85,
+  "vth": [
+   2.3,
+   2.75,
+   3.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00275,
+    0.0033
+   ],
+   [
+    6,
+    20,
+    0.0035,
+    0.0046
+   ]
+  ],
+  "gfs": [
+   90,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    4.646e-09,
+    null
+   ],
+   "coss": [
+    6.32e-10,
+    null
+   ],
+   "crss": [
+    3.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.15e-08,
+   "max": 8.6e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 20,
+   "qgd": 9.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3.2e-08,
+   1.74e-07,
+   20
+  ],
+  "rg": 0.65,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6278"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6278.pdf",
+  "datasheet_rev": "Rev.2.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel. VGS(th) test current printed as 'ID=250mA' is the usual AOS symbol-font rendering of 250uA; used 250uA. RDS(on) at VGS=10V/20A typ 2.75 max 3.3 mOhm, VGS=6V/20A typ 3.5 max 4.6 mOhm. ID=85A is the TC=25C rating. Rg typ 0.65 ohm (0.3-1.0). Qg(10V) typ 61.5nC max 86nC at VDS=40V ID=20A; Qgd 9.5nC. trr 32ns, Qrr 174nC at IF=20A, 500A/us. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 2,
+  "verified": true
+ }
+}

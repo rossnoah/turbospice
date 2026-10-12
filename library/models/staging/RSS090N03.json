@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSS090N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSS090N03 4V Drive Nch MOS FET, SOP8 (Rev.A); ordering code RSS090N03FU6TB",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 9.0 A); Electrical characteristics table (VGS(th) 1.0/2.5 V at VDS=10 V, ID=1 mA; RDS(on) typ/max 11/16, 15/22, 17/24 mohm at VGS=10, 4.5, 4 V, ID=9 A; |Yfs| 6.0 S min at VDS=10 V, ID=9 A; Ciss/Coss/Crss 810/225/160 pF at VDS=10 V, f=1 MHz; Qg 11 typ / 15 max nC, Qgd 4.5 nC at VDD=15 V, VGS=5 V, ID=9 A); Body diode table (VSD max 1.2 V at Is=6.4 A); Fig.4 Typical Transfer Characteristics (25 C curve: ID=1 mA at VGS ~1.57 V); Fig.6 Source Current vs. Source-Drain Voltage (25 C curve: ~0.94 V at 6.4 A)",
+  "vds": 30,
+  "id": 9.0,
+  "vth": [
+   1.0,
+   1.57,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    9.0,
+    0.011,
+    0.016
+   ],
+   [
+    4.5,
+    9.0,
+    0.015,
+    0.022
+   ],
+   [
+    4.0,
+    9.0,
+    0.017,
+    0.024
+   ]
+  ],
+  "gfs": [
+   null,
+   6.0,
+   10,
+   9.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    8.1e-10,
+    null
+   ],
+   "coss": [
+    2.25e-10,
+    null
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": 1.5e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 9.0,
+   "qgd": 4.5e-09
+  },
+  "vsd": [
+   6.4,
+   0.94,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSS090N03"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Rohm/MOSFETs_Single/RSS090N03FU6TB.pdf",
+  "datasheet_rev": "Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (SOP8). Not hosted on rohm.com any more (only the automotive RSS090N03FRA product page exists, NRND), so the datasheet is an archived copy of ROHM's own RSS090N03 Rev.A datasheet from radiolocman/rlocman. VGS(th) typ read from Fig.4 (25 C curve at 1 mA, ~1.57 V) and VSD typ from Fig.6 (25 C curve at 6.4 A, ~0.94 V); everything else is from the tables. gfs given as minimum only. Capacitances typ only. No Rg in datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

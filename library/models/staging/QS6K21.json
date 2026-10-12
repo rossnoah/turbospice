@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "QS6K21",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM QS6K21 45V Nch+Nch Small Signal MOSFET (20170223 - Rev.003); identical tables and curves in QS6K21FRA (20170223 - Rev.002); dual part, this entry models one transistor (Tr1 = Tr2)",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables (Tr1 and Tr2); Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.19 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (~2.1 S at 1 A, 25 C, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.83 V at 0.8 A)",
+  "vds": 45,
+  "id": 1.0,
+  "vth": [
+   0.5,
+   1.19,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    1.0,
+    0.3,
+    0.42
+   ],
+   [
+    4.0,
+    1.0,
+    0.31,
+    0.435
+   ],
+   [
+    2.5,
+    1.0,
+    0.415,
+    0.585
+   ]
+  ],
+  "gfs": [
+   2.1,
+   1.2,
+   10,
+   1.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    9.5e-11,
+    null
+   ],
+   "coss": [
+    2e-11,
+    null
+   ],
+   "crss": [
+    1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-09,
+   "max": 2.1e-09,
+   "vgs": 4.5,
+   "vds": 25,
+   "id": 1.0,
+   "qgd": 4e-10
+  },
+  "vsd": [
+   0.8,
+   0.83,
+   1.2
+  ],
+  "rg": 11,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "QS6K21"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/qs6k21-e.pdf",
+  "datasheet_rev": "20170223 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N+N (TSMT6/SOT-457T) with built-in G-S protection diode (not modelled); one device modelled. Tables: VGS(th) 0.5-1.5 V at 1 mA (typ read from Fig.9: ~1.19 V at 25 C, consistent with the -3.9 mV/C coefficient); RDS(on) 300/420, 310/435, 415/585 mOhm at 4.5/4.0/2.5 V, 1 A; |Yfs| min 1.2 S at VDS=10 V, ID=1 A (typ ~2.1 S from Fig.10); Ciss/Coss/Crss 95/20/10 pF at VDS=10 V; Qg 1.5 typ/2.1 max nC, Qgd 0.4 nC at VDD 25 V, VGS 4.5 V, ID 1 A; RG 11 ohm typ; VSD max 1.2 V at IS 0.8 A (typ ~0.83 V from Fig.21). No trr/Qrr given. Part is NRND; QS6K21FRA is the active automotive twin with the same data.",
+  "minutes": 6,
+  "verified": true
+ }
+}

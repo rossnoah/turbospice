@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB530CM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB530CM-40 Schottky Barrier Diode data sheet, 2019/07/17 Rev.002 (SOD-923 / VMN2M)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 100 mA, IFSM 0.5 A); Characteristics table (VF max 0.48 V at IF=10 mA, IR max 0.4 uA at VR=10 V, 2.0 uA at VR=40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.329/0.431/0.672 V; also 0.261 V at 0.1 mA, not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (1.97 pF)",
+  "vf": [
+   [
+    0.001,
+    0.329
+   ],
+   [
+    0.01,
+    0.431
+   ],
+   [
+    0.1,
+    0.672
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.48
+  ],
+  "ct": [
+   1.97e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   40,
+   2e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB530CM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb530cm-40t2r-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read from the datasheet curves by pixel measurement of a 300 dpi render (axis frame and major gridlines located: 0.591 px/mV, 118.2 px/decade for VF-IF; 346 px/decade for Ct). Above the ~30 mA crossover the temperature order reverses; the 25 C trace is the second from left at 100 mA (-25 C leftmost), giving 0.672 V (+/-10 mV). 10 mA reading 0.431 V sits under the 0.48 V max. Ct read at VR=10 V: 1.97 pF. No trr given in the datasheet; no trr/Tt set, as for other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

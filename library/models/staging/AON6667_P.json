@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6667_P",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AON6667 30V Dual Complementary MOSFET (Rev.1.1, September 2023); Q2 P-channel half of the complementary dual (catalogue name AON6667_P)",
+  "fig": "Absolute Maximum Ratings; Q2 Electrical Characteristics table",
+  "vds": 30,
+  "id": 16,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    9.7,
+    0.0165,
+    0.022
+   ],
+   [
+    4.5,
+    7.0,
+    0.026,
+    0.035
+   ]
+  ],
+  "gfs": [
+   27,
+   null,
+   5,
+   9.7
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.04e-09,
+    null
+   ],
+   "coss": [
+    1.8e-10,
+    null
+   ],
+   "crss": [
+    1.25e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 9.7,
+   "qgd": 4.6e-09
+  },
+  "vsd": [
+   1.0,
+   0.75,
+   1.0
+  ],
+  "trr": [
+   1.15e-08,
+   2.5e-08,
+   9.7
+  ],
+  "rg": 4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AON6667_P"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6667.pdf",
+  "datasheet_rev": "Rev.1.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AON6667 is a complementary N+P dual in DFN5x6 EP2; this entry models only the Q2 P-channel device (magnitudes, as other P entries). id = 16 A abs max at TC=25C (package limited). VGS(th) -1.5/-2.0/-2.5 V; condition printed as ID=-250mA, evident typo for -250uA (AOS convention), used 250uA. RDS(on) 16.5/22 mOhm at -10V/-9.7A, 26/35 mOhm at -4.5V/-7A. gFS 27 S typ at VDS=-5V, ID=-9.7A. Caps typ at VDS=-15V f=1MHz: Ciss 1040, Coss 180, Crss 125 pF. Rg 2/4/6 Ohm. Qg(10V) 19 typ/30 max nC at VDS=-15V, ID=-9.7A; Qgd 4.6 nC. VSD 0.75 typ/1 max at IS=-1A. trr 11.5 ns, Qrr 25 nC at IF=-9.7A, di/dt=500A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

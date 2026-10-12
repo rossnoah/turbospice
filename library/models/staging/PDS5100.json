@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PDS5100",
+  "mfg": "Diodes_Inc.",
+  "type": "schottky",
+  "ds": "Diodes Inc. PDS5100 5A High Voltage Schottky Barrier Rectifier, POWERDI5 (DS30483 Rev. 13-2, October 2015)",
+  "fig": "Maximum Ratings (VRRM 100 V, IO 5 A); Electrical Characteristics table (VF typ 0.74 V / max 0.79 V at IF=5A, TS=25C; IR max 0.015 mA at VR=100V, 25C); Fig. 2 Typical Forward Characteristics, TJ=25C curve read at 0.01 A -> 0.27 V and 1 A -> 0.49 V; Fig. 5 Total Capacitance vs Reverse Voltage read 150 pF at VR=5 V",
+  "vf": [
+   [
+    0.01,
+    0.27
+   ],
+   [
+    1.0,
+    0.49
+   ],
+   [
+    5.0,
+    0.74
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.79
+  ],
+  "ct": [
+   1.5e-10,
+   5
+  ],
+  "vrrm": 100,
+  "iave": 5,
+  "ir_max": [
+   100,
+   1.5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PDS5100"
+  ],
+  "datasheet_url": "https://www.diodes.com/datasheet/download/PDS5100.pdf",
+  "datasheet_rev": "DS30483 Rev. 13-2 (October 2015)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky die. 5 A forward point is the table typical (0.74 V @ 25C); low-current points read off Fig. 2 TJ=25C curve (also consistent with table typ 0.81 V @ 10 A). No trr given (Schottky). Capacitance from Fig. 5 (150 pF @ 5 V, f=1 MHz). The www.diodes.com/assets/Datasheets/ URL now returns an HTML page; the /datasheet/download/ URL serves the PDF.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB055LAM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB055LAM-60 Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-128 / PMDTM)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 3 A, IFSM 50 A); Characteristics table (VF max 0.68 V at IF 3 A, IR max 70 uA at VR 60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 300 mA / 3 A (0.258 / 0.370 / 0.640 V; also 0.326 V at 100 mA, ~0.458 V at 1 A); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (55 pF; ~87 pF at 4 V)",
+  "vf": [
+   [
+    0.01,
+    0.258
+   ],
+   [
+    0.3,
+    0.37
+   ],
+   [
+    3.0,
+    0.64
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.68
+  ],
+  "ct": [
+   5.5e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 3,
+  "ir_max": [
+   60,
+   7e-05
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (IF=IR=0.1 A, Irr=0.01 A, average 13.65 ns, n=10); no trr block, as for the other Schottky entries"
+ },
+ "meta": {
+  "parts": [
+   "RB055LAM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb055lam-60tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. Curves read by pixel measurement of page 2 rendered at 300 dpi (VF-IF Tj=25 C curve identified via the label arrows; curves cross near 2.5 A / 0.59 V, so the 3 A reading 0.64 V is from the merged cold-curve band, +-0.015 V, consistent with VF max 0.68 V). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as PDF datasheet. Three-point forward check: N~1.02, Rs~78 mOhm reproduces 1 A reading within 2 mV.",
+  "minutes": 9,
+  "verified": true
+ }
+}

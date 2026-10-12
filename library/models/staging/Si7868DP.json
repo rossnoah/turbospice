@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si7868DP"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": ["datasheet"],
+  "defaults_used": [],
+  "notes": "Retry pass: still no datasheet. The shared WebSearch budget for the turn was exhausted again (the first search returned 'budget used up'), so no search could find the Vishay document number or a distributor PDF link; guessing vishay.com/docs/<number>/ URLs is forbidden. Direct fetches tried: Mouser product page (ProductDetail/Vishay-Siliconix/SI7868DP-T1-E3) returned a bot-block 'Access denied' page; Digi-Key keyword page returned 403. Wayback/datasheet-archive lookups were not attempted because they would need search (or a search workaround the harness forbids). Retry in a turn with search available; expected source is the Vishay Siliconix Si7868DP datasheet (PowerPAK SO-8 N-channel MOSFET).",
+  "minutes": 3
+ }
+}

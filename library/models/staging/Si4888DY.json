@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4888DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4888DY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 71336, S09-0221-Rev. F, 09-Feb-09)",
+  "fig": "Specifications table (Static, Dynamic); Capacitance figure (p. 3) read at VDS = 15 V: Ciss ~1610 pF, Coss ~500 pF, Crss ~215 pF",
+  "vds": 30,
+  "id": 16,
+  "vth": [
+   0.8,
+   null,
+   1.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    16,
+    0.0058,
+    0.007
+   ],
+   [
+    4.5,
+    13,
+    0.008,
+    0.01
+   ]
+  ],
+  "gfs": [
+   38,
+   null,
+   15,
+   16
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.61e-09,
+    null
+   ],
+   "coss": [
+    5e-10,
+    null
+   ],
+   "crss": [
+    2.15e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.63e-08,
+   "max": 2.4e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 16,
+   "qgd": 5.9e-09
+  },
+  "vsd": [
+   3,
+   0.74,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "Si4888DY"
+  ],
+  "datasheet_url": "https://www.mouser.com/datasheet/2/427/71336-1765834.pdf",
+  "datasheet_rev": "Document Number 71336, S09-0221-Rev. F, 09-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass. The Mouser-hosted copy of the Vishay datasheet (6 pages) downloaded once curl sent full browser headers (Sec-Fetch-*, Accept-Language). Plain requests had returned an HTML block page. An older Rev. E copy (S-50404, 07-Mar-05, Octopart) has only 2 pages, no capacitance figure, and the same table values. Ciss, Coss and Crss have no table entry and were read off the Capacitance figure at VDS = 15 V. ID = 16 A is the TA = 25 C, t <= 10 s rating (11 A steady state). Rg 1.5 ohm is the datasheet typical (min 0.5, max 2.6). Qg, Qgs and Qgd are given at VGS = 5 V. Not used: trr 40 ns typ (IF = 3 A), because the datasheet gives no Qrr. Mfg is Vishay Siliconix.",
+  "minutes": 12,
+  "verified": true
+ }
+}

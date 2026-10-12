@@ -1,0 +1,145 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR514R",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR514R NPN 0.7A 80V Middle Power Transistor, TSMT3/SOT-346T (20150730 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 80 V, IC 0.7 A; hFE 120-390 at IC 100 mA, VCE 3 V; VCE(sat) 100/300 mV typ/max at 300/15 mA; fT 320 MHz typ at IE -200 mA, VCE 10 V; Cob 6 pF typ at VCB 10 V; ton/tstg/tf 50/650/100 ns typ at IC 350 mA, IB1 35 mA, IB2 -35 mA, VCC 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE 3 V, 25 C: VBE ~0.58 V at 1 mA, ~0.64 V at 10 mA, ~0.70 V at 100 mA); Fig.3/Fig.4 'DC Current Gain vs. Collector Current' (VCE 3 V, 25 C: ~231 at 1 mA, ~239 at 10 mA, ~236 at 100 mA, ~228 at 250 mA, ~213 at 300 mA, ~153 at 400 mA, ~110 at 500 mA; 5 V and 3 V curves coincide below ~250 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.022 V at 10 mA, ~0.042 V at 100 mA, ~0.105 V at 300 mA, consistent with table); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.66 V at 10 mA, ~0.78 V at 100 mA, ~0.85 V at 300 mA); Fig.9 capacitance (Cib ~100 pF at VEB 0.5 V; Cob ~6.4 pF at VCB 10 V, table 6 pF used)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    236,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    231,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    239,
+    null,
+    null
+   ],
+   [
+    0.25,
+    3,
+    228,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    213,
+    null,
+    null
+   ],
+   [
+    0.4,
+    3,
+    153,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    110,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.7,
+   null
+  ],
+  "vcesat": [
+   [
+    0.3,
+    0.015,
+    0.1,
+    0.3
+   ],
+   [
+    0.01,
+    0.0005,
+    0.022,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.042,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.66,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.78,
+    null
+   ],
+   [
+    0.3,
+    0.015,
+    0.85,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   6e-12,
+   10
+  ],
+  "cibo": [
+   1e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 0.35,
+   "ib1": 0.035,
+   "ib2": 0.035,
+   "ts_typ": 6.5e-07
+  },
+  "vceo": 80,
+  "icmax": 0.7
+ },
+ "meta": {
+  "parts": [
+   "2SCR514R"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr514rtl-e.pdf",
+  "datasheet_rev": "20150730 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only reach VCE 2 V in quasi-saturation; Fig.4 5 V/3 V gain curves coincide below ~250 mA, so no Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN middle-power transistor (complement 2SAR514R). Table gives hFE limits at 100 mA, VCE(sat) at 300/15 mA, fT, Cob and switching times; other hFE points, VBE(on), extra VCE(sat)/VBE(sat) points and Cib are 25 C curve readings (Fig.1/3/4/6/7/9). hFE anchor typ 236 read from Fig.4 VCE 3 V curve (table gives only limits). VBE(on) 0.70 V at 100 mA from Fig.1 (no table value). mfg as catalogue 'Rohm'.",
+  "minutes": 9,
+  "verified": true
+ }
+}

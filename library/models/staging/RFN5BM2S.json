@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN5BM2S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RFN5BM2S Super Fast Recovery Diode datasheet (2018.12 - Rev.C)",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 5 A at Tc = 114 C, IFSM 40 A); Electrical Characteristics table (VF typ/max 0.9/0.98 V at 5 A; IR typ/max 0.05/10 uA at 200 V; trr typ/max 13/25 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.52 V at 10 mA, 0.75 V at 1 A, 1.00 V at 10 A; 0.90 V at 5 A, matching the table typ); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C: 36 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.52
+   ],
+   [
+    1.0,
+    0.75
+   ],
+   [
+    10.0,
+    1.0
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.98
+  ],
+  "ct": [
+   3.6e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.3e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 5,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN5BM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn5bm2s-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "TO-252 (SC-63), single diode (pin 1 anode, pin 2 open, tab cathode). Forward points read off the 25 C VF-IF curve (log IF axis, linear VF in mV) by pixel measurement of a 220 dpi render; the 5 A reading (0.90 V) agrees with the table VF typ. Ct read off the VR-Ct curve at 10 V. In the extracted text the IR unit renders as A; read as uA (as on sibling RFN datasheets): the VR-IR curve in nA gives about 4 nA at 200 V, 25 C, consistent with a 0.05 uA typ and not with 0.05 A.",
+  "minutes": 6,
+  "verified": true
+ }
+}

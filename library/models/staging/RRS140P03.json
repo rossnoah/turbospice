@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRS140P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRS140P03HZG Pch -30V -14A Power MOSFET (SOP8) Datasheet (20190919 - Rev.001); marking RRS140P03, catalogue name RRS140P03",
+  "fig": "Absolute maximum ratings; Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.68 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~38 S at 14 A); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.80 V at 14 A)",
+  "vds": 30,
+  "id": 14,
+  "vth": [
+   1.0,
+   1.68,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    14,
+    0.005,
+    0.007
+   ],
+   [
+    4.5,
+    7,
+    0.0067,
+    0.0094
+   ],
+   [
+    4.0,
+    7,
+    0.0073,
+    0.0102
+   ]
+  ],
+  "gfs": [
+   38,
+   20,
+   10,
+   14
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    8e-09,
+    null
+   ],
+   "coss": [
+    1e-09,
+    null
+   ],
+   "crss": [
+    1e-09,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 14,
+   "qgd": 3e-08
+  },
+  "vsd": [
+   14,
+   0.8,
+   1.2
+  ],
+  "rg": 3.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRS140P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrs140p03hzgtb-e.pdf",
+  "datasheet_rev": "20190919 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "No standalone RRS140P03 datasheet found on rohm.com (rrs140p03-e / rrs140p03tb-e 404); used the RRS140P03HZG (AEC-Q101 grade, marking 'RRS140P03', ROHM's listed replacement for RRS140P03FRA) datasheet. P-channel; magnitudes stored positive. Table values at Ta=25C. VGS(th) table min/max only (-1.0/-2.5 V); typ 1.68 V read from Fig.9 (~1.84 V at -25 C, ~1.51 V at 75 C; consistent with 3.3 mV/C tempco). |Yfs| table min 20 S at VDS=-10V, ID=-14A; typ ~38 S read from Fig.10 25 C curve (second from top) at 14 A. RDS(on) typ/max 5.0/7.0 mOhm at -10V/-14A, 6.7/9.4 at -4.5V/-7A, 7.3/10.2 at -4.0V/-7A. RG 3.1 ohm typ. Caps typ at VDS=-10V, 1 MHz (Ciss 8000, Coss 1000, Crss 1000 pF). Qg 80 nC typ at VDD=-15V, ID=-14A, VGS=-5V (Qgs 18, Qgd 30 nC), confirmed by Fig.20. VSD max 1.2 V at IS=-14A; typ ~0.80 V read from Fig.21 25 C curve (third from left). No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

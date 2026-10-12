@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDMS3615SQ2",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDMS3615S PowerTrench Power Stage, 25V Asymmetric Dual N-Channel MOSFET (FDMS3615S Rev.C6, August 2011); Q2 (SyncFET) device, catalogue name FDMS3615SQ2",
+  "fig": "Electrical Characteristics table, Q2 rows (VGS(th), rDS(on), gFS, Ciss/Coss/Crss, Rg, Qg, Qgd, VSD, trr/Qrr); Maximum Ratings (VDS, ID)",
+  "vds": 25,
+  "id": 18,
+  "vth": [
+   1.2,
+   1.8,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    0.0025,
+    0.0034
+   ],
+   [
+    4.5,
+    15,
+    0.0036,
+    0.0046
+   ]
+  ],
+  "gfs": [
+   84,
+   null,
+   null,
+   18
+  ],
+  "caps": {
+   "vds": 13,
+   "ciss": [
+    2.175e-09,
+    2.895e-09
+   ],
+   "coss": [
+    5.74e-10,
+    7.65e-10
+   ],
+   "crss": [
+    1.18e-10,
+    1.8e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": 4.3e-08,
+   "vgs": 10,
+   "vds": 13,
+   "id": 18,
+   "qgd": 3.7e-09
+  },
+  "vsd": [
+   18,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.4e-08,
+   1.9e-08,
+   18
+  ],
+  "rg": 1.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDMS3615SQ2"
+  ],
+  "datasheet_url": "https://www.onsemi.com/pdf/datasheet/fdms3615s-d.pdf",
+  "datasheet_rev": "FDMS3615S Rev.C6, August 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "FDMS3615S is a dual asymmetric N-channel power stage (Q1 control FET, Q2 SyncFET low side, Power 56); this entry models the Q2 device only. All values from Q2 rows at TJ=25C. VGS(th) 1.2/1.8/2.5 V at ID=1 mA (Q2 test current). rDS(on) 2.5/3.4 mOhm at 10V/18A and 3.6/4.6 mOhm at 4.5V/15A; 125C row not used. gFS 84 S typ at VDD=5V, ID=18A. Caps at VDS=13V, f=1MHz. Qg 0-10V 31/43 nC (Qg 0-4.5V 14/20 nC also given), VDD=13V, ID=18A, Qgd 3.7 nC. Rg 1.0 typ (0.2 min / 3.2 max). VSD 0.8/1.2 V at IS=18A. trr 24 ns / Qrr 19 nC at IF=18A, di/dt=300 A/us (printed 'A/s'). ID 18 A is the TC=25C package-limited rating (silicon-limited 88 A). Q2 is a SyncFET with an integrated Schottky-like body diode (IDSS 500 uA max at 20V); not separately modelled.",
+  "minutes": 4,
+  "verified": true
+ }
+}

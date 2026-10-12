@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC105N10LSF",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC105N10LSF G OptiMOS 2 Power-Transistor 100 V, PG-TDSON-8 (datasheet spells it 'BSC105N10LSF G'), Rev. 2.09 (2009-11-03)",
+  "fig": "Maximum ratings table; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 100,
+  "id": 90,
+  "vth": [
+   1.2,
+   1.85,
+   2.4,
+   0.00011
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.008,
+    0.0105
+   ],
+   [
+    4.5,
+    25,
+    0.0111,
+    0.0141
+   ]
+  ],
+  "gfs": [
+   72,
+   36,
+   1.05,
+   50
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    2.9e-09,
+    3.9e-09
+   ],
+   "coss": [
+    7.3e-10,
+    9.7e-10
+   ],
+   "crss": [
+    1.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4e-08,
+   "max": 5.3e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   50,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   9.2e-08,
+   2.46e-07,
+   25
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC105N10LSF"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc105n10lsf-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.09, 2009-11-03",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables (PDF text layer is scrambled; read from rendered pages 1-3). VGS(th) 1.2/1.85/2.4 V at ID=110 uA. RDS(on) 8/10.5 mOhm at 10 V, 50 A and 11.1/14.1 mOhm at 4.5 V, 25 A. gfs 36 min / 72 typ S at ID=50 A, |VDS|>2*ID*RDS(on)max = 1.05 V. Ciss/Coss/Crss 2900(3900)/730(970)/14 pF at VDS=50 V. Qg 40 typ / 53 max nC, Qgd 7 nC at VDD=50 V, ID=25 A, VGS=0..10 V. VSD 0.9/1.2 V at IF=50 A. trr 92 ns, Qrr 246 nC at IF=25 A, VR=50 V, 100 A/us. Rg 1.3 ohm typ. ID 90 A at TC=25 C. lambda 0.005 is the library default used by other 100 V Infineon entries.",
+  "minutes": 5,
+  "verified": true
+ }
+}

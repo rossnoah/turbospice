@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB098BGE-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB098BGE-30 Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, Super Low IR, taping code TL (2026/05/13 Rev.003; file rb098bge-30tl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 35 V duty<=0.5, VR 30 V DC, Io 6 A total (Io/2 per diode) at Tc=139 C, IFSM 50 A per diode, Tj 150 C); Electrical Characteristics table, per diode (VF max 0.72 V at IF=3 A, IR max 1.5 uA at VR=30 V); VF-IF Characteristics, per diode, Tj=25 C curve (~0.340 V at 2 mA, ~0.383 V at 10 mA, ~0.413 V at 30 mA, ~0.449 V at 0.1 A, ~0.483 V at 0.3 A, ~0.543 V at 1 A, ~0.578 V at 2 A, ~0.612 V at 3 A, ~0.647 V at 4 A); VR-Ct Characteristics, per diode (f=1 MHz, Tj=25 C: ~258 pF at 1 V, ~203 pF at 2 V, ~152 pF at 4 V, ~100 pF at 10 V, ~62 pF at 30 V)",
+  "vf": [
+   [
+    0.002,
+    0.34
+   ],
+   [
+    0.1,
+    0.449
+   ],
+   [
+    3.0,
+    0.612
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.72
+  ],
+  "ct": [
+   1e-10,
+   10
+  ],
+  "vrrm": 35,
+  "iave": 3,
+  "ir_max": [
+   30,
+   1.5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB098BGE-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb098bge-30tl-e.pdf",
+  "datasheet_rev": "2026/05/13 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 3 A / 30 V, Super Low IR) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 3 A). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left, -25 C right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..1400 mV). Ct typical read from the VR-Ct figure at 9.6-10.4 V (101/100/98 pF). vrrm uses VRM 35 V (repetitive peak, duty<=0.5) following existing entries; DC VR rating is 30 V. trr dispersion map (avg 11.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

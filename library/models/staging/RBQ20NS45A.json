@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ20NS45A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ20NS45A Schottky Barrier Diode data sheet, TO-263S (SC-83), cathode-common dual, taping code TL (2019/05/27 Rev.003; file rbq20ns45atl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 45 V, Io 20 A total = 10 A per diode, IFSM 100 A per diode); Electrical characteristics per diode (VF typ 0.54 V / max 0.65 V at IF=10 A; IR typ 15 uA / max 80 uA at VR=40 V, typ 30 uA / max 140 uA at VR=45 V); VF-IF Characteristics Tj=25 C curve, per diode (~0.205 V at 1.26 mA, ~0.259 V at 10 mA, ~0.318 V at 0.1 A, ~0.355 V at 0.31 A, ~0.385 V at 1 A, ~0.441 V at 3.1 A, ~0.539 V at 9.9 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C, per diode: ~642 pF at 1 V, ~371 pF at 4 V, ~237 pF at 10 V, ~168 pF at 20 V, ~139 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.259
+   ],
+   [
+    0.31,
+    0.355
+   ],
+   [
+    10.0,
+    0.54
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.65
+  ],
+  "ct": [
+   2.37e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 10,
+  "ir_max": [
+   45,
+   0.00014
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ20NS45A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq20ns45atl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 10 A, 45 V) in TO-263S; one diode modelled, so iave = Io/2 = 10 A (datasheet: Io 20 A, Io/2 per diode). Forward points: 10 mA and 0.31 A read off the Tj=25 C curve (fourth from left) of the VF-IF figure by pixel tracing of a 300 dpi render (log axis 100 A..1 mA, linear 0..1200 mV); 10 A point is the table VF typ 0.54 V (curve reads ~0.539 V there, consistent). Ct read from the VR-Ct figure at 10 V. trr dispersion map (avg 19.4 ns at IF=0.5 A, IR=1 A) not used for Schottky entries. ir_max uses the 45 V row (140 uA max).",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K52",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K52FRA 100V Nch+Nch Power MOSFET (20200317 - Rev.002), marking SP8K52; the plain SP8K52 datasheet is no longer hosted by ROHM. Dual part: one device (Tr1 = Tr2) modelled",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables <Tr1 and Tr2>; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.67 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~7.5 S at 3.0 A, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.81 V at 3.0 A)",
+  "vds": 100,
+  "id": 3.0,
+  "vth": [
+   1.0,
+   1.67,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.0,
+    0.12,
+    0.17
+   ],
+   [
+    4.5,
+    3.0,
+    0.13,
+    0.18
+   ],
+   [
+    4.0,
+    3.0,
+    0.135,
+    0.19
+   ]
+  ],
+  "gfs": [
+   7.5,
+   3.5,
+   10,
+   3.0
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    6.1e-10,
+    null
+   ],
+   "coss": [
+    5.5e-11,
+    null
+   ],
+   "crss": [
+    3.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.5e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 50,
+   "id": 3.0,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   3.0,
+   0.81,
+   1.2
+  ],
+  "rg": 6.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K52"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8k52fra-e.pdf",
+  "datasheet_rev": "SP8K52FRA 20200317 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Plain sp8k52-e.pdf (and tb/hzg variants) are 404 on fscdn.rohm.com; used the ROHM datasheet of the AEC-Q101 variant SP8K52FRA (marking SP8K52, same SOP8 dual die; 'Not Recommended for New Designs' watermark), following the RSS065N06/RSS095N05 precedent. Dual N+N part: one device modelled (Tr1 and Tr2 share the tables). Table values at Ta=25C. VGS(th) typ not tabulated (1.0-2.5 V): ~1.67 V read from Fig.9 at 25 C. gfs typ not tabulated (min 3.5 S): ~7.5 S read from Fig.10 25 C curve at 3 A. VSD typ ~0.81 V at 3 A read from Fig.21 (max 1.2 V tabulated). Rg typ 6.9 ohm given. Qg 8.5 nC typ (no max) at VGS=5V, VDD=50V, ID=3A; Qgd 3.5 nC. Caps at VDS=25V. No trr/Qrr given.",
+  "minutes": 8,
+  "verified": true
+ }
+}

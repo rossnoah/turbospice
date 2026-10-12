@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPU075N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD075N03L G / IPF075N03L G / IPS075N03L G / IPU075N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 1.1, 2009-01-14) (datasheet name 'IPU075N03L G', PG-TO251-3-21; catalog name IPU075N03L)",
+  "fig": "Maximum ratings (ID 50 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate Charge Characteristics (Qg 0-10 V, Qgd); Reverse Diode (VSD); Diagram 10 Typ. gate threshold voltage (VGS(th) ~1.7 V at Tj=25 C)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0063,
+    0.0075
+   ],
+   [
+    4.5,
+    30,
+    0.0091,
+    0.0114
+   ]
+  ],
+  "gfs": [
+   61,
+   30,
+   0.45,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "coss": [
+    5.8e-10,
+    7.7e-10
+   ],
+   "crss": [
+    2.9e-11,
+    4.4e-11
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.1e-09
+  },
+  "vsd": [
+   30,
+   0.89,
+   1.1
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPU075N03L"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/IPD075N03L-G-Infineon-datasheet-8434120.pdf",
+  "datasheet_rev": "Rev. 1.1, 2009-01-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda=0.005 (library default for power MOSFETs)"
+  ],
+  "notes": "Archived copy (Octopart mirror) of Infineon's combined IPD/IPF/IPS/IPU075N03L G datasheet; IPU075N03L G is the PG-TO251-3-21 package variant, same tables for all four types. VGS(th) min 1.0 / max 2.2 V at 250 uA; typ 1.7 V read off Diagram 10 at Tj=25 C. RDS(on) 6.3/7.5 mOhm at VGS=10 V and 9.1/11.4 mOhm at 4.5 V, ID=30 A. gfs 61 typ / 30 min S at ID=30 A, |VDS|>2|ID|RDS(on)max = 0.45 V (unused by fit). Ciss 1400/1900, Coss 580/770, Crss 29/44 pF at VDS=15 V, 1 MHz. Qg 18 nC typ at VGS 0-10 V, VDD=15 V, ID=30 A (8.7 nC at 0-4.5 V); Qgd 2.1 nC. RG 1.3 ohm typ. VSD 0.89 typ / 1.1 max at IF=30 A. ID 50 A is the VGS=10 V, TC=25 C rating. Only Qrr max 10 nC given, no trr, so trr omitted.",
+  "minutes": 3,
+  "verified": true
+ }
+}

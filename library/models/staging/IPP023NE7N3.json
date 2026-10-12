@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP023NE7N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP023NE7N3 G / IPI023NE7N3 G OptiMOS 3 Power-Transistor 75 V, PG-TO220-3, Rev. 2.11 (2009-11-11); datasheet spells the part IPP023NE7N3 G",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 75,
+  "id": 120,
+  "vth": [
+   2.3,
+   3.1,
+   3.8,
+   0.000273
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0021,
+    0.0023
+   ]
+  ],
+  "gfs": [
+   195,
+   98,
+   0.46,
+   100
+  ],
+  "caps": {
+   "vds": 37.5,
+   "ciss": [
+    1.08e-08,
+    1.44e-08
+   ],
+   "coss": [
+    2.42e-09,
+    3.22e-09
+   ],
+   "crss": [
+    1.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-07,
+   "max": 2.06e-07,
+   "vgs": 10,
+   "vds": 37.5,
+   "id": 100,
+   "qgd": 3.1e-08
+  },
+  "vsd": [
+   100,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   7.2e-08,
+   1.29e-07,
+   120
+  ],
+  "rg": 2.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP023NE7N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp023ne7n3-g-ds-en.pdf",
+  "datasheet_rev": "Rev. 2.11, 2009-11-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from datasheet tables at Tj=25 C (PDF text layer is font-scrambled; values read from rendered pages 1-3). VGS(th) 2.3/3.1/3.8 V at ID=273 uA. RDS(on) 2.1 typ / 2.3 max mOhm at VGS=10 V, ID=100 A (only one RDS(on) condition in the table). gfs 98 min / 195 typ S at ID=100 A, |VDS|>2|ID|RDS(on)max = 0.46 V. Caps at VGS=0, VDS=37.5 V, 1 MHz: Ciss 10800/14400, Coss 2420/3220, Crss 110 typ pF. Qg 155 typ / 206 max nC, VDD=37.5 V, ID=100 A, VGS 0-10 V; Qgd 31 nC, Qgs 54 nC, plateau 5.0 V. VSD 0.9 typ / 1.2 max at IF=100 A. trr 72 ns, Qrr 129 nC at VR=37.5 V, IF=IS=120 A, di/dt=100 A/us. Rg 2.7 ohm typ. ID 120 A at TC=25 C. lambda uses the library default for Infineon power MOSFETs (0.005).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "NTMFS5C646NL",
+  "mfg": "Onsemi",
+  "pol": "N",
+  "ds": "onsemi NTMFS5C646NL MOSFET - Power, Single, N-Channel, 60 V, 4.7 mOhm, 93 A, DFN5 (SO-8FL) (NTMFS5C646NL/D, Rev. 7, August 2024)",
+  "fig": "Electrical Characteristics table (VGS(TH), RDS(on) at 10 V and 4.5 V, gFS, Ciss/Coss/Crss, QG(TOT)/QGD, VSD, tRR/QRR)",
+  "vds": 60,
+  "id": 93,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   8e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0038,
+    0.0047
+   ],
+   [
+    4.5,
+    50,
+    0.005,
+    0.0063
+   ]
+  ],
+  "gfs": [
+   105,
+   null,
+   15,
+   50
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.164e-09,
+    null
+   ],
+   "coss": [
+    9e-10,
+    null
+   ],
+   "crss": [
+    1.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.37e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 30,
+   "id": 25,
+   "qgd": 5.1e-09
+  },
+  "vsd": [
+   50,
+   0.88,
+   1.2
+  ],
+  "trr": [
+   4.09e-08,
+   3.2e-08,
+   50
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "NTMFS5C646NL"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/ntmfs5c646nl-d.pdf",
+  "datasheet_rev": "NTMFS5C646NL/D Rev. 7, August 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Official onsemi datasheet PDF (onsemi.cn mirror of onsemi.com/pdf/datasheet path). All values TJ=25C from the Electrical Characteristics table. The PDF font renders micro as 'm': VGS(th) test current printed 'ID = 80 mA' read as 80 uA (same glyph issue as V(BR)DSS at '250 mA' and IDSS '10 mA'). VGS(th) 1.2 min / 2.0 max, no typ printed (left null). RDS(on) 3.8/4.7 mOhm at VGS=10 V, 5.0/6.3 mOhm at 4.5 V, both ID=50 A. gFS 105 S typ at VDS=15 V, ID=50 A. Ciss 2164 pF, Coss 900 pF, Crss 17 pF typ only at VDS=25 V, f=1 MHz (no max). QG(TOT) 33.7 nC typ at VGS=10 V, VDS=30 V, ID=25 A (15.7 nC at 4.5 V); QGD 5.1 nC (given at 4.5 V conditions); no max Qg. VSD 0.88 typ / 1.2 max at IS=50 A. tRR 40.9 ns, QRR 32 nC at IS=50 A, dIS/dt=100 A/us. No gate resistance in the datasheet: library default rg=2; lambda default 0.01. No typical-characteristic curves used.",
+  "minutes": 4,
+  "verified": true
+ }
+}

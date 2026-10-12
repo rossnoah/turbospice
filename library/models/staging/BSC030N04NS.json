@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC030N04NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC030N04NS G OptiMOS 3 Power-Transistor, 40 V, PG-TDSON-8 (Final Data Sheet Rev. 2.0, 2020-08-11); datasheet spells the part 'BSC030N04NS G'",
+  "fig": "Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode; Diagram 10 typ. gate threshold voltage vs Tj (typ VGS(th) at 25 C read as 3.0 V)",
+  "vds": 40,
+  "id": 132,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   4.9e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0025,
+    0.003
+   ]
+  ],
+  "gfs": [
+   91,
+   46,
+   0.3,
+   50
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.7e-09,
+    4.9e-09
+   ],
+   "coss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.6e-08,
+   "max": 6.1e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 5.7e-09
+  },
+  "vsd": [
+   50,
+   0.87,
+   1.2
+  ],
+  "trr": [
+   null,
+   4.5e-08,
+   69
+  ],
+  "rg": 1.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC030N04NS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc030n04ns-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2020-08-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet. VGS(th) table gives min 2 / max 4 V at 49 uA only; typ 3.0 V read off Diagram 10 at Tj=25 C. RDS(on) 2.5 typ / 3.0 max mOhm at VGS=10 V, ID=50 A (only one table point). gfs 46 min / 91 typ at ID=50 A with |VDS|>2|ID|RDS(on)max (= 0.3 V, same convention as BSC019N04NS). Caps at VDS=20 V, f=1 MHz (Crss typ only). Qg 46 typ / 61 max nC, VGS 0-10 V, VDD=20 V, ID=30 A, Qgd 5.7 nC. Rg 1.6 ohm typ. VSD 0.87 typ / 1.2 max at IF=50 A. Qrr 45 nC typ at VR=20 V, IF=IS=69 A, 400 A/us; trr not given. ID 132 A is the TC=25 C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

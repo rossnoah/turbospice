@@ -1,0 +1,16 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "SP8M1_N"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Rohm SP8M1 (obsolete SOP8 Nch+Pch dual; N-channel half intended) datasheet could not be found. Rohm fscdn URL patterns (sp8m1.pdf, sp8m1-e.pdf, sp8m1fu6-e.pdf, sp8m1fu7-e.pdf, sp8m1fra-e.pdf, sp8m1hzg-e.pdf, jp sp8m1-j.pdf) all 404; rohm.com product page 404; Wayback CDX has no capture of any sp8m1 datasheet under rohmfs/fscdn/rohm.com (only sp8m3/4/5/6/10/21/24/51); alldatasheet, globalspec, sierraic return 403/blocked. Web searches find only sibling parts (SP8M2/3/4/10/51), whose values were not used. Retry pass (2026-10-11): Wayback availability API empty for rohm.com/datasheet/SP8M1, rohm.com/web/global|eu/datasheet/SP8M1, rohm.com and rohm.co.jp /products/databook/fet/pdf/sp8m1.pdf, rohm.com product page; rohm.com/datasheet/SP8M1 returns 403 with browser UA; fscdn sp8m1-e.pdf 404; datasheet4u direct part URLs 404. Web search budget for the batch was exhausted, so distributor/archive search could not be done; a later retry with fresh search may still find it.",
+    "minutes": 15
+  }
+}

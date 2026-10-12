@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC152N10NSF",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC152N10NSF G OptiMOS 2 Power-Transistor, 100 V, PG-TDSON-8 (Rev. 2.05, 2008-07-14); datasheet spells the part 'BSC152N10NSF G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate charge characteristics; Reverse diode tables",
+  "vds": 100,
+  "id": 63,
+  "vth": [
+   2,
+   3,
+   4,
+   7.2e-05
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0117,
+    0.0152
+   ]
+  ],
+  "gfs": [
+   50,
+   25,
+   1.52,
+   50
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "coss": [
+    4.7e-10,
+    6.3e-10
+   ],
+   "crss": [
+    1.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 2.9e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   50,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   8.1e-08,
+   1.88e-07,
+   25
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC152N10NSF"
+  ],
+  "datasheet_url": "https://www.s-manuals.com/pdf/datasheet/b/s/bsc152n10nsfg_infineon.pdf",
+  "datasheet_rev": "Rev. 2.05, 2008-07-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of the Infineon datasheet (Infineon no longer hosts it; their URL patterns 404). All values from tables via pdftotext. Normal-level part. VGS(th) 2/3/4 V at ID=72 uA. RDS(on) 11.7 typ / 15.2 max mOhm at VGS=10 V, ID=25 A (only RDS(on) row in the tables). gfs 25 min / 50 typ S at ID=50 A, |VDS|>2|ID|RDS(on)max (= 1.52 V). Caps at VDS=50 V, f=1 MHz: Ciss 1400/1900, Coss 470/630, Crss 15 pF typ (no max). Qg 22 typ / 29 max nC, VGS 0-10 V, VDD=50 V, ID=25 A; Qgd 5 nC; plateau 5.4 V. RG 1.1 ohm typ. VSD 0.9 typ / 1.2 max at IF=50 A. trr 81 ns, Qrr 188 nC at IF=25 A, VR=50 V, 100 A/us. ID 63 A is the TC=25 C rating. lambda 0.005 is the library default used for sibling 100 V entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

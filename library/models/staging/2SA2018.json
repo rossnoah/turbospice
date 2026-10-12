@@ -1,0 +1,116 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA2018",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA2030 / 2SA2018 / 2SA2119K Low frequency transistor (-12V, -500mA) datasheet, 2SA2018 = EMT3 (SOT-416) (20150910 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -500 mA (ICP -1 A); hFE 270-680 at IC -10 mA, VCE -2 V; VCE(sat) typ -100 mV / max -250 mV at IC/IB -200/-10 mA; fT 260 MHz typ at IE 10 mA, VCE -2 V; Cob 6.5 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -2 V, 25 C curve: VBE ~0.59 V at 1 mA, ~0.64 V at 10 mA, ~0.725 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope: IB -100 uA 36.6 -> 41.0 mA from 0.4 to 2.0 V, IB -200 uA 69.6 -> 77.2 mA and IB -300 uA 100.4 -> 109.9 mA from 0.6 to 2.0 V; VA ~12-14 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -2 V: ~395 at 1 mA, ~374 at 10 mA, ~322 at 100 mA, ~272 at 200 mA, ~175 at 500 mA; Fig.3 25 C curve agrees); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.10 V at 200 mA, matching the table; IC/IB = 10 (lowest curve): ~0.047 V at 100 mA, ~0.176 V at 500 mA; IC/IB = 20 ~0.205 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.71 V at 10 mA, ~0.795 V at 100 mA, ~0.95 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 2 V: ~210 MHz at 10 mA, peak ~370 MHz near 70 mA; table value used); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib ~35 pF at VEB 0.5 V; Cob curve ~4.6 pF at 10 V, table 6.5 pF used)",
+  "hfe": [
+   [
+    0.01,
+    2,
+    374,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    395,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    322,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    272,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    175,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   2,
+   0.64,
+   null
+  ],
+  "vcesat": [
+   [
+    0.2,
+    0.01,
+    0.1,
+    0.25
+   ],
+   [
+    0.1,
+    0.01,
+    0.047,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.176,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.795,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.95,
+    null
+   ]
+  ],
+  "ft": [
+   260000000.0,
+   0.01,
+   2
+  ],
+  "cobo": [
+   6.5e-12,
+   10
+  ],
+  "cibo": [
+   3.5e-11,
+   0.5
+  ],
+  "vaf": 13,
+  "vceo": 12,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SA2018"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa2018tl-e.pdf",
+  "datasheet_rev": "20150910 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP; shared datasheet with 2SA2030 (VMT3) and 2SA2119K (SMT3), same electrical table. Magnitudes stored positive as in other PNP entries. Table gives only hFE limits at 10 mA (no typ); the anchor typ 374 is the Fig.4 VCE -2 V curve reading at 10 mA (Fig.3 25 C agrees). VBE(on), other hFE points, extra VCE(sat) points, VBE(sat), Cib and VA are curve readings. vaf=13 from Fig.2 output-curve slopes (VCE <= 2 V), not a default. hFE beyond 500 mA (pulsed ICP region, ~90 at 1 A) omitted. No switching times in the datasheet, so no sw block (fitter uses Tr = 50 Tf). Fig.9 Cob reads ~4.6 pF at 10 V vs table 6.5 pF; table value used. fT: table 260 MHz at IE 10 mA vs Fig.8 ~210 MHz at 10 mA; table used. VCE(sat) at 500 mA, IC/IB = 10 re-read from the lowest Fig.6 curve as ~0.176 V (pixel-calibrated); an earlier 0.21 V was the IC/IB = 20 curve.",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LS3958",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS3954A/LS3954/LS3955/LS3956/LS3958 Low Noise Low Drift Monolithic Dual N-Channel JFET Amplifier, Linear Systems Data Book pages 46-47 (Rev no. A01, 01012024)",
+  "fig": "Electrical Characteristics table p.46-47 (common to LS3954A..LS3958 except drift/offset; LS3958 column: drift 100 uV/C max, offset 25 mV max): IDSS 0.5 / 2 typ / 5 mA at VDS = 20 V, VGS = 0; gfss 1000 / 2000 typ / 4000 uS at VDG = 20 V, VGS = 0; gfs 500 / 700 typ / 1250 uS at ID = 200 uA; VGS(off) -1 / -2 typ / -4.5 V at VDS = 20 V, ID = 1 nA; gos 0.5 uS typ / 1 max at VDG = 20 V, ID = 200 uA; Ciss 6 pF max, Crss 2 pF max at VDS = 20 V, VGS = 0. No typical-characteristics figures. idss and gfs are the table typicals at VGS = 0 (giving Vto = -2 V, matching VGS(off) typ); cgs = Ciss max - Crss max = 4 pF; cgd = Crss max 2 pF (only maxima given); lambda = gos/ID = 0.5 uS / 200 uA",
+  "vds": 20,
+  "idss": 0.002,
+  "gfs": 0.002,
+  "idss_lim": [
+   0.0005,
+   0.005
+  ],
+  "vgsoff_lim": [
+   -4.5,
+   -1.0
+  ],
+  "gfs_lim": [
+   0.001,
+   0.004
+  ],
+  "cgs": 4e-12,
+  "cgd": 2e-12,
+  "lambda": 0.0025
+ },
+ "meta": {
+  "parts": [
+   "LS3958"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/4be30b_607189520e6a46f6a40c6d98393625e8.pdf",
+  "datasheet_rev": "Linear Systems Data Book, LS3954 series pages 46-47, Rev no. A01, 01012024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET (TO-71/TO-78/PDIP/SOIC); one device modelled. The per-part datasheet link on linearsystems.com is not reachable directly, so the LS3954-series pages of the manufacturer's own Data Book (same file used for LS358) were used. The LS3958 is the loosest grade of the series (offset 25 mV, drift 100 uV/C); all other electrical limits are shared by the series. Capacitances are table maxima (no typicals or curves). Lambda from table typical gos at ID = 200 uA (datasheet value, not a default). Magnitudes per note 3 (negative signs are polarity only); VGS(off) kept negative per library convention for N-channel.",
+  "minutes": 6,
+  "verified": true
+ }
+}

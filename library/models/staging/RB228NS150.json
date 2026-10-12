@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB228NS150",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB228NS150 Schottky Barrier Diode data sheet, TO-263S (SC-83), cathode-common dual, taping code TL (2019/05/27 Rev.003; file rb228ns150tl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 150 V, Io 30 A per device = 15 A per diode at Tc=100 C, IFSM 100 A per diode); Electrical characteristics per diode (VF max 0.88 V at IF=15 A, IR max 25 uA at VR=150 V); VF-IF characteristics per diode, Tj=25 C curve (~0.357 V at 10 mA, ~0.424 V at 0.1 A, ~0.492 V at 0.5 A, ~0.582 V at 3 A, ~0.759 V at 10 A, ~0.776 V at 12 A, ~0.80 V at 15 A); VR-Ct characteristics (f=1 MHz, Tj=25 C, per diode: ~567 pF at 1 V, ~335 pF at 4 V, ~216 pF at 10 V, ~154 pF at 20 V, ~127 pF at 30 V, ~111 pF at 40 V)",
+  "vf": [
+   [
+    0.01,
+    0.357
+   ],
+   [
+    0.5,
+    0.492
+   ],
+   [
+    10.0,
+    0.759
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.88
+  ],
+  "ct": [
+   2.16e-10,
+   10
+  ],
+  "vrrm": 150,
+  "iave": 15,
+  "ir_max": [
+   150,
+   2.5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB228NS150"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb228ns150tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 15 A / 150 V) in TO-263S; one diode modelled, iave = Io/2 per diode (15 A) as the datasheet states. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left, -25 C right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.001..100 A, linear 0..1200 mV). The 25 C curve has a kink near 1 A (two-slope shape), so the three fit points span 10 mA..10 A; at 15 A the curve lies on the 800 mV gridline, so 10 A was used as the top point. Ct typical read from the VR-Ct figure at 10 V. trr dispersion map (avg 18.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

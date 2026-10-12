@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP530N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB530N15N3 G / IPD530N15N3 G / IPI530N15N3 G / IPP530N15N3 G OptiMOS 3 Power-Transistor, 150 V (Rev. 2.6, 2013-07-09); catalogue name IPP530N15N3, datasheet spells it 'IPP530N15N3 G' (PG-TO220-3)",
+  "fig": "Maximum ratings (ID 21 A at TC=25 C); Static characteristics (VGS(th) 2/3/4 V at 35 uA, RDS(on) at 10 V/18 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=75 V, 1 MHz); Gate charge (Qg 0-10 V at VDD=75 V, ID=18 A, Qgd); Reverse diode (VSD at 21 A, trr/Qrr at IF=18 A)",
+  "vds": 150,
+  "id": 21,
+  "vth": [
+   2,
+   3,
+   4,
+   3.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    0.044,
+    0.053
+   ]
+  ],
+  "gfs": [
+   21,
+   11,
+   1.908,
+   18
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    6.67e-10,
+    8.87e-10
+   ],
+   "coss": [
+    8e-11,
+    1.06e-10
+   ],
+   "crss": [
+    3.4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.7e-09,
+   "max": 1.2e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 18,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   21,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   8e-08,
+   2.29e-07,
+   18
+  ],
+  "rg": 2.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPP530N15N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd530n15n3-datasheet-en.pdf (linked as the datasheet from the Infineon product page https://www.infineon.com/part/IPP530N15N3-G; one datasheet covers IPB/IPD/IPI/IPP530N15N3 G)",
+  "datasheet_rev": "Rev. 2.6, 2013-07-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables, Tj=25 C. Shared datasheet for TO263/TO252/TO262/TO220 variants; IPP is the TO-220-3 package with the same electrical ratings. gfs 11 min / 21 typ S at ID=18 A, |VDS|>2|ID|RDS(on)max recorded as 1.908 V (2*18 A*53 mOhm; unused by fit). RDS(on) 44 typ / 53 max mOhm at VGS=10 V, ID=18 A; the second row (VGS=8 V, ID=9 A) is also 44/53 mOhm, identical, so it is left out (equal typ values would make the two-point Kp fit divide by zero); fit uses gfs instead. Same datasheet and values as staged IPB530N15N3. Qg 8.7/12 nC VGS 0..10 V, VDD=75 V, ID=18 A; Qgd 1.5 nC, Qgs 3.8 nC, Vplateau 5.7 V. trr 80 ns / Qrr 229 nC at VR=75 V, IF=18 A, di/dt=100 A/us. VSD 1.0 typ / 1.2 max at IF=21 A. RG 2.1 ohm typ. Crss has no max. Web search budget was exhausted; datasheet found via the Infineon product page.",
+  "minutes": 5,
+  "verified": true
+ }
+}

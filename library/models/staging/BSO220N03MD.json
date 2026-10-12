@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSO220N03MD",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSO220N03MD G OptiMOS 3 M-Series Power-MOSFET, dual N-channel, PG-DSO-8 (Rev. 1.1, 2009-11-19); datasheet spells the part 'BSO220N03MD G'",
+  "fig": "Product summary and Maximum ratings p.1 (VDS 30 V, ID 7.7 A at TA=25C 10 s); Electrical characteristics p.2-3 (VGS(th), RDS(on), RG, gfs, Ciss/Coss/Crss, Qg/Qgd at VGS 0-4.5 V, VSD, Qrr); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.62 V)",
+  "vds": 30,
+  "id": 7.7,
+  "vth": [
+   1.0,
+   1.62,
+   2.1,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.7,
+    0.0183,
+    0.022
+   ],
+   [
+    4.5,
+    6.9,
+    0.0216,
+    0.027
+   ]
+  ],
+  "gfs": [
+   18,
+   9,
+   null,
+   7.7
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6e-10,
+    8e-10
+   ],
+   "coss": [
+    2.3e-10,
+    3.1e-10
+   ],
+   "crss": [
+    1.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.8e-09,
+   "max": 5e-09,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 7.7,
+   "qgd": 9e-10
+  },
+  "vsd": [
+   7.7,
+   0.88,
+   1.1
+  ],
+  "rg": 1.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSO220N03MD"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/BSO220N03MD_G.pdf",
+  "datasheet_rev": "Rev. 1.1, 2009-11-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel part: one transistor modelled (both identical). Original Infineon datasheet PDF (9 pages, Rev. 1.1 2009-11-19) from the radiolocman/rlocman datasheet archive (Infineon no longer hosts it). PDF text layer is font-scrambled, so values were read from rendered page images of the tables (Tj=25C). VGS(th) table gives min 1 V / max 2.1 V at VDS=VGS, ID=250 uA; typ 1.62 V read from Diagram 10 at Tj=25 C. RDS(on) 18.3/22 mOhm at VGS=10 V, ID=7.7 A and 21.6/27 mOhm at VGS=4.5 V, ID=6.9 A. gfs min 9 S, typ 18 S at ID=7.7 A with |VDS|>2|ID|RDS(on)max (no numeric VDS, null). Caps at VGS=0, VDS=15 V, 1 MHz: Ciss 600/800 pF, Coss 230/310 pF, Crss 12 pF typ. Qg 3.8 nC typ / 5 max at VGS 0-4.5 V, VDD=15 V, ID=7.7 A (Qgd 0.9 nC, Qgs 1.8 nC, Vplateau 3.0 V); datasheet also gives Qg 7.8/10 nC at VGS 0-10 V. VSD 0.88 typ / 1.1 V max at IF=7.7 A. Qrr only 10 nC max (VR=15 V, IF=IS=2.4 A, diF/dt=400 A/us) with no typ and no trr, so 'trr' left out (as for BSO150N03MD). Rg 1.3 ohm typ (0.6 min, 2.3 max). ID uses the 10 s rating 7.7 A at VGS=10 V (steady state 6 A).",
+  "minutes": 6,
+  "verified": true
+ }
+}

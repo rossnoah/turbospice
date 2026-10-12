@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF1005TF6S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF1005TF6S Super Fast Recovery Diode data sheet, 2011.05 Rev.A (TO220NFM)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 600 V, Io 10 A at Tc=78 C, IFSM 100 A); Electrical characteristics table (VF 1.4 typ / 1.7 max V at 10 A, IR 0.05 typ / 10 max uA at 600 V, trr 30 typ / 40 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.2/1/10 A (0.70/0.89/1.39 V); Fig. 'VR-Ct characteristics' (Tj=25 C, f=1 MHz) read at VR=10 V (65 pF)",
+  "vf": [
+   [
+    0.2,
+    0.7
+   ],
+   [
+    1.0,
+    0.89
+   ],
+   [
+    10.0,
+    1.39
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   1.7
+  ],
+  "ct": [
+   6.5e-11,
+   10
+  ],
+  "trr": {
+   "typ": 3e-08,
+   "max": 4e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 10,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF1005TF6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf1005tf6s.pdf",
+  "datasheet_rev": "2011.05 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery rectifier (silicon epitaxial planar), TO220NFM. Datasheet URL taken from the 'Data Sheet' link on Rohm's product page; verified PDF datasheet. Curves read by pixel measurement of page 2 rendered at 400 dpi: the Tj=25 C VF-IF curve (grey trace; plot starts at 0.1 A, so the lowest point is 0.2 A) and the VR-Ct curve (65 pF at 10 V; also 160 pF at 1 V, 47 pF at 20 V; Ct dispersion map gives 270.6 pF average at 0 V). VF at 10 A reads 1.39 V on the curve, consistent with the 1.4 V typ table value (VF dispersion map average 1.268 V). trr typ 30 ns from the table (dispersion map average 29.0 ns).",
+  "minutes": 10,
+  "verified": true
+ }
+}

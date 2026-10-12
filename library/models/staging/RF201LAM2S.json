@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF201LAM2S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RF201LAM2S Super Fast Recovery Diode datasheet (2017.04 - Rev.D), PMDTM / SOD-128",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 2 A); Electrical Characteristics table (VF 0.8 typ / 0.87 max at 2 A, IR max 10 uA at 200 V, trr 16 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA / 1 A / 2 A (0.540 / 0.636 / 0.758 / 0.801 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (32 pF)",
+  "vf": [
+   [
+    0.01,
+    0.54
+   ],
+   [
+    0.1,
+    0.636
+   ],
+   [
+    2.0,
+    0.8
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.87
+  ],
+  "ct": [
+   3.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.6e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 2,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF201LAM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf201lam2s-e.pdf",
+  "datasheet_rev": "2017.04 - Rev.D",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 200 V / 2 A super fast recovery diode. Curves read by pixel measurement of page 2 rendered at 500 dpi against the gridlines; the 25 C VF-IF curve (4th from left) gives 0.801 V at 2 A, matching the table VF typ 0.8 V. Forward points used: 10 mA, 100 mA (curve) and 2 A (curve, = table typ). Ct read at 10 V (curve: ~120 pF near 0 V, 32 pF at 10 V, 20 pF at 30 V).",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH6200",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH6200TRPbF HEXFET Power MOSFET, 20 V, PQFN 5x6 mm (May 19, 2015); datasheet spells the part IRFH6200TRPbF (base part IRFH6200PbF)",
+  "fig": "Absolute Maximum Ratings (ID @ Tmb = 25 C, package limited); Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.72 V at 50 A)",
+  "vds": 20,
+  "id": 100,
+  "vth": [
+   0.5,
+   0.8,
+   1.1,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.00075,
+    0.00095
+   ],
+   [
+    4.5,
+    50,
+    0.0008,
+    0.00099
+   ],
+   [
+    2.5,
+    50,
+    0.0011,
+    0.0015
+   ]
+  ],
+  "gfs": [
+   null,
+   260,
+   10,
+   50
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.089e-08,
+    null
+   ],
+   "coss": [
+    2.89e-09,
+    null
+   ],
+   "crss": [
+    2.18e-09,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-07,
+   "max": 2.3e-07,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 50,
+   "qgd": 5.3e-08
+  },
+  "vsd": [
+   50,
+   0.72,
+   1.2
+  ],
+  "trr": [
+   8.6e-08,
+   3.5e-07,
+   50
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH6200"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh6200pbf.pdf",
+  "datasheet_rev": "May 19, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR/Infineon datasheet. id = 100 A at Tmb = 25 C (package limited; Fig 9 silicon limit ~330 A). RDS(on) typ/max 0.75/0.95 mOhm @10 V, 0.80/0.99 @4.5 V, 1.10/1.50 @2.5 V, all at ID = 50 A. VGS(th) 0.5/0.8/1.1 V at ID = 150 uA. gfs is a table minimum only (260 S at VDS = 10 V, ID = 50 A). Qg 155 typ/230 max nC at VGS = 4.5 V, VDS = 10 V, ID = 50 A; Qgd 53 nC. Rg 1.3 ohm typ from the table. Caps at VDS = 10 V, 1 MHz. trr 86 ns / Qrr 350 nC typ at IF = 50 A, di/dt = 260 A/us. VSD max 1.2 V at 50 A; typ ~0.72 V read from Fig 7 (25 C curve at 50 A).",
+  "minutes": 5,
+  "verified": true
+ }
+}

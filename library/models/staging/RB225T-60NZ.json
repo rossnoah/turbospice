@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB225T-60NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB225T-60NZ Schottky barrier diode data sheet, 2016.09 Rev.A (TO-220FN, cathode common dual)",
+  "fig": "Absolute maximum ratings (VRM 60 V, VR 60 V, Io 30 A total = 15 A per diode, IFSM 100 A); Electrical characteristic table (VF max 0.63 V at IF 15 A, IR max 600 uA at VR 60 V); Fig. 'VF-IF characteristics' Ta=25 C curve read at 10 mA / 1 A / 10 A (0.205 / 0.336 / 0.497 V; also 0.221 V at 20 mA, 0.244 V at 50 mA, 0.263 V at 0.1 A, 0.284 V at 0.2 A, 0.311 V at 0.5 A, 0.369 V at 2 A, ~0.425 V at 5 A, ~0.455 V at 7 A); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (376 pF; ~1070 pF at 1 V, ~520 pF at 5 V, ~265 pF at 20 V, ~218 pF at 29 V)",
+  "vf": [
+   [
+    0.01,
+    0.205
+   ],
+   [
+    1.0,
+    0.336
+   ],
+   [
+    10.0,
+    0.497
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.63
+  ],
+  "ct": [
+   3.76e-10,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 15,
+  "ir_max": [
+   60,
+   0.0006
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB225T-60NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb225t-60nz-e.pdf",
+  "datasheet_rev": "2016.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky in TO-220FN; one diode modelled (iave = 15 A per diode, from Io 30 A with '1/2 Io per diode'). Curves read by pixel measurement of page 2 rendered at 300 dpi; the Ta=25 C VF-IF curve is the 4th from the left (of 150/125/75/25/-25 C), per the label arrow. The 10 A reading (0.497 V, +-0.01 V) is in the region where the temperature curves converge; it is consistent with the VF dispersion-map average (580.0 mV at IF=15 A) and VF max 0.63 V at 15 A. Ct curve assumed per diode ('capacitance between terminals'; Ct dispersion map gives 2030.9 pF avg at VR=0 V, consistent with the curve's ~1700-2000 pF near 0 V). IR dispersion map avg 70.1 uA at 60 V (not used). No trr block (datasheet gives only a trr dispersion map, 23.3 ns avg, as for other Schottky entries). Datasheet fetched from Rohm's part-name datasheet URL (same pattern as sibling RB entries), verified as PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

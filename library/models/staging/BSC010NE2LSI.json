@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC010NE2LSI",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC010NE2LSI OptiMOS Power-MOSFET, 25 V (Final Data Sheet Rev. 2.7, 2020-08-26)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 25,
+  "id": 236,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0009,
+    0.00105
+   ],
+   [
+    4.5,
+    30,
+    0.0011,
+    0.0014
+   ]
+  ],
+  "gfs": [
+   160,
+   80,
+   0.063,
+   30
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    4.2e-09,
+    5.6e-09
+   ],
+   "coss": [
+    1.8e-09,
+    2.4e-09
+   ],
+   "crss": [
+    1.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.9e-08,
+   "max": 3.9e-08,
+   "vgs": 4.5,
+   "vds": 12,
+   "id": 30,
+   "qgd": 6.9e-09
+  },
+  "vsd": [
+   12,
+   0.56,
+   0.7
+  ],
+  "trr": [
+   null,
+   5e-09,
+   12
+  ],
+  "rg": 0.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC010NE2LSI"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc010ne2lsi-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.7, 2020-08-26",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the datasheet tables at Tj=25C. VGS(th) gives only min 1.2 / max 2.0 V at ID=250uA (no typ). gfs 160 typ / 80 min S at ID=30A, VDS>2*ID*RDS(on)max = 0.063 V. Caps at VDS=12V. Qg uses the 0-4.5V row (29 typ / 39 max nC, VDD=12V, ID=30A, Qgd 6.9 nC); the 0-10V total is 59 typ / 78 max nC. Qrr 5 nC at IF=12A; no trr given. Rg typ 0.6 ohm (0.3-1.2). The part has a monolithically integrated Schottky-like diode in parallel with the body diode (hence the low VSD 0.56 V typ at 12 A); modelled through the VSD/Qrr figures only. ID 236 A is the VGS=10V, TC=25C rating. lambda 0.005 is the library default used by the other Infineon OptiMOS entries.",
+  "minutes": 5,
+  "verified": true
+ }
+}

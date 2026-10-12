@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5104",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH5104PbF HEXFET Power MOSFET, 40 V, PQFN 5x6 mm (March 16, 2015); datasheet spells the part IRFH5104PbF",
+  "fig": "Static, Dynamic, Avalanche and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.83 V at 50 A); Fig 10 Threshold Voltage vs. Temperature (ID = 100 uA, 25 C: ~3.3 V)",
+  "vds": 40,
+  "id": 100,
+  "vth": [
+   2.0,
+   3.3,
+   4.0,
+   0.0001
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0029,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   null,
+   56,
+   15,
+   50
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.12e-09,
+    null
+   ],
+   "coss": [
+    6.5e-10,
+    null
+   ],
+   "crss": [
+    3.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.3e-08,
+   "max": 8e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 50,
+   "qgd": 1.9e-08
+  },
+  "vsd": [
+   50,
+   0.83,
+   1.3
+  ],
+  "trr": [
+   3.1e-08,
+   1.3e-07,
+   50
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5104"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IRFH5104-DataSheet-v01_01-EN.pdf",
+  "datasheet_rev": "March 16, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (hosted by Infineon), single N-channel 40 V PQFN 5x6. id = 100 A at TC(Bottom) = 25 C (package-limited; 24 A at TA = 25 C). VGS(th) 2.0 min / 4.0 max at VDS = VGS, ID = 100 uA, no table typ; typ ~3.3 V read from Fig 10 at 25 C (lowest curve, taken as the 100 uA curve since threshold rises with test current). RDS(on) 2.9 typ / 3.5 max mOhm at VGS = 10 V, ID = 50 A (only VGS point in the table). gfs is a table minimum only (56 S at VDS = 15 V, ID = 50 A). Qg 53 typ / 80 max nC at VDS = 20 V, VGS = 10 V, ID = 50 A; Qgd 19 nC. RG 1.4 ohm typ. Caps at VDS = 25 V, f = 1 MHz. trr 31 ns / Qrr 130 nC typ at IF = 50 A, di/dt = 500 A/us. VSD max 1.3 V at 50 A; typ ~0.83 V read from Fig 7 at 25 C.",
+  "minutes": 6,
+  "verified": true
+ }
+}

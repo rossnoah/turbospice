@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP080N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP080N03L G / IPB080N03L G OptiMOS 3 Power-Transistor, 30 V, PG-TO220-3-1 (Rev. 1.04, 2010-01-19); datasheet spells the part 'IPP080N03L G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables (pages 1-3); Fig. 10 Typ. gate threshold voltage (25 C: ~1.72 V at 250 uA)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   1.72,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0067,
+    0.008
+   ],
+   [
+    4.5,
+    30,
+    0.0095,
+    0.0119
+   ]
+  ],
+  "gfs": [
+   59,
+   30,
+   0.48,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "coss": [
+    5.8e-10,
+    7.7e-10
+   ],
+   "crss": [
+    2.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.1e-09
+  },
+  "vsd": [
+   30,
+   0.91,
+   1.1
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP080N03L"
+  ],
+  "datasheet_url": "https://www.rom.by/files/IPB080N03L.pdf",
+  "datasheet_rev": "Rev. 1.04, 2010-01-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy (rom.by) of the unmodified Infineon combined IPP080N03L G (TO-220) / IPB080N03L G (D2PAK) datasheet; one RDS(on) row for both packages (measured drain tab to source pin), so values match the IPB080N03L staging entry. VGS(th) min 1 / max 2.2 V at 250 uA; typ 1.72 V read from Fig. 10 at 25 C. RDS(on) 6.7/8.0 mOhm at 10 V, 30 A and 9.5/11.9 mOhm at 4.5 V, 30 A. gfs 30 min / 59 typ S at ID=30 A, |VDS|>2|ID|RDS(on)max recorded as 0.48 V. Ciss 1400/1900, Coss 580/770, Crss 29 typ pF at VDS=15 V, 1 MHz. Qg 18 nC typ (0-10 V, VDD=15 V, ID=30 A, no max); Qgd 2.1 nC from the 0-4.5 V rows. VSD 0.91/1.1 V at IF=30 A. Only Qrr max 10 nC given, no trr, so trr omitted. RG 1.3 ohm typ. ID 50 A at VGS=10 V, TC=25 C. lambda library default 0.005 (Infineon power MOSFETs).",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR293P",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR293P PNP -1.0A -30V Middle Power Transistor datasheet, MPT3 (SC-62/SOT-89) (2013.04 - Rev.B; archived copy watermarked 'Not Recommended for New Designs')",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -1.0 A; hFE 270-680 at IC -100 mA, VCE -2 V; VCE(sat) -0.15 V typ / -0.35 V max at -500 mA/-25 mA; fT 320 MHz typ at IE 100 mA, VCE -2 V; Cob 7 pF typ at VCB -10 V; tstg 160 ns typ at IC -500 mA, IB1 -25 mA, IB2 25 mA, VCC -5 V); Fig.4 'DC current gain vs. output current (II)' (25 C, VCE = -2 V: 497 at 2 mA, 490 at 10 mA, 460 at 50 mA, 445 at 100 mA, 390 at 200 mA, 340 at 300 mA, 226 at 500 mA, 128 at 700 mA, about 63 at 1 A; the 100 mA reading is used as the typical with the table limits); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.57 V at 1.5 mA, 0.613 V at 10 mA, 0.678 V at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 10: 0.039 V at 100 mA, 0.087 V at 300 mA, 0.134 V at 500 mA; note the IC/IB = 20 curve reads 0.216 V at 500 mA against the table's 0.15 V typical, the table value is used); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.677 V at 10 mA, 0.841 V at 100 mA, 0.954 V at 300 mA, 1.017 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (peak about 400 MHz near 100 mA; table 320 MHz used); Fig.9 capacitance curves (Cib 70 pF at VEB 0.5 V; Cob 6.9 pF at 10 V, table 7 pF used); Fig.2 'Typical Output Characteristics' (IB = -0.5 mA: 0.1505 A at 1.5 V -> 0.1664 A at 4.8 V, VA about 30 V; higher IB curves give 21-25 V with self-heating, 30 V used)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    445,
+    270,
+    680
+   ],
+   [
+    0.002,
+    2,
+    497,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    490,
+    null,
+    null
+   ],
+   [
+    0.05,
+    2,
+    460,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    390,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    340,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    226,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    128,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    63,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   2,
+   0.613,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.15,
+    0.35
+   ],
+   [
+    0.1,
+    0.01,
+    0.039,
+    null
+   ],
+   [
+    0.3,
+    0.03,
+    0.087,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.134,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.677,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.841,
+    null
+   ],
+   [
+    0.3,
+    0.015,
+    0.954,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    1.017,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   7e-11,
+   0.5
+  ],
+  "sw": {
+   "vcc": 5,
+   "ic": 0.5,
+   "ib1": 0.025,
+   "ib2": 0.025,
+   "ts_typ": 1.6e-07
+  },
+  "vaf": 30,
+  "vceo": 30,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR293P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar293p.pdf (retrieved via https://web.archive.org/web/20220926124021id_/https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar293p.pdf)",
+  "datasheet_rev": "2013.04 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: web search budget was exhausted, so the Wayback CDX index was queried for ROHM's fscdn bipolar datasheet folder (prefix 2sar293*), which listed the manufacturer's own 2sar293p.pdf (no -e suffix, unlike earlier guesses); downloaded the archived 2022 copy, verified as the 7-page ROHM 2SAR293P datasheet. Part is marked Not Recommended for New Designs. Curve values read by pixel tracing of 300 dpi renders. Fig.6 IC/IB=20 curve (0.216 V at 500 mA) disagrees with the table typ 0.15 V; table used, IC/IB=10 curve points added. Vaf from the lowest-IB output curve (30 V).",
+  "minutes": 15,
+  "verified": true
+ }
+}

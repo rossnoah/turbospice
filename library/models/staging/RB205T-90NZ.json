@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB205T-90NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB205T-90NZ Schottky barrier diode data sheet, TO-220, cathode common dual (2016.09 - Rev.A; file rb205t-90nz-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 90 V, Io 15 A with 1/2 Io per diode, IFSM 100 A); Electrical characteristic table (VF max 0.78 V at IF=7.5 A, IR max 300 uA at VR=90 V); VF-IF Characteristics Ta=25 C curve (~0.222 V at 10.9 mA, ~0.284 V at 0.10 A, ~0.309 V at 0.20 A, ~0.465 V at 2.06 A, ~0.723 V at 7.06 A); VF dispersion map (avg 735.7 mV at 7.5 A); VR-Ct Characteristics f=1 MHz (~468 pF at 1 V, ~226 pF at 5 V, ~163 pF at 10 V, ~134 pF at 15 V, ~113 pF at 20 V); Ct dispersion map (avg 850.3 pF at VR=0 V)",
+  "vf": [
+   [
+    0.0109,
+    0.222
+   ],
+   [
+    0.1,
+    0.284
+   ],
+   [
+    7.06,
+    0.723
+   ]
+  ],
+  "vf_max": [
+   7.5,
+   0.78
+  ],
+  "ct": [
+   1.63e-10,
+   10
+  ],
+  "vrrm": 90,
+  "iave": 7.5,
+  "ir_max": [
+   90,
+   0.0003
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB205T-90NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb205t-90nz-e.pdf",
+  "datasheet_rev": "2016.09 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky in TO-220; one diode modelled. Io 15 A is the package total with 1/2 Io per diode, so iave = 7.5 A per diode (matching the VF test current IF=7.5 A). Table gives only max VF and IR; typical VF points read by pixel measurement (300 dpi render) off the Ta=25 C curve of the VF-IF figure (4th from left of 5 curves 150/125/75/25/-25 C; log axis 0.01..10 A, linear 0..900 mV). The 7.06 A reading (0.723 V) agrees with the VF dispersion average 735.7 mV at 7.5 A. Ct read off the VR-Ct figure (log 1..1000 pF, 0..30 V) at 10 V. IR max assumed per diode as printed (table does not say).",
+  "minutes": 8,
+  "verified": true
+ }
+}

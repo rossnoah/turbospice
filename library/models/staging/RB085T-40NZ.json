@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB085T-40NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB085T-40NZ Schottky Barrier Diode data sheet, TO-220 common cathode, 2016.09 Rev.A",
+  "fig": "Absolute maximum ratings (VRM 45 V, VR 40 V DC, Io 10 A total with 1/2 Io per diode, IFSM 100 A); Electrical characteristics (VF max 0.55 V at IF=5 A, IR max 200 uA at VR=40 V); VF-IF characteristics Ta=25 C curve (~0.244 V at 12 mA, ~0.300 V at 0.1 A, ~0.322 V at 0.2 A, ~0.422 V at 2 A, ~0.487 V at 4 A); VF dispersion map (Ta=25 C, IF=5 A, n=30: average 504.0 mV); VR-Ct characteristics (f=1 MHz: ~172 pF at 10 V); Ct dispersion map (VR=0 V average 728.1 pF); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.012,
+    0.244
+   ],
+   [
+    0.2,
+    0.322
+   ],
+   [
+    4.0,
+    0.487
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.55
+  ],
+  "ct": [
+   1.72e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 5,
+  "ir_max": [
+   40,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB085T-40NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb085t-40nz-e.pdf",
+  "datasheet_rev": "2016.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 10 A (5 A per diode) / 40 V low-IR Schottky in TO-220; one diode modelled (iave = 1/2 Io per the rating footnote). vrrm uses VRM 45 V (DC VR 40 V), matching other Rohm entries. Typical VF points read off the Ta=25 C curve (4th from left; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.01..10 A, linear 0..600 mV); the 4 A reading (487 mV) is consistent with the VF dispersion map average 504 mV at 5 A. Ct read from the VR-Ct figure at 10 V (log axis 1..1000 pF). The datasheet IR max is printed as 200 'A' in the text layer (mu glyph lost); the IR figure (uA axis) and dispersion map (avg 20.3 uA) confirm 200 uA. trr dispersion map gives avg 12.3 ns (IF=0.5 A, IR=1 A, Irr=0.25 IR) but no trr field is used for Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

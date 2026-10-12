@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB218NS-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB218NS-40 Schottky Barrier Diode data sheet, TO-263S common cathode dual, 2019/05/27 Rev.003",
+  "fig": "Absolute maximum ratings (VRM 45 V, VR 40 V DC, Io 20 A total with Io/2 per diode, IFSM 100 A per diode); Electrical characteristics (VF max 0.77 V at IF=10 A, IR max 5 uA at VR=40 V, per diode); VF-IF characteristics Tj=25 C curve, per diode (~0.352 V at 10 mA, ~0.414 V at 0.1 A, ~0.446 V at 0.3 A, ~0.489 V at 1 A, ~0.546 V at 3 A, ~0.676 V at 10 A); VR-Ct characteristics (f=1 MHz, Tj=25 C, per diode: ~264 pF at 10 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.01,
+    0.352
+   ],
+   [
+    0.3,
+    0.446
+   ],
+   [
+    10.0,
+    0.676
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.77
+  ],
+  "ct": [
+   2.64e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 10,
+  "ir_max": [
+   40,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB218NS-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb218ns-40tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 20 A (10 A per diode) / 40 V super-low-IR Schottky in TO-263S; one diode modelled (iave = Io/2 per the rating). vrrm uses VRM 45 V (DC VR 40 V), matching other Rohm entries. Typical VF points read off the Tj=25 C curve (4th from left; 150 C is leftmost) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.001..100 A, linear 0..1400 mV); the 10 A reading (676 mV) sits under the 0.77 V max. Ct read from the VR-Ct figure at 10 V (log axis 100..10000 pF). trr dispersion map gives avg 20.7 ns (IF=0.5 A, IR=1 A, Irr=0.25 A) but no trr field is used for Schottky entries. Datasheet URL is the orderable RB218NS-40TL sheet (the plain rb218ns-40-e.pdf path returns 404).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC5876U3",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC5876U3 Medium power transistor (60V, 0.5A) datasheet (20231017 - Rev.002); UMT3 (SOT-323)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 60 V, IC 500 mA; hFE 120-390 at VCE 2 V, IC 50 mA; VCE(sat) 150 mV typ / 300 mV max at IC 100 mA, IB 10 mA; fT 300 MHz typ at VCE 10 V, IE -100 mA; Cob 5 pF typ at VCB 10 V; ton 70 ns, tstg 130 ns, tf 80 ns typ at IC 500 mA, IB1 = -IB2 = 50 mA, VCC ~25 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE 2 V, 25 C: VBE about 0.66 V at 10 mA, 0.74 V at 100 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 2 V curve: about 283 at 1 mA, 280 at 10 mA, 275 at 50 mA, 272 at 100 mA, 200 at 200 mA, 128 at 300 mA, 63 at 500 mA; 2/3/5 V curves coincide below ~150 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: about 0.036 V at 10 mA, 0.24 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: about 0.69 V at 10 mA, 0.86 V at 100 mA, 1.0 V at 500 mA); Fig.8 fT vs emitter current (about 280-300 MHz near -100 mA, agrees with table); Fig.9 Cob/Cib vs reverse voltage (Cib about 62 pF at VEB = 0.5 V; Cob about 5.3 pF at 10 V, table 5 pF used)",
+  "hfe": [
+   [
+    0.05,
+    2,
+    275,
+    120,
+    390
+   ],
+   [
+    0.001,
+    2,
+    283,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    280,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    272,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    200,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    128,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    63,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   2,
+   0.66,
+   null
+  ],
+  "vcesat": [
+   [
+    0.1,
+    0.01,
+    0.15,
+    0.3
+   ],
+   [
+    0.01,
+    0.001,
+    0.036,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.24,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.69,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.86,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    1.0,
+    null
+   ]
+  ],
+  "ft": [
+   300000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   5e-12,
+   10
+  ],
+  "cibo": [
+   6.2e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 25,
+   "ic": 0.5,
+   "ib1": 0.05,
+   "ib2": 0.05,
+   "ts_typ": 1.3e-07
+  },
+  "vceo": 60,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SC5876U3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc5876u3t106q-e.pdf",
+  "datasheet_rev": "20231017 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.4 2 V/3 V/5 V gain curves coincide below ~150 mA so no Early voltage can be read; Fig.2 output curves are base-current-stepped at >= 140 mA with quasi-saturation/self-heating slope, not used; library default)"
+  ],
+  "notes": "Single NPN (complement 2SA2088U3). hFE min/max 120-390 spans Q (120-270) and R (180-390) ranks; typicals read off Fig.4 VCE = 2 V curve. Fig.3 (VCE = 2 V, temperature family) shows the 25 C curve flat at only about 225, lower than Fig.4's ~280; Fig.4 (the 25 C-only figure) was used. VCE(sat) first row is the table typ/max (150/300 mV at 100 mA); Fig.6 IC/IB = 10 curve reads lower (~0.08 V at 100 mA), its 10 mA and 500 mA readings are added as extra rows. VBE(on) typ read off Fig.1 at 10 mA (25 C curve, VCE 2 V). VBE(sat) typicals from Fig.7 placed in the min slot with null max (as other Rohm entries). Cib read off Fig.9. Switching from table typicals (tstg 130 ns as ts_typ).",
+  "minutes": 12,
+  "verified": true
+ }
+}

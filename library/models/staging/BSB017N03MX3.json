@@ -1,0 +1,14 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": ["BSB017N03MX3"],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "No public datasheet found for BSB017N03MX3 G (Infineon OptiMOS 3 M-Series 30 V, CanPAK M / MG-WDSON-2, SP000604530; only listed in Infineon information note 134/18 about packing). First pass: Infineon asset URL patterns 404, /part/ pages 404, no Wayback captures, archives only return BSB017N03LX3 G. Retry pass: web searches ('BSB017N03MX3 datasheet pdf', '\"BSB017N03MX3 G\" OptiMOS', 'BSB017N03MX3G CanPAK ... mouser/digikey/octopart') return only the LX3 variant and the info note; datasheetarchive.com search: no results; datasheet4u search API: empty; alldatasheet behind Cloudflare challenge; Wayback CDX of infineon.com/dgdl/ lists BSB012N03LX3, BSB013NE2LXI, BSB014N04LX3, BSB015N04NX3 PDFs but no BSB017*/MX3 file; Wayback CDX of old infineon.com/cms/en/product/power/mosfet/ pages has BSB012N03LX3+G and BSB017N03LX3+G but no MX3 page (CDX then rate-limited with 429). Did not substitute the LX3 datasheet.",
+    "minutes": 20
+  }
+}

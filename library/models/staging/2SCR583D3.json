@@ -1,0 +1,133 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR583D3",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR583D3 NPN 7A 50V Power Transistor, TO-252/DPAK (20181019 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 7 A; hFE 180-450 at IC 1 A, VCE 3 V; VCE(sat) typ 160 / max 350 mV at IC 3 A, IB 150 mA; fT 280 MHz typ at VCE 10 V, IE -1 A; Cob 65 pF typ at VCB 10 V; ton/tstg/tf typ 50/500/150 ns at IC 3.5 A, IB1 350 mA, IB2 -350 mA, VCC 10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE = 3 V, 25 C: VBE 0.53 V at 1 mA, 0.58 V at 10 mA, 0.64 V at 100 mA, 0.73 V at 1 A, 0.80 V at 3 A); Fig.2 'Typical Output Characteristics' (slope between VCE 0.6 and 1.0 V for IB 1.5-2.5 mA: VA about 57-85 V, taken as 60 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 3 V curve: 259 at 1 mA, 267 at 10 mA, 275 at 100 mA, 270 at 1 A, 259 at 2 A, 245 at 3 A, 211 at 5 A, 182 at 6 A, 164 at 6.9 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.86 V at 3 A); Fig.8 (fT ~280 MHz at IE -1 A, consistent with table); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib ~1100 pF at VEB 0.5 V; Cob curve ~72 pF at 10 V, table value 65 pF used)",
+  "hfe": [
+   [
+    1.0,
+    3,
+    270,
+    180,
+    450
+   ],
+   [
+    0.001,
+    3,
+    259,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    267,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    275,
+    null,
+    null
+   ],
+   [
+    2.0,
+    3,
+    259,
+    null,
+    null
+   ],
+   [
+    3.0,
+    3,
+    245,
+    null,
+    null
+   ],
+   [
+    5.0,
+    3,
+    211,
+    null,
+    null
+   ],
+   [
+    6.0,
+    3,
+    182,
+    null,
+    null
+   ],
+   [
+    6.9,
+    3,
+    164,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.64,
+   null
+  ],
+  "vcesat": [
+   [
+    3.0,
+    0.15,
+    0.16,
+    0.35
+   ]
+  ],
+  "vbesat": [
+   [
+    3.0,
+    0.15,
+    0.86,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   1.0,
+   10
+  ],
+  "cobo": [
+   6.5e-11,
+   10
+  ],
+  "cibo": [
+   1.1e-09,
+   0.5
+  ],
+  "vaf": 60,
+  "sw": {
+   "vcc": 10,
+   "ic": 3.5,
+   "ib1": 0.35,
+   "ib2": 0.35,
+   "ts_typ": 5e-07
+  },
+  "vceo": 50,
+  "icmax": 7
+ },
+ "meta": {
+  "parts": [
+   "2SCR583D3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr583d3tl-e.pdf",
+  "datasheet_rev": "20181019 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No VBE(on) in the table; vbe_on is the 25 C Fig.1 reading at 100 mA, VCE 3 V. Vaf from Fig.2 output-curve slopes (curves are very flat, readings only a few pixels at 400 dpi, so VA is coarse: ~57-85 V; 60 V used; not a library default). hFE typ at 1 A anchor read from Fig.4 (VCE 3 V). VBE(sat) read from Fig.7 at the table's VCE(sat) condition (3 A, IC/IB 20). Cib read from Fig.9. Complement of 2SAR583D3. mfg written as catalogue 'Rohm'.",
+  "minutes": 12,
+  "verified": true
+ }
+}

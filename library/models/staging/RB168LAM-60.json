@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB168LAM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB168LAM-60 Schottky Barrier Diode data sheet, SOD-128 (PMDTM), taping code TR (2022/01/18 Rev.003; file rb168lam-60tr-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 1 A, IFSM 40 A); Characteristics table (VF max 0.68 V at IF=1 A, IR max 1.5 uA at VR=60 V); Fig. 'VF-IF characteristics' Tj=25C curve (4th from left) read at 1 mA -> 0.356 V, 3 mA -> 0.386 V, 0.01 A -> 0.420 V, 0.03 A -> 0.452 V, 0.1 A -> 0.491 V, 0.3 A -> 0.539 V, 1 A -> 0.635 V, 3 A -> 0.759 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25C) read ~126 pF at 1 V, ~95 pF at 2 V, ~70 pF at 4 V, ~45 pF at 10 V, ~33 pF at 20 V, ~27 pF at 30 V",
+  "vf": [
+   [
+    0.01,
+    0.42
+   ],
+   [
+    0.1,
+    0.491
+   ],
+   [
+    1.0,
+    0.635
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.68
+  ],
+  "ct": [
+   7e-11,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 1,
+  "ir_max": [
+   60,
+   1.5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB168LAM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb168lam-60tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A / 60 V super-low-IR SBD in SOD-128. Table gives only max VF and IR; typical forward points traced off the Tj=25C curve of the VF-IF figure by pixel scanning a 400 dpi grayscale render (log axis 100 A..0.1 mA at 157 px/decade, linear 0..1400 mV at 135.6 px/200 mV), averaging rows 3 px above and below each current; the five temperature curves keep their left-to-right order (175,125,75,25,-25C) at all currents, label-box borders and leader arrows excluded. 1 A typ 0.635 V is consistent with the 0.68 V max. Ct read from the VR-Ct figure (2 decades, 461.5 px/decade). trr dispersion map (avg 11.35 ns at IF=IR=0.1 A, Irr=0.01 A) not entered, as for other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

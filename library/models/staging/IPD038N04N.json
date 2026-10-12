@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD038N04N",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD038N04N G OptiMOS 3 Power-Transistor, 40 V (Rev. 1.0, 2007-12-11); datasheet name carries the ' G' suffix",
+  "fig": "Maximum ratings table; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode table",
+  "vds": 40,
+  "id": 90,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   4.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    90,
+    0.0032,
+    0.0038
+   ]
+  ],
+  "gfs": [
+   110,
+   55,
+   0.684,
+   90
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.4e-09,
+    4.5e-09
+   ],
+   "coss": [
+    9.8e-10,
+    1.3e-09
+   ],
+   "crss": [
+    3.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-08,
+   "max": 5.6e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 5.3e-09
+  },
+  "vsd": [
+   90,
+   0.96,
+   1.2
+  ],
+  "trr": [
+   null,
+   6.2e-08,
+   78
+  ],
+  "rg": 1.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD038N04N"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/IPD038N04NGBTMA1-Infineon-datasheet-8434587.pdf",
+  "datasheet_rev": "Rev. 1.0, 2007-12-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete part; manufacturer datasheet (Infineon Rev. 1.0) via Octopart archive. All values from tables at Tj=25C. VGS(th) min 2 / max 4 V at ID=45uA, no typ. RDS(on) 3.2 typ / 3.8 max mOhm at VGS=10V, ID=90A (only one table point; normal-level part). gfs 110 typ / 55 min S at ID=90A, |VDS|>2|ID|RDS(on)max = 0.684 V. Caps at VDS=20V, f=1MHz. Qg 0-10V 42 typ / 56 max nC at VDD=20V, ID=30A; Qgd 5.3 nC. VSD 0.96 typ / 1.2 max V at IF=90A. Qrr 62 nC at VR=20V, IF=IS=78A, di/dt=400A/us; no trr given. Rg typ 1.6 ohm. ID 90 A is the VGS=10V, TC=25C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

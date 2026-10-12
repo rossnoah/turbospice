@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB886CM",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB886CM Detection Schottky Diodes datasheet (2019/08/09 Rev.005)",
+  "fig": "Absolute Maximum Rating (VRM 15 V, VR 5 V, IF 10 mA); Electrical Characteristic table (VF max 0.35 V at 1.0 mA; IR max 120 uA at 5 V; Ct typ 0.53 pF / max 0.8 pF at 1 V, 1 MHz); Fig. 'VF-IF characteristics' (Ta = 25 C curve: 0.105 V at 0.047 mA, 0.270 V at 1.02 mA, 0.891 V at 9.53 mA)",
+  "vf": [
+   [
+    4.7e-05,
+    0.105
+   ],
+   [
+    0.00102,
+    0.27
+   ],
+   [
+    0.00953,
+    0.891
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.35
+  ],
+  "ct": [
+   5.3e-13,
+   1
+  ],
+  "vrrm": 15,
+  "iave": 0.01,
+  "ir_max": [
+   5,
+   0.00012
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB886CM"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/1202/A700000009602025.pdf",
+  "datasheet_rev": "2019/08/09 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single small-signal detection Schottky in SOD-923 (VMN2M). Datasheet is Rohm's own PDF (RS Components archived copy; Rohm fscdn URL pattern returned HTML), verified as the datasheet. Forward curve read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the plot frame and decade gridlines (1500 mV full scale, 0.01-10 mA). Further 25 C readings: 0.153 V at 0.205 mA, 0.162 V at 0.31 mA, 0.182 V at 0.47 mA, 0.463 V at 3.0 mA; the curve has a strong series-resistance bend above ~0.5 mA. vrrm uses the repetitive peak VRM = 15 V; continuous VR rating is 5 V. iave is the 10 mA forward-current rating. Ct curve (1 MHz): ~0.75 pF at 0 V, ~0.39 pF at 5 V. No trr given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

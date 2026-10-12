@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ30NS45B",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ30NS45B Schottky Barrier Diode data sheet, TO-263S (SC-83), single diode (pin 1 N/C), taping code TL (2019/05/27 Rev.003; file rbq30ns45btl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 45 V, Io 30 A at Tc=100 C, IFSM 100 A); Electrical characteristics (VF typ 0.53 V / max 0.59 V at IF=30 A; IR typ 100 uA / max 350 uA at VR=45 V); VF-IF Characteristics Tj=25 C curve (fourth from left; ~0.220 V at 10 mA, ~0.281 V at 0.1 A, ~0.310 V at 0.3 A, ~0.345 V at 1 A, ~0.378 V at 3 A, ~0.399 V at 5 A, ~0.424 V at 8 A, ~0.492 V at 20 A, ~0.538 V at 30 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~2650 pF at 1 V, ~1500 pF at 4 V, ~965 pF at 10 V, ~680 pF at 20 V, ~550 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.22
+   ],
+   [
+    0.3,
+    0.31
+   ],
+   [
+    30.0,
+    0.53
+   ]
+  ],
+  "vf_max": [
+   30.0,
+   0.59
+  ],
+  "ct": [
+   9.65e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 30,
+  "ir_max": [
+   45,
+   0.00035
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ30NS45B"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq30ns45btl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky (inner circuit: pin 3 anode, pin 2/tab cathode, pin 1 N/C), 45 V / 30 A in TO-263S. Forward points: 10 mA and 0.3 A read off the Tj=25 C curve of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..900 mV); 30 A point is the table VF typ 0.53 V (curve reads ~0.538 V there, consistent). Ct read from the VR-Ct figure at 10 V (curve sits just under the 1000 pF gridline). trr dispersion map (avg 63.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used, as for the other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,22 @@
+{"family": "jfets",
+ "entry": {
+  "name": "LS831",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS830 LS831 LS832 LS833 Ultra Low Leakage Low Drift Monolithic Dual N-Channel JFET Amplifier (Doc 201127 03/03/2020 Rev#A7)",
+  "fig": "Electrical Characteristics table p.1 (series-wide, VDG = 10 V): IDSS 60 / 400 typ / 1000 uA at VGS = 0; gfss 70 / 300 typ / 500 uS at VGS = 0, f = 1 kHz; gfs 50 / 100 typ / 200 uS at ID = 30 uA; LS831 column: drift 10 uV/C max, offset 25 mV max, IG 0.1 pA typ. Table p.2: VGS(off) -0.6 / -2 typ / -4.5 V at VDS = 10 V, ID = 1 nA; goss <= 5 uS (VGS = 0), gos <= 0.5 uS at ID = 30 uA (maxima only, no typical); Ciss <= 3 pF, Crss <= 1.5 pF at VDS = 10 V, VGS = 0, f = 1 MHz (maxima only). No typical-characteristic figures.",
+  "vds": 10,
+  "idss": 0.0004,
+  "gfs": 0.0003,
+  "idss_lim": [0.00006, 0.001],
+  "vgsoff_lim": [-4.5, -0.6],
+  "gfs_lim": [0.00007, 0.0005]
+ },
+ "meta": {"parts": ["LS831"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_f3df9a565f844791a4b0ca7e3ff38c99.pdf",
+  "datasheet_rev": "Doc 201127 03/03/2020 Rev#A7",
+  "status": "partial",
+  "missing": ["cgs", "cgd", "lambda"],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET; one device modelled. LS831 differs from LS830/2/3 only in drift/leakage grading; IDSS, gfs, VGS(off), gos and capacitances are series-wide. idss/gfs are the VGS = 0 table typicals (fit path gives Vto ~ -2.67 V vs VGS(off) -2 V typ). Capacitances are maxima only (Ciss <= 3 pF, Crss <= 1.5 pF) and output conductance is a maximum only (gos <= 0.5 uS at 30 uA), with no curves, so cgs/cgd/lambda are left out rather than invented (same handling as LS3954A and LS5911). Datasheet linked as 'Datasheet' (LS830SeriesDSRevA7.pdf) from linearsystems.com/jfet-amplifiers-duals/ls830-series; the neighbouring spice-model link was not fetched.",
+  "minutes": 6}}

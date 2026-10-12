@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOD450",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOD450 200V N-Channel MOSFET (Rev. 2.0, June 2013)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 200,
+  "id": 3.8,
+  "vth": [
+   3,
+   5,
+   6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    3.8,
+    0.55,
+    0.7
+   ]
+  ],
+  "gfs": [
+   8.7,
+   null,
+   15,
+   3.8
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.15e-10,
+    null
+   ],
+   "coss": [
+    3.2e-11,
+    null
+   ],
+   "crss": [
+    7.2e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.82e-09,
+   "max": null,
+   "vgs": 10,
+   "vds": 25,
+   "id": 3.8,
+   "qgd": 1.47e-09
+  },
+  "vsd": [
+   1.0,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   5.9e-08,
+   1.42e-07,
+   3.8
+  ],
+  "rg": 5.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOD450"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOD450.pdf",
+  "datasheet_rev": "Rev. 2.0, June 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Table gives RDS(on) at VGS=10V only (typ 0.55, max 0.7 ohm at 3.8A), so the fit takes Kp from gfs (8.7 S at VDS=15V, ID=3.8A). Capacitances (typ; min/max also printed: Ciss 170-260p, Coss 20-50p, Crss 3-15p) at VDS=25V. Gate charge conditions are printed as VGS=10V, VDS=25V, ID=3.8A (used as printed); Qg max not given. Rg typ 5.5 ohm from table. ID=3.8A is TC=25C rating. Fig 3/5 curves agree with the table RDS(on) (~0.55 ohm at 3.8A, VGS=10V). lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

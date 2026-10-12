@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MURS120",
+  "mfg": "onsemi",
+  "type": "fastrecovery",
+  "ds": "onsemi MURS105/MURS110/MURS120/MURS140/MURS160/NRVUS110V/NRVUS120V/NRVUS160V Power Rectifier, Ultra-Fast Recovery, 1 A, 50-600 V (MURS120T3/D, Rev. 21, September 2025); datasheet orders it as MURS120T3G",
+  "fig": "Maximum Ratings (VRRM 200 V, IF(DC) 1.0 A @ TL = 159 C); Electrical Characteristics table (vF max 0.875 V at 1 A 25 C, iR max 2.0 uA at rated VR 25 C, trr max 35 ns (IF = 1 A, di/dt = 50 A/us) and 25 ns (IF = 0.5 A, IR = 1 A, to 0.25 A), IRM typ 0.75 A); Fig. 1 'Typical Forward Voltage' (MURS105/110/120 page, TC = 25 C curve) read at 0.01/0.1/1.0 A (0.565/0.66/0.805 V); Fig. 3 'Typical Capacitance' note: typical capacitance at 0 V = 45 pF",
+  "vf": [
+   [
+    0.01,
+    0.565
+   ],
+   [
+    0.1,
+    0.66
+   ],
+   [
+    1.0,
+    0.805
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.875
+  ],
+  "ct": [
+   4.5e-11,
+   0
+  ],
+  "vrrm": 200,
+  "iave": 1,
+  "ir_max": [
+   200,
+   2e-06
+  ],
+  "trr_note": "datasheet gives only trr maxima (25 ns at IF = 0.5 A, IR = 1 A, IREC = 0.25 A; 35 ns at IF = 1 A, di/dt = 50 A/us) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "MURS120"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/murs120t3-d.pdf",
+  "datasheet_rev": "MURS120T3/D Rev. 21, September 2025",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single ultrafast rectifier, SMB. onsemi.com returned Akamai Access Denied; the same onsemi datasheet was fetched from onsemi.cn. VF points read from the 25 C curve of Fig. 1 on 300/600 dpi renders (0.1 A value interpolated from the 0.03-0.07 A readings). Ct uses the printed 'typical capacitance at 0 V = 45 pF' note in Fig. 3 (curve ~11.5 pF at 10 V, ~5 pF above 60 V). No trr typical is printed, so unlike the older MUR120/MURS320 entries no 0.7 x limit trr typ was assumed and trr is omitted (fit_models treats trr as optional).",
+  "minutes": 7,
+  "verified": true
+ }
+}

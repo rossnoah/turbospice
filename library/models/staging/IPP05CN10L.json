@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP05CN10L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP05CN10L G OptiMOS 2 Power-Transistor, 100 V logic level (Data Sheet Rev. 1.02, 2008-10-31); datasheet spells the type 'IPP05CN10L G' (PG-TO220-3)",
+  "fig": "Maximum ratings (ID 100 A at TC=25 C); Static characteristics (VGS(th) 1.2/1.85/2.4 V at 250 uA, RDS(on) at VGS=10 V/100 A and 4.5 V/50 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=50 V); Gate Charge Characteristics (Qg 0-10 V, Qgd); Reverse Diode (VSD, trr, Qrr) (pages 1-3)",
+  "vds": 100,
+  "id": 100,
+  "vth": [
+   1.2,
+   1.85,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0042,
+    0.0051
+   ],
+   [
+    4.5,
+    50,
+    0.0048,
+    0.0064
+   ]
+  ],
+  "gfs": [
+   212,
+   106,
+   1.02,
+   100
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.17e-08,
+    1.56e-08
+   ],
+   "coss": [
+    1.48e-09,
+    1.97e-09
+   ],
+   "crss": [
+    7.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.63e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 100,
+   "qgd": 2.7e-08
+  },
+  "vsd": [
+   100,
+   0.97,
+   1.2
+  ],
+  "trr": [
+   1.06e-07,
+   2.85e-07,
+   100
+  ],
+  "rg": 1.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPP05CN10L"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/IPP05CN10L_G.pdf",
+  "datasheet_rev": "Rev. 1.02, 2008-10-31",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy (rlocman.ru mirror) of the original Infineon IPP05CN10L G data sheet, 9 pages; Infineon no longer hosts it at any URL pattern tried. All values from the tables, Tj=25 C. RDS(on) 4.2/5.1 mOhm at 10 V/100 A, 4.8/6.4 mOhm at 4.5 V/50 A. gfs 106 min / 212 typ S at |VDS|>2|ID|RDS(on)max, ID=100 A, recorded as VDS=1.02 V (2*100 A*5.1 mOhm). Caps at VGS=0, VDS=50 V, 1 MHz; Crss has no max. Qg 163 nC typ (no max) VGS 0-10 V, VDD=50 V, ID=100 A; Qgd 27 nC. VSD 0.97/1.2 V at IF=100 A. trr 106 ns, Qrr 285 nC at VR=50 V, IF=IS (100 A), 100 A/us. RG 1.8 ohm typ. ID 100 A is bondwire-limited (chip 161 A). No curves needed.",
+  "minutes": 8,
+  "verified": true
+ }
+}

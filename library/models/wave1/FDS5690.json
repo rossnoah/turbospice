@@ -1,0 +1,29 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "FDS5690",
+    "mfg": "Fairchild",
+    "pol": "N",
+    "ds": "Fairchild FDS5690 60V N-Channel PowerTrench MOSFET (March 2000, FDS5690 Rev. C)",
+    "fig": "Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode)",
+    "vds": 60,
+    "id": 7,
+    "vth": [2.0, 2.5, 4.0, 0.00025],
+    "ron": [[10, 7, 0.022, 0.028], [6, 6.5, 0.025, 0.033]],
+    "gfs": [24, null, 10, 7],
+    "caps": {"vds": 30, "ciss": [1.107e-09, null], "coss": [1.49e-10, null], "crss": [7.2e-11, null]},
+    "qg": {"typ": 2.3e-08, "max": 3.2e-08, "vgs": 10, "vds": 30, "id": 7, "qgd": 6.8e-09},
+    "vsd": [2.1, 0.75, 1.2],
+    "rg": 2,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "http://web.archive.org/web/2010/http://www.fairchildsemi.com/ds/FD/FDS5690.pdf",
+    "datasheet_rev": "FDS5690 Rev. C, March 2000",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["rg = 2 (no Rg in datasheet)", "lambda = 0.005 (library default for power MOSFETs)"],
+    "notes": "Archived Fairchild datasheet (onsemi host blocks downloads; part obsolete). All values from the Electrical Characteristics table; no Qrr/trr given so no trr field. Ciss/Coss/Crss typ only.",
+    "minutes": 6
+  }
+}

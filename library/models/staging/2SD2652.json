@@ -1,0 +1,129 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2652",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2652 General purpose amplification (12V, 1.5A) (20150730 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 1.5 A; hFE 270-680 at VCE 2 V, IC 200 mA; VCE(sat) 80 mV typ / 200 mV max at 500 mA/25 mA; fT 400 MHz typ at VCE 2 V, IE -200 mA; Cob 12 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.58 V at 1 mA, 0.64 V at 10 mA, 0.70 V at 100 mA, 0.725 V at 200 mA, 0.79 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope between VCE 1.0 and 1.9 V on the IB = 1/2/3 mA curves: about 27/23/19 V, median 23 V; higher-IB curves still in quasi-saturation); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 2 V: 440 at 1 mA, 445 at 10 mA, 435 at 100 mA, 430 at 200 mA, 422 at 500 mA, 400 at 1 A, cross-checked with Fig.3 25 C curve); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.025 V at 100 mA, 0.157 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.71 V at 200 mA, 0.79 V at 500 mA, 0.87 V at 1 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 2 V: 374 MHz at 100 mA, 398 MHz at 200 mA, agrees with the table); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 78 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    430,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    440,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    445,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    435,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    422,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    400,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.725,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.08,
+    0.2
+   ],
+   [
+    0.1,
+    0.005,
+    0.025,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.157,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.87,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.79,
+    null
+   ],
+   [
+    0.2,
+    0.01,
+    0.71,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   7.8e-11,
+   0.5
+  ],
+  "vaf": 23,
+  "vceo": 12,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SD2652"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2652t106-e.pdf",
+  "datasheet_rev": "20150730 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NPN, UMT3 (SOT-323). Datasheet URL is the T106 taping variant document (the plain 2sd2652-e.pdf link 404s); it covers 2SD2652. hFE anchor typ (430 at 200 mA, 2 V) read off Fig.4; the table gives only 270-680 limits. The current axes of Figs.1/3/4/5/6 are labelled [A] but are clearly mA (1-10000). VCE(sat) at 500 mA uses the table typ (80 mV); the Fig.6 IC/IB=20 and 10 curves merge above ~300 mA, so the 1 A reading (0.157 V) is approximate. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. Cob uses the table typ 12 pF at 10 V (the Fig.9 curve reads about 9.8 pF there). No switching-time data, so no sw block. vaf read from Fig.2 output curves (not a default).",
+  "minutes": 14,
+  "verified": true
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "Si7368DP"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [
+   "datasheet"
+  ],
+  "defaults_used": [],
+  "notes": "Second retry: datasheet still not located. WebSearch budget for the turn was exhausted again on the first query, so no new source could be discovered. Not tried: distributor/archive site searches via curl (would circumvent the search limit) and guessed vishay.com/docs/<number>/ or Mouser /datasheet/2/427/ URLs (forbidden by the brief: document numbers unknown). Earlier attempt also hit the search limit. Retry when search is available; expected source is the Vishay Siliconix Si7368DP datasheet (PowerPAK SO-8 N-channel MOSFET), possibly via Wayback or Mouser/Digi-Key hosted copy.",
+  "minutes": 2
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR264MM-400",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR264MM-400TF Rectifying Diode data sheet, 2018.12 Rev.D (PMDU / SOD-123FL); datasheet spells the part RR264MM-400TF (TF = taping suffix)",
+  "fig": "Absolute maximum ratings (VRM 400 V, IF 1 A DC at Tl=130 C, Io 0.7 A, IFSM 25 A); Electrical characteristics (VF min/typ/max 0.8/0.95/1.1 V at IF=0.7 A, IR typ 0.02 uA / max 10 uA at VR=400 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA/100 mA/1 A (0.703/0.807/0.963 V; reads 0.928 V at 0.7 A vs table typ 0.95 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (4.9 pF)",
+  "vf": [
+   [
+    0.01,
+    0.703
+   ],
+   [
+    0.1,
+    0.807
+   ],
+   [
+    1.0,
+    0.963
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   1.1
+  ],
+  "ct": [
+   4.9e-12,
+   10
+  ],
+  "vrrm": 400,
+  "iave": 0.7,
+  "ir_max": [
+   400,
+   1e-05
+  ],
+  "trr_note": "datasheet gives no reverse-recovery time (general rectifier), so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RR264MM-400"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr264mm-400tf-e.pdf",
+  "datasheet_rev": "2018.12 Rev.D",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single general-purpose rectifier. Curves read by pixel measurement of page 2 rendered at 300 dpi (VF-IF Tj=25 C curve, VR-Ct curve). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/rectifier/<part>-e.pdf) and verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

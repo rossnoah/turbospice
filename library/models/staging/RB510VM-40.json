@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB510VM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB510VM-40 Schottky Barrier Diode datasheet (2019/07/16 Rev.002), SOD-323FL (SC-90A / UMD2)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 100 mA, IFSM 0.5 A); Characteristics table (VF max 0.48 V at IF 10 mA; IR max 0.4 uA at VR 10 V, 2.0 uA at VR 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/0.3/1/3/10/100/300 mA = 0.262/0.294/0.327/0.366/0.431/0.682/0.845 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 6.1 pF at 0 V, 2.5 pF at 5 V, 1.75 pF at 10 V",
+  "vf": [
+   [
+    0.001,
+    0.327
+   ],
+   [
+    0.01,
+    0.431
+   ],
+   [
+    0.1,
+    0.682
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.48
+  ],
+  "ct": [
+   1.75e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   40,
+   2e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB510VM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb510vm-40te-17-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 100 mA Schottky. Forward points from pixel measurement of a 400 dpi render of the VF-IF figure (axes calibrated on the 0-1200 mV and 0.001-1000 mA frame), tracing the 25 C curve (fourth of five at low current) through the ~30 mA crossover where the temperature curves swap order; above the crossover it is second from left, confirmed by the 100 mA row crossing at 0.681 V. Highest fit point 100 mA = rated Io. Capacitance has no table value; taken from the VR-Ct curve at 10 V (1.75 pF). ir_max uses the 40 V limit (2.0 uA). No trr given.",
+  "minutes": 9,
+  "verified": true
+ }
+}

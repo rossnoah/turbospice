@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M3_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8M3 4V Drive Nch+Pch MOS FET (Rev.B); this entry is the N-channel device Tr1 (catalogue name SP8M3_N)",
+  "fig": "Absolute maximum ratings p.1 (VDSS 30 V, ID 5.0 A Nch); N-ch Electrical characteristics and Body diode characteristics tables p.2",
+  "vds": 30,
+  "id": 5.0,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5.0,
+    0.036,
+    0.051
+   ],
+   [
+    4.5,
+    5.0,
+    0.052,
+    0.073
+   ],
+   [
+    4,
+    5.0,
+    0.058,
+    0.082
+   ]
+  ],
+  "gfs": [
+   null,
+   3.0,
+   10,
+   5.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.3e-10,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 5.0,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   6.4,
+   null,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M3_N"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/542205/SP8M3.pdf",
+  "datasheet_rev": "Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual N+P part (SOP8); modelled the N-channel device Tr1 only. ROHM no longer hosts the SP8M3 datasheet (part is NRND; fscdn.rohm.com URLs 404), so values come from an archived copy of ROHM's own SP8M3 datasheet Rev.B (mirror datasheet4u.com). VGS(th) has only min 1.0 / max 2.5 V (no typ) at ID=1 mA; Yfs only min 3.0 S at ID=5 A, VDS=10 V; VSD only max 1.2 V at IS=6.4 A (no typ). Capacitances typ at VDS=10 V, f=1 MHz (Fig.1 curve agrees: ~250/90/55 pF). Qg 3.9 nC typ at VGS=5 V, VDD=15 V, ID=5 A; Qgs 1.1 nC, Qgd 1.4 nC. No gate resistance given (default rg=2). Gate has a built-in G-S ESD protection diode (not modelled). No curves needed beyond cross-checks.",
+  "minutes": 8,
+  "verified": true
+ }
+}

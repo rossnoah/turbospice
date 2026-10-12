@@ -1,0 +1,99 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2700",
+  "mfg": "ROHM",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2700 Low frequency amplifier (12V, 2A), TUMT3 (20190527-Rev.C)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 2 A DC / 4 A pulsed; hFE 270-680 at 200 mA, 2 V; VCE(sat) typ 90 / max 180 mV at 1 A/50 mA; fT 360 MHz typ at VCE 2 V, IE -200 mA; Cob 20 pF typ at VCB 10 V); Fig.1 'DC current gain vs. collector current' (VCE = 2 V, 25 C: 470 at 1 mA, 465 at 10 mA, 456 at 100 mA, 450 at 200 mA, 409 at 1 A, 366 at 2 A); Fig.4 'Grounded emitter propagation characteristics' (VCE = 2 V, 25 C: VBE 0.72 V at 200 mA); Fig.7 'Emitter input capacitance vs. emitter-base voltage' (Cib ~144 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    450,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    470,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    465,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    456,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    409,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    366,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.72,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.09,
+    0.18
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   2e-11,
+   10
+  ],
+  "cibo": [
+   1.44e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 12,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SD2700"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2700-e.pdf",
+  "datasheet_rev": "20190527-Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics or Early-voltage figure in the datasheet)"
+  ],
+  "notes": "Single NPN in TUMT3. Table values plus 25 C curves read from 400 dpi renders. Fig.2 is titled 'Base-emitter saturation voltage' but its axis and values (5 mV-0.2 V, IC/IB=20) are VCE(sat), so no VBE(sat) data exists and vbesat is omitted. Fig.3 VCE(sat) ~0.09 V at 1 A agrees with table typ. Fig.6 switching time gives tstg but no IB1/IB2 conditions, so sw omitted. Fig.7 Cob ~22 pF at 10 V vs table 20 pF; table used. icmax uses DC rating 2 A.",
+  "minutes": 8,
+  "verified": true
+ }
+}

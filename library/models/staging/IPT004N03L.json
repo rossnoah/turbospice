@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPT004N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPT004N03L OptiMOS Power-MOSFET, 30 V, PG-HSOF-8-1, Final Data Sheet (Rev. 2.0, 2014-10-08)",
+  "fig": "Table 2 Maximum ratings (ID 300 A at VGS=10 V, TC=25 C); Table 4 Static (VGS(th) 0.7/2.2 V at 250 uA, RDS(on), RG, gfs); Table 5 Dynamic (Ciss/Coss/Crss at VDS=15 V); Table 6 Gate charge (Qg 0-10 V, Qgd); Table 7 Reverse diode (VSD)",
+  "vds": 30,
+  "id": 300,
+  "vth": [
+   0.7,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    150,
+    0.00037,
+    0.0004
+   ],
+   [
+    4.5,
+    150,
+    0.00044,
+    0.0005
+   ]
+  ],
+  "gfs": [
+   320,
+   160,
+   0.024,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.8e-08,
+    2.4e-08
+   ],
+   "coss": [
+    5.4e-09,
+    7.2e-09
+   ],
+   "crss": [
+    5.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.52e-07,
+   "max": 3.36e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.8e-08
+  },
+  "vsd": [
+   150,
+   0.83,
+   1.0
+  ],
+  "rg": 2.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPT004N03L"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipt004n03l-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2014-10-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (linked as datasheet from infineon.com/part/IPT004N03L). All table values at Tj=25 C. VGS(th) gives only min 0.7 / max 2.2 V at 250 uA (no typ), typ left null. RDS(on) 0.37/0.40 mOhm at 10 V/150 A and 0.44/0.50 mOhm at 4.5 V/150 A. gfs 160 min / 320 typ S at ID=30 A, |VDS|>2|ID|RDS(on)max recorded as 0.024 V (2*30 A*0.4 mOhm; unused by fit). Qg 252 typ / 336 max nC at VGS 0..10 V, VDD=15 V, ID=30 A; Qgd 28 nC from the 0..4.5 V rows (same Miller plateau, Vplateau 2.2 V). Also Qg 122/163 nC at 0..4.5 V. Qrr 100 nC (VR=15 V, IF=100 A, 400 A/us) given but no trr, so 'trr' omitted. RG 1.4/2.7/5.4 ohm, typ used. Crss has no max. ID 300 A (package-limited at both 25 and 100 C).",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2704K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2704K For Muting (20V, 0.3A) Data Sheet (2012.01 - Rev.C)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 20 V, IC 0.3 A; hFE 820-2700 at VCE 2 V, IC 4 mA; VCE(sat) 50 mV typ / 100 mV max at 30 mA/3 mA; fT 35 MHz typ at VCE 6 V, IE -4 mA; Cob 3.9 pF typ at VCB 10 V); Fig.1 'Grounded emitter propagation characteristics (I)' (VCE = 2 V, 25 C curve: VBE 0.57 V at 1 mA, 0.62 V at 4 mA, 0.65 V at 10 mA, 0.80 V at 100 mA; the second-lowest y label is misprinted '0.1' and reads 1 mA); Fig.3 'DC current gain vs. collector current (I)' (VCE = 2 V, 25 C: 2100 at 1 mA, 1850 at 4 mA, 1490 at 10 mA, 980 at 30 mA, 410 at 100 mA, 194 at 200 mA, 100 at 300 mA); Fig.5 'Collector-emitter saturation voltage vs. collector current (I)' (IC/IB = 10, 25 C: 78 mV at 100 mA, 210 mV at 300 mA); Fig.8 'Base-emitter saturation voltage vs. collector current (I)' (IC/IB = 10, 25 C: 765 mV at 30 mA, 865 mV at 100 mA, 965 mV at 300 mA); Fig.12 'Collector output capacitance / Emitter input capacitance' (Ta = 25 C, f = 1 MHz; upper curve is Cob, ~3.8 pF at 10 V matching the table; lower curve is Cib: 4.8 pF at VEB = 1 V)",
+  "hfe": [
+   [
+    0.004,
+    2,
+    1850,
+    820,
+    2700
+   ],
+   [
+    0.001,
+    2,
+    2100,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    1490,
+    null,
+    null
+   ],
+   [
+    0.03,
+    2,
+    980,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    410,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    194,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    100,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   2,
+   0.65,
+   null
+  ],
+  "vcesat": [
+   [
+    0.03,
+    0.003,
+    0.05,
+    0.1
+   ],
+   [
+    0.1,
+    0.01,
+    0.078,
+    null
+   ],
+   [
+    0.3,
+    0.03,
+    0.21,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.3,
+    0.03,
+    0.965,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.865,
+    null
+   ],
+   [
+    0.03,
+    0.003,
+    0.765,
+    null
+   ]
+  ],
+  "ft": [
+   35000000.0,
+   0.004,
+   6
+  ],
+  "cobo": [
+   3.9e-12,
+   10
+  ],
+  "cibo": [
+   4.8e-12,
+   1
+  ],
+  "vaf": 100,
+  "vceo": 20,
+  "icmax": 0.3
+ },
+ "meta": {
+  "parts": [
+   "2SD2704K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2704k.pdf",
+  "datasheet_rev": "2012.01 - Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet)"
+  ],
+  "notes": "High-gain NPN muting transistor (high VEBO 25 V, Ron 0.7 ohm typ). hFE anchor typ 1850 at 4 mA / 2 V read off Fig.3 (table gives only 820-2700 limits). VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vcesat first point is the table (50 mV typ at 30 mA); Fig.5 reads lower there (about 30 mV), so the figure is used only for the 100/300 mA points. Datasheet figures are partly inconsistent with the table: Fig.11 (fT, legend 'IE=0A', f=50 MHz) reads several hundred MHz versus the table's 35 MHz, so the table fT is used; Fig.12 has two unlabeled curves: the upper one reads about 9.5 pF at 1 V and 3.8 pF at 10 V (2.4 pF at its 18 V endpoint), matching the table Cob 3.9 pF at VCB 10 V, so it is Cob; the lower one is therefore Cib, read as 4.8 pF at VEB 1 V (lowest plotted bias; about 1.45 pF at 10 V, 0.8 pF at 18 V). Cib < Cob here is unusual but consistent with the high-VEBO (25 V) emitter junction. Cob taken from the table. No switching-time data, so no sw block.",
+  "minutes": 15,
+  "verified": true
+ }
+}

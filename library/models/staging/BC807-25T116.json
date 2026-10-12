@@ -1,0 +1,14 @@
+{
+  "family": "bjts",
+  "entry": {},
+  "meta": {
+    "parts": ["BC807-25T116"],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Retry pass: still no ROHM datasheet for BC807-25T116. First pass: fscdn.rohm.com bipolar URL patterns returned not-found HTML; rohm.com behind a WAF; Wayback had no bc807 file under the ROHM bipolar datasheet path. Retry tried: Wayback CDX prefix listings for fscdn.rohm.com and rohmfs.rohm.com .../datasheet/discrete/transistor/ (bipolar folder holds bc846/847/848/856/857/858 and bcx17/bcx19 only, no bc807), www.rohm.com/products/transistors/ and www.rohm.com/datasheet/ prefixes (nothing for bc807), domain-wide rohm.com CDX filter (rate-limited, then 504 timeout); rohm.com search (403); Digi-Key search and product page (403 Cloudflare), Mouser product pages (bot wall, no datasheet link), Octopart (403), LCSC search (JS-only, no listing for the ROHM part), datasheetarchive.com (lists the ROHM part with Mouser stock only, no datasheet), alldatasheet (Cloudflare challenge), datasheet4u (no ROHM hit), Worldway Electronics listing (403). Web searches for 'ROHM BC807-25 datasheet', '\"BC807-25T116\" datasheet', 'BC807-25HZG ROHM datasheet', SST3/SMT3 variants turned up only Nexperia, Diodes, onsemi, PANJIT, Diotec, MCC, Taiwan Semi, Semtech datasheets. The only ROHM document found is the 2024 short-form catalog (fscdn.rohm.com/en/products/databook/catalog/common/shortform2024/SF2024_EN_Transistors.pdf), which lists BC807-25 in SST3 with hFE 160-400 but has no Vbe, fT, Vce(sat) or curves, so it is not a datasheet and was not used. Other makers' BC807-25 datasheets were not used (brief requires the part's own manufacturer datasheet).",
+    "minutes": 15
+  }
+}

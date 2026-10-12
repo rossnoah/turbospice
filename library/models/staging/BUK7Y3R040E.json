@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "BUK7Y3R040E"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue mfg NXP; the expected Nexperia name is BUK7Y3R0-40E. It appears to be a discontinued part with its datasheet withdrawn. assets.nexperia.com/documents/data-sheet/BUK7Y3R0-40E.pdf returns a 302 to the Nexperia 404 page, nexperia.com/product/BUK7Y3R0-40E returns 404, the nxp.com docs path returns 404, Wayback returned 429, and the alldatasheet/lcsc/octopart mirrors returned nothing usable. Two web searches turned up only sibling parts: BUK7Y3R0-40H (Trench 9, a different part), BUK9Y3R0-40E (logic level) and BUK7Y3R5-40E (3.5 mOhm). None of these is used, because they are not this part. Retry with a browser session or an archived NXP-era copy. RETRY PASS: Wayback id_ fetches of assets.nexperia.com/documents/data-sheet/BUK7Y3R0-40E.pdf (2014/2017/2020) and nxp.com/documents/data_sheet/BUK7Y3R0-40E.pdf returned 404; archive.org availability API shows no snapshots for the Nexperia PDF, Nexperia product page, nxp.com product page or nxp.com documents PDF; Wayback CDX returned 429/empty; nxp.com/docs/en/data-sheet path 404 with browser UA. Web search budget for this run was exhausted, so distributor (Mouser/Digi-Key/LCSC) and datasheet-archive mirrors could not be located without guessing document numbers. Still no datasheet.",
+  "minutes": 11
+ }
+}

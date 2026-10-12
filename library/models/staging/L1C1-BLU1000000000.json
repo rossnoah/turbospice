@@ -1,0 +1,19 @@
+{"family": "diodes",
+ "entry": {
+  "name": "L1C1-BLU1000000000",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS144 LUXEON C Color Line Product Datasheet 20250912 (Blue, L1C1-BLU1000000000)",
+  "fig": "Table 3 (VF 2.50 min / 3.08 typ / 3.50 max at 350 mA, Tj=85C); Table 4 (DC forward current 1050 mA; reverse: 'not designed to be driven in reverse bias'); Fig. 4d 'Typical forward current vs. forward voltage, Green/Cyan/Blue/PC Blue, Tj=85C' (Blue curve read at 105 mA -> 2.755 V, 1050 mA -> 3.465 V; 350 mA point is the Table 3 typical, consistent with the curve)",
+  "vf": [[0.105, 2.755], [0.35, 3.08], [1.05, 3.465]],
+  "vf_max": [0.35, 3.5],
+  "iave": 1.05
+ },
+ "meta": {"parts": ["L1C1-BLU1000000000"],
+          "datasheet_url": "",
+          "datasheet_rev": "DS144 20250912",
+          "status": "partial",
+          "missing": ["ct", "vrrm"],
+          "defaults_used": [],
+          "notes": "High-power InGaN blue LED. Datasheet gives no junction capacitance and no reverse-voltage rating (Table 4 says the LEDs are not designed for reverse bias), so ct and vrrm are missing and the part cannot ship. Forward points are at Tj=85C (the datasheet's only test condition), not 25C. No leakage (ir_max) given. The WebSearch budget for this run was exhausted, so the URL was not found by search; the PDF (DS144, 34 pages, checked with file/pdftotext as the Lumileds datasheet) was copied from the sibling unit's download at /tmp/ds/L128-PCA1003500000/ds.pdf, whose source URL is not recorded here.",
+          "minutes": 6}}

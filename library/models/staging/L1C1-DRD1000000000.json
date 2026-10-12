@@ -1,0 +1,13 @@
+{"family": "diodes",
+ "entry": {"name": "L1C1-DRD1000000000", "mfg": "Lumileds", "type": "LED",
+   "ds": "Lumileds DS144 LUXEON C Color Line Product Datasheet, 20250912 (Deep Red, L1C1-DRD1000000000)",
+   "fig": "Table 3 (VF 1.50 min / 2.05 typ / 2.30 max V at 350 mA, Tj=85 C, +/-0.06 V tolerance; tempco -1.7 mV/C; Rth j-sp 2.8 C/W); Table 4 (Far Red and Deep Red: DC forward current 700 mA, peak pulsed 875 mA; reverse voltage: 'LUXEON C LEDs are not designed to be driven in reverse bias'); Fig. 4a 'Typical forward current vs. forward voltage for LUXEON C Far Red, Deep Red, Red, Red-Orange and Amber at Tj=85C', Deep Red curve read at 70 mA=1.782 V (curve start), 200 mA=1.875 V, 400 mA=1.977 V, 700 mA=2.122 V (curve end). All forward data at Tj=85 C.",
+   "vf": [[0.07, 1.782], [0.2, 1.875], [0.4, 1.977], [0.7, 2.122]],
+   "vf_max": [0.35, 2.30],
+   "iave": 0.7},
+ "meta": {"parts": ["L1C1-DRD1000000000"],
+   "datasheet_url": "https://lumileds.com/wp-content/uploads/files/DS144-luxeon-c-color-line-datasheet.pdf",
+   "datasheet_rev": "DS144 20250912",
+   "status": "partial", "missing": ["ct", "vrrm"], "defaults_used": [],
+   "notes": "Retry: manufacturer datasheet DS144 downloaded from lumileds.com (the URL sibling L1C1-RED/AMB used); verified PDF with the DS144 footer, and the part number is printed exactly in Tables 1-3, 6 and the Fig. 4a legend. The datasheet gives no junction capacitance and no reverse-voltage rating, so ct and vrrm (needed by fit_models.diode) are missing and the part is partial. No leakage (ir_max). Inconsistency in the datasheet: Table 3 gives typ VF 2.05 V at 350 mA, but the Fig. 4a Deep Red curve reads about 1.95 V there (inside the 1.50-2.30 V window); the vf points are curve readings only (axis-scaled from a 200 dpi render). iave is the maximum DC forward current, 700 mA. All forward data at Tj=85 C.",
+   "minutes": 4}}

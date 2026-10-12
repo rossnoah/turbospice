@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI126N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP126N10N3 G / IPB123N10N3 G / IPI126N10N3 G OptiMOS 3 Power-Transistor, 100 V, IPI in PG-TO262-3 (Rev. 2.3, 2010-06-23); catalogue name omits the ' G' suffix",
+  "fig": "Maximum ratings table (ID 58 A at TC=25 C); Static characteristics (VGS(th) 2/2.7/3.5 V at 46 uA, RDS(on) TO-262 rows at 10 V/46 A and 6 V/23 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=50 V); Gate charge (Qg 0-10 V, VDD=50 V, ID=46 A, Qgd); Reverse diode (VSD, trr, Qrr)",
+  "vds": 100,
+  "id": 58,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   4.6e-05
+  ],
+  "ron": [
+   [
+    10,
+    46,
+    0.011,
+    0.0126
+   ],
+   [
+    6,
+    23,
+    0.0136,
+    0.0235
+   ]
+  ],
+  "gfs": [
+   57,
+   29,
+   1.159,
+   46
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.88e-09,
+    2.5e-09
+   ],
+   "coss": [
+    3.3e-10,
+    4.39e-10
+   ],
+   "crss": [
+    1.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 46,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   46,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   6.1e-08,
+   1.03e-07,
+   46
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPI126N10N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp126n10n3-g-ds-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2010-06-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Combined IPP126N10N3 G / IPB123N10N3 G / IPI126N10N3 G datasheet (PDF text layer font-scrambled; values read from rendered pages 1-3). All values Tj=25 C. RDS(on) uses the TO-220/TO-262 rows: 11.0 typ / 12.6 max mOhm at 10 V/46 A; 13.6 typ / 23.5 max mOhm at 6 V/23 A. gfs 57 typ / 29 min S at ID=46 A, |VDS|>2|ID|RDS(on)max recorded as 1.159 V (2*46 A*12.6 mOhm). Caps at VDS=50 V, 1 MHz: Ciss 1880/2500 pF, Coss 330/439 pF, Crss 14 pF typ (no max). Qg 26 typ / 35 max nC, Qgd 5 nC, plateau 4.9 V. VSD 0.9/1.2 V at IF=46 A. trr 61 ns, Qrr 103 nC at VR=15 V, IF=46 A, 100 A/us. RG 1.1 ohm typ. ID 58 A continuous at TC=25 C.",
+  "minutes": 4,
+  "verified": true
+ }
+}

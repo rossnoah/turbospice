@@ -1,0 +1,53 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "DAN217UM",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM DAN217UM Switching Diode (High speed switching) data sheet, 2019/01/18 Rev.003 (SOT-323FL/SC-85/UMD3F)",
+  "fig": "Absolute Maximum Ratings (VRM 80 V, VR 80 V, Io 100 mA, IFM 300 mA); Characteristics table, value per element (VF max 1.2 V at 100 mA, IR max 0.2 uA at 70 V, trr max 4.0 ns; Ct max 3.5 pF at 6 V/1 MHz is footnoted 'Capacitance: b/w 1pin and 2pin', i.e. the two elements in series, so it is not used as a per-element limit); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.600/0.724/0.954 V); Fig. 'VR-Ct characteristics' (f=1 MHz) '1-3pin, 2-3pin' (per element) curve read at VR=6 V (0.55 pF)",
+  "vf": [
+   [
+    0.001,
+    0.6
+   ],
+   [
+    0.01,
+    0.724
+   ],
+   [
+    0.1,
+    0.954
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.2
+  ],
+  "ct": [
+   5.5e-13,
+   6
+  ],
+  "vrrm": 80,
+  "iave": 0.1,
+  "ir_max": [
+   70,
+   2e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set",
+  "ct_note": "table Ct max 3.5 pF (VR=6 V, f=1 MHz) is measured between pin 1 and pin 2 (both elements in series, plotted as the '1-2pin' curve, ~0.27 pF at 6 V), not per element; the datasheet gives no per-element Ct limit, so ct_max is not set. ct is the per-element '1-3pin, 2-3pin' curve."
+ },
+ "meta": {
+  "parts": [
+   "DAN217UM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/dan217umtl-e.pdf",
+  "datasheet_rev": "2019/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual switching diode (two elements, pin 3 common per the Ct figure's '1-3pin, 2-3pin' labels); one element modelled; table values are per element except Ct max 3.5 pF, which its footnote places between pin 1 and pin 2 (two elements in series), so no ct_max is set. Curves read by pixel measurement of page 2 rendered at 400 dpi (VF-IF 25 C curve, the third from left; 100 mA point extrapolated ~5 mV from the 96 mA reading at the plot top edge; VR-Ct per-element curve). Datasheet fetched from Rohm's part-name datasheet URL pattern (taping code TL), verified as PDF datasheet. No trr typical, so Tt not set (same treatment as 1SS355VM).",
+  "minutes": 7,
+  "verified": true
+ }
+}

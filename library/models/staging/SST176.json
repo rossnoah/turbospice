@@ -1,0 +1,21 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SST176",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems J/SST174 Series Single P-Channel JFET Switch (Doc 20111 04/19/2022 Rev#A7 ECN# J SST174); replacement for Siliconix J/SST174 series; datasheet spells it J/SST176 (SOT-23)",
+  "fig": "Specific Electrical Characteristics table p.1, J/SST176 column (min/max only, no TYP column): VGS(off) 1..4 V at VDS = -15 V, ID = -10 nA; IDSS -2..-55 mA at VDS = -15 V, VGS = 0; rDS(on) <= 250 ohm at VGS = 0, VDS = -0.1 V. Common table: BVGSS >= 30 V, IGSS 0.01 nA typ. No capacitance data and no typical-characteristics figures in the 2-page datasheet",
+  "vds": -15,
+  "idss_lim": [0.002, 0.055],
+  "vgsoff_lim": [1, 4],
+  "rds_max": 250,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["SST176"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_0f4d0aa8f4e8406d999bc4cdaa14aa1a.pdf",
+  "datasheet_rev": "Doc 20111 04/19/2022 Rev#A7",
+  "status": "partial",
+  "missing": ["vto", "rds", "cgs", "cgd"],
+  "defaults_used": ["lambda"],
+  "notes": "Switch-type P-channel JFET (fit path vto + rds), SOT-23 version of J176 (same datasheet column J/SST176). The Linear Systems J/SST174 series datasheet gives only min/max limits (VGS(off) 1-4 V, IDSS 2-55 mA, rDS(on) <= 250 ohm), no typical values, no capacitances and no curves. Typical Vto, rDS(on), Cgs and Cgd are left out rather than invented. Same datasheet as staged J176.",
+  "minutes": 2}}

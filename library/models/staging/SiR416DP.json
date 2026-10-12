@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiR416DP",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiR416DP N-Channel 40 V (D-S) MOSFET (Document Number 64985, S09-1001-Rev. A, 01-Jun-09)",
+  "fig": "Specifications table (Static, Dynamic, Drain-Source Body Diode Characteristics), Absolute Maximum Ratings",
+  "vds": 40,
+  "id": 50,
+  "vth": [
+   1.2,
+   null,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0031,
+    0.0038
+   ],
+   [
+    4.5,
+    10,
+    0.0035,
+    0.0042
+   ]
+  ],
+  "gfs": [
+   96,
+   null,
+   15,
+   15
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.35e-09,
+    null
+   ],
+   "coss": [
+    4.9e-10,
+    null
+   ],
+   "crss": [
+    1.97e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.9e-08,
+   "max": 9e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 10,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   3,
+   0.7,
+   1.1
+  ],
+  "trr": [
+   3.1e-08,
+   2.6e-08,
+   10
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "SiR416DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/64985/sir416dp.pdf",
+  "datasheet_rev": "S09-1001-Rev. A, 01-Jun-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: official Vishay datasheet URL found directly by web search (not guessed); also mirrored at LCSC. All values from the Specifications table at TJ=25C. ID=50 A is TC=25C package limited. RDS(on) 3.1/3.8 mOhm at VGS=10V ID=15A, 3.5/4.2 mOhm at VGS=4.5V ID=10A. gfs 96 S typ at VDS=15V ID=15A. Caps at VDS=20V. Qg uses the VGS=10V row (59 nC typ / 90 max, VDS=20V, ID=10A); the VGS=4.5V row gives 28.2/43 nC; Qgd 9 nC typ (given with the 4.5V row conditions). Rg 1.1 ohm typ (0.2-2.2). VSD 0.7 typ / 1.1 max at IS=3A; trr 31 ns, Qrr 26 nC at IF=10A. lambda 0.005 matches the other Vishay entries' default.",
+  "minutes": 4,
+  "verified": true
+ }
+}

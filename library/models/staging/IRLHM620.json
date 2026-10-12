@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLHM620",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLHM620PbF HEXFET Power MOSFET, 20 V, PQFN 3.3x3.3 mm (datasheet dated September 25, 2015; Infineon-hosted copy); datasheet spells the part IRLHM620PbF",
+  "fig": "Absolute Maximum Ratings (ID @ TC(Bottom)=25C), Static, Dynamic and Diode Characteristics tables (p. 1-2)",
+  "vds": 20,
+  "id": 40,
+  "vth": [
+   0.5,
+   0.8,
+   1.1,
+   5e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0015,
+    0.0022
+   ],
+   [
+    4.5,
+    20,
+    0.0018,
+    0.0025
+   ],
+   [
+    2.5,
+    20,
+    0.0027,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   null,
+   58,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.62e-09,
+    null
+   ],
+   "coss": [
+    9e-10,
+    null
+   ],
+   "crss": [
+    6.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-08,
+   "max": 7.8e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 20,
+   "qgd": 2.5e-08
+  },
+  "vsd": [
+   20,
+   null,
+   1.2
+  ],
+  "trr": [
+   4.1e-08,
+   6.8e-08,
+   20
+  ],
+  "rg": 2.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRLHM620"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlhm620pbf.pdf",
+  "datasheet_rev": "September 25, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel logic-level 20 V MOSFET, PQFN 3.3x3.3. VGS(th) 0.5/0.8/1.1 V at 50 uA. RDS(on) typ/max at ID=20A: 1.5/2.2 mOhm @10V, 1.8/2.5 mOhm @4.5V, 2.7/3.5 mOhm @2.5V. gfs min 58 S at VDS=10V, ID=20A (no typ). Caps at VDS=10V, 1 MHz: Ciss 3620, Coss 900, Crss 620 pF. Qg 52 typ / 78 max nC, Qgd 25 nC at VDS=10V, VGS=4.5V, ID=20A. Rg 2.6 Ohm typ from datasheet. VSD max 1.2 V at IS=20A (no typ). trr 41 ns, Qrr 68 nC typ at IF=20A, di/dt 220 A/us. ID 40 A is the TC(Bottom)=25C rating (package-limited).",
+  "minutes": 3,
+  "verified": true
+ }
+}

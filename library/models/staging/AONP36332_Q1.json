@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONP36332_Q1",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONP36332 30V Dual Asymmetric N-Channel MOSFET, Q1 (Rev.3.1, October 2023)",
+  "fig": "Q1 Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C, Q1)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.1,
+   1.5,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00305,
+    0.0037
+   ],
+   [
+    4.5,
+    20,
+    0.0037,
+    0.0047
+   ]
+  ],
+  "gfs": [
+   108,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.52e-09,
+    null
+   ],
+   "coss": [
+    3.3e-10,
+    null
+   ],
+   "crss": [
+    3.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 4e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2.2e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.2e-08,
+   2.1e-08,
+   20
+  ],
+  "rg": 0.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONP36332_Q1"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONP36332.pdf",
+  "datasheet_rev": "Rev.3.1, October 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AONP36332 is a dual asymmetric N-channel MOSFET (bottom-source) in DFN3.3x3.3B; this entry models Q1 only (catalogue name AONP36332_Q1), from the separate 'Q1 Electrical Characteristics' table. VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=50A is the Q1 TC=25C package-limited rating. RDS(on) 10V: typ 3.05 max 3.7 mohm; 4.5V: typ 3.7 max 4.7 mohm, both at ID=20A (TJ=125C 4.2/5.1 mohm not used). gFS 108 S typ at VDS=5V ID=20A. Rg typ 0.8 ohm (0.4-1.2). Qg(10V) typ 22nC max 40nC at VDS=15V ID=20A, Qgd 2.2nC; Qg(4.5V) 10nC typ also given. VSD 0.7 typ / 1 max at IS=1A. trr 12ns, Qrr 21nC at IF=20A, di/dt=500A/us. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

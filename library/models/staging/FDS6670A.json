@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6670A",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDS6670A Single N-Channel, Logic Level, PowerTrench MOSFET (June 2003, FDS6670A Rev F (W); onsemi-hosted copy)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 30,
+  "id": 13,
+  "vth": [
+   1.0,
+   1.8,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    13,
+    0.006,
+    0.008
+   ],
+   [
+    4.5,
+    10.5,
+    0.0072,
+    0.01
+   ]
+  ],
+  "gfs": [
+   55,
+   null,
+   15,
+   13
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.22e-09,
+    null
+   ],
+   "coss": [
+    5.35e-10,
+    null
+   ],
+   "crss": [
+    2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.1e-08,
+   "max": 3e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 13,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   2.1,
+   0.7,
+   1.2
+  ],
+  "trr": [
+   3.1e-08,
+   2.1e-08,
+   13
+  ],
+  "rg": 1.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6670A"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fds6670a-d.pdf",
+  "datasheet_rev": "June 2003, FDS6670A Rev F (W)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel SO-8. onsemi.com download URL returned HTML; same Fairchild datasheet (onsemi cover page) fetched from onsemi.cn. VGS(th) 1/1.8/3 V at 250 uA. RDS(on) 6/8 mOhm at VGS=10V ID=13A, 7.2/10 mOhm at VGS=4.5V ID=10.5A (8.5/14 mOhm at TJ=125C). gFS 55 S typ at VDS=15V ID=13A. Ciss/Coss/Crss 2220/535/200 pF at VDS=15V f=1MHz. RG 1.7 ohm typ. Qg 21/30 nC at VDS=15V ID=13A VGS=5V (Qgs 6 nC, Qgd 7 nC). VSD 0.7/1.2 V at IS=2.1A. trr 31 ns, Qrr 21 nC at IF=13A di/dt=100A/us. ID(on) >= 50 A at VGS=10V VDS=5V could serve as a test check.",
+  "minutes": 3,
+  "verified": true
+ }
+}

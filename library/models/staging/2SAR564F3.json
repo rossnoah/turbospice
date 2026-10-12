@@ -1,0 +1,149 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR564F3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR564F3 PNP -4A -80V Middle Power Transistor, DFN2020-3S (HUML2020L3) datasheet (20200722 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -80 V, IC -4 A; hFE 120-390 at IC -500 mA, VCE -3 V; VCE(sat) typ -180 mV / max -360 mV at IC/IB -2 A/-100 mA; fT 220 MHz typ at IE 500 mA, VCE -10 V; Cob 50 pF typ at VCB -10 V; tstg 320 ns typ at IC 2 A, IB1 = 200 mA, IB2 = -200 mA, VCC ~10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE -3 V, 25 C: VBE ~0.52 V at 1 mA, ~0.58 V at 10 mA, ~0.645 V at 100 mA, ~0.71 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope: IB -1 mA 0.211 -> 0.224 A from 0.2 to 2.0 V, IB -2 mA 0.426 -> 0.443 A from 0.4 to 2.0 V, IB -3 mA 0.632 -> 0.656 A from 0.6 to 2.0 V, IB -4 mA 0.822 -> 0.861 A from 0.8 to 2.0 V; VA ~26-40 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (VCE -3 V, 25 C: ~225 at 1 mA, ~224 at 10 mA, ~220 at 100 mA, ~213 at 500 mA, ~204 at 1 A, ~185 at 2 A, ~162 at 3 A, ~135 at 4 A (4 A point not used); Fig.4 VCE -3 V curve agrees); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.029 V at 100 mA, ~0.096 V at 1 A, ~0.17 V at 2 A, ~0.34 V at 3 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.70 V at 100 mA, ~0.83 V at 1 A, ~0.88 V at 2 A); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib ~800 pF at VEB 0.5 V, ~700 pF at 1 V; Cob ~48 pF at 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.5,
+    3,
+    213,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    225,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    224,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    220,
+    null,
+    null
+   ],
+   [
+    1.0,
+    3,
+    204,
+    null,
+    null
+   ],
+   [
+    2.0,
+    3,
+    185,
+    null,
+    null
+   ],
+   [
+    3.0,
+    3,
+    162,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.645,
+   null
+  ],
+  "vcesat": [
+   [
+    2.0,
+    0.1,
+    0.18,
+    0.36
+   ],
+   [
+    0.1,
+    0.005,
+    0.029,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.096,
+    null
+   ],
+   [
+    3.0,
+    0.15,
+    0.34,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.7,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.83,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   220000000.0,
+   0.5,
+   10
+  ],
+  "cobo": [
+   5e-11,
+   10
+  ],
+  "cibo": [
+   8e-10,
+   0.5
+  ],
+  "vaf": 32,
+  "sw": {
+   "vcc": 10,
+   "ic": 2.0,
+   "ib1": 0.2,
+   "ib2": 0.2,
+   "ts_typ": 3.2e-07
+  },
+  "vceo": 80,
+  "icmax": 4.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR564F3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar564f3tr-e.pdf",
+  "datasheet_rev": "20200722 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP. Magnitudes stored positive as in other PNP entries. Table gives only hFE limits at 500 mA, VCE(sat), fT, Cob, ts; VBE(on), other hFE points, VBE(sat), Cib and VA are curve readings (Fig.1/2/3/6/7/9), approx +/-5%. hFE table point listed first as the anchor; vcesat lists the table point (IC/IB=20) first so the Rc fit anchors on it. hFE 4 A point (~135) omitted (sharp high-current roll-off at IC max). vaf=32 from Fig.2 output-curve slopes (VCE <= 2 V only, spread 26-40 V), not a default. mfg written as catalogue 'Rohm'.",
+  "minutes": 12,
+  "verified": true
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR573D3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR573D3 PNP -3.0A -50V Power Transistor, TO-252 (DPAK) (20191008 - Rev.004)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -50 V, IC -3 A; hFE 180-450 at IC -100 mA, VCE -3 V; VCE(sat) typ -200 mV / max -400 mV at IC -1 A, IB -50 mA; fT 300 MHz typ at VCE -10 V, IE 200 mA; Cob 35 pF typ at VCB -10 V; ton/tstg/tf 50/450/100 ns typ at IC -1.5 A, IB1 -150 mA, IB2 150 mA, VCC -10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE -3 V: VBE 0.600 V at 10 mA, 0.669 V at 100 mA, 0.766 V at 1 A); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -3 V curve: 256 at 1-10 mA, 247 at 100 mA, 235 at 300 mA, 226 at 500 mA, 206 at 1 A, 168 at 2 A, 143 at 2.5 A, 111 at 3 A; VCE -5 V curve 3-4% higher, giving VA ~48-54 V; Fig.2 'Typical Output Characteristics' slope between 1 and 2 V gives VA ~30 V; vaf 50 taken from the Fig.4 spacing as for sibling ROHM entries); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.15 V at 1 A, 0.31 V at 2 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.835 V at 1 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (~290 MHz at 200 mA, consistent with table); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib ~397 pF at 0.5 V; Cob ~36 pF at 10 V)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    247,
+    180,
+    450
+   ],
+   [
+    0.001,
+    3,
+    256,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    256,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    235,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    226,
+    null,
+    null
+   ],
+   [
+    1.0,
+    3,
+    206,
+    null,
+    null
+   ],
+   [
+    2.0,
+    3,
+    168,
+    null,
+    null
+   ],
+   [
+    2.5,
+    3,
+    143,
+    null,
+    null
+   ],
+   [
+    3.0,
+    3,
+    111,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.669,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.4
+   ],
+   [
+    2.0,
+    0.1,
+    0.31,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.835,
+    null
+   ]
+  ],
+  "ft": [
+   300000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   3.5e-11,
+   10
+  ],
+  "cibo": [
+   3.97e-10,
+   0.5
+  ],
+  "vaf": 50,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.5,
+   "ib1": 0.15,
+   "ib2": 0.15,
+   "ts_typ": 4.5e-07
+  },
+  "vceo": 50,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR573D3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar573d3tl-e.pdf",
+  "datasheet_rev": "20191008 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP power transistor (complement 2SCR573D3). All values from the ROHM datasheet table; curve readings by pixel measurement of 300 dpi renders. hFE points from the VCE = -3 V curve of Fig.4 (table test condition). vaf read from the Fig.4 -5 V vs -3 V spacing (~50 V); Fig.2 output curves at VCE 1-2 V suggest a lower ~30 V. VCE(sat) first point uses the table typ (200 mV); Fig.6 shows 150 mV typ at that condition.",
+  "minutes": 12,
+  "verified": true
+ }
+}

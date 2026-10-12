@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RJK0451DPB",
+  "mfg": "Renesas",
+  "pol": "N",
+  "ds": "Renesas RJK0451DPB Silicon N Channel Power MOS FET, Preliminary Datasheet (R07DS0073EJ0200, Rev.2.00, Apr 09 2013)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (Ta=25C)",
+  "vds": 40,
+  "id": 35,
+  "vth": [
+   1.2,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    17.5,
+    0.0055,
+    0.007
+   ],
+   [
+    4.5,
+    17.5,
+    0.007,
+    0.0096
+   ]
+  ],
+  "gfs": [
+   47,
+   null,
+   10,
+   17.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.01e-09,
+    null
+   ],
+   "coss": [
+    3.3e-10,
+    null
+   ],
+   "crss": [
+    1.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 35,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   35,
+   0.83,
+   1.1
+  ],
+  "rg": 0.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RJK0451DPB"
+  ],
+  "datasheet_url": "https://www.renesas.com/en/document/dst/rjk0451dpb-datasheet",
+  "datasheet_rev": "R07DS0073EJ0200 Rev.2.00, Apr 09 2013 (Preliminary)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. VDSS 40 V, ID 35 A (Ta=25C rating). VGS(off) 1.2 min / 2.5 max at VDS=10V, ID=1mA (no typ given). RDS(on) 5.5/7.0 mohm at 10V, 7.0/9.6 mohm at 4.5V, both ID=17.5A. |yfs| 47 S typ at ID=17.5A VDS=10V. Ciss/Coss/Crss 2010/330/140 pF typ at VDS=10V f=1MHz (typ only). Rg 0.7 ohm typ. Qg 14 nC typ at VGS=4.5V VDD=10V ID=35A; Qgs 7.0, Qgd 3.0 nC. Body diode VDF 0.83 typ / 1.1 max at IF=35A. trr 28 ns at IF=35A, 100 A/us, but no Qrr given, so trr field omitted. Datasheet is marked Preliminary.",
+  "minutes": 3,
+  "verified": true
+ }
+}

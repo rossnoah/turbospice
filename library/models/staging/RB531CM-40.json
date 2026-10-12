@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB531CM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB531CM-40 Schottky Barrier Diode datasheet (2019/03/07 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 100 mA, IFSM 0.5 A); Characteristics table (VF max 0.41 V at 10 mA, IR1 max 4 uA at 10 V, IR2 max 25 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.234 V at 1 mA, 0.338 V at 10 mA, 0.72 V at 100 mA) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: 2.03 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.234
+   ],
+   [
+    0.01,
+    0.338
+   ],
+   [
+    0.1,
+    0.72
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.41
+  ],
+  "ct": [
+   2.03e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   40,
+   2.5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB531CM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb531cm-40t2r-e.pdf",
+  "datasheet_rev": "2019/03/07 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Forward points read off the VF-IF figure by pixel measurement at 300 dpi (Tj=25 C is the 3rd curve from the left below the ~30 mA / ~450 mV crossover, 2nd from the left above it), interpolated between rows just above/below each decade line. The 100 mA reading (0.72 V) lies above the temperature crossover and is less certain (+/-20 mV) than the 1 mA and 10 mA readings. Ct from VR-Ct figure (~2.03 pF at 10 V, ~1.49 pF at 40 V). Leakage: table IR max 4 uA at 10 V and 25 uA at 40 V (40 V point used); VR-IR figure shows ~1.5 uA typ at 20 V, ~3 uA at 40 V, 25 C. Datasheet found via search (rohm.com product page); PDF from Rohm's datasheet CDN.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "CMDSH-4E",
+  "mfg": "Central",
+  "type": "schottky",
+  "ds": "Central Semiconductor CMDSH-4E Enhanced Specification Surface Mount Silicon Schottky Diode (SOD-323) data sheet, R3 (11-February 2016)",
+  "fig": "Maximum Ratings (VRRM 40 V, IO 200 mA, IFRM 350 mA, IFSM 750 mA); Electrical Characteristics table: VF typ 0.29/0.37/0.51/0.65 V at IF 2/15/100/200 mA (max 0.33/0.42/0.80/1.0 V), IR typ 90 nA / max 500 nA at VR=25 V, BVR min 40 V typ 50 V, CJ typ 7.0 pF at VR=1.0 V f=1 MHz, trr max 5.0 ns",
+  "vf": [
+   [
+    0.002,
+    0.29
+   ],
+   [
+    0.015,
+    0.37
+   ],
+   [
+    0.2,
+    0.65
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.8
+  ],
+  "ct": [
+   7e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.2,
+  "ir_max": [
+   25,
+   5e-07
+  ],
+  "trr_note": "datasheet gives only trr max 5.0 ns (IF=IR=10 mA, Irr=1.0 mA) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "CMDSH-4E"
+  ],
+  "datasheet_url": "https://www.centralsemi.com/get_document.php?cmp=1&mergetype=pd&mergepath=pd&pdf_id=CMDSH-4E.PDF",
+  "datasheet_rev": "R3 (11-February 2016)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode, SOD-323. All values from the electrical characteristics table typical column (VF at 2/15/200 mA used as the three forward points; 100 mA typ 0.51 V also printed). No typical Ct curve value needed since CJ typ is tabulated. No typical trr, so Tt not set (same treatment as 1SS355VM).",
+  "minutes": 4,
+  "verified": true
+ }
+}

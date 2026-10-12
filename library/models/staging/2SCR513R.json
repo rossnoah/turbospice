@@ -1,0 +1,131 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR513R",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR513R NPN 1.0A 50V Middle Power Transistor datasheet (20150730 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 1 A (ICP 2 A); hFE 180-450 at IC 50 mA, VCE 2 V; VCE(sat) 130 mV typ / 350 mV max at 500 mA/25 mA; fT 360 MHz typ at IE -200 mA, VCE 10 V; Cob 7 pF typ at VCB 10 V; tstg 410 ns typ at IC 500 mA, IB1 50 mA, IB2 -50 mA, VCC 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE 2 V: VBE 0.58 V at 1 mA, 0.63 V at 10 mA, 0.68 V at 50 mA, 0.70 V at 100 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE 2 V: 273 at 1 mA, 280 at 10 mA, 278 at 50 mA, 276 at 100 mA, 237 at 500 mA, ~103 at 1 A); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB 20, 25 C: 0.033 V at 100 mA, 0.23 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB 20, 25 C: 0.785 V at 100 mA, 0.90 V at 500 mA, 0.94 V at 1 A); Fig.9 capacitance curves (Cib about 100 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.001,
+    2,
+    273,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    280,
+    null,
+    null
+   ],
+   [
+    0.05,
+    2,
+    278,
+    180,
+    450
+   ],
+   [
+    0.1,
+    2,
+    276,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    237,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.05,
+   2,
+   0.68,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.13,
+    0.35
+   ],
+   [
+    0.1,
+    0.005,
+    0.033,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.23,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.9,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.785,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.94,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   1e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 0.5,
+   "ib1": 0.05,
+   "ib2": 0.05,
+   "ts_typ": 4.1e-07
+  },
+  "vceo": 50,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR513R"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr513rtl-e.pdf",
+  "datasheet_rev": "20150730 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only reach VCE 1 V and are in quasi-saturation; Fig.4 5 V/2 V gain curves coincide below ~200 mA, so no Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN (TSMT3). Table gives hFE limits at 50 mA/2 V, VCE(sat) typ/max at 500/25 mA, fT, Cob and storage time; the hFE typicals, VBE(on), extra VCE(sat)/VBE(sat) points and Cib are readings from 400 dpi renders of Fig.1/4/5/7/9. vcesat lists the table point first. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. hFE 1 A point (~103 at 2 V, 185 at 5 V; sharp quasi-saturation knee at IC max) omitted. Storage time is a table typical, so sw uses ts_typ. icmax is the DC rating 1 A.",
+  "minutes": 9,
+  "verified": true
+ }
+}

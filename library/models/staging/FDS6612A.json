@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6612A",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (Fairchild) FDS6612A Single N-Channel, Logic-Level, PowerTrench MOSFET 30V 8.4A (FDS6612A/D, June-2024, Rev. 5)",
+  "fig": "Absolute Maximum Ratings and Electrical Characteristics table (VGS(th), RDS(on), gFS, Ciss/Coss/Crss, RG, Qg/Qgd, VSD, trr/Qrr)",
+  "vds": 30,
+  "id": 8.4,
+  "vth": [
+   1,
+   1.9,
+   3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    8.4,
+    0.019,
+    0.022
+   ],
+   [
+    4.5,
+    7.2,
+    0.024,
+    0.03
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   15,
+   8.4
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.6e-10,
+    null
+   ],
+   "coss": [
+    1.4e-10,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.4e-09,
+   "max": 7.6e-09,
+   "vgs": 5,
+   "vds": 15,
+   "id": 8.4,
+   "qgd": 1.9e-09
+  },
+  "vsd": [
+   2.1,
+   0.77,
+   1.2
+  ],
+  "trr": [
+   1.9e-08,
+   9e-09,
+   8.4
+  ],
+  "rg": 2.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6612A"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fds6612a-d.pdf",
+  "datasheet_rev": "FDS6612A/D, June-2024, Rev. 5",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "onsemi.com URL returned an HTML page; the same onsemi datasheet PDF was fetched from onsemi.cn. All values from the Electrical Characteristics table at TA=25C. VGS(th) 1/1.9/3 V at 250 uA. RDS(on) typ/max 19/22 mOhm at VGS=10V ID=8.4A and 24/30 mOhm at VGS=4.5V ID=7.2A. gFS 30 S typ at VDS=15V ID=8.4A. Caps typ only at VDS=15V f=1MHz. RG 2.5 ohm typ. Qg 5.4 typ / 7.6 max nC at VGS=5V VDS=15V ID=8.4A, Qgd 1.9 nC. VSD 0.77 typ / 1.2 max at IS=2.1A. trr 19 ns, Qrr 9 nC at IF=8.4A di/dt=100A/us. Note: this PDF appends a vendor SPICE model listing in its last pages; it was not used (a keyword grep of the text dump surfaced a few of its lines, nothing taken from them).",
+  "minutes": 4,
+  "verified": true
+ }
+}

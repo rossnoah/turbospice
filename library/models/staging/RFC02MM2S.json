@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFC02MM2S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFC02MM2S Super Fast Recovery Diode datasheet (2018.12 - Rev.B), PMDU / SOD-123FL",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, VR 200 V, Io 0.2 A at Ta=110 C glass-epoxy / 0.5 A at Tl=130 C); Electrical Characteristics table (VF 0.75 typ at 0.1 A; 0.75 min / 0.86 typ / 0.95 max V at 0.5 A; IR max 1 uA at 200 V; trr 18 typ / 35 max ns at IF=0.1 A, IR=0.2 A, Irr=0.1xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA (0.541 V), 0.1/0.5 A points from the table typ; Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=4 V (5.9 pF)",
+  "vf": [
+   [
+    0.001,
+    0.541
+   ],
+   [
+    0.1,
+    0.75
+   ],
+   [
+    0.5,
+    0.86
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.95
+  ],
+  "ct": [
+   5.9e-12,
+   4
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 3.5e-08,
+   "if": 0.1,
+   "ir": 0.2,
+   "irr": 0.02
+  },
+  "vrrm": 200,
+  "iave": 0.5,
+  "ir_max": [
+   200,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFC02MM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfc02mm2s-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode. VF-IF 25 C curve pixel readings (300 dpi): 1 mA 0.541 V, 10 mA 0.635 V, 0.1 A 0.755 V, 0.5 A 0.887 V, 1 A 0.970 V, 2 A 1.089 V; table typ used at 0.1 A and 0.5 A. Ct curve: ~11.7 pF at 0 V, 8.4 pF at 1 V, 5.9 pF at 4 V, 4.5 pF at 10 V, 3.7 pF at 20 V. Text extraction renders the IR unit as 'A'; page image shows uA. iave uses the 0.5 A (Tl=130 C) rating; the board-mounted rating is 0.2 A at Ta=110 C. Irr = 0.1 x IR = 0.02 A. PDF from Rohm's part-name datasheet URL, verified as PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

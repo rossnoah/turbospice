@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPA100N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPA100N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO220-FP, Data Sheet Rev. 2.2 Final (2015-08-26); datasheet spells the name 'IPA100N08N3 G'",
+  "fig": "Maximum ratings (ID 40 A at TC=25 C, package limited); Static characteristics (VGS(th) 2/2.8/3.5 V at 46 uA, RDS(on) at 10 V/40 A and 6 V/20 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=40 V, 1 MHz); Gate charge characteristics (Qg 0-10 V, Qgd, VDD=40 V, ID=40 A); Reverse diode (VSD, trr, Qrr)",
+  "vds": 80,
+  "id": 40,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   4.6e-05
+  ],
+  "ron": [
+   [
+    10,
+    40,
+    0.0084,
+    0.01
+   ],
+   [
+    6,
+    20,
+    0.0109,
+    0.0182
+   ]
+  ],
+  "gfs": [
+   55,
+   28,
+   0.8,
+   40
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.81e-09,
+    2.41e-09
+   ],
+   "coss": [
+    4.9e-10,
+    6.52e-10
+   ],
+   "crss": [
+    2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 40,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   40,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5.7e-08,
+   9.1e-08,
+   40
+  ],
+  "rg": 1.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPA100N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-ipa100n08n3-g-ds-en.pdf",
+  "datasheet_rev": "Rev. 2.2 Final, 2015-08-26",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (linked from the product page as the datasheet). All values at Tj=25 C, from tables only. ID 40 A is package-limited (footnote: chip can carry 72 A in a TO-220). gfs condition |VDS|>2|ID|RDS(on)max at ID=40 A, recorded as VDS=0.8 V (2*40 A*10 mOhm); vds field unused by fit. Qg row is VGS=0..10 V, VDD=40 V, ID=40 A (26/35 nC); Qgd 5 nC typ. Crss has no max. trr 57 ns / Qrr 91 nC at VR=40 V, IF=40 A, diF/dt=100 A/us. RG typ 1.6 ohm.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,9 @@
+{"family": "mosfets", "entry": {},
+ "meta": {"parts": ["Si4940DY"],
+          "datasheet_url": "",
+          "datasheet_rev": "",
+          "status": "no_datasheet",
+          "missing": [],
+          "defaults_used": [],
+          "notes": "Siliconix Si4940DY (dual MOSFET, SO-8, obsolete). Retry pass: still no datasheet located. The shared web-search budget for this turn (200 WebSearch calls) was again exhausted before this unit ran, so no search could be made; the tool asked not to work around it via curl-driven searches or archive/proxy lookups, and the brief forbids guessing Vishay document numbers, so no Wayback/distributor/datasheet-archive lookups were possible without a known URL. Earlier attempt: direct fetch of the 1997 TEMIC technical-library archive path .../PDF/SI4940.PDF returned an error. Next retry needs fresh search budget: look for an archived Siliconix/TEMIC or Vishay Si4940DY datasheet (Wayback of the Vishay product page datasheet link, Mouser/Digi-Key hosted copy, alldatasheet/datasheetarchive).",
+          "minutes": 2}}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ0902NSI",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ0902NSI OptiMOS Power-MOSFET 30 V, PG-TSDSON-8 FL, Final Data Sheet Rev. 2.3 (2021-11-03)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 30,
+  "id": 102,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0023,
+    0.0028
+   ],
+   [
+    4.5,
+    30,
+    0.003,
+    0.0037
+   ]
+  ],
+  "gfs": [
+   100,
+   50,
+   0.168,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.5e-09,
+    1.995e-09
+   ],
+   "coss": [
+    6.3e-10,
+    8.38e-10
+   ],
+   "crss": [
+    8.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.4e-08,
+   "max": 3.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   4,
+   0.54,
+   0.7
+  ],
+  "trr": [
+   null,
+   5e-09,
+   4
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ0902NSI"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz0902nsi-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2021-11-03",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 1.2..2.0 V at 250 uA, no typ given (left null). RDS(on) 2.3/2.8 mOhm at 10 V and 3.0/3.7 mOhm at 4.5 V, ID=30 A. gfs 50 min / 100 typ S at ID=30 A, |VDS|>2*ID*RDS(on)max = 0.168 V. Caps at VDS=15 V (Crss max not given). Qg 24 typ / 32 max nC for VGS 0..10 V, VDD=15 V, ID=30 A; Qgd 4.0 nC is from the 0..4.5 V test at the same VDD/ID (also Qg 12.2/16 nC at 4.5 V). VSD 0.54 typ / 0.7 max at IF=4 A (integrated monolithic Schottky-like diode). Qrr 5 nC at IF=4 A, trr not given. ID 102 A is VGS=10 V, TC=25 C rating. Rg 0.5/0.9/1.8 ohm.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": ["IPD031N03M"],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Discontinued Infineon OptiMOS 3 part IPD031N03M G (30 V, 90 A, PG-TO252-3; reportedly Rev. 1.03, 2008-04-15). Pass 1: Infineon dgdl/assets URLs return HTML, Mouser hosts only IPD031N03L_rev1.03, aggregators blocked, Wayback offline. Retry pass: alldatasheet (541794/IPD031N03M-G) returns a Cloudflare challenge; Mouser IPD031N03L_rev1.03-66593.pdf returns an HTML block page with browser UAs and WebFetch timed out; Wayback copy of that Mouser PDF is 404, and the Wayback CDX API rate-limited (429); Digi-Key product page 403. Search snippets claim the Mouser IPD031N03L G rev1.03 PDF lists IPD031N03M G among its covered types; if a later pass can fetch that PDF and confirm IPD031N03M G is in its type table, it would be this part's datasheet. Not verified, so nothing was extracted. Session web-search budget ran out before trying datasheet4u/datasheetarchive/LCSC/Farnell copies.",
+    "minutes": 6
+  }
+}

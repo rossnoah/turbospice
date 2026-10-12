@@ -1,0 +1,111 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC4097",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC4097 Medium Power Transistor (32V, 500mA) Datasheet (20150730 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 32 V, IC 500 mA; hFE 120-390 at VCE 3 V, IC 10 mA; VCE(sat) max 600 mV at IC/IB = 500 mA/50 mA; fT 250 MHz typ at VCE 5 V, IE -20 mA; Cob 6.5 pF typ at VCB 10 V); Fig.4 'DC current gain vs. collector current (II)' (25 C, VCE = 3 V: about 220 at 0.1 mA, 226 at 1 mA, 235 at 10 mA, 228 at 100 mA, 152 at 500 mA); Fig.1 'Grounded emitter propagation characteristics' (25 C, VCE = 3 V: VBE about 0.65 V at 10 mA); Fig.2 'Typical output characteristics' (slope of IB = 0.5 mA and 1.0 mA curves between 1 and 5 V extrapolates to an Early voltage of about 100 V); Fig.6 'VCE(sat) vs. IC (II)' (25 C, IC/IB = 10: about 0.054 V at 100 mA, 0.21 V at 500 mA); Fig.7 'VBE(sat) vs. IC' (25 C, IC/IB = 10: about 0.79 V at 100 mA, 0.91 V at 500 mA); Fig.9 Cob/Cib vs. voltage (Cib about 59 pF at VEB = 0.5 V; Cob about 6.1 pF at 10 V, table typical 6.5 pF used)",
+  "hfe": [
+   [
+    0.01,
+    3,
+    235,
+    120,
+    390
+   ],
+   [
+    0.0001,
+    3,
+    220,
+    null,
+    null
+   ],
+   [
+    0.001,
+    3,
+    226,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    228,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    152,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   3,
+   0.65,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.21,
+    0.6
+   ],
+   [
+    0.1,
+    0.01,
+    0.054,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.05,
+    0.91,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.79,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   6.5e-12,
+   10
+  ],
+  "cibo": [
+   5.9e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": null,
+  "vceo": 32,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SC4097"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4097t106q-e.pdf",
+  "datasheet_rev": "20150730 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "General-purpose medium-power NPN, UMT3 (SOT-323/SC-70), marking C, complement of 2SA1577. Rohm hosts the datasheet under the orderable-part name 2sc4097t106q-e.pdf (2sc4097.pdf is a 404 page); URL found via the Wayback CDX index and fetched live. hFE typicals read off Fig.4 (VCE = 3 V curve); the table gives only min/max (120-390, ranks Q 120-270 / R 180-390). VBE(on) read off Fig.1 25 C curve. VCE(sat) and VBE(sat) typicals from Fig.6 / Fig.7 at IC/IB = 10 (VBE(sat) typicals placed in the min slot, as other staged Rohm entries do). vaf from the Fig.2 output-curve slopes (about 100 V, not a library default). Cibo from Fig.9 at 0.5 V. No switching-time data, so sw is null.",
+  "minutes": 12,
+  "verified": true
+ }
+}

@@ -1,0 +1,5 @@
+{"family": "diodes", "entry": {},
+ "meta": {"parts": ["MBRB2545CT"], "datasheet_url": "", "datasheet_rev": "",
+          "status": "no_datasheet", "missing": [], "defaults_used": [],
+          "notes": "Retry pass: still not extracted. The first attempt found the shared WebSearch budget exhausted; on this retry the one search ('MBRB2545CT datasheet pdf General Semiconductor') was refused for the same reason (per-turn limit of 200 shared calls used up). No datasheet URL could be found: the brief forbids guessing Vishay document numbers, and fetching through archive or distributor services to get around the search limit was not allowed. The GI datasheet (now Vishay General Semiconductor, MBR2535CT-MBR2545CT / MBRB series, D2PAK, dual common-cathode, model one diode) very likely exists. Retry with search budget available. Candidate sources: the Vishay product page datasheet link, Mouser/Digi-Key copies, alldatasheet.",
+          "minutes": 2}}

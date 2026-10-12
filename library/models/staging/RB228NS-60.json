@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB228NS-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB228NS-60 Schottky Barrier Diode data sheet, 2019/05/27 Rev.003 (TO-263S, cathode-common dual)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 30 A device / 15 A per diode at Tc=100 C, IFSM 100 A per diode); Electrical Characteristics table per diode (VF max 0.83 V at 15 A, IR max 10 uA at 60 V); Fig. 'VF-IF characteristics' (per diode) Tj=25 C curve read at 10 mA/100 mA/1 A/3 A/10 A/15 A (0.339/0.402/0.479/0.535/0.666/0.735 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at VR=1/2/4/10/20/40 V (~841/655/482/310/224/164 pF)",
+  "vf": [
+   [
+    0.01,
+    0.339
+   ],
+   [
+    1.0,
+    0.479
+   ],
+   [
+    15.0,
+    0.735
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.83
+  ],
+  "ct": [
+   4.82e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 15,
+  "ir_max": [
+   60,
+   1e-05
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 23.8 ns (Tj=25 C, IF=0.5 A, IR=1.0 A, Irr=0.25 A, n=10, per diode) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB228NS-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb228ns-60tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky; one diode modelled (iave = Io/2 = 15 A per diode, table values are per diode). Datasheet fetched from Rohm's datasheet path for orderable part RB228NS-60TL, verified as PDF datasheet. Curves read by pixel measurement of page 3 rendered at 300 dpi, calibrated to frame and decade gridlines (VF-IF: 4th of five temperature curves from the left is Tj=25 C per its label arrow; readings approx +/-5 mV). Typical 0.735 V at 15 A sits under the 0.83 V max. Ct has no table value, so ct comes from the typical curve.",
+  "minutes": 8,
+  "verified": true
+ }
+}

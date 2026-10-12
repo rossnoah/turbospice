@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiR818DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiR818DP N-Channel 30 V (D-S) MOSFET (Document Number 67846, S12-0216-Rev. B, 30-Jan-12)",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications table (Static, Dynamic, Drain-Source Body Diode), pages 1-2",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   null,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0023,
+    0.0028
+   ],
+   [
+    4.5,
+    20,
+    0.0027,
+    0.0033
+   ]
+  ],
+  "gfs": [
+   104,
+   null,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.66e-09,
+    null
+   ],
+   "coss": [
+    7.1e-10,
+    null
+   ],
+   "crss": [
+    2.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.3e-08,
+   "max": 9.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 9.6e-09
+  },
+  "vsd": [
+   4,
+   0.71,
+   1.1
+  ],
+  "trr": [
+   2.9e-08,
+   2.2e-08,
+   10
+  ],
+  "rg": 0.45,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SiR818DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67846/sir818dp.pdf",
+  "datasheet_rev": "S12-0216-Rev. B, 30-Jan-12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: datasheet URL found by web search (Vishay product page 67846). id = 50 A is the package-limited TC=25 C rating. VGS(th) typ not printed (min 1 / max 2.4 V). Qg row at VGS=10 V (63/95 nC); Qgd 9.6 nC is given with the VGS=4.5 V conditions. Rg typ 0.45 ohm from the table. Avoided the separate SPICE-model document (67925).",
+  "minutes": 4,
+  "verified": true
+ }
+}

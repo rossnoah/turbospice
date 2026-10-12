@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6358",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6358 30V N-Channel MOSFET (Rev 1.0, December 2014)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 30,
+  "id": 85,
+  "vth": [
+   1.4,
+   1.8,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0018,
+    0.0022
+   ],
+   [
+    4.5,
+    20,
+    0.0028,
+    0.0036
+   ]
+  ],
+  "gfs": [
+   91,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.2e-09,
+    null
+   ],
+   "coss": [
+    1e-09,
+    null
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.3e-08,
+   "max": 4.7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 4.7e-09
+  },
+  "vsd": [
+   1.0,
+   0.67,
+   1.0
+  ],
+  "trr": [
+   1.7e-08,
+   4.2e-08,
+   20
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AON6358"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6358.pdf",
+  "datasheet_rev": "Rev 1.0 December 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=85 A at TC=25C. VGS(th) 1.4/1.8/2.2 V at ID=250uA. RDS(on) 1.8/2.2 mohm at 10V/20A, 2.8/3.6 mohm at 4.5V/20A. gFS 91 S at VDS=5V ID=20A. Caps typ only at VDS=15V f=1MHz: Ciss 2200 pF, Coss 1000 pF, Crss 100 pF. Qg(10V) 33 typ/47 max at VDS=15V ID=20A; Qgd 4.7 nC. Rg 0.9/1.9/2.9 ohm. Body diode VSD 0.67 typ / 1 max at IS=1A; trr 17 ns, Qrr 42 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 2,
+  "verified": true
+ }
+}

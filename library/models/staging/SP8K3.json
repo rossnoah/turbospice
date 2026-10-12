@@ -1,0 +1,100 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K3",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K3 4V Drive Nch+Nch MOS FET datasheet (Rev.A, 2006)",
+  "fig": "Absolute maximum ratings, Electrical characteristics and Body diode tables; Fig.4 Typical Transfer Characteristics (VDS = 10 V, 25 C curve: ~1.50 V at 1 mA, ~2.06 V at 1 A, ~2.54 V at 7 A); Fig.6 Source Current vs. Source-Drain Voltage (25 C curve: ~0.98 V at 6.4 A)",
+  "vds": 30,
+  "id": 7.0,
+  "vth": [
+   1.0,
+   1.5,
+   2.5,
+   0.001
+  ],
+  "transfer": [
+   [
+    2.06,
+    1.0
+   ],
+   [
+    2.54,
+    7.0
+   ]
+  ],
+  "ron": [
+   [
+    10,
+    7.0,
+    0.017,
+    0.024
+   ],
+   [
+    4.5,
+    7.0,
+    0.023,
+    0.033
+   ],
+   [
+    4.0,
+    7.0,
+    0.025,
+    0.035
+   ]
+  ],
+  "gfs": [
+   null,
+   5.0,
+   10,
+   7.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    6e-10,
+    null
+   ],
+   "coss": [
+    2e-10,
+    null
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.4e-09,
+   "max": 1.18e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 7.0,
+   "qgd": 3.3e-09
+  },
+  "vsd": [
+   6.4,
+   0.98,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K3"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Rohm/MOSFETs_Arrays_Modules/SP8K3FU6TB.pdf",
+  "datasheet_rev": "Rev.A (PDF created 2006-01-17)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; 2 ohm)"
+  ],
+  "notes": "Dual N-channel SOP8 (Tr1 and Tr2 identical per datasheet); one device modelled. Rohm no longer hosts the plain SP8K3 datasheet (fscdn 404); used an archived copy of ROHM's own SP8K3 Rev.A datasheet (radiolocman/rlocman mirror). ROHM's current SP8K3FRA (AEC-Q101) datasheet 20190527 Rev.004 has identical table values but adds Rg 4.4 ohm; not used since it is a different part. VGS(th) 1.0-2.5 V at VDS=10V, ID=1mA (table); typ 1.5 V read off Fig.4 25 C curve at 1 mA. Transfer points read off Fig.4 25 C curve (rough log-scale readings). RDS(on) typ/max from table at 10V, 4.5V, 4V (ID=7A). |Yfs| only min 5.0 S at VDS=10V, ID=7A; no Yfs figure. Caps typ only at VDS=10V, VGS=0, 1MHz. Qg 8.4 typ / 11.8 max nC, Qgs 1.9, Qgd 3.3 nC at VDD~15V, VGS=5V, ID=7A. VSD max 1.2 V at IS=6.4A (table); typ ~0.98 V read off Fig.6 25 C curve at 6.4 A. No trr/Qrr. Built-in G-S ESD protection diode not modelled.",
+  "minutes": 8,
+  "verified": true
+ }
+}

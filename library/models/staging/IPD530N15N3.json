@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD530N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB530N15N3 G / IPD530N15N3 G / IPI530N15N3 G / IPP530N15N3 G OptiMOS 3 Power-Transistor 150 V (Rev. 2.6, 2013-07-09); datasheet spells the part 'IPD530N15N3 G' (PG-TO252-3)",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3)",
+  "vds": 150,
+  "id": 21,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   3.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    0.044,
+    0.053
+   ]
+  ],
+  "gfs": [
+   21,
+   11,
+   1.908,
+   18
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    6.67e-10,
+    8.87e-10
+   ],
+   "coss": [
+    8e-11,
+    1.06e-10
+   ],
+   "crss": [
+    3.4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.7e-09,
+   "max": 1.2e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 18,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   21,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   8e-08,
+   2.29e-07,
+   18
+  ],
+  "rg": 2.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD530N15N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd530n15n3-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.6, 2013-07-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "One table covers IPB/IPD/IPI/IPP530N15N3 G; values identical to the existing IPI530N15N3 entry (same datasheet, re-verified). All Tj=25C. VGS(th) 2/3/4 V at VDS=VGS, ID=35 uA. RDS(on) 44 typ / 53 max mOhm at VGS=10 V, ID=18 A; the datasheet also gives 44/53 mOhm at VGS=8 V, ID=9 A, but that row is left out (as in IPI530N15N3) because equal typ values would divide by zero in the two-point triode fit. gfs 11 min / 21 typ S at ID=18 A, |VDS|>2|ID|RDS(on)max = 1.908 V. ID 21 A at TC=25C. Ciss 667/887, Coss 80/106, Crss 3.4 typ pF at VDS=75 V, f=1 MHz. Qg 8.7 typ / 12 max nC at VDD=75 V, ID=18 A, VGS 0-10 V; Qgd 1.5 nC, Qgs 3.8 nC, Vplateau 5.7 V, Qoss 22/29 nC. VSD 1.0 typ / 1.2 max at IF=21 A. trr 80 ns, Qrr 229 nC at VR=75 V, IF=18 A, diF/dt=100 A/us. RG 2.1 ohm typ. lambda is the library default for Infineon power MOSFETs (0.005).",
+  "minutes": 4,
+  "verified": true
+ }
+}

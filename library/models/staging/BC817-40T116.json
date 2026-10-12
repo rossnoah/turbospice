@@ -1,0 +1,16 @@
+{
+ "family": "bjts",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "BC817-40T116"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No ROHM datasheet for BC817-40T116 could be found. ROHM's datasheet CDN pattern (fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/<part>-e.pdf, which works for bc848bt116) returns 404 for bc817-40t116, bc817-40hzgt116, bc817-40, bc817-25t116 and other variants. rohm.com product pages return 403, and web searches show only Nexperia, Diodes, ST, Multicomp, Diotec, MCC and other non-ROHM BC817-40 datasheets. Using another maker's datasheet would break the rule that values come from the part's own manufacturer datasheet, so no values were extracted. Retry pass: web search budget for this run was exhausted, so no new search could be made; web.archive.org was unreachable from this machine (connection refused) for the fscdn.rohm.com bc817-40t116-e.pdf and bc817-40hzgt116-e.pdf URLs; fscdn bc817-40hzg-e.pdf returned 404; the guessed rohm.com product page URL returned 404. Still no ROHM datasheet; a later retry with search available should check distributor copies (Mouser/Digi-Key/LCSC) of the ROHM BC817-40 datasheet.",
+  "minutes": 12
+ }
+}

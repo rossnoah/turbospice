@@ -1,0 +1,138 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR372P5",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR372P5 PNP -0.7A -120V Middle Power Transistor, SOT-89/MPT3 (20190107 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -120 V, IC -0.7 A; hFE 120-390 at -100 mA, -5 V (rank Q 120-270, R 180-390); VCE(sat) -180/-360 mV typ/max at -500 mA/-50 mA; fT 300 MHz typ at VCE -10 V, IE 200 mA; Cob 25 pF typ at VCB -10 V); Fig.3 'DC Current Gain vs. Collector Current (I)' and Fig.4 '(II)' (25 C, VCE = -5 V: 150 at 1 mA, 151 at 10 mA, 149 at 50 mA, 148 at 100 mA, 145 at 200 mA, 143 at 300 mA, 136 at 500 mA, 114 at 700 mA); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = -5 V: VBE 0.581 V at 1.2 mA, 0.638 V at 10 mA, 0.68 V at 50 mA, 0.70 V at 100 mA, 0.723 V at 200 mA, 0.764 V at 550 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 10: 59 mV at 100 mA, 182 mV at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.744 V at 100 mA, 0.834 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE -10 V: about 283 MHz at 200 mA, consistent with table); Fig.9 capacitance (Cib 427 pF at VEB 0.5 V; Cob about 22 pF at 10 V, table value 25 pF used)",
+  "hfe": [
+   [
+    0.1,
+    5,
+    148,
+    120,
+    390
+   ],
+   [
+    0.001,
+    5,
+    150,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    151,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    149,
+    null,
+    null
+   ],
+   [
+    0.2,
+    5,
+    145,
+    null,
+    null
+   ],
+   [
+    0.3,
+    5,
+    143,
+    null,
+    null
+   ],
+   [
+    0.5,
+    5,
+    136,
+    null,
+    null
+   ],
+   [
+    0.7,
+    5,
+    114,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   5,
+   0.7,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   5,
+   0.638
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.18,
+    0.36
+   ],
+   [
+    0.1,
+    0.01,
+    0.059,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.01,
+    0.744,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.834,
+    null
+   ]
+  ],
+  "ft": [
+   300000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   2.5e-11,
+   10
+  ],
+  "cibo": [
+   4.27e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 120,
+  "icmax": 0.7
+ },
+ "meta": {
+  "parts": [
+   "2SAR372P5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar372p5t100q-e.pdf",
+  "datasheet_rev": "20190107 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only reach VCE 2 V; Fig.4 -5 V/-3 V gain curves coincide below ~200 mA, so no Early voltage can be read; library default)"
+  ],
+  "notes": "Single PNP middle-power transistor (complement 2SCR372P5). hFE curve points digitized from Fig.3/Fig.4 25 C curve at VCE = -5 V (table test condition); the typical curve (~150) sits in rank Q; the anchor typ at 100 mA (148) is the curve reading, table gives only min/max. VBE(on) at 100 mA plus vbe_low at 10 mA from Fig.1. VCE(sat) first row is the table (typ/max), second row from Fig.6. No switching times in the datasheet, so no sw block. Cib read off Fig.9 at 0.5 V. All magnitudes positive as in other PNP entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

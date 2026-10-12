@@ -1,0 +1,138 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR586D3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR586D3 datasheet (20220428 Rev.003)",
+  "fig": "Electrical characteristics table (VCE(sat), hFE limits, fT, Cob, ton/tstg/tf); Fig.4 DC Current Gain vs IC (VCE=-3V, 25C) for hFE typicals; Fig.1 Grounded Emitter Propagation (VCE=-3V, 25C) for VBE: 0.568 V @ 10 mA, 0.634 V @ 100 mA, 0.712 V @ 1 A, 0.76 V @ 2 A; Fig.7 VBE(sat) vs IC (IC/IB=20, 25C): ~0.85 V @ 2 A (typical, placed in the first limit slot as in BC547B); Fig.9 Cib vs VEB: ~1100 pF @ 0.5 V; Fig.2 output characteristics slopes for vaf (~26-37 V across IB=1..6 mA)",
+  "hfe": [
+   [
+    0.001,
+    3,
+    244,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    244,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    240,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    236,
+    120,
+    390
+   ],
+   [
+    1.0,
+    3,
+    228,
+    null,
+    null
+   ],
+   [
+    2.0,
+    3,
+    210,
+    null,
+    null
+   ],
+   [
+    3.0,
+    3,
+    199,
+    null,
+    null
+   ],
+   [
+    4.0,
+    3,
+    175,
+    null,
+    null
+   ],
+   [
+    5.0,
+    3,
+    147,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   2.0,
+   3,
+   0.76,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   3,
+   0.568
+  ],
+  "vcesat": [
+   [
+    2.0,
+    0.1,
+    0.16,
+    0.32
+   ]
+  ],
+  "vbesat": [
+   [
+    2.0,
+    0.1,
+    0.85,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.5,
+   10
+  ],
+  "cobo": [
+   1e-10,
+   10
+  ],
+  "cibo": [
+   1.1e-09,
+   0.5
+  ],
+  "vaf": 30,
+  "sw": {
+   "vcc": 10,
+   "ic": 2.5,
+   "ib1": 0.25,
+   "ib2": 0.25,
+   "ts_typ": 3.5e-07
+  },
+  "vceo": 80,
+  "icmax": 5
+ },
+ "meta": {
+  "parts": [
+   "2SAR586D3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar586d3tl1-e.pdf",
+  "datasheet_rev": "20220428 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "PNP 80 V / 5 A DPAK power transistor; magnitudes entered as positive as in the other PNP entries. Table gives hFE only as limits (120-390 @ 0.5 A, 3 V); all hFE typicals read from Fig.4 VCE=-3V curve (flat ~240 to ~1 A, falling to ~147 at 5 A). VBE points from Fig.1 25C curve; VBE(sat) from Fig.7 25C curve. Cib from Fig.9 (no table value). vaf ~30 V estimated from Fig.2 output-curve slopes (pulsed); note Fig.4 shows little VCE dependence of hFE between -2 V and -5 V, which would suggest a higher Early voltage. fT 200 MHz typ @ IE=500 mA, VCE=10 V (table; Fig.8 peaks ~200 MHz near 1 A). Storage time 350 ns typ @ IC=2.5 A, IB1=-IB2=250 mA, VCC~10 V.",
+  "minutes": 12,
+  "verified": true
+ }
+}

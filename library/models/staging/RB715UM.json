@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB715UM",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB715UM Schottky Barrier Diode data sheet, 2019/07/17 Rev.004",
+  "fig": "Characteristics table per diode (VF max 0.37 V at IF = 1 mA; IR max 1 uA at VR = 10 V; Ct typ 2 pF at VR = 1 V, f = 1 MHz); Absolute Maximum Ratings (VRM = VR = 40 V; Io = 30 mA total with condition 'Io/2 per diode', so 15 mA per diode); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read at 0.1 mA = 0.215 V, 1 mA = 0.293 V, 30 mA = 0.675 V (curves cross near 10-20 mA; above the crossover the 25 C curve is the second from the left, the -25 C curve steepest/leftmost)",
+  "vf": [
+   [
+    0.0001,
+    0.215
+   ],
+   [
+    0.001,
+    0.293
+   ],
+   [
+    0.03,
+    0.675
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.015,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB715UM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb715umtl-e.pdf",
+  "datasheet_rev": "2019/07/17_Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky (SOT-323FL/UMD3F); one diode modeled. Characteristics table values are per diode; the Absolute Maximum Io = 30 mA is the device total under the condition 'Io/2 per diode', so iave = 15 mA per diode. Curve points read by pixel-tracing the 440 dpi render of page 2 (log axis). The 30 mA point lies above the temperature crossover of the VF-IF curves; curve identity there inferred from the curve ordering (positive tempco above crossover), so it carries some uncertainty (~+/-30 mV if the 75 C curve was picked instead). Datasheet file name is rb715umtl-e.pdf on ROHM's fscdn.",
+  "minutes": 12,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ160N10NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ160N10NS3 G OptiMOS 3 Power-Transistor, 100 V, PG-TSDSON-8 (Final Data Sheet Rev. 2.1, 2015-09-17); datasheet spells the part 'BSZ160N10NS3 G'",
+  "fig": "Maximum ratings table; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode (all at Tj=25 C)",
+  "vds": 100,
+  "id": 40,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   3.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.014,
+    0.016
+   ],
+   [
+    6,
+    10,
+    0.018,
+    0.033
+   ]
+  ],
+  "gfs": [
+   33,
+   16,
+   0.64,
+   20
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.3e-09,
+    1.7e-09
+   ],
+   "coss": [
+    2.4e-10,
+    3.2e-10
+   ],
+   "crss": [
+    1.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 10,
+   "qgd": 3.4e-09
+  },
+  "vsd": [
+   20,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   7.3e-08,
+   5.2e-08,
+   10
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ160N10NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz160n10ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2015-09-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet PDF (8 pages), values from text-layer tables at Tj=25 C. VGS(th) 2/2.8/3.5 V at VDS=VGS, ID=33 uA. RDS(on) 14 typ / 16 max mOhm at VGS=10 V, ID=20 A; 18 typ / 33 max mOhm at VGS=6 V, ID=10 A. gfs 16 min / 33 typ at ID=20 A, |VDS|>2|ID|RDS(on)max = 0.64 V. Caps at VGS=0, VDS=50 V, f=1 MHz: Ciss 1300/1700 pF, Coss 240/320 pF, Crss 11 pF typ only. Qg 19 typ / 25 max nC, VGS 0-10 V, VDD=50 V, ID=10 A; Qgd 3.4 nC, Qgs 5.7 nC, plateau 4.2 V. Rg 1.4 ohm typ. VSD 0.9 typ / 1.2 max at IF=20 A. trr 73 ns, Qrr 52 nC at VR=50 V, IF=10 A, 100 A/us. ID 40 A is the TC=25 C rating.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5250",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier / Infineon IRFH5250PbF HEXFET Power MOSFET, 25 V, PQFN 5x6 mm (Rev. 2.4, 2020-12-10); datasheet spells the part IRFH5250PbF",
+  "fig": "Absolute Maximum Ratings (ID @ TC(Bottom)=25C, 300 A); Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.76 V at 50 A)",
+  "vds": 25,
+  "id": 300,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0009,
+    0.00115
+   ],
+   [
+    4.5,
+    50,
+    0.0014,
+    0.00175
+   ]
+  ],
+  "gfs": [
+   null,
+   181,
+   13,
+   50
+  ],
+  "caps": {
+   "vds": 13,
+   "ciss": [
+    7.174e-09,
+    null
+   ],
+   "coss": [
+    1.758e-09,
+    null
+   ],
+   "crss": [
+    8.28e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-08,
+   "max": 7.8e-08,
+   "vgs": 4.5,
+   "vds": 13,
+   "id": 50,
+   "qgd": 1.7e-08
+  },
+  "vsd": [
+   50,
+   0.76,
+   1.0
+  ],
+  "trr": [
+   3.7e-08,
+   6.8e-08,
+   50
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5250"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh5250pbf.pdf?fileId=5546d462533600a4015356180c4d1fb4",
+  "datasheet_rev": "Rev. 2.4, 2020-12-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Qg taken at VGS=4.5 V (52 nC typ / 78 max, Qgd 17 nC, VDS=13 V, ID=50 A) as in other IR PQFN entries; the table also gives Qg=110 nC typ at VGS=10 V. Rg=1.3 ohm is the datasheet typical. VSD typ read off Fig 7 25 C curve at 50 A (~0.76 V). ID uses the TC(Bottom)=25C rating (300 A).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB200N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB200N15N3 G / IPD200N15N3 G / IPI200N15N3 G / IPP200N15N3 G OptiMOS 3 Power-Transistor, 150 V (Rev. 2.07, 2014-01-09); datasheet spells the part 'IPB200N15N3 G' (PG-TO263-3)",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3); Fig. 7 Typ. transfer characteristics (25 C curve, page 5)",
+  "vds": 150,
+  "id": 50,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.016,
+    0.02
+   ],
+   [
+    8,
+    25,
+    0.016,
+    0.02
+   ]
+  ],
+  "transfer": [
+   [
+    4.77,
+    10
+   ],
+   [
+    5.05,
+    20
+   ],
+   [
+    5.54,
+    40
+   ],
+   [
+    5.9,
+    60
+   ],
+   [
+    6.2,
+    80
+   ],
+   [
+    6.45,
+    98
+   ]
+  ],
+  "gfs": [
+   57,
+   29,
+   2.0,
+   50
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    1.82e-09,
+    null
+   ],
+   "coss": [
+    2.14e-10,
+    null
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.1e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 50,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   50,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.06e-07,
+   3.32e-07,
+   50
+  ],
+  "rg": 2.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB200N15N3"
+  ],
+  "datasheet_url": "https://web.eecs.utk.edu/~dcostine/ECE482/components/parts/PartsKit/datasheets/IPP200N15N3.pdf",
+  "datasheet_rev": "Rev. 2.07, 2014-01-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy (university course site) of the official Infineon datasheet shared by IPB/IPD/IPI/IPP200N15N3 G; one table for all packages. All at Tj=25C. VGS(th) 2/3/4 V at VDS=VGS, ID=90uA. RDS(on) 16 typ / 20 max mOhm at both VGS=10V, ID=50A and VGS=8V, ID=25A; because both rows have the same typ value the two-point triode fit would divide by zero, so a 'transfer' list is included (fit then uses ron[0] + transfer). Transfer points read off Fig. 7 25 C curve by pixel scan at 400 dpi (approximate): 10 A @ 4.77 V, 20 A @ 5.05 V, 40 A @ 5.54 V, 60 A @ 5.90 V, 80 A @ 6.20 V, 98 A @ 6.45 V; the 25 C and 175 C curves cross near 5.3 V / 27 A, the 25 C curve is the steeper one above it (consistent with Fig. 5 saturation ~62 A at 6 V, ~96 A at 6.5 V). gfs 29 min / 57 typ S at ID=50A, |VDS|>2|ID|RDS(on)max recorded as 2.0 V. Ciss 1820, Coss 214, Crss 5 pF typ at VDS=75V, f=1MHz (no max). Qg 23 typ / 31 max nC, VDD=75V, ID=50A, VGS 0-10V; Qgd 4 nC, Qgs 10 nC, Vplateau 5.7 V, Qoss 60 nC. VSD 1.0 typ / 1.2 max at IF=50A. trr 106 ns, Qrr 332 nC at VR=75V, IF=IS (50 A), di/dt=100A/us. RG 2.4 ohm typ. lambda uses the library default for Infineon power MOSFETs (0.005).",
+  "minutes": 8,
+  "verified": true
+ }
+}

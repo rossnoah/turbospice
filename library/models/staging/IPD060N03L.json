@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD060N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD060N03L G OptiMOS 3 Power-Transistor, 30 V, PG-TO252-3 (Final Data Sheet Rev. 2.2, 2020-09-14) (catalog name IPD060N03L)",
+  "fig": "Table 2 Maximum ratings (ID 50 A at VGS=10 V, TC=25 C); Table 4 Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Table 5 Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Table 6 Gate charge characteristics (Qg 0-10 V, Qgd); Table 7 Reverse diode (VSD)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.005,
+    0.006
+   ],
+   [
+    4.5,
+    30,
+    0.0072,
+    0.009
+   ]
+  ],
+  "gfs": [
+   67,
+   34,
+   0.54,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.7e-09,
+    2.3e-09
+   ],
+   "coss": [
+    6.4e-10,
+    8.5e-10
+   ],
+   "crss": [
+    3.5e-11,
+    5.2e-11
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   30,
+   0.88,
+   1.1
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPD060N03L"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd060n03l-g-datasheet-en.pdf",
+  "datasheet_rev": "Final Data Sheet Rev. 2.2, 2020-09-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (datasheet spells the part 'IPD060N03L G'). All values at Tj=25 C from tables. VGS(th) gives only min 1.0 / max 2.2 V at 250 uA (no typ). gfs condition |VDS|>2|ID|RDS(on)max at ID=30 A, recorded as VDS=0.54 V (2*30 A*9 mOhm, the 4.5 V max); vds field unused by fit. Qg uses the VGS=0..10 V row (22/30 nC, VDD=15 V, ID=30 A); Qgd 2.5 nC is from the 0..4.5 V rows (Miller plateau 3.2 V). Also given: Qg 10.8/14.4 nC at 0..4.5 V. Qrr max 10 nC given but no trr, so 'trr' omitted. RG typ 1.4 ohm.",
+  "minutes": 4,
+  "verified": true
+ }
+}

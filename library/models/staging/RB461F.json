@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB461F",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB461F Schottky Barrier Diode datasheet (2017/05/16 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 25 V duty<=0.5, VR 20 V DC, Io 0.7 A, IFSM 3 A); Characteristics table (VF max 0.49 V at 0.7 A; IR max 200 uA at 20 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.202 V at 10 mA, 0.280 V at 0.1 A, 0.438 V at 0.7 A); Fig. 'VR-Ct characteristics' (f = 1 MHz: ~18 pF at 10 V); 'trr dispersion map' (Ave 5.30 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.202
+   ],
+   [
+    0.1,
+    0.28
+   ],
+   [
+    0.7,
+    0.438
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   0.49
+  ],
+  "ct": [
+   1.8e-11,
+   10
+  ],
+  "trr": {
+   "typ": 5.3e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 25,
+  "iave": 0.7,
+  "ir_max": [
+   20,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB461F"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb461ft106-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 20 V (VRM 25 V) / 0.7 A super-low-VF Schottky in SOT-323 (SC-70, UMD3), marking 3B. vrrm uses VRM 25 V (DC VR rating is 20 V), as other Rohm entries do. Table gives no Ct or typical VF, so Ct and the forward points are curve readings. Forward curve read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame and decade gridlines (gridline-row points interpolated from rows just above/below). Additional 25 C forward readings: 0.139 V at 1 mA, 0.346 V at 0.3 A, 0.394 V at 0.5 A; curves cross near 0.5 V / 1 A; the 0.7 A reading (0.438 V) sits under the 0.49 V max (-25 C curve ~0.46 V at 0.7 A). Ct curve readings: 50.5 pF at 1 V, 37.6 pF at 2 V, 27.6 pF at 4 V, 24.9 pF at 5 V, 20.4 pF at 7.5 V, 18.1 pF at 10 V, 15.4 pF at 15 V, 13.5 pF at 20 V. trr is the average (5.30 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL (<part>t106-e.pdf, T106 is the taping code given in the datasheet), verified as the PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

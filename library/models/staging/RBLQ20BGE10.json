@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBLQ20BGE10",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBLQ20BGE10 Schottky Barrier Diode data sheet, TO-252 (TO-252GE), trench MOS structure, taping code TL, marking RBLQ20BM10 (2021/06/10 Rev.002; file rblq20bge10tl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 100 V, Io 20 A, IFSM 150 A); Electrical characteristics (VF typ 0.79 V / max 0.86 V at IF=20 A, Tj=25 C; IR max 80 uA at VR=100 V, Tj=25 C); Typical VF-IF characteristics Tj=25 C curve (~0.201 V at 1.24 mA, ~0.252 V at 8.9 mA, ~0.315 V at 89 mA, ~0.405 V at 1.23 A, ~0.442 V at 2.37 A, ~0.538 V at 6.3 A); Typical VR-Ct characteristics (f=1 MHz, Tj=25 C: ~860 pF at 1 V, ~400 pF at 4 V, ~223 pF at 10 V, ~140 pF at 30 V, ~98 pF at 100 V)",
+  "vf": [
+   [
+    0.00124,
+    0.201
+   ],
+   [
+    1.23,
+    0.405
+   ],
+   [
+    20,
+    0.79
+   ]
+  ],
+  "vf_max": [
+   20,
+   0.86
+  ],
+  "ct": [
+   2.23e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 20,
+  "ir_max": [
+   100,
+   8e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBLQ20BGE10"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rblq20bge10tl-e.pdf",
+  "datasheet_rev": "2021/06/10 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 20 A / 100 V trench-MOS Schottky in TO-252. Low and mid forward points read off the Tj=25 C curve of the typical VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..1200 mV); the high point is the table typical VF 0.79 V at 20 A (the curve trace gives ~0.79 V there too, but the curves cross above ~8 A so the table value is used). Ct read from the VR-Ct figure at 10 V. trr dispersion map (avg 19.0 ns at IF=0.5 A, IR=1 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

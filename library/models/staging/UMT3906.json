@@ -1,0 +1,42 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "UMT3906",
+    "mfg": "Rohm",
+    "pol": "PNP",
+    "ds": "ROHM UMT3906 PNP General Purpose Transistor datasheet (20161025 - Rev.002); UMT3 (SOT-323/SC-70)",
+    "fig": "Absolute maximum ratings (VCEO -40 V, IC -200 mA, PD 200 mW) and Electrical characteristics table only (hFE min 60 at -0.1 mA, 80 at -1 mA, 100-300 at -10 mA, 60 at -50 mA, 30 at -100 mA, all VCE -1 V; VCE(sat) max -250 mV at -10/-1 mA, -400 mV at -50/-5 mA; VBE(sat) -650 to -850 mV at -10/-1 mA, max -950 mV at -50/-5 mA; Cob max 4.5 pF at VCB -10 V; Cib max 10 pF at VBE -0.5 V; fT min 250 MHz at IE 10 mA, VCE -20 V; tstg max 225 ns at VCC -3 V, IC -10 mA, IB1 -1 mA, IB2 1 mA). The datasheet has no typical-characteristic curves.",
+    "hfe": [
+      [0.0001, 1, null, 60, null],
+      [0.001, 1, null, 80, null],
+      [0.01, 1, null, 100, 300],
+      [0.05, 1, null, 60, null],
+      [0.1, 1, null, 30, null]
+    ],
+    "vcesat": [
+      [0.01, 0.001, null, 0.25],
+      [0.05, 0.005, null, 0.4]
+    ],
+    "vbesat": [
+      [0.01, 0.001, 0.65, 0.85],
+      [0.05, 0.005, null, 0.95]
+    ],
+    "ft": [250000000.0, 0.01, 20],
+    "cobo": [4.5e-12, 10],
+    "cibo": [1e-11, 0.5],
+    "vaf": 100,
+    "sw": {"vcc": 3, "ic": 0.01, "ib1": 0.001, "ib2": 0.001, "ts_max": 2.25e-07},
+    "vceo": 40,
+    "icmax": 0.2
+  },
+  "meta": {
+    "parts": ["UMT3906"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/umt3906-e.pdf",
+    "datasheet_rev": "20161025 - Rev.002",
+    "status": "partial",
+    "missing": ["hfe typical (anchor point; every hFE row has typ null)", "vbe_on"],
+    "defaults_used": ["vaf=100 (no output characteristic or Early-voltage data; library default)"],
+    "notes": "Single PNP in UMT3 (SOT-323), complement of UMT3904. The 4-page ROHM datasheet gives only table limits and a switching test circuit; no typical-characteristic figures, so no typical hFE (fit_models typical_hfe needs one typ to anchor) and no VBE(on) of any kind. Left out rather than guessed. Magnitudes stored (PNP signs dropped, as in 2N3906). Cob/Cib are table maxima, fT is the table minimum, icmax the 200 mA DC rating, ts_max 225 ns from the table. Table is identical to SST3906. The umt3906t106-e.pdf URL returns HTML; umt3906-e.pdf is the datasheet.",
+    "minutes": 3
+  }
+}

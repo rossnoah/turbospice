@@ -1,0 +1,22 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "FTZU",
+  "mfg": "Rohm",
+  "ds": "Rohm FTZU6.2EFH ESD Protection diode datasheet (AEC-Q101 grade of FTZU6.2E; PDF created 2008-11-26, modified 2015-10-08, 2 pages + notice). Catalogue name FTZU6_2E = Rohm FTZU6.2E (orderable FTZU6.2ET148); Rohm's FTZU6.2E datasheet covers FTZU6.2ET148 and FTZU6.2EFHT148 with the same ratings and characteristics",
+  "fig": "Electrical characteristic table, per diode (VZ 5.90-6.50 V at IZ = 5 mA, measured with a 40 ms pulse; ZZ max 60 ohm at 5 mA; Zzk max 100 ohm at IZ = 0.5 mA; IR max 3.00 uA at VR = 5.5 V; Ct typ 8 pF at VR = 0 V, f = 1 MHz); Absolute maximum ratings (P = 200 mW, footnote 'Total of 4 elements'); 'Vz dispersion map' (25 C, IZ = 5 mA, n = 30: AVE 6.155 V); 'Ct dispersion map' (AVE 8.02 pF at VR = 0)",
+  "tol": 0.048,
+  "pd": 0.2,
+  "ct": [8e-12, 0],
+  "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+  "rows": [
+   ["6_2E", 6.155, 0.005, 60, 0.0005, 100, 3e-6, 5.5]
+  ]
+ },
+ "meta": {"parts": ["FTZU6_2E"],
+  "datasheet_url": "https://www.farnell.com/datasheets/2918330.pdf",
+  "datasheet_rev": "FTZU6.2EFH datasheet, PDF ModDate 2015-10-08 (no revision number printed)",
+  "status": "partial",
+  "missing": ["vf"],
+  "defaults_used": [],
+  "notes": "Datasheet has no forward (VF-IF) table or curve, so the forward-curve field vf required by fit_models.py zener() is absent; status partial. The non-FH FTZU6.2E PDF (Mouser ROHMS24056) and rohm.com fscdn URL returned HTML, so the FTZU6.2EFH (automotive grade, same electrical table) PDF from Farnell was used. Anode-common dual/quad array (datasheet: 'anode common twin type'; Rohm product page: 'A-Common Quad Chip'); one diode modelled. vz = 6.155 V is the Vz dispersion-map average at 5 mA (n=30), consistent with the 6.2 V nominal. tol 0.048 = half the 5.90-6.50 V window over the 6.2 V nominal. pd = 200 mW is the printed package rating whose footnote says 'Total of 4 elements', so the per-diode dissipation is lower; the coordinator may want to scale Iave. Ct 8 pF typ at 0 V from the table.",
+  "minutes": 8}}

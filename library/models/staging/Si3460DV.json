@@ -1,0 +1,45 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si3460DV",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si3460DV N-Channel 20-V (D-S) MOSFET, Document Number 71329, S09-0531-Rev. D, 06-Apr-09",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (pages 1-2); page 3 'Capacitance' curve read at VDS = 10 V (Ciss ~1230 pF, Coss ~190 pF, Crss ~110 pF)",
+  "vds": 20,
+  "id": 6.8,
+  "vth": [0.45, null, null, 0.001],
+  "ron": [
+   [4.5, 5.1, 0.023, 0.027],
+   [2.5, 4.7, 0.027, 0.032],
+   [1.8, 2.0, 0.032, 0.038]
+  ],
+  "gfs": [25, null, 10, 5.1],
+  "caps": {
+   "vds": 10,
+   "ciss": [1.23e-09, null],
+   "coss": [1.9e-10, null],
+   "crss": [1.1e-10, null]
+  },
+  "qg": {
+   "typ": 1.35e-08,
+   "max": 2.0e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 5.1,
+   "qgd": 2.2e-09
+  },
+  "vsd": [1.7, 0.8, 1.2],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si3460DV"],
+  "datasheet_url": "https://web.archive.org/web/20220808213959id_/https://www.vishay.com/docs/71329/si3460dv.pdf",
+  "datasheet_rev": "S09-0531-Rev. D, 06-Apr-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda", "rg"],
+  "notes": "Single N-channel 20 V TSOP-6 (original Si3460DV, not the later Si3460BDV/DDV). Archived copy of Vishay doc 71329 (live vishay.com URL returns an HTML page). The datasheet gives VGS(th) as 0.45 V min only (VDS=VGS, ID=1 mA): no typical, no maximum; page 4 'Threshold Voltage' figure is VGS(th) variance (relative to 25 C) only, so fit_models.py cannot get vth_typ; recorded as [0.45, null, null, 0.001] and marked partial (same handling as IRF7201 etc.). Everything else from tables: RDS(on) typ/max 23/27 mOhm at 4.5V/5.1A, 27/32 at 2.5V/4.7A, 32/38 at 1.8V/2A; gfs 25 S typ at VDS=10V, ID=5.1A; VSD 0.8 typ/1.2 max at IS=1.7A; Qg 13.5 typ/20 max nC, Qgs 2.3, Qgd 2.2 nC at VDS=10V, VGS=4.5V, ID=5.1A. Capacitances not tabulated: read from page 3 Capacitance curve at 10 V (lower of the two small curves taken as Crss, Coss above it; the Crss arrow is drawn between the two). Rg given only as min 0.5 / max 2.9 ohm with no typ, so rg left at library default. trr 40 ns typ at IF=1.7A but no Qrr, so trr omitted. ID = 6.8 A (TA=25C, t<=5 s; steady state 5.1 A).",
+  "minutes": 12
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS4685",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "onsemi (ex-Fairchild) FDS4685 40V P-Channel PowerTrench MOSFET (FDS4685/D, October-2017, Rev. 3; (c)2005)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic incl. RG, Switching/gate charge, Drain-Source Diode), page 2",
+  "vds": 40,
+  "id": 8.2,
+  "vth": [
+   1.0,
+   1.6,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    8.2,
+    0.022,
+    0.027
+   ],
+   [
+    4.5,
+    7,
+    0.029,
+    0.035
+   ]
+  ],
+  "gfs": [
+   22,
+   null,
+   5,
+   8.2
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.872e-09,
+    null
+   ],
+   "coss": [
+    2.56e-10,
+    null
+   ],
+   "crss": [
+    1.34e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.7e-08,
+   "vgs": 5,
+   "vds": 20,
+   "id": 8.2,
+   "qgd": 6.1e-09
+  },
+  "vsd": [
+   2.1,
+   0.7,
+   1.2
+  ],
+  "trr": [
+   2.6e-08,
+   1.5e-08,
+   8.2
+  ],
+  "rg": 4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS4685"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/download/data-sheet/pdf/fds4685-d.pdf",
+  "datasheet_rev": "FDS4685/D, October-2017, Rev. 3",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel, SO-8; magnitudes stored (all datasheet values negative). onsemi.com/archive.org unreachable; the same onsemi datasheet fetched from onsemi.cn. VGS(th) 1/1.6/3 V at 250 uA. RDS(on) 22/27 mOhm at VGS=10V ID=8.2A, 29/35 mOhm at VGS=4.5V ID=7A (31/42 mOhm at TJ=125C). gFS 22 S typ at VDS=5V ID=8.2A. Ciss/Coss/Crss 1872/256/134 pF at VDS=20V. RG 4 ohm typ. Qg 19/27 nC, Qgs 5.6 nC, Qgd 6.1 nC at VDS=20V ID=8.2A VGS=5V (note VGS=5V, not 10V). VSD 0.7/1.2 V at IS=2.1A. trr 26 ns, Qrr 15 nC at IF=8.2A di/dt=100A/us. BVDSS TC -32 mV/C, VGS(th) TC 4.7 mV/C (magnitude). Only lambda is a library default.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN6BM2D",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RFN6BM2D Super Fast Recovery Diode datasheet (2018.12 - Rev.C)",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 6 A total / 1/2 Io per diode at Tc = 106 C, IFSM 40 A per diode); Electrical Characteristics table, per diode (VF typ/max 0.90/0.98 V at 3 A; IR typ/max 0.05/10 uA at 200 V; trr typ/max 12/25 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' (Tj = 25 C curve, per diode: 0.546 V at 10 mA, 0.646 V at 0.1 A, 0.787 V at 1 A, 0.88 V at 3 A, 1.06 V at 10 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C, per diode: 22 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.546
+   ],
+   [
+    1.0,
+    0.787
+   ],
+   [
+    3.0,
+    0.88
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.98
+  ],
+  "ct": [
+   2.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.2e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 3,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN6BM2D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn6bm2d-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual in TO-252 (SC-63); one diode modelled (all table/curve data are per diode; iave = 1/2 of Io 6 A). Forward points digitised from the 25 C VF-IF curve (log IF, linear VF in mV); the curve gives about 0.88 V at 3 A vs table VF typ 0.90 V (max 0.98 V), curve readings used. Ct digitised from the VR-Ct curve at 10 V. IR unit renders as 'A' in text extraction; read as uA, consistent with the VR-IR curve (25 C: about 3 nA at 200 V, well under the 10 uA max).",
+  "minutes": 6,
+  "verified": true
+ }
+}

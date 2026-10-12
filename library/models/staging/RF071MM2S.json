@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF071MM2S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF071MM2S Super Fast Recovery Diode datasheet (2018.12 - Rev.C), PMDU / SOD-123",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 0.7 A); Electrical Characteristics table (VF 0.7 min / 0.78 typ / 0.85 max at 0.7 A, IR typ 0.01 / max 10 uA at 200 V, trr 12 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25*IR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA / 1 A (0.549 / 0.656 / 0.805 V; reads 0.777 V at 0.7 A vs table typ 0.78 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (15.0 pF)",
+  "vf": [
+   [
+    0.01,
+    0.549
+   ],
+   [
+    0.1,
+    0.656
+   ],
+   [
+    1.0,
+    0.805
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   0.85
+  ],
+  "ct": [
+   1.5e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.2e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 0.7,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF071MM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf071mm2s-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery (silicon epitaxial planar) diode. Curves digitized by pixel scan of a 220 dpi render of page 2 (VF axis 0-1200 mV linear, IF log 0.001-10 A; Ct axis log 1-100 pF vs VR 0-30 V). VF-IF 25 C curve also reads 0.72 V at 0.3 A and ~1.10 V at 10 A. Ct also read at 5 V (20.0 pF) and 30 V (10.0 pF). IR limits print as '0.01 ... 10 A' in the text layer (mu glyph lost); the VR-IR curve axis (nA) is consistent with uA. Direct forward current rating IF 1 A; Io 0.7 A used for iave.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,19 @@
+{"family": "diodes",
+ "entry": {
+  "name": "LXZ1-PM01",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS105 LUXEON Z Color Line Product Datasheet, rev 20231110 (Green, InGaN)",
+  "fig": "Table 3 (VF min 2.50 / typ 3.27 / max 3.50 V at 500 mA); Table 4a (DC forward current 1000 mA, Tj=25C tested); Fig. 4a 'Typical forward current vs. forward voltage' Tj=25C, Green curve read at 100 mA=2.64 V, 200 mA=2.80 V, 500 mA=3.05 V, 1000 mA=3.285 V",
+  "vf": [[0.1, 2.64], [0.2, 2.80], [0.5, 3.05], [1.0, 3.285]],
+  "vf_max": [0.5, 3.5],
+  "iave": 1.0
+ },
+ "meta": {"parts": ["LXZ1-PM01"],
+  "datasheet_url": "",
+  "datasheet_rev": "DS105 20231110",
+  "status": "partial",
+  "missing": ["ct", "vrrm"],
+  "defaults_used": [],
+  "notes": "LUXEON Z Green high-power InGaN LED. Datasheet gives no junction capacitance and no reverse-voltage rating (Table 4a: 'LUXEON LEDs are not designed to be driven in reverse bias'), so ct and vrrm are missing and the part cannot ship. No leakage (ir_max) given. Forward points read off Fig. 4a (Tj=25C) by pixel measurement; note the curve gives 3.05 V at 500 mA while Table 3 lists typ 3.27 V at 500 mA (datasheet inconsistency; Fig. 4a curve used for vf, Table 3 max for vf_max). The WebSearch budget was exhausted, so the URL was not found by search; the PDF (DS105, checked with file/pdftotext as the Lumileds LUXEON Z Color Line datasheet) was copied from the sibling unit's download at /tmp/ds/LXZ1-PB01/ds.pdf, whose source URL is not recorded.",
+  "minutes": 7}}

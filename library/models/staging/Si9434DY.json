@@ -1,0 +1,35 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si9434DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Siliconix (TEMIC) Si9434DY P-Channel Enhancement-Mode MOSFET (S-47586, Rev. G, 30-Apr-96); VDS per Vishay Siliconix Specification Comparison Si9434BDY vs. Si9434DY (Document 73273, 10-Nov-06)",
+  "fig": "Specifications table (Static, Dynamic); Capacitance figure (p.3) read at VDS = 8 V: Ciss ~1900 pF, Coss ~950 pF, Crss ~360 pF",
+  "vds": 20,
+  "id": 6.4,
+  "vth": [0.6, null, null, 0.00025],
+  "ron": [[4.5, 6.4, 0.031, 0.040], [2.5, 5.1, 0.045, 0.060]],
+  "gfs": [14, null, 9, 6.4],
+  "caps": {
+   "vds": 8,
+   "ciss": [1.9E-9, null],
+   "coss": [9.5E-10, null],
+   "crss": [3.6E-10, null]
+  },
+  "qg": {"typ": 3.0E-8, "max": 5.0E-8, "vgs": 4.5, "vds": 6, "id": 6.4, "qgd": 9E-9},
+  "vsd": [2.5, 0.9, 1.2],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si9434DY"],
+  "datasheet_url": "https://pe2bz.philpem.me.uk/pdf%20on%20typenumber/S/SI9434.pdf",
+  "datasheet_rev": "S-47586 Rev. G, 30-Apr-96 (plus Vishay 73273 spec comparison, 10-Nov-06: https://www.vishay.com/docs/73273/73273.pdf)",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["rg (2 ohm, no Rg in datasheet; 73273 says 'not specified')", "lambda (0.01)"],
+  "notes": "Retry pass found the original Siliconix/TEMIC datasheet Rev. G (archived copy at pe2bz.philpem.me.uk) and Vishay's Si9434BDY-vs-Si9434DY comparison (73273). Both give VGS(th) only as a minimum (-0.6 V at -250 uA); no typ or max anywhere, and fit_models.mosfet_fit needs vth typ (or min+max), so status partial. The transfer curve (0-20 A linear) cannot resolve 250 uA. VDS: Rev. G prints -12 V; Vishay 73273 (later spec) lists the Si9434DY at -20 V and the product summary of the later Rev. H (15-Jun-98, alldatasheet, not downloadable) is reported as -20 V; used 20. Values entered as P-channel magnitudes. gfs 14 S typ at VDS=-9 V, ID=-6.4 A. Qg 30/50 nC at VDS=-6 V, VGS=-4.5 V, ID=-6.4 A; Qgd 9 nC. trr 50 ns typ given but no Qrr, so trr omitted. Additional curves available: transfer characteristics (25 C: ~5 A at 1.85 V, ~10 A at 2.1 V, ~20 A at 2.6 V) if a transfer fit is wanted later.",
+  "minutes": 8
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "contaminated",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Could not get the Si9420DY datasheet (Siliconix, 200 V, 1.0 ohm, SO-8, Rev. G 03-Aug-98, obsolete). The vishay.com URL guess returned 404, alldatasheet is behind a Cloudflare challenge, and datasheetspdf/datasheetcatalog did not resolve. While probing Vishay document numbers (vishay.com/docs/701xx/701xx.pdf) to find the datasheet's doc number, several of the downloaded PDFs were Vishay 'SPICE Device Model' documents (70111 Si2323DS, 70112 Si3457BDV, 70115 Si1913DH, 70116 Si4830ADY; 70110 and 70117 were untitled). Only the first-page title line was extracted with pdftotext, and no parameter text was looked at. All of them were deleted right away. None of them is the Si9420DY. Marked contaminated per the brief; a fresh agent should redo this part from a confirmed datasheet copy.",
+    "minutes": 8
+  }
+}

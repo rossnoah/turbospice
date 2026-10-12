@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7634BDP",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7634BDP N-Channel 30 V (D-S) MOSFET, PowerPAK SO-8 Single (Document Number 74031, S-80439-Rev. C, 03-Mar-08)",
+  "fig": "Specifications table (Static: VGS(th), RDS(on), gfs; Dynamic: Ciss/Coss/Crss at VDS = 15 V, Qg/Qgd at VGS = 4.5 V, Rg; Body diode: VSD, trr, Qrr); Absolute maximum ratings (ID)",
+  "vds": 30,
+  "id": 40,
+  "vth": [
+   1.4,
+   null,
+   2.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0045,
+    0.0054
+   ],
+   [
+    4.5,
+    10,
+    0.0058,
+    0.007
+   ]
+  ],
+  "gfs": [
+   78,
+   null,
+   15,
+   15
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.15e-09,
+    null
+   ],
+   "coss": [
+    4.2e-10,
+    null
+   ],
+   "crss": [
+    1.66e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.15e-08,
+   "max": 3.3e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 10,
+   "qgd": 6.2e-09
+  },
+  "vsd": [
+   3,
+   0.75,
+   1.1
+  ],
+  "trr": [
+   3e-08,
+   3.5e-08,
+   10
+  ],
+  "rg": 0.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7634BDP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/74031/si7634bd.pdf",
+  "datasheet_rev": "S-80439-Rev. C, 03-Mar-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Vishay datasheet, located via vishay.com part-number search (doc 74031, type Datasheet); web search budget was exhausted so no search engine was used. Single N-channel. VGS(th) only min 1.4 / max 2.6 V at 250 uA (no typ). ID 40 A is TC = 25 C package-limited (TA = 25 C, 10 s: 22.5 A). Qg uses the VGS = 4.5 V row (21.5 typ / 33 max nC, VDS = 15 V, ID = 10 A), matching the Qgd 6.2 nC condition; the VGS = 10 V row gives 45.5/68 nC. Rg 0.8 typ (max 1.6). trr 30 ns, Qrr 35 nC at IF = 10 A, 100 A/us. gfs 78 S typ at VDS = 15 V, ID = 15 A.",
+  "minutes": 4,
+  "verified": true
+ }
+}

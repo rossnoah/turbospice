@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SI7658ADP",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7658ADP N-Channel 30 V (D-S) MOSFET (Document Number 68640, S-81218-Rev. A, 02-Jun-08); datasheet spells the part Si7658ADP",
+  "fig": "Specifications table (Static, Dynamic, Drain-Source Body Diode Characteristics), Absolute Maximum Ratings",
+  "vds": 30,
+  "id": 60,
+  "vth": [
+   1.2,
+   null,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0018,
+    0.0022
+   ],
+   [
+    4.5,
+    20,
+    0.0023,
+    0.0028
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.59e-09,
+    null
+   ],
+   "coss": [
+    8.1e-10,
+    null
+   ],
+   "crss": [
+    3.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.4e-08,
+   "max": 1.1e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   4,
+   0.72,
+   1.1
+  ],
+  "trr": [
+   3.3e-08,
+   2.5e-08,
+   10
+  ],
+  "rg": 0.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "SI7658ADP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/68640/si7658adp.pdf",
+  "datasheet_rev": "S-81218-Rev. A, 02-Jun-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Vishay datasheet PDF (doc 68640). All values from the Specifications table at TJ=25C. ID=60 A is TC=25C package limited. Qg uses the VGS=10V row (74 nC typ / 110 max, VDS=15V, ID=20A); the VGS=4.5V row gives 34/51 nC; Qgd 10 nC typ. Rg typ 0.8 ohm (0.2-1.6). gfs 100 S typ at VDS=10V, ID=20A. Body diode VSD 0.72 typ / 1.1 max at IS=4A; trr 33 ns, Qrr 25 nC at IF=10A. lambda 0.005 matches the other Vishay entries' default.",
+  "minutes": 4,
+  "verified": true
+ }
+}

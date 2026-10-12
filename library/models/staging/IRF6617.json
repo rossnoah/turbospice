@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF6617",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF6617PbF/IRF6617TRPbF DirectFET Power MOSFET (PD-97082, 5/3/06); datasheet spells the part IRF6617PbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 10 Threshold Voltage vs. Temperature (VGS(th) ~1.9 V typ at 25 C, ID = 250 uA)",
+  "vds": 30,
+  "id": 55,
+  "vth": [
+   1.35,
+   1.9,
+   2.35,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0062,
+    0.0081
+   ],
+   [
+    4.5,
+    12,
+    0.0079,
+    0.0103
+   ]
+  ],
+  "gfs": [
+   null,
+   39,
+   15,
+   12
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.3e-09,
+    null
+   ],
+   "coss": [
+    4.3e-10,
+    null
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": 1.7e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 12,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   12,
+   0.81,
+   1.0
+  ],
+  "trr": [
+   1.6e-08,
+   7.2e-09,
+   12
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF6617"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf6617pbf.pdf",
+  "datasheet_rev": "PD-97082, 5/3/06",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (hosted by Infineon). DirectFET ST outline, single N-channel. id = 55 A at TC = 25 C (14 A at TA = 25 C). Table VGS(th) 1.35 min / 2.35 max at 250 uA, no typ; typ ~1.9 V read from Fig 10 at 25 C. RDS(on) 6.2/8.1 mOhm at 10 V, 15 A and 7.9/10.3 mOhm at 4.5 V, 12 A. gfs is a table minimum only (39 S at VDS = 15 V, ID = 12 A). Qg 11 typ / 17 max nC at VGS = 4.5 V, VDS = 15 V, ID = 12 A; Qgd 4.0 nC. Caps at VDS = 15 V, 1 MHz. VSD 0.81 typ / 1.0 max at IS = 12 A; trr 16 ns / Qrr 7.2 nC typ at IF = 12 A, di/dt = 100 A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

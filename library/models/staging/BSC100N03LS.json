@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC100N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC100N03LS G OptiMOS 3 Power-MOSFET, 30 V, PG-TDSON-8 (Rev. 1.2, 2007-07-11); datasheet spells the part 'BSC100N03LS G'",
+  "fig": "Maximum ratings (ID 44 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on) at 10 V and 4.5 V, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.73 V)",
+  "vds": 30,
+  "id": 44,
+  "vth": [
+   1.0,
+   1.73,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0083,
+    0.01
+   ],
+   [
+    4.5,
+    30,
+    0.0114,
+    0.0142
+   ]
+  ],
+  "gfs": [
+   54,
+   27,
+   0.6,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "coss": [
+    4.4e-10,
+    5.9e-10
+   ],
+   "crss": [
+    2.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 1.7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   30,
+   0.89,
+   1.1
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC100N03LS"
+  ],
+  "datasheet_url": "https://www.s-manuals.com/pdf/datasheet/b/s/bsc100n03lsg_infineon.pdf",
+  "datasheet_rev": "Rev. 1.2, 2007-07-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of Infineon's own BSC100N03LS G data sheet (Infineon URLs no longer resolve). All table values at Tj=25 C. VGS(th) table gives only min 1.0 / max 2.2 V at 250 uA (no typ); typ 1.73 V read from Diagram 10 at 25 C. RDS(on) 8.3/10 mOhm at 10 V and 11.4/14.2 mOhm at 4.5 V, ID=30 A. gfs 27 min / 54 typ S at ID=30 A, |VDS|>2|ID|RDS(on)max, recorded as 0.6 V (2*30 A*10 mOhm). Qg 13/17 nC at VGS=0..10 V, VDD=15 V, ID=30 A; Qgd 1.5 nC typ is from the 0..4.5 V rows (Qg 6.3/8.3 nC there, Vplateau 3.4 V). Crss 21 pF typ, no max. RG 0.4/0.9/1.6 ohm. VSD 0.89/1.1 V at IF=30 A. Qrr only 10 nC max with no trr, so trr omitted.",
+  "minutes": 4,
+  "verified": true
+ }
+}

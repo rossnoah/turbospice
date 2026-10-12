@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF1501TF3S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RF1501TF3S Super Fast Recovery Diode data sheet, 2011.12 Rev.A (TO220NFM); archived copy of ROHM's PDF (part is Not For New Designs, no longer hosted on rohm.com)",
+  "fig": "Absolute Maximum Ratings (VRM 350 V, VR 300 V, Io 20 A at Tc=37 C); Electrical Characteristics table (VF 1.35 typ / 1.5 max V at IF=20 A, IR 0.06 typ / 10 max uA at VR=300 V, trr 22 typ / 30 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.2/2/20 A (0.606/0.81/1.235 V; 20 A reading agrees with 'VF dispersion map' AVE 1232 mV, below the table typ 1.35 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (93 pF; 'Ct dispersion map' AVE 356 pF at 0 V)",
+  "vf": [
+   [
+    0.2,
+    0.606
+   ],
+   [
+    2.0,
+    0.81
+   ],
+   [
+    20.0,
+    1.235
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   1.5
+  ],
+  "ct": [
+   9.3e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2.2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 350,
+  "iave": 20,
+  "ir_max": [
+   300,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF1501TF3S"
+  ],
+  "datasheet_url": "https://www.micro-semiconductor.com/datasheet/ee-RF1501TF3S.pdf",
+  "datasheet_rev": "2011.12 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in TO220NFM. No rohm.com-hosted copy found (fscdn URL 404, part NFND); used an archived copy of ROHM's own datasheet (PDF metadata author ROHM Co., Ltd., 2011-12-13). Forward points from the Tj=25 C curve; the curve and the VF dispersion map (1232 mV avg at 20 A) sit ~0.12 V below the table typ 1.35 V at 20 A, curve values used. Other curve readings at 25 C: 0.5 A 0.673 V, 1 A 0.733 V, 5 A 0.934 V, 10 A 1.056 V, 50 A 1.615 V.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB715WM",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB715WM Schottky Barrier Diode data sheet, 2016.07 Rev.A (EMD3F / SOT-416FL / SC-89, dual common-cathode)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 30 mA per diode, IFSM 0.2 A); Electrical Characteristics table (VF max 0.37 V at IF=1 mA, IR max 1.0 at VR=10 V, Ct typ 2 pF at VR=1 V f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/30 mA (0.228/0.302/0.667 V; also ~0.824 V at 100 mA, not used)",
+  "vf": [
+   [
+    0.0001,
+    0.228
+   ],
+   [
+    0.001,
+    0.302
+   ],
+   [
+    0.03,
+    0.667
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB715WM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb715wm-e.pdf",
+  "datasheet_rev": "2016.07 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual Schottky (two anodes, common cathode, EMD3F); one diode modelled, Io is per diode. VF-IF points read by pixel measurement of a 400 dpi render of the 25 C curve (the four temperature curves cross near 15 mA, so no point is taken there). The table prints the IR max unit as 'mA' (1.0 mA at VR=10 V), but the VR-IR figure is in uA and shows ~0.08 uA at 10 V / 25 C, so the table value is taken as 1.0 uA; ir_max is informational for a Schottky in fit_models.py. No trr data in the datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

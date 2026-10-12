@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN7R530YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (ex-NXP) PSMN7R5-30YLD N-channel 30 V, 7.5 mOhm logic level MOSFET in LFPAK56 using NextPowerS3 Technology (product data sheet, 7 February 2014) (catalog name PSMN7R530YLD)",
+  "fig": "Table 1 Quick reference data (ID 51 A at Tmb=25 C, VGS=10 V); Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 51,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0061,
+    0.0075
+   ],
+   [
+    4.5,
+    10,
+    0.0081,
+    0.0102
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6.55e-10,
+    null
+   ],
+   "coss": [
+    5.78e-10,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.13e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 15,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   10,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   2.3e-08,
+   1.1e-08,
+   15
+  ],
+  "rg": 0.25,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN7R530YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN7R5-30YLD.pdf",
+  "datasheet_rev": "Product data sheet, 7 February 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from Table 7 at Tj=25 C (ID from Table 1). Datasheet spells it PSMN7R5-30YLD; catalogue mfg NXP, datasheet is Nexperia. VGS(th) at ID=1 mA. No gfs in the datasheet; two RDS(on) points (10 V at 15 A, 4.5 V at 10 A) set Kp. Caps typ at VDS=15 V. Qg 11.3 nC at VGS=10 V, VDS=15 V, ID=15 A; QGD 1.7 nC is at VGS=4.5 V, VDS=15 V, ID=15 A. VSD at IS=10 A. trr 23 ns / Qr 11 nC at IS=15 A, dIS/dt=-100 A/us, VDS=15 V (Qr footnote: includes capacitive recovery). Rg 0.25 ohm typ (f=1 MHz).",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PMEG2020AEA",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "Nexperia (formerly NXP) PMEG2020AEA 20 V, 2 A very low VF MEGA Schottky barrier rectifier in SOD323 (SC-76), Product data sheet v.2 (23 September 2020)",
+  "fig": "Table 5 Limiting values (VR 20 V, IF 2 A); Table 7 Characteristics at Tj 25 C (VF typ 200 mV at 10 mA, 265 mV at 100 mA, 380 mV at 1 A, 450 mV at 2 A; VF max 525 mV at 2 A; IR max 200 uA at 20 V; Cd typ 55 pF at VR 5 V, 1 MHz)",
+  "vf": [
+   [
+    0.01,
+    0.2
+   ],
+   [
+    0.1,
+    0.265
+   ],
+   [
+    2.0,
+    0.45
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.525
+  ],
+  "ct": [
+   5.5e-11,
+   5
+  ],
+  "vrrm": 20,
+  "iave": 2,
+  "ir_max": [
+   20,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PMEG2020AEA"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PMEG2020AEA.pdf",
+  "datasheet_rev": "v.2, 20200923",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet now issued by Nexperia (ex-NXP); catalogue mfg NXP kept. All values from Table 7 typical/max columns (pulsed, Tj 25 C). Other VF max: 220 mV at 10 mA, 290 mV at 100 mA, 430 mV at 1 A; IR typ 15/20/50 uA at 5/10/20 V; Cd max 70 pF. IF 2 A rating is at Tsp <= 55 C. Single diode, no trr given (Schottky). vf uses three of the four Table 7 typ points (10 mA, 100 mA, 2 A) because diode_iv_fit takes exactly three; the omitted typ point is 380 mV at 1 A.",
+  "minutes": 4,
+  "verified": true
+ }
+}

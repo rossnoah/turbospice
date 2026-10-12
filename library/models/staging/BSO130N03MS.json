@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSO130N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSO130N03MS G OptiMOS 3 M-Series Power-MOSFET, 30 V, PG-DSO-8 (Rev. 1.1, 2009-11-19); datasheet spells the part 'BSO130N03MS G'",
+  "fig": "Maximum ratings (ID 11.1 A at VGS=10 V, TA=25 C, 10 s); Static characteristics (VGS(th) 1/2 V at 250 uA, RDS(on) at 10 V/11.1 A and 4.5 V/9.9 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.58 V)",
+  "vds": 30,
+  "id": 11.1,
+  "vth": [
+   1.0,
+   1.58,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11.1,
+    0.0108,
+    0.013
+   ],
+   [
+    4.5,
+    9.9,
+    0.0133,
+    0.0166
+   ]
+  ],
+  "gfs": [
+   27,
+   14,
+   0.29,
+   11.1
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    9.7e-10,
+    1.3e-09
+   ],
+   "coss": [
+    3.4e-10,
+    4.5e-10
+   ],
+   "crss": [
+    2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 1.7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 11.1,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   11.1,
+   0.87,
+   1.1
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSO130N03MS"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/BSO130N03MSG-Infineon-datasheet-13718156.pdf",
+  "datasheet_rev": "Rev. 1.1, 2009-11-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete part; original Infineon 9-page datasheet (Rev. 1.1, 2009-11-19) via Octopart's datasheet mirror. PDF text layer is font-scrambled, so values were read from rendered page images. All table values at Tj=25 C. VGS(th) gives only min 1 / max 2 V (no typ); typ 1.58 V read from Diagram 10 at 25 C. RDS(on) 10.8/13 mOhm at 10 V, 11.1 A and 13.3/16.6 mOhm at 4.5 V, 9.9 A. gfs 14 min / 27 typ at ID=11.1 A, |VDS|>2|ID|RDS(on)max, recorded as VDS=0.29 V (2*11.1 A*13 mOhm). Caps at VGS=0, VDS=15 V, 1 MHz; Crss 20 pF typ, no max. Qg uses the VGS=0..10 V row (13/17 nC, VDD=15 V, ID=11.1 A); Qgd 1.4 nC typ is from the 0..4.5 V rows (Vplateau 3.0 V). Also given: Qg 6.1/8.1 nC at 0..4.5 V. VSD 0.87 typ / 1.1 max at IF=11.1 A. Qrr 10 nC max, no trr, so 'trr' left out. RG 0.5/1.1/1.9 ohm. ID 11.1 A is the 10 s rating at TA=25 C (9.0 A steady state); no TC rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

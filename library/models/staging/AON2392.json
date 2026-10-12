@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON2392",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON2392 100V N-Channel AlphaSGT, DFN 2x2C (Rev 1.0, January 2016)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 100,
+  "id": 8,
+  "vth": [
+   1.4,
+   1.85,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    8,
+    0.026,
+    0.032
+   ],
+   [
+    4.5,
+    6,
+    0.031,
+    0.039
+   ]
+  ],
+  "gfs": [
+   25,
+   null,
+   5,
+   8
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    8.4e-10,
+    null
+   ],
+   "coss": [
+    6.4e-11,
+    null
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.28e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 8,
+   "qgd": 1.8e-09
+  },
+  "vsd": [
+   1.0,
+   0.74,
+   1.0
+  ],
+  "trr": [
+   2e-08,
+   7e-08,
+   8
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AON2392"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON2392.pdf",
+  "datasheet_rev": "Rev.1.0 January 2016",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=8 A at TA=25C. RDS(on) 26/32 mOhm @10V 8A, 31/39 mOhm @4.5V 6A. gFS 25 S at VDS=5V ID=8A. Caps at VDS=50V: Ciss 840p, Coss 64p, Crss 4p. Rg typ 1.4 ohm. Qg(10V) 12.8 typ / 25 max nC, Qgd 1.8 nC at VDS=50V ID=8A. VSD 0.74 typ / 1 max at IS=1A. trr 20 ns, Qrr 70 nC at IF=8A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

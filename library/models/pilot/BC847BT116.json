@@ -1,0 +1,104 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "BC847BT116",
+    "mfg": "ROHM",
+    "pol": "NPN",
+    "ds": "ROHM BC847B / BC847BU3 General purpose small signal amplifier (20190128 - Rev.003)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 200-450 at 2 mA, 5 V; VBE(on) 580-770 mV at 10 mA; VCE(sat) max 250/600 mV; fT 200 MHz; Cob 3.0 pF; Cib 8.0 pF); Fig.1 'Ground Emitter Propagation Characteristics' (25 C), Fig.2 'Grounded Emitter Output Characteristics' (Early slope), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 5 V curve), Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 20, 25 C)",
+    "hfe": [
+      [
+        0.002,
+        5,
+        267,
+        200,
+        450
+      ],
+      [
+        0.0001,
+        5,
+        267,
+        null,
+        null
+      ],
+      [
+        0.01,
+        5,
+        267,
+        null,
+        null
+      ],
+      [
+        0.05,
+        5,
+        262,
+        null,
+        null
+      ],
+      [
+        0.1,
+        5,
+        243,
+        null,
+        null
+      ]
+    ],
+    "vbe_on": [
+      0.01,
+      5,
+      0.7,
+      0.77
+    ],
+    "vcesat": [
+      [
+        0.01,
+        0.0005,
+        0.054,
+        0.25
+      ],
+      [
+        0.1,
+        0.005,
+        0.142,
+        0.6
+      ]
+    ],
+    "vbesat": [
+      [
+        0.01,
+        0.0005,
+        0.725,
+        null
+      ],
+      [
+        0.1,
+        0.005,
+        0.87,
+        null
+      ]
+    ],
+    "ft": [
+      200000000.0,
+      0.02,
+      5
+    ],
+    "cobo": [
+      3e-12,
+      10
+    ],
+    "cibo": [
+      8e-12,
+      0.5
+    ],
+    "vaf": 100,
+    "vceo": 45,
+    "icmax": 0.1
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bc847bu3t106-e.pdf",
+    "datasheet_rev": "20190128 - Rev.003",
+    "status": "ok",
+    "notes": "ROHM's BC847B (BC847BT116, SOT-23/SST3, T116 taping) product page links this combined BC847B/BC847BU3 datasheet (file named bc847bu3t106-e.pdf); there is no separate bc847bt116 PDF. Table: hFE 200-450 at 2 mA, 5 V (no typ); typ 267 read from Fig.4 VCE=5 V curve (flat 267 from 0.1 mA to ~20 mA, 262 at 50 mA, 243 at 100 mA). VBE(on) 580-770 mV at 10 mA, 5 V (table); typ 0.70 V read from Fig.1 25 C curve (0.63 V at 1 mA, 0.65 V at 2 mA, 0.74 V at 40 mA). VCE(sat) max 250 mV (10 mA/0.5 mA) and 600 mV (100 mA/5 mA) from table; typ 54 mV and 142 mV read from Fig.6 IC/IB=20 curve. VBE(sat) 0.725 V and 0.87 V typ from Fig.7 25 C curve, entered in the min slot with null max (D44H11/BC547B convention). fT: table typ 200 MHz at VCE=5 V, IE=-20 mA was used; NOTE Fig.8 shows ~440 MHz at 20 mA, inconsistent with the table. Cob 3.0 pF at VCB=10 V and Cib 8.0 pF at VBE=0.5 V from table (table prints the Cib unit as 'F', obviously pF). vaf=100 estimated from Fig.2 output curves (IB = 50/100/150 uA slopes between 2 V and 5 V give about 120/100/106 V). No switching data. Entry name uses the orderable part number BC847BT116 as requested; coordinator may prefer name 'BC847B' with mfg ROHM, but a BC847B (Nexperia) entry already exists in datasheet_figures.json, hence the distinct name.",
+    "minutes": 20
+  }
+}

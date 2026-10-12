@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF601BGE2D",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RF601BGE2D Super Fast Recovery Diode datasheet (2020/03/10_Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 6 A total / 1/2 Io per diode at Tc = 109 C, IFSM 60 A per diode); Electrical Characteristics table, per diode (VF typ/max 0.87/0.93 V at 3 A; IR max 10 uA at 200 V; trr typ/max 14/25 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' (Tj = 25 C curve, per diode: 0.533 V at 10 mA, 0.627 V at 0.1 A, 0.753 V at 1 A, 0.835 V at 3 A, 0.979 V at 10 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C, per diode: 67 pF at 1 V, 38 pF at 5 V, 29 pF at 10 V, 19.5 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.533
+   ],
+   [
+    1.0,
+    0.753
+   ],
+   [
+    3.0,
+    0.835
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.93
+  ],
+  "ct": [
+   2.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.4e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 3,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF601BGE2D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf601bge2d-e.pdf",
+  "datasheet_rev": "2020/03/10_Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Common-cathode dual in TO-252GE; one diode modelled (all table/curve data are per diode; iave = 1/2 of Io 6 A). Forward points digitised from the 25 C VF-IF curve (log IF, linear VF in mV); the curve gives 0.835 V at 3 A vs table VF typ 0.87 V (max 0.93 V), curve readings used. Ct digitised from the VR-Ct curve at 10 V. IR unit renders as 'A' in text extraction; page image shows uA.",
+  "minutes": 7,
+  "verified": true
+ }
+}

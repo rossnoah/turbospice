@@ -1,0 +1,81 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si9436DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si9436DY N-Channel 30-V (D-S) MOSFET (Document Number 71257, S-01831-Rev. B, 21-Aug-00)",
+  "fig": "Absolute Maximum Ratings and Specifications tables; Capacitance figure (p.3) read at VDS = 15 V: Ciss ~645 pF, Coss ~287 pF, Crss ~59 pF; Source-Drain Diode Forward Voltage table typ",
+  "vds": 30,
+  "id": 6.8,
+  "vth": [
+   1.0,
+   null,
+   null,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6.8,
+    0.03,
+    0.04
+   ],
+   [
+    4.5,
+    5.6,
+    0.044,
+    0.06
+   ]
+  ],
+  "gfs": [
+   12,
+   null,
+   15,
+   6.8
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6.45e-10,
+    null
+   ],
+   "coss": [
+    2.87e-10,
+    null
+   ],
+   "crss": [
+    5.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 6.8,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   2.5,
+   0.75,
+   1.2
+  ]
+ },
+ "meta": {
+  "parts": [
+   "Si9436DY"
+  ],
+  "datasheet_url": "http://www.datasheet.hk/download.php?id=1026466&pdfid=26B240D4735E976C7F37743158603B2C&file=0002%5Csi9436dy_11951.pdf",
+  "datasheet_rev": "Document Number 71257, S-01831-Rev. B, 21-Aug-00",
+  "status": "partial",
+  "missing": [
+   "vth typ",
+   "vth max"
+  ],
+  "defaults_used": [],
+  "notes": "Retry pass: found the Vishay Siliconix datasheet (4 pages, Doc 71257 Rev. B) via web search; downloaded the copy hosted by datasheet.hk (IC-ON-LINE), verified as the manufacturer's PDF for this exact part (alldatasheet also lists the same Rev. B). Single N-channel 30 V SO-8 MOSFET. The datasheet gives VGS(th) as 1.0 V min only (VDS=VGS, ID=250 uA; table says 'mA', the Threshold Voltage figure confirms 250 uA): no typical, no maximum, and the Threshold Voltage figure is variance vs TJ only (0 at 25 C, about -0.20 V at 75 C, -0.62 V at 150 C, +0.29 V at -50 C), so fit_models.py cannot get vth_typ; recorded as [1.0, null, null, 0.00025] and marked partial (same handling as IRF7220/IRF7401). Tables: RDS(on) 0.030/0.040 Ohm typ/max at 10 V, 6.8 A and 0.044/0.060 at 4.5 V, 5.6 A; gfs 12 S typ at VDS=15 V, ID=6.8 A; Qg 14/30 nC typ/max, Qgs 1.9, Qgd 3.5 nC typ at VDS=15 V, VGS=10 V, ID=6.8 A; VSD 0.75/1.2 V typ/max at IS=2.5 A; trr 60/100 ns at IF=2.5 A, 100 A/us (no Qrr, so trr left out); ID(on) >= 40 A; ID 6.8 A (10 s) / 4.7 A steady at TA=25 C; IDM 40 A; VGS +-20 V. No capacitance table: Ciss/Coss/Crss read off the Capacitance figure at VDS=15 V (pixel-measured, ~+-5 pF). No Rg or Qrr given. Transfer Characteristics figure (p.2, 25 C, VDS not stated) readings, should they help: ~3 A at 3.0 V, ~10 A at 3.5 V, ~20 A at 4.0 V, ~31 A at 4.5 V, ~40 A at ~4.9 V; the curve leaves zero near 2.2-2.5 V on a 0-40 A linear axis, so VGS(th) at 250 uA cannot be read off it.",
+  "minutes": 10
+ }
+}

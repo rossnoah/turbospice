@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB228T150NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB228T150NZ Schottky Barrier Diode datasheet, TO220FN, cathode-common dual (2017.07 - Rev.B; file rb228t150nz-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 150 V, Io 30 A = Io/2 per diode, IFSM 100 A per diode); Electrical and Thermal Characteristics (VF max 0.88 V at IF=15 A, IR max 25 uA at VR=150 V, Rth(j-c) 2 C/W); VF-IF Characteristics Tj=25 C curve (~0.317 V at 3 mA, ~0.350 V at 10 mA, ~0.418 V at 0.1 A, ~0.461 V at 0.3 A, ~0.534 V at 1 A, ~0.758 V at 10 A, ~0.799 V at 15 A, ~0.833 V at 20 A); VF dispersion map (avg 796.1 mV at IF=15 A, Tj=25 C); VR-Ct Characteristics (Tj=25 C, f=1 MHz: ~339 pF at 4 V, ~223 pF at 10 V, ~159 pF at 20 V, ~130 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.35
+   ],
+   [
+    1.0,
+    0.534
+   ],
+   [
+    15.0,
+    0.799
+   ]
+  ],
+  "vf_max": [
+   15,
+   0.88
+  ],
+  "ct": [
+   2.23e-10,
+   10
+  ],
+  "vrrm": 150,
+  "iave": 15,
+  "ir_max": [
+   150,
+   2.5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB228T150NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb228t150nz-e.pdf",
+  "datasheet_rev": "2017.07 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 15 A, 150 V) in TO220FN; one diode modelled (iave = Io/2 per diode). VF points pixel-traced from a 300 dpi render of the VF-IF figure (log axis 0.001..100 A at 150 px/decade, linear 0..1200 mV at 121.3 px/200 mV); the Tj=25 C curve is the 4th from left (150/125/75 C to the left, -25 C to the right). The 15 A reading (0.799 V) agrees with the VF dispersion map average 796.1 mV. Ct read from the VR-Ct figure at 10 V; Ct dispersion map avg 1014 pF (at VR=0) not used. pdftotext drops the micro sign on IR; the rendered table shows 25 uA. trr dispersion map (avg 16.2 ns) not used.",
+  "minutes": 8,
+  "verified": true
+ }
+}

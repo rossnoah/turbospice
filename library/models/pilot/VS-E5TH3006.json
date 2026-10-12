@@ -1,0 +1,52 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "VS-E5TH3006",
+    "mfg": "Vishay",
+    "type": "fastrecovery",
+    "ds": "Vishay VS-E5TH3006-M3 Hyperfast Rectifier, 30 A FRED Pt G5 (document 96753, rev. 18-May-2022)",
+    "fig": "Electrical Specifications table (VF 1.3 typ / 1.6 max at 30 A, IR max 20 uA at rated VR, CT 36 pF typ at 200 V); Dynamic Recovery table (trr 25 ns typ at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V); Fig. 1 'Forward Voltage Drop Characteristics' (25 C)",
+    "vf": [
+      [
+        1.0,
+        0.79
+      ],
+      [
+        10.0,
+        1.11
+      ],
+      [
+        30.0,
+        1.3
+      ]
+    ],
+    "vf_max": [
+      30.0,
+      1.6
+    ],
+    "ct": [
+      3.6e-11,
+      200
+    ],
+    "trr": {
+      "typ": 2.5e-08,
+      "max": null,
+      "if": 1.0,
+      "ir": 1.0,
+      "irr": 0.25
+    },
+    "vrrm": 600,
+    "iave": 30,
+    "ir_max": [
+      600,
+      2e-05
+    ]
+  },
+  "meta": {
+    "datasheet_url": "https://www.vishay.com/docs/96753/vs-e5th3006-m3.pdf",
+    "datasheet_rev": "18-May-2022 (document 96753)",
+    "status": "partial",
+    "notes": "trr: the datasheet gives only a TYPICAL 25 ns at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V (no IR, no limit). Mapped to the charge-control form as if = 1, ir = 1, irr = 0.25 (the same mapping MUR160 uses) - an approximation; trr.max is null because no limit exists, so discrete_tests.py's trr max check needs handling (e.g. skip, or use typ/0.7). Alternative Tt source: Qrr 419 nC typ at IF = 20 A, 1000 A/us, 25 C (Tt ~ Qrr/IF ~ 21 ns) vs trr-based Tt = 25/ln2 ~ 36 ns; also trr 41 ns / IRRM 19 A at IF = 20 A, and 46 ns / 21 A / 550 nC at IF = 30 A. Fig. 1 25 C curve (third from left; -40 C is rightmost): 1 A ~0.79 V, 10 A ~1.11 V, 30 A ~1.30 V (matches table typ). CT from the table at 200 V; Fig. 3 is flat above ~300 V (~27 pF at 600 V), so M = 0.33 extrapolates low-voltage C poorly (Fig. 3 ~100 pF near 0 V, ~45 pF at 100 V). Package is single-diode TO-220AC 2L, so no per-leg split.",
+    "minutes": 10
+  }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M10_P",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8M10FRA / SP8M10 4V Drive Nch+Pch MOSFET (20190527-Rev.C, marked Not Recommended for New Designs); Tr2 (P-channel) half of the dual (catalogue name SP8M10_P)",
+  "fig": "Absolute maximum ratings; P-ch Electrical characteristics and Body diode characteristics tables (page 3); P-ch Fig.4 Typical Transfer Characteristics (25 C curve: -ID = 1 mA at ~1.82 V, VDS = -10 V); P-ch Fig.6 Source Current vs. Source-Drain Voltage (25 C curve: ~0.84 V at 1.6 A)",
+  "vds": 30,
+  "id": 4.5,
+  "vth": [
+   1.0,
+   1.82,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.5,
+    0.04,
+    0.056
+   ],
+   [
+    4.5,
+    2.5,
+    0.057,
+    0.08
+   ],
+   [
+    4.0,
+    2.5,
+    0.065,
+    0.09
+   ]
+  ],
+  "gfs": [
+   null,
+   3.5,
+   10,
+   2.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    8.5e-10,
+    null
+   ],
+   "coss": [
+    1.9e-10,
+    null
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.5e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 4.5,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.6,
+   0.84,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M10_P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m10fra-e.pdf",
+  "datasheet_rev": "20190527-Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual N+P part (SOP8); the SP8M10FRA datasheet covers both SP8M10FRA and SP8M10 (sp8m10-e.pdf is no longer hosted). This entry models only Tr2, the P-channel device, values as magnitudes. VDSS -30 V, ID -4.5 A. VGS(th) min/max 1.0/2.5 V at VDS=-10V, ID=-1mA (no typ in table); typ 1.82 V read off Fig.4 25 C curve at 1 mA. RDS(on) typ/max 40/56 mOhm @ -10V/-4.5A, 57/80 @ -4.5V/-2.5A, 65/90 @ -4.0V/-2.5A. |Yfs| min 3.5 S at VDS=-10V, ID=-2.5A (no typ). Caps at VDS=-10V: Ciss 850, Coss 190, Crss 120 pF (typ only). Qg 8.5 nC typ at VGS=-5V, VDD=-15V, ID=-4.5A; Qgs 2.5, Qgd 3.0 nC. VSD max 1.2 V at IS=-1.6A; typ ~0.84 V read off Fig.6 25 C curve. No gate resistance, trr or Qrr given. Gate has ESD protection diode (not modelled).",
+  "minutes": 8,
+  "verified": true
+ }
+}

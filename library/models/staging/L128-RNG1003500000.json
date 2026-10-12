@@ -1,0 +1,19 @@
+{"family": "diodes",
+ "entry": {
+  "name": "L128-RNG1003500000",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS236 LUXEON 2835 Color Line Product Datasheet, 20220926 (Red-Orange, L128-RNG1003500000, 2835 mid-power LED)",
+  "fig": "Table 3a (120 mA, Tj=25 C: VF 1.80 min / 2.10 typ / 2.50 max V, tolerance +-0.1 V; tempco -1.7 mV/C; Rth j-sp 15 C/W); Table 4a absolute maximum ratings (Red-Orange: DC forward current 250 mA, peak pulsed 300 mA at 10% duty / 10 ms; reverse voltage: 'LUXEON LEDs are not designed to be driven in reverse bias', no rating); Figure 4b 'Typical forward current vs. forward voltage' Tj=25 C, Red-Orange curve read at 25 mA (1.83 V), 120 mA (2.10 V, matches table typ) and 250 mA (2.37 V). No capacitance data in the datasheet.",
+  "vf": [[0.025, 1.83], [0.12, 2.10], [0.25, 2.37]],
+  "vf_max": [0.12, 2.5],
+  "iave": 0.25
+ },
+ "meta": {"parts": ["L128-RNG1003500000"],
+          "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2411220417_Lumileds-L128-RYL10L3500000_C17328369.pdf",
+          "datasheet_rev": "DS236 20220926",
+          "status": "partial",
+          "missing": ["ct", "vrrm"],
+          "defaults_used": [],
+          "notes": "Retry pass. Found the full Lumileds DS236 datasheet (40 pages, LCSC-hosted copy of the manufacturer PDF; the datasheet.lcsc.com and Mouser links returned HTML, the wmsc.lcsc.com path served the PDF). Also checked the PB236 product brief on otmm.lumileds.com (flux/wavelength only). The datasheet gives no junction capacitance and no reverse-voltage rating (it states LEDs are not designed for reverse bias), so ct and vrrm are missing and the part stays partial. Forward curve read from Figure 4b; iave is the DC forward current absolute maximum (250 mA).",
+          "minutes": 6}}

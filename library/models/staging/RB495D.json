@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB495D",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB495D Schottky Barrier Diode datasheet (2019/07/16 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 25 V, Io 400 mA with Io/2 per diode); Characteristics table, per diode (VF max 0.3 V at 10 mA, 0.5 V at 200 mA; IR max 70 uA at 25 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.163 V at 2 mA, 0.231 V at 20 mA, 0.347 V at 0.2 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: 12.2 pF at 10 V)",
+  "vf": [
+   [
+    0.002,
+    0.163
+   ],
+   [
+    0.02,
+    0.231
+   ],
+   [
+    0.2,
+    0.347
+   ]
+  ],
+  "vf_max": [
+   0.2,
+   0.5
+  ],
+  "ct": [
+   1.22e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.2,
+  "ir_max": [
+   25,
+   7e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB495D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb495dt146-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Common-cathode dual Schottky (pins 1, 2 anodes, pin 3 cathode) in SOT-346 (SC-59, SMD3), marking D3Q; one diode modelled (table values are per diode; iave = Io/2 = 0.2 A). vrrm uses VRM 40 V (repetitive peak, duty<=0.5) following existing Rohm entries; DC VR rating is 25 V. Forward curve read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame and decade gridlines (Tj = 25 C is the third curve from the left). Additional 25 C readings: 0.149 V at 1.2 mA, 0.202 V at 8 mA, ~0.208 V at 10 mA, 0.280 V at 70 mA, 0.386 V at 0.3 A, ~0.425 V at 0.4 A; all typical points sit under the table maxima (0.3 V at 10 mA, 0.5 V at 200 mA). Ct read from the VR-Ct curve at 9.6-10.4 V (12.0-12.4 pF); also ~9.1 pF at 20 V. No trr given. Datasheet fetched from Rohm's part-name datasheet URL (<part>t146-e.pdf, T146 is the taping code), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

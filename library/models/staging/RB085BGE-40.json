@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB085BGE-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB085BGE-40 Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/16 Rev.004; file rb085bge-40tl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V duty<=0.5, VR 40 V DC, Io 10 A total (Io/2 per diode) at Tc=128 C, IFSM 50 A per diode, Tj 150 C); Electrical Characteristics table, per diode (VF max 0.55 V at IF=5 A, IR max 0.2 mA at VR=40 V); VF-IF Characteristics, per diode, Tj=25 C curve (~0.188 V at 2 mA, ~0.212 V at 5 mA, ~0.231 V at 10 mA, ~0.249 V at 20 mA, ~0.274 V at 50 mA, ~0.293 V at 0.1 A, ~0.314 V at 0.2 A, ~0.344 V at 0.5 A, ~0.411 V at 2 A, ~0.441 V at 3 A, ~0.496 V at 5 A); VR-Ct Characteristics, per diode (f=1 MHz, Tj=25 C: ~511 pF at 1 V, ~282 pF at 4 V, ~176 pF at 10 V, ~125 pF at 20 V, ~91 pF at 40 V)",
+  "vf": [
+   [
+    0.01,
+    0.231
+   ],
+   [
+    0.1,
+    0.293
+   ],
+   [
+    5.0,
+    0.496
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.55
+  ],
+  "ct": [
+   1.76e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 5,
+  "ir_max": [
+   40,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB085BGE-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb085bge-40tl-e.pdf",
+  "datasheet_rev": "2026/04/16 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 5 A / 40 V) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 5 A). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left, -25 C right) of the VF-IF figure by pixel measurement of a 600 dpi grayscale render (gridlines located; log axis 100 A..1 mA, linear 0..1400 mV; +/- ~5 mV). Typical 0.496 V at 5 A vs table max 0.55 V. Ct read from the VR-Ct figure near 10 V (9.7-10.2 V: 174-178 pF). vrrm uses VRM 45 V (repetitive peak, duty<=0.5) following existing Rohm entries; DC VR rating is 40 V. trr dispersion map (avg 15.6 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

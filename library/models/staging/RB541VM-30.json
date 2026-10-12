@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB541VM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB541VM-30 Schottky Barrier Diode Data sheet, 2019/02/06_Rev.005 (SOD-323FL / SC-90A / UMD2)",
+  "fig": "Characteristics table (VF1 max 0.35 V at IF = 10 mA; VF2 max 0.49 V at 100 mA; VF3 max 0.64 V at 200 mA; IR1 max 10 uA at VR = 10 V; IR2 max 45 uA at 30 V); Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 200 mA, IFSM 1 A); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read 127 mV at 0.1 mA, 192 mV at 1 mA, 262 mV at 10 mA, 387 mV at 100 mA; Fig. 'VR-Ct CHARACTERISTICS' (f = 1 MHz, Tj = 25 C) read 3.9 pF at 10 V",
+  "vf": [
+   [
+    0.0001,
+    0.127
+   ],
+   [
+    0.01,
+    0.262
+   ],
+   [
+    0.1,
+    0.387
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.49
+  ],
+  "ct": [
+   3.9e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.2,
+  "ir_max": [
+   10,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB541VM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb541vm-30te-17-e.pdf",
+  "datasheet_rev": "2019/02/06_Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode (super low VF). Datasheet gives only max VF, so the three vf points are typical readings off the 25 C VF-IF curve (pixel-measured on a 300 dpi render against the major gridlines; 1 mA 192 mV is a spare check). Third point taken at 100 mA because the four temperature curves merge above ~150 mA, making a 200 mA reading unreliable. vf_max uses the 100 mA row (0.49 V); 10 mA max 0.35 V and 200 mA max 0.64 V also consistent with the typical curve. vrrm = VRM 30 V (DC VR also 30 V). iave = Io 200 mA. ir_max uses IR1 (10 uA at 10 V); IR2 is 45 uA at 30 V. Ct read off the VR-Ct curve (no table value). No trr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

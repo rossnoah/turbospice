@@ -1,0 +1,8 @@
+{"family": "jfets",
+ "entry": {},
+ "meta": {"parts": ["LSK489C"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet", "missing": ["idss", "idss_lim", "gfs", "vgsoff_lim (for the C grade)"], "defaults_used": [],
+  "notes": "Retry pass: no manufacturer datasheet lists an LSK489C. Revisions checked: current Doc 201151 Rev A40 (04/12/2022) and the 2024 Data Book pages (Rev A01) cover only LSK489A (IDSS 2.5-8.5 mA) and LSK489B (IDSS 8.0-15 mA); the older Doc 201151 Rev A30 (05/14/2014, radiolocman copy) has a single ungraded LSK489 (IDSS 2.5/5/15 mA), no A/B/C bins. Alldatasheet indexes only LSK489A/LSK489B. Web searches for 'LSK489C datasheet' and '\"LSK489C\" JFET IDSS' found no C grade (results only mention LSK389C, a different part). Mouser copy (pdfDocs/LSK489DSRevA38.pdf) returned an HTML block page with a browser UA; Wayback had no snapshot of it and the CDX query was rate-limited (429). The C grade appears not to exist in any published revision, so no entry was written (writing one would mean inventing the C-grade IDSS bin). No model/spice links were fetched.",
+  "minutes": 6}}

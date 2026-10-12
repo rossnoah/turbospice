@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4838DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4838DY N-Channel 12-V (D-S) MOSFET (Document Number 71359, S09-0221-Rev. D, 09-Feb-09)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2; Capacitance figure, page 3",
+  "vds": 12,
+  "id": 25,
+  "vth": [0.6, null, null, 0.00025],
+  "ron": [[4.5, 25, 0.0024, 0.003], [2.5, 20, 0.0031, 0.004]],
+  "gfs": [80, null, 6, 25],
+  "caps": {"vds": 6, "ciss": [4.7e-09, null], "coss": [2.1e-09, null], "crss": [7.8e-10, null]},
+  "qg": {"typ": 4.0e-08, "max": 6.0e-08, "vgs": 4.5, "vds": 6, "id": 25, "qgd": 9.2e-09},
+  "vsd": [2.9, 0.75, 1.1],
+  "rg": 1.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4838DY"],
+  "datasheet_url": "https://www.vishay.com/docs/71359/si4838dy.pdf",
+  "datasheet_rev": "S09-0221-Rev. D, 09-Feb-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda"],
+  "notes": "Single N-channel 12 V SO-8 TrenchFET. Datasheet link taken from the Vishay product page (71359) 'Datasheet' link. The datasheet gives VGS(th) only as 0.6 V min (VDS=VGS, ID=250uA): no typical, no maximum; the Threshold Voltage figure is variance vs TJ only and the linear 0-60 A transfer curve cannot resolve 250 uA, so fit_models.py cannot get vth_typ -> partial (same precedent as Si4866DY/Si4862DY). Table values (TJ=25C): ID 25 A (TA=25C, t<=10 s; 17 A steady state). RDS(on) 2.4/3.0 mOhm typ/max at VGS=4.5V ID=25A, 3.1/4.0 mOhm at 2.5V ID=20A. gfs 80 S typ at VDS=6V ID=25A. VSD 0.75 typ/1.1 max at IS=2.9A. Qg 40 typ/60 max nC, Qgs 6.7, Qgd 9.2 nC at VDS=6V VGS=4.5V ID=25A. Rg 1.0/1.7/2.9 ohm. No capacitance table: Ciss ~4700 pF, Coss ~2100 pF, Crss ~780 pF read off the Capacitance figure (page 3) at VDS=6V. trr 50/80 ns at IF=2.9A but no Qrr, so trr left out.",
+  "minutes": 5
+ }
+}

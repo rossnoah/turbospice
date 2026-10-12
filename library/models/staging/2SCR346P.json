@@ -1,0 +1,151 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR346P",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR346P NPN 100mA 400V Middle Power Transistor, SOT-89/MPT3 (20190527 - Rev.004)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 400 V, IC 100 mA; hFE 82-270 at 10 mA, 10 V; VCE(sat) 100/300 mV typ/max at 20 mA/2 mA; Cob 6 pF typ at VCB = 10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE = 10 V, 25 C: VBE 0.59 V at 1 mA, 0.651 V at 10 mA, 0.72 V at ~70 mA); Fig.2 'Typical Output Characteristics' (IB = 0.2 mA: 38.8 mA at 8 V -> 39.2 mA at 20 V, VA ~1000 V); Fig.3/Fig.4 'DC Current Gain vs. Collector Current' (25 C, VCE = 10 V: 181 at 1 mA, 185 at 2 mA, 189 at 5 mA, 191 at 10 mA, 186 at 30 mA, 179 at 50 mA, 167 at 60 mA, 143 at 70 mA, 118 at 80 mA, 84 at 97 mA; 5 V and 10 V curves coincide below ~15 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: 0.11 V at 20 mA, 0.144 V at 50 mA, 0.233 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.71 V at 20 mA, 0.80 V at 100 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE = 10 V: fT peak ~24 MHz at IE 10-20 mA); Fig.9 capacitance curves (Cib 59 pF at VEB = 1 V, lowest plotted bias; Cob 5.5 pF at 10 V, table value 6 pF used)",
+  "hfe": [
+   [
+    0.01,
+    10,
+    191,
+    82,
+    270
+   ],
+   [
+    0.001,
+    10,
+    181,
+    null,
+    null
+   ],
+   [
+    0.002,
+    10,
+    185,
+    null,
+    null
+   ],
+   [
+    0.005,
+    10,
+    189,
+    null,
+    null
+   ],
+   [
+    0.03,
+    10,
+    186,
+    null,
+    null
+   ],
+   [
+    0.05,
+    10,
+    179,
+    null,
+    null
+   ],
+   [
+    0.06,
+    10,
+    167,
+    null,
+    null
+   ],
+   [
+    0.07,
+    10,
+    143,
+    null,
+    null
+   ],
+   [
+    0.08,
+    10,
+    118,
+    null,
+    null
+   ],
+   [
+    0.097,
+    10,
+    84,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   10,
+   0.651,
+   null
+  ],
+  "vcesat": [
+   [
+    0.02,
+    0.002,
+    0.1,
+    0.3
+   ],
+   [
+    0.05,
+    0.005,
+    0.144,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.233,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.02,
+    0.002,
+    0.71,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.8,
+    null
+   ]
+  ],
+  "ft": [
+   24000000.0,
+   0.015,
+   10
+  ],
+  "cobo": [
+   6e-12,
+   10
+  ],
+  "cibo": [
+   5.9e-11,
+   1
+  ],
+  "vaf": 1000,
+  "vceo": 400,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "2SCR346P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr346pt100p-e.pdf",
+  "datasheet_rev": "20190527 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN 400 V transistor (complement 2SAR340P). Datasheet table gives no fT, VBE(on) or Cib; these come from Fig.8 (fT ~24 MHz peak at IE ~15 mA, VCE 10 V), Fig.1 (VBE 0.651 V at 10 mA, 10 V) and Fig.9 (Cib 59 pF at VEB = 1 V, the lowest bias plotted; no 0.5 V point). hFE typ from Fig.4 VCE = 10 V curve (table condition); 191 at 10 mA used as typical anchor with table P/Q-rank combined limits 82-270. vaf ~1000 V from the nearly flat IB = 0.2 mA curve in Fig.2 (0.4 mA rise over 12 V, pixel-limited reading, so order-of-magnitude only); not a default. No switching-time data in the datasheet, so no sw block. All curve readings by pixel measurement of 200/400 dpi renders.",
+  "minutes": 14,
+  "verified": true
+ }
+}

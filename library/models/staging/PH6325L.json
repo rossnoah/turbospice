@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PH6325L",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "NXP PH6325L N-channel 25 V 6.3 mOhm logic level MOSFET in LFPAK, Product data sheet Rev. 2, 22 December 2011",
+  "fig": "Table 4 Limiting values; Table 6 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 25,
+  "id": 78.7,
+  "vth": [
+   1.0,
+   1.5,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0047,
+    0.0063
+   ],
+   [
+    4.5,
+    25,
+    0.0074,
+    0.0095
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    1.871e-09,
+    null
+   ],
+   "coss": [
+    5.17e-10,
+    null
+   ],
+   "crss": [
+    1.79e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.33e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 12,
+   "id": 25,
+   "qgd": 3.3e-09
+  },
+  "vsd": [
+   25,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   3.3e-08,
+   1.3e-08,
+   20
+  ],
+  "rg": 1.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PH6325L"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PH6325L.pdf",
+  "datasheet_rev": "Product data sheet Rev. 2, 22 December 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel logic-level TrenchMOS MOSFET, LFPAK (SOT669). VGS(th) 1/1.5/2 V at ID=1 mA, 25C. RDS(on) typ/max 4.7/6.3 mOhm at VGS=10 V and 7.4/9.5 mOhm at VGS=4.5 V, both ID=25 A, 25C; two points drive the Kp fit. No gfs in tables or figures, so gfs omitted. Caps typ only at VDS=12 V, VGS=0, 1 MHz (Ciss 1871 pF, Coss 517 pF, Crss 179 pF); Ciss at VDS=0 is 2420 pF (not used). QG(tot) 13.3 nC typ at VGS=4.5 V, VDS=12 V, ID=25 A; QGD 3.3 nC; QGS 4.9 nC; plateau 2.4 V. RG 1.8 ohm typ at 1 MHz (datasheet value). VSD 0.85 typ / 1.2 max at IS=25 A. trr 33 ns, Qr 13 nC at IS=20 A, -100 A/us, VDS=25 V. ID 78.7 A at Tmb=25C, VGS=10 V.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "B530C",
+  "mfg": "Diodes_Inc.",
+  "type": "schottky",
+  "ds": "Diodes Inc. B520C - B560C 5.0A Surface-Mount Schottky Barrier Rectifier (DS13012 Rev. 18-2, March 2023)",
+  "fig": "Maximum Ratings (VRRM 30 V, IO 5.0 A); Electrical Characteristics table (VF typ 0.475 / max 0.55 V at 5 A, IR max 0.5 mA at rated VR 25 C); Fig. 1 'Typical Forward Characteristics (B520C-B540C)' TA=25 C curve read at 0.1 A -> 0.28 V, 1 A -> 0.365 V (5 A point is the table VF typ 0.475 V, consistent with the curve ~0.48 V); Fig. 3 'Total Capacitance vs Reverse Voltage (B520C-B540C)' read at VR=4 V -> ~280 pF (table CT max 300 pF at 4 V)",
+  "vf": [
+   [
+    0.1,
+    0.28
+   ],
+   [
+    1.0,
+    0.365
+   ],
+   [
+    5.0,
+    0.475
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.55
+  ],
+  "ct": [
+   2.8e-10,
+   4
+  ],
+  "vrrm": 30,
+  "iave": 5,
+  "ir_max": [
+   30,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "B530C"
+  ],
+  "datasheet_url": "https://www.diodes.com/assets/Datasheets/ds13012.pdf",
+  "datasheet_rev": "DS13012 Rev. 18-2, March 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single SMC Schottky rectifier. Forward points from the 25 C curve of Fig. 1 (shared by B520C-B540C) plus the table typical VF at 5 A; CT read off Fig. 3 at 4 V (curve ~280 pF, below the 300 pF table max). Curve also gives ~0.217 V at 10 mA (not used).",
+  "minutes": 8,
+  "verified": true
+ }
+}

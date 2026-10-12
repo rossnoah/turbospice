@@ -1,0 +1,20 @@
+{"family": "jfets",
+ "entry": {
+  "name": "LSK589A",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LSK589 Low Noise, Low Capacitance Monolithic Dual N-Channel JFET (Doc 201186 07/23/2019 Rev#A6 ECN# LSK589); same pages in Linear Systems Data Book Rev A01 01012024 pp.48-49. Datasheet has no 'A' suffix/bin; LSK589A modelled with the LSK589 limits",
+  "fig": "Matching Characteristics table p.1 (VDS = 10 V, ID = 5 mA, f = 1 MHz: Ciss 5 pF max, Crss 1.2 pF max); Electrical Characteristics table p.2 (VDS = 10 V: VGS(off) -1.5..-5 V at ID = 1 nA; IDSS 7-40 mA at VGS = 0; Gfs 4000 min / 10000 max uS at ID = 5 mA, f = 1 kHz (7000 uS typ only at f = 100 MHz); Gos 100 uS max at ID = 5 mA, f = 1 kHz). No typical IDSS, typical VGS(off), typical gfs at VGS = 0, typical capacitances, and no typical-characteristics figures in the datasheet",
+  "vds": 10,
+  "idss_lim": [0.007, 0.04],
+  "vgsoff_lim": [-5.0, -1.5],
+  "gfs_min": [0.004, 0.005]
+ },
+ "meta": {"parts": ["LSK589A"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_c146edec36c54f129db7eba3251427fa.pdf",
+  "datasheet_rev": "Doc 201186 07/23/2019 Rev#A6",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto", "cgs", "cgd", "lambda"],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-JFET; one device would be modelled. Datasheet found via the 'Datasheet' link on linearsystems.com/jfet-amplifiers-duals/lsk589 (web search budget was exhausted); also cross-checked against the Linear Systems Data Book. The datasheet gives only min/max limits: no typical IDSS (7-40 mA), no typical VGS(off) (-1.5..-5 V), and gfs only as 4-10 mS at ID = 5 mA (not at VGS = 0), so neither the IDSS+gfs nor the vto+idss fit path has printed typical values. Ciss/Crss (5 / 1.2 pF) and Gos (100 uS at 5 mA, which would give lambda 0.02) are printed as maxima only, so cgs/cgd/lambda were left out. Datasheet has no 'A' bin. gfs_min written as [gfs, ID] following the SST441 entry.",
+  "minutes": 6}}

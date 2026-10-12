@@ -1,0 +1,107 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1690K",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1690K General purpose amplification (-12V, -2A), SMT3 (Rev.A)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -2 A DC; hFE 270-680 at -200 mA, -2 V; VCE(sat) typ -120 / max -180 mV at -1 A/-50 mA; fT 360 MHz typ at VCE -2 V, IE 200 mA; Cob 15 pF typ at VCB -10 V); Fig.1 'DC current gain vs. collector current' (VCE = -2 V, 25 C curve: 592 at 1 mA, 564 at 10 mA, 508 at 100 mA, 486 at 200 mA, 367 at 1 A, 273 at 2 A); Fig.4 'Grounded emitter propagation characteristics' (VCE = -2 V, 25 C: VBE 0.69 V at 200 mA); Fig.2 'Collector-emitter / base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: VBE(sat) 0.83 V at 1 A); Fig.7 'Emitter input capacitance vs. emitter-base voltage' (Cib 128 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    486,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    592,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    564,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    508,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    367,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    273,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.12,
+    0.18
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.83,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.28e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 12,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SB1690K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1690k.pdf",
+  "datasheet_rev": "Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet)"
+  ],
+  "notes": "Single PNP in SMT3 (SC-59). Values from table plus 25 C curves read at 400 dpi. sw omitted: Fig.6 switching-time curve gives tstg ~116 ns at IC 1 A (IC = 20 IB1 = -20 IB2) but no VCC is stated, so the sw block (needs vcc) is left out, like 2SB1707. icmax uses the DC rating 2 A (4 A pulsed).",
+  "minutes": 8,
+  "verified": true
+ }
+}

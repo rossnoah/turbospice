@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAS40-04HY",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM BAS40-04HY Schottky Barrier Diode data sheet, 2020/05/25 Rev.001",
+  "fig": "Characteristics table (VF max 0.38 V @1 mA, 0.50 V @10 mA, 1.00 V @40 mA; IR max 1 uA @30 V, 10 uA @40 V); VF-IF characteristics Tj=25C curve (page 2) read at 0.1 mA -> 0.258 V, 1 mA -> 0.325 V, 20.5 mA -> 0.503 V (also 10 mA -> 0.433 V); VR-Ct curve (page 3, f=1 MHz, Tj=25C) read at VR=1 V -> 4.1 pF (0 V ~6 pF, 5 V 2.5 pF, 39 V 1.4 pF); abs max VRM=VR=40 V, IF=120 mA per diode",
+  "vf": [
+   [
+    0.0001,
+    0.258
+   ],
+   [
+    0.001,
+    0.325
+   ],
+   [
+    0.0205,
+    0.503
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.5
+  ],
+  "ct": [
+   4.1e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.12,
+  "ir_max": [
+   30,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "BAS40-04HY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/bas40-04hyt116-e.pdf",
+  "datasheet_rev": "2020/05/25 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual series-connected Schottky (BAS40-04 configuration, SOT-23); one diode modelled, all values per diode. Forward points read from the Tj=25C VF-IF curve by pixel tracing of a 600 dpi render; above ~25 mA the five temperature curves cross and overlap, so the high-current point is taken at 20.5 mA where the 25C trace is still distinct. No trr or Ct max given. WebSearch budget was exhausted; datasheet fetched via ROHM's part-name-based datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>t116-e.pdf), verified as a PDF datasheet.",
+  "minutes": 12,
+  "verified": true
+ }
+}

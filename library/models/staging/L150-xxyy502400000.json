@@ -1,0 +1,5 @@
+{"family": "diodes", "entry": {},
+ "meta": {"parts": ["L150-xxyy502400000"], "datasheet_url": "", "datasheet_rev": "",
+          "status": "no_datasheet", "missing": [], "defaults_used": [],
+          "notes": "Lumileds LED (catalogue mfg 'Lumileds'). Retry pass: again no datasheet located. The shared WebSearch budget (200 calls per turn) was already exhausted on this retry's first search (query: Lumileds \"L150\" LUXEON datasheet \"502400000\"), so no search was done, and per the tool limit no workaround via curl-driven search engines or archive/reader proxies was attempted. No manufacturer URL guessing (brief rule). Still to try in a fresh session with search budget: Lumileds product page for the LUXEON family whose part numbers start L150- (follow only 'datasheet' links), Wayback copy of that PDF, Mouser/Digi-Key hosted copies. Note: fit_models.diode needs vf (3 points), ct, vrrm and iave; high-power Lumileds LED datasheets often omit capacitance and reverse-voltage rating, so the part may only reach 'partial'.",
+          "minutes": 2}}

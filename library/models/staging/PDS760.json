@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PDS760",
+  "mfg": "Diodes_Inc.",
+  "type": "schottky",
+  "ds": "Diodes Inc. PDS760 7A Schottky Barrier Rectifier, PowerDI5 (DS30477 Rev. 14 - 2, May 2024)",
+  "fig": "Maximum Ratings (VRRM 60 V, IO 7 A); Electrical Characteristics table (VF typ 0.48/max 0.54 V at 3.5 A, typ 0.56/max 0.62 V at 7 A, TS = 25 C; IR max 200 uA at 60 V, 25 C); Fig. 2 'Typical Forward Characteristics' TJ = 25 C curve read at 10 mA / 1 A (0.27 / 0.39 V), 7 A point from the table typical (0.56 V); Fig. 4 'Total Capacitance vs. Reverse Voltage' (f = 1 MHz) read at VR = 4 V (~470 pF)",
+  "vf": [
+   [
+    0.01,
+    0.27
+   ],
+   [
+    1.0,
+    0.39
+   ],
+   [
+    7.0,
+    0.56
+   ]
+  ],
+  "vf_max": [
+   7.0,
+   0.62
+  ],
+  "ct": [
+   4.7e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 7,
+  "ir_max": [
+   60,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PDS760"
+  ],
+  "datasheet_url": "https://www.diodes.com/assets/Datasheets/PDS760.pdf",
+  "datasheet_rev": "DS30477 Rev. 14 - 2 (May 2024)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 7 A 60 V Schottky in PowerDI5. Fig. 2 y-axis decade labels below 1 mA are misprinted (10u/100u swapped); readings taken at 10 mA and above. Fig. 2 25 C curve runs ~0.6 V at 7 A, above the table typical 0.56 V; the table typical was used for the high-current point. Fig. 2 curve slope between 10 mA and 1 A is ~60 mV/decade.",
+  "minutes": 8,
+  "verified": true
+ }
+}

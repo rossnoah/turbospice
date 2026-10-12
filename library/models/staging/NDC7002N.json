@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "NDC7002N",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (formerly Fairchild) NDC7002N Field Effect Transistor - Dual, N-Channel, Enhancement Mode (NDC7002N/D, Rev. 2, December 2021)",
+  "fig": "Electrical Characteristics table (Off, On, Dynamic, Switching, Drain-Source Diode); Absolute Maximum Ratings (ID continuous, Note 1a)",
+  "vds": 50,
+  "id": 0.51,
+  "vth": [
+   1.0,
+   1.9,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    0.51,
+    1.0,
+    2.0
+   ],
+   [
+    4.5,
+    0.35,
+    1.6,
+    4.0
+   ]
+  ],
+  "gfs": [
+   0.4,
+   null,
+   10,
+   0.51
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2e-11,
+    null
+   ],
+   "coss": [
+    1.3e-11,
+    null
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1e-09,
+   "max": null,
+   "vgs": 10,
+   "vds": 25,
+   "id": 0.51,
+   "qgd": 3.3e-10
+  },
+  "vsd": [
+   0.51,
+   0.8,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "NDC7002N"
+  ],
+  "datasheet_url": "https://www.onsemi.com/pdf/datasheet/ndc7002n-d.pdf",
+  "datasheet_rev": "NDC7002N/D Rev. 2, December 2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Dual N-channel part (two identical devices in SuperSOT-6/TSOT-23-6); one device modelled. All values from the Electrical Characteristics table: VGS(th) 1/1.9/2.5 V at ID=250 uA (PDF text renders the micro sign as 'm'); RDS(on) 1 typ/2 max ohm at VGS=10 V ID=0.51 A and 1.6/4 ohm at VGS=4.5 V ID=0.35 A; gFS 400 mS typ at VDS=10 V ID=0.51 A; Ciss/Coss/Crss 20/13/5 pF typ at VDS=25 V; Qg 1 nC typ (Qgs 0.19, Qgd 0.33 nC) at VDS=25 V ID=0.51 A VGS=10 V; VSD 0.8 typ/1.2 max V at IS=0.51 A. Extra test checks: ID(on) >= 1.5 A at VGS=10 V VDS=10 V; RDS(on) at 125 C 1.7 typ/3.5 max ohm (VGS=10 V); VGS(th) at 125 C 0.8/1.5/2.2 V; switching td(on)/tr/td(off)/tf 6/6/11/5 ns typ at VDD=25 V ID=0.25 A RGEN=25 ohm.",
+  "minutes": 4,
+  "verified": true
+ }
+}

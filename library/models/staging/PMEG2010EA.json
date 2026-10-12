@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PMEG2010EA",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "Nexperia (formerly NXP) PMEG2010EA 20 V, 1 A low VF Schottky barrier diode, Product data sheet, 5 February 2024 (SOD323)",
+  "fig": "Table 5 Limiting values (VR 20 V, IF 1 A); Table 7 Characteristics at Tamb 25 C: VF typ 240/300/480 mV and max 270/350/550 mV at IF = 10 mA/100 mA/1 A; IR typ 5/7/10 uA, max 10/20/50 uA at VR = 5/8/15 V; Cd typ 19 pF, max 25 pF at VR = 5 V, f = 1 MHz. vf points are the typical table values.",
+  "vf": [
+   [
+    0.01,
+    0.24
+   ],
+   [
+    0.1,
+    0.3
+   ],
+   [
+    1.0,
+    0.48
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.55
+  ],
+  "ct": [
+   1.9e-11,
+   5
+  ],
+  "ct_max": [
+   2.5e-11,
+   5
+  ],
+  "vrrm": 20,
+  "iave": 1,
+  "ir_max": [
+   15,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PMEG2010EA"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PMEG2010EA.pdf",
+  "datasheet_rev": "Product data sheet, 5 February 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue maker NXP; the part is now sold by Nexperia (ex-NXP), datasheet figures mhc311-313. Single diode, SOD323. All forward points and capacitance are typical table values, so no curve reading was needed. IR max is given only up to VR = 15 V (50 uA), not at the 20 V rating. Schottky, no trr.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si4913DY"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": ["datasheet"],
+  "defaults_used": [],
+  "notes": "Vishay Siliconix Si4913DY (dual P-channel SO-8). Retry pass: the shared per-turn web-search budget was again exhausted (first WebSearch call refused), so no datasheet URL could be found. Not tried, per the rules: guessing Vishay document numbers (vishay.com/docs/<n>/...), or using curl against search engines, distributor search pages, datasheet-archive search or Wayback lookups without a known original URL (that would work around the search limit). Retry in a turn with search budget left: look for the Vishay Si4913DY datasheet PDF via search (or Mouser/Digi-Key/alldatasheet copies); it is a dual part, so model one device.",
+  "minutes": 2
+ }
+}

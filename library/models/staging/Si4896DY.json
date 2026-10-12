@@ -1,0 +1,31 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4896DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4896DY N-Channel 80-V (D-S) MOSFET (Document Number 71300, S09-0870-Rev. C, 18-May-09)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2; Capacitance figure (p3) read at VDS = 40 V; Transfer Characteristics figure (p2, 25 C curve)",
+  "vds": 80,
+  "id": 9.5,
+  "vth": [2.0, null, null, 0.00025],
+  "ron": [[10, 10, 0.0135, 0.0165], [6, 8, 0.0175, 0.022]],
+  "gfs": [25, null, 15, 10],
+  "transfer": [[4.6, 10], [4.93, 20], [5.21, 30]],
+  "caps": {"vds": 40, "ciss": [1.745e-09, null], "coss": [2.7e-10, null], "crss": [1.45e-10, null]},
+  "qg": {"typ": 3.4e-08, "max": 4.1e-08, "vgs": 10, "vds": 40, "id": 10, "qgd": 1.1e-08},
+  "vsd": [2.8, 0.75, 1.1],
+  "rg": 0.85,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4896DY"],
+  "datasheet_url": "https://www.vishay.com/docs/71300/71300.pdf",
+  "datasheet_rev": "S09-0870-Rev. C, 18-May-09",
+  "status": "partial",
+  "missing": ["vth (typ and max VGS(th))"],
+  "defaults_used": ["lambda"],
+  "notes": "Single N-channel 80 V SO-8. VGS(th) is given only as 2.0 V min (VDS=VGS, ID=250uA), with no typ or max, and the Threshold Voltage figure shows only the variance vs TJ. So fit_models.py has no vth_typ and the part is partial. Table values: ID 9.5 A (TA=25C, 10 s); RDS(on) 13.5/16.5 mohm at 10V/10A and 17.5/22 mohm at 6V/8A; gfs 25 S typ at VDS=15V, ID=10A; VSD 0.75 typ/1.1 max at IS=2.8A; Qg 34 typ/41 max nC at VDS=40V, VGS=10V, ID=10A; Qgs 7.5 nC, Qgd 11 nC; Rg 0.2/0.85/1.2 ohm (typ used). trr is 45 ns typ/75 max at IF=2.8A, but there is no Qrr, so the trr field is left out. The table has no capacitance values, so they were read from the Capacitance figure at VDS=40V: Ciss ~1745 pF, Coss ~270 pF, Crss ~145 pF (the Crss arrow points to the lower curve). Transfer points were read from the 25 C curve at 300 dpi: ~10 A at 4.60 V, ~20 A at 4.93 V, ~30 A at 5.21 V. The datasheet was found by web search; the SPICE model document 71562 in the same results was not opened. This replaces an earlier no_datasheet staging file.",
+  "minutes": 6
+ }
+}

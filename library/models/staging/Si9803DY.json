@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si9803DY"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": ["datasheet"],
+  "defaults_used": [],
+  "notes": "Si9803DY (Siliconix SO-8 MOSFET, obsolete). First pass: web search budget exhausted. Retry pass: web search was again unavailable (the turn's shared 200-search budget was used up), so no datasheet URL, distributor copy or Wayback snapshot could be located. Per the brief, Vishay document numbers and archive URLs were not guessed, and search engines/archive search pages were not queried via curl to get around the search limit. A follow-up run with search budget available should find a distributor or archive copy (Mouser/alldatasheet).",
+  "minutes": 2
+ }
+}

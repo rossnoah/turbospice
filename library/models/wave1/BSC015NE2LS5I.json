@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "BSC015NE2LS5I",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon BSC015NE2LS5I OptiMOS 5 Power-MOSFET, 25 V (Final Data Sheet Rev. 2.1, 2020-05-15)",
+    "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+    "vds": 25,
+    "id": 147,
+    "vth": [1.2, null, 2.0, 0.00025],
+    "ron": [[10, 30, 0.0013, 0.0015], [4.5, 30, 0.0017, 0.0022]],
+    "gfs": [150, 75, 0.09, 30],
+    "caps": {"vds": 12, "ciss": [1.5e-09, 2e-09], "coss": [7.5e-10, 1e-09], "crss": [6e-11, null]},
+    "qg": {"typ": 1.05e-08, "max": 1.4e-08, "vgs": 4.5, "vds": 12, "id": 30, "qgd": 2.3e-09},
+    "vsd": [7, 0.5, 0.65],
+    "trr": [null, 1.2e-08, 50],
+    "rg": 0.85,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc015ne2ls5i-datasheet-en.pdf",
+    "datasheet_rev": "Rev. 2.1, 2020-05-15 (document name Infineon-BSC015NE2LS5I-DS-v02_00-EN)",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda = 0.005 (library default, as other Infineon power MOSFETs)"],
+    "notes": "All values from the tables. VGS(th) has only min/max (typ null). gfs VDS = 2*ID*RDS(on)max = 2*30 A*1.5 mOhm = 0.09 V, as in the other Infineon entries. Qg taken at VGS = 0..4.5 V (10.5 typ / 14 max nC, same row as Qgd 2.3 nC); the datasheet also gives Qg 22/30 nC at VGS = 0..10 V. Qrr 12 nC at IF = IS = 50 A, trr not given (null; fit uses only Qrr/IF). RG typ 0.85 Ohm. The part has a monolithic Schottky-like body diode (VSD 0.5 typ / 0.65 max at 7 A); the fit's silicon body-diode N=1.2 is matched to that VSD.",
+    "minutes": 8
+  }
+}

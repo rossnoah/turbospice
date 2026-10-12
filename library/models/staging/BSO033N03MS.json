@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSO033N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSO033N03MS G OptiMOS 3 M-Series Power-MOSFET, PG-DSO-8 (Rev. 1.1, 2009-11-19); datasheet spells the part 'BSO033N03MS G'",
+  "fig": "Product summary and Maximum ratings p.1 (VDS 30 V, ID 22 A at TA=25C 10 s); Electrical characteristics p.2-3 (VGS(th), RDS(on), RG, gfs, Ciss/Coss/Crss, Qg/Qgd at VGS 0-4.5 V, VSD, Qrr)",
+  "vds": 30,
+  "id": 22,
+  "vth": [
+   1.0,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    22,
+    0.0028,
+    0.0033
+   ],
+   [
+    4.5,
+    21,
+    0.003,
+    0.0038
+   ]
+  ],
+  "gfs": [
+   93,
+   46,
+   null,
+   22
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.2e-09,
+    9.6e-09
+   ],
+   "coss": [
+    1.9e-09,
+    2.5e-09
+   ],
+   "crss": [
+    1.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.5e-08,
+   "max": 6e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 22,
+   "qgd": 9.6e-09
+  },
+  "vsd": [
+   22,
+   0.82,
+   1.0
+  ],
+  "trr": [
+   null,
+   2e-08,
+   3.6
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSO033N03MS"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/BSO033N03MS_G.pdf",
+  "datasheet_rev": "Rev. 1.1, 2009-11-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is obsolete/NRND; original Infineon datasheet PDF (9 pages, Rev. 1.1 2009-11-19) taken from the radiolocman/rlocman datasheet archive. PDF text layer is font-scrambled, so values were read from rendered page images of the tables (Tj=25C). VGS(th) min 1 V / max 2 V only (typ null) at ID=250 uA. RDS(on) 2.8/3.3 mOhm at VGS=10 V, ID=22 A and 3.0/3.8 mOhm at VGS=4.5 V, ID=21 A. gfs min 46 S, typ 93 S at ID=22 A with |VDS|>2|ID|RDS(on)max (no numeric VDS, null). Caps at VGS=0, VDS=15 V, 1 MHz. Qg 45 nC typ / 60 max at VGS 0-4.5 V, VDD=15 V, ID=22 A (Qgd 9.6 nC); datasheet also gives Qg 93/124 nC at VGS 0-10 V. VSD 0.82 typ / 1 V max at IF=22 A. Qrr max 20 nC at VR=15 V, IF=IS=3.6 A, diF/dt=400 A/us; no trr given (null). Rg 1.9 ohm typ (0.9 min, 3.3 max). ID uses the 10 s rating 22 A (steady state 17 A).",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LS845",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS844 Series (LS844/LS845) Low Noise, Low Capacitance, Monolithic Dual N-Channel JFET Amplifier (Doc 201144 08/22/2022 Rev# A17)",
+  "fig": "Electrical Characteristics table p.2 (common to LS844/LS845; LS845 differs only in drift 25 uV/C max, offset 15 mV max; VDS = 15 V: IDSS 1.5 / 5 typ / 15 mA at VGS = 0; Gfss >= 1500 uS at VGS = 0; Gfs 1000 min / 1500 typ uS at ID = 500 uA; VGS(off) -1..-3.5 V; GOS 2.0 uS typ / 2.7 max at ID = 200 uA); Ciss <= 8 pF, Crss <= 3 pF (p.3, max only); gfs typ from p.4 Fig. 'Drain Current and Transconductance vs. Gate-Source Cutoff Voltage' (IDSS = 5 mA at VGS(off) ~ -1.55 V, where gfs ~ 4.0-4.2 mS); cgs from p.5 Fig. 'Common-Source Input Capacitance vs Gate-Source Voltage' (Ciss ~ 4.1 pF at VDS = 15 V, VGS = 0) minus p.7 Fig. 'Common-Source Reverse Feedback Capacitance vs Gate-Source Voltage' (Crss ~ 1.3 pF at VDS = 15 V, VGS = 0); cgd = Crss ~ 1.2 pF at VDS = 0, VGS = -10 V (p.7 fig); lambda = GOS/ID from table typ (2.0 uS / 200 uA)",
+  "vds": 15,
+  "idss": 0.005,
+  "gfs": 0.004,
+  "idss_lim": [
+   0.0015,
+   0.015
+  ],
+  "vgsoff_lim": [
+   -3.5,
+   -1.0
+  ],
+  "gfs_lim": [
+   0.0015,
+   null
+  ],
+  "cgs": 2.8e-12,
+  "cgd": 1.2e-12,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "LS845"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_af7c9fb7f03c4b5d9006d837ab0e39e7.pdf",
+  "datasheet_rev": "Doc 201144 08/22/2022 Rev# A17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET; one device modelled. Same datasheet family (LS844 Series) and same figures as the existing LS843 entry, which used archived Rev A16; values read from current Rev A17 agree, so the entry matches LS843 apart from name/ds. LS845 is the loose-match grade (offset/drift only), electrical characteristics are identical to LS844. Datasheet fetched via the 'Datasheet' button on linearsystems.com/jfet-amplifiers-duals/ls844-series.",
+  "minutes": 5,
+  "verified": true
+ }
+}

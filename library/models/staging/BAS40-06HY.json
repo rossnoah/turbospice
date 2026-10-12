@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAS40-06HY",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm BAS40-06HY Schottky Barrier Diode datasheet (2020/05/25 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, IF 120 mA DC per diode); Characteristics table per diode (VF max 0.38 V at 1 mA, 0.50 V at 10 mA, 1.00 V at 40 mA; IR max 1 uA at 30 V, 10 uA at 40 V); Fig. 'VF-IF characteristics' Tj = 25 C curve (0.2 mA 278 mV, 4 mA 378 mV, 80 mA 657 mV); Fig. 'VR-Ct characteristics' (f = 1 MHz, 25 C: 4.1 pF at 1 V); per diode of the dual",
+  "vf": [
+   [
+    0.0002,
+    0.278
+   ],
+   [
+    0.004,
+    0.378
+   ],
+   [
+    0.08,
+    0.657
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.5
+  ],
+  "ct": [
+   4.1e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.12,
+  "ir_max": [
+   30,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "BAS40-06HY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/bas40-06hyt116-e.pdf",
+  "datasheet_rev": "2020/05/25 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual Schottky in SOT-23 (two diodes); one diode modelled (all datasheet values are per diode). Forward points read off the 25 C VF-IF curve by pixel measurement at 800 dpi (other readings on the same curve: 0.02 mA 215 mV, 1.5 mA 339 mV, 8 mA 416 mV, 15 mA 470 mV, 60 mA 621 mV, 130 mA 718 mV); curves cross near 35-45 mA, above which the 25 C curve is second from left. Ct curve: ~5.9 pF at 0.1 V, 4.1 pF at 1 V, 1.95 pF at 10 V. Datasheet URL found via Rohm's fscdn datasheet pattern (WebSearch budget exhausted).",
+  "minutes": 12,
+  "verified": true
+ }
+}

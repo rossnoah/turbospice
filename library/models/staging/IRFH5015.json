@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5015",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier (Infineon) IRFH5015PbF HEXFET Power MOSFET, 150 V, PQFN 5x6 mm (datasheet dated May 19, 2015); datasheet spells the part IRFH5015PbF",
+  "fig": "Absolute Maximum Ratings (ID @ Tmb=25C); Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 34 A); Fig 10 Threshold Voltage vs Temperature (ID=150uA: ~4.0 V at 25 C)",
+  "vds": 150,
+  "id": 44,
+  "vth": [
+   3.0,
+   4.0,
+   5.0,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    34,
+    0.0255,
+    0.031
+   ]
+  ],
+  "gfs": [
+   null,
+   38,
+   50,
+   34
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    2.3e-09,
+    null
+   ],
+   "coss": [
+    2.05e-10,
+    null
+   ],
+   "crss": [
+    4.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.6e-08,
+   "max": 5.4e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 34,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   34,
+   0.82,
+   1.3
+  ],
+  "trr": [
+   5.2e-08,
+   5.5e-07,
+   34
+  ],
+  "rg": 1.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5015"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfh5015-datasheet-en.pdf",
+  "datasheet_rev": "May 19, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon-hosted IR datasheet (IRFH5015PbF, PQFN 5x6). VGS(th) 3.0 min / 5.0 max V at VDS=VGS, ID=150 uA; table has no typ, ~4.0 V read off Fig 10 (ID=150uA curve at 25 C). RDS(on) 25.5 typ / 31 max mOhm at VGS=10V, ID=34A (single table point). gfs min 38 S at VDS=50V, ID=34A. Ciss/Coss/Crss 2300/205/47 pF at VDS=50V, 1 MHz. Qg 36 typ/54 max nC, Qgd 11 nC at VDS=75V, VGS=10V, ID=34A. VSD table gives max 1.3 V only; typ ~0.82 V read off Fig 7 25C curve at 34 A (curve ~0.72 V at 10 A, ~0.95 V at 100 A). trr 52 ns, Qrr 550 nC typ at IF=34A, di/dt=500 A/us. Rg 1.7 ohm typ. ID 44 A is the Tmb=25C rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

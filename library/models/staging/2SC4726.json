@@ -1,0 +1,40 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SC4726",
+    "mfg": "Rohm",
+    "pol": "NPN",
+    "ds": "ROHM 2SC4726 High-Frequency Amplifer Transistor (11V, 50mA, 3.2GHz) (20150909 - Rev.002; title spells 'Amplifer')",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 11 V, IC 50 mA; hFE 56-180 at 5 mA, 10 V; VCE(sat) max 500 mV at 10 mA/5 mA; fT 3.2 GHz typ at IE -10 mA, VCB 10 V; Cob 0.8 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE about 0.675 V at 0.1 mA, 0.76 V at 5 mA, 0.81 V at 50 mA); Fig.2 'Typical Output Characteristics' (Early slope between VCE 1-2 V and 5 V on the IB = 100/200/300 uA curves: about 55/67/68 V, median 67 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 10 V: about 98 at 0.1 mA, 97 at 1 mA, 95 at 5 mA, 85 at 20 mA, 60 at 50 mA); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 2, 25 C: about 0.05 V at 10 mA); Fig.6 (IC/IB = 10: about 0.08 V at 10 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 2, 25 C: about 0.86 V at 10 mA); Fig.8 fT curve peaks about 3.2 GHz near IE 10-15 mA, agrees with the table; Fig.9 Cob 0.8 pF at 10 V agrees with the table (Fig.9 gives only Cob and Cre, no input capacitance)",
+    "hfe": [
+      [0.005, 10, 95, 56, 180],
+      [0.0001, 10, 98, null, null],
+      [0.001, 10, 97, null, null],
+      [0.02, 10, 85, null, null],
+      [0.05, 10, 60, null, null]
+    ],
+    "vbe_on": [0.005, 2, 0.76, null],
+    "vcesat": [
+      [0.01, 0.005, 0.05, 0.5],
+      [0.01, 0.001, 0.08, null]
+    ],
+    "vbesat": [
+      [0.01, 0.005, 0.86, null]
+    ],
+    "ft": [3200000000.0, 0.01, 10],
+    "cobo": [8e-13, 10],
+    "vaf": 67,
+    "vceo": 11,
+    "icmax": 0.05
+  },
+  "meta": {
+    "parts": ["2SC4726"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4726tlp-e.pdf",
+    "datasheet_rev": "20150909 - Rev.002",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance Cib/Cie in table or figures; Fig.9 gives only Cob and Cre)"],
+    "defaults_used": [],
+    "notes": "RF NPN (UHF amplifier / converter / oscillator), EMT3. 2sc4726-e.pdf on fscdn.rohm.com returns 404; the datasheet is hosted as 2sc4726tlp-e.pdf. fit_models.py requires cibo, which the datasheet does not give, so status partial (same situation as 2SC3838K/2SC3837K). hFE anchor typ (95 at 5 mA, 10 V) read off Fig.4; table gives only 56-180 limits (N 56-120 / P 82-180 ranks). VBE(sat) curve typical placed in the min slot as in other ROHM entries. vbe_on from Fig.1 at VCE = 2 V (no table VBE). fT table condition is VCB = 10 V (stored as 10 V). vaf read from Fig.2 (not a default). No switching-time data, so no sw block. Curve readings are approximate (about +/-10%).",
+    "minutes": 10
+  }
+}

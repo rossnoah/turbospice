@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "1SS390SM",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "Rohm 1SS390SM Band Switching Diode datasheet (2022/02/01 Rev.006)",
+  "fig": "Absolute Maximum Rating (IF 100 mA, VR 35 V); Characteristic table (VF max 1.0 V at 10 mA, IR max 10 nA at 25 V, Ct max 1.2 pF at VR 6 V 1 MHz, rF max 0.9 ohm at 2 mA 100 MHz); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1 mA 0.777 V, 10 mA 0.843 V, 100 mA 0.939 V; Fig. 'VR-Ct characteristics' (f=1 MHz) read 0.87 pF at VR 6 V (2.0 pF at 0 V)",
+  "vf": [
+   [
+    0.001,
+    0.777
+   ],
+   [
+    0.01,
+    0.843
+   ],
+   [
+    0.1,
+    0.939
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   1.0
+  ],
+  "ct": [
+   8.7e-13,
+   6
+  ],
+  "ct_max": [
+   1.2e-12,
+   6
+  ],
+  "vrrm": 35,
+  "iave": 0.1,
+  "ir_max": [
+   25,
+   1e-08
+  ]
+ },
+ "meta": {
+  "parts": [
+   "1SS390SM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/band_switching/1ss390smt2r-e.pdf",
+  "datasheet_rev": "2022/02/01 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "RF band-switching diode (epitaxial planar silicon, SOD-523/EMD2), modelled as a plain silicon diode. No trr given, so no Tt. IF 100 mA (absolute max forward current) used as iave. Datasheet URL taken from the 'Datasheet' link on the Rohm product page (web search budget was exhausted).",
+  "minutes": 8,
+  "verified": true
+ }
+}

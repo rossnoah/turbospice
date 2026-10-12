@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ031NE2LS5",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ031NE2LS5 OptiMOS 5 Power-MOSFET, 25 V, PG-TSDSON-8 FL (Final Data Sheet Rev. 2.2, 2020-12-23)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 25,
+  "id": 80,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0026,
+    0.0031
+   ],
+   [
+    4.5,
+    20,
+    0.0032,
+    0.0039
+   ]
+  ],
+  "gfs": [
+   93,
+   46,
+   0.124,
+   20
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    9.1e-10,
+    1.23e-09
+   ],
+   "coss": [
+    3.9e-10,
+    5.3e-10
+   ],
+   "crss": [
+    3.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.3e-09,
+   "max": 8.5e-09,
+   "vgs": 4.5,
+   "vds": 12,
+   "id": 30,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   20,
+   0.82,
+   1.0
+  ],
+  "trr": [
+   null,
+   1.2e-08,
+   30
+  ],
+  "rg": 0.75,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSZ031NE2LS5"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSZ031NE2LS5-DS-v02_00-EN.pdf?fileId=5546d4624b0b249c014b2b6a8ab7136d",
+  "datasheet_rev": "Rev. 2.2, 2020-12-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Tj=25C tables. VGS(th) 1.2-2.0 V at 250 uA, no typical given. RDS(on) 2.6/3.1 mOhm at 10 V and 3.2/3.9 mOhm at 4.5 V, both ID=20 A. gfs 93 typ / 46 min at ID=20 A, |VDS|>2*ID*RDS(on)max = 0.124 V. Caps at VDS=12 V, 1 MHz. Qg 6.3 nC typ / 8.5 max at VGS 0-4.5 V, VDD=12 V, ID=30 A (Qg 0-10 V is 13.6/18.3 nC); Qgd 1.4 nC. VSD 0.82 typ / 1.0 max at IF=20 A. No trr given; Qrr 12 nC at IF=30 A, VR=15 V, di/dt=400 A/us. Rg 0.75 typ (1.2 max). ID 80 A at VGS=10 V, TC=25C.",
+  "minutes": 4,
+  "verified": true
+ }
+}

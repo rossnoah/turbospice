@@ -1,0 +1,124 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD1781K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD1781K Medium Power Transistor (32V, 800mA) (20250729 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 32 V, IC 800 mA; hFE 120-390 at 100 mA, 3 V; VCE(sat) 100 mV typ / 400 mV max at 500 mA/50 mA; fT 150 MHz typ at IE -50 mA, VCE 5 V; Cob 15 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 3 V: VBE 0.593 V at 1 mA, 0.653 V at 10 mA, 0.72 V at 100 mA, 0.758 V at 300 mA); Fig.2 'Typical Output Characteristics' (Early slope between VCE 3 V and 7.5 V on the ten IB 100 uA-1 mA curves: 69-138 V, median 93 V; e.g. IB 1 mA 323 mA at 3 V to 333 mA at 7.5 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C: VCE = 3 V flat at 192 from 1 mA to 100 mA, 190 at 500 mA, 186 at 800 mA; VCE = 1 V: 168 at 500 mA, 138 at 800 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.142 V at 500 mA, 0.039 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.88 V at 500 mA, 0.77 V at 100 mA); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 105 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    192,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    192,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    192,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    190,
+    null,
+    null
+   ],
+   [
+    0.8,
+    3,
+    186,
+    null,
+    null
+   ],
+   [
+    0.5,
+    1,
+    168,
+    null,
+    null
+   ],
+   [
+    0.8,
+    1,
+    138,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.72,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.1,
+    0.4
+   ],
+   [
+    0.1,
+    0.01,
+    0.039,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.05,
+    0.88,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.77,
+    null
+   ]
+  ],
+  "ft": [
+   150000000.0,
+   0.05,
+   5
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.05e-10,
+   0.5
+  ],
+  "vaf": 93,
+  "vceo": 32,
+  "icmax": 0.8
+ },
+ "meta": {
+  "parts": [
+   "2SD1781K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd1781kt146q-e.pdf",
+  "datasheet_rev": "20250729 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NPN complement of 2SB1197K. hFE anchor typ (192 at 100 mA, 3 V) read off Fig.4; table gives only 120-390 limits (Q 120-270 / R 180-390 ranks). VCE(sat) first point uses the table typical (100 mV at 500 mA/50 mA); the Fig.6 curve reads 0.142 V there. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. fT uses the table typical (150 MHz at 50 mA); the Fig.8 curve reads about 205 MHz at 50 mA, peaking near 240 MHz at 100 mA. Cob uses the table typical (15 pF at 10 V); the Fig.9 curve reads about 10.5 pF at 10 V. vaf read from Fig.2 output curves (median of ten curves over VCE 3-7.5 V, 69-138 V; 3-8 V gives the same 93 V median), not a default. Re-measured after a dispute: the earlier 56 V (4-9 V window) was wrong, the 8-10 V region is crowded by the IB labels and corrupts the traces there. Fig.2 low-IB curves imply higher gain than Fig.4 (about 260 at IB 100 uA) and were not used for hFE. No switching-time data in the datasheet, so no sw block. Curves digitised pixel-wise from 400 dpi renders. The 2sd1781k-e.pdf URL 404s; the T146Q ordering-code URL serves the same 2SD1781K datasheet.",
+  "minutes": 15,
+  "verified": true
+ }
+}

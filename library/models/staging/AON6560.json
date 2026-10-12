@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6560",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6560 30V N-Channel AlphaMOS (Rev 1.0, January 2015)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 30,
+  "id": 200,
+  "vth": [
+   1.4,
+   1.8,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00055,
+    0.00068
+   ],
+   [
+    4.5,
+    20,
+    0.00085,
+    0.0011
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.15e-08,
+    null
+   ],
+   "coss": [
+    3.4e-09,
+    null
+   ],
+   "crss": [
+    3.1e-09,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-07,
+   "max": 3.25e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 9.2e-08
+  },
+  "vsd": [
+   1.0,
+   0.65,
+   1.0
+  ],
+  "trr": [
+   3.85e-08,
+   1.2e-07,
+   20
+  ],
+  "rg": 1.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AON6560"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6560.pdf",
+  "datasheet_rev": "Rev 1.0 January 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=200 A at TC=25C. VGS(th) 1.4/1.8/2.2 V at ID=250uA. RDS(on) 0.55/0.68 mohm at 10V/20A, 0.85/1.1 mohm at 4.5V/20A. gFS 100 S at VDS=5V ID=20A. Caps typ only at VDS=15V f=1MHz: Ciss 11500 pF, Coss 3400 pF, Crss 3100 pF (Crss as printed; unusually close to Coss). Qg(10V) 230 typ/325 max at VDS=15V ID=20A; Qgd 92 nC typ. Rg 1.2 ohm typ. Body diode VSD 0.65 typ / 1 max at IS=1A; trr 38.5 ns, Qrr 120 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF2805",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "Infineon (formerly International Rectifier) IRF2805PbF HEXFET Power MOSFET datasheet (Rev. 2.1, 2026-07-21); datasheet names the part IRF2805PbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~1.0 V at 104 A)",
+  "vds": 55,
+  "id": 175,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    104,
+    0.0039,
+    0.0047
+   ]
+  ],
+  "gfs": [
+   null,
+   91,
+   25,
+   104
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    5.11e-09,
+    null
+   ],
+   "coss": [
+    1.19e-09,
+    null
+   ],
+   "crss": [
+    2.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-07,
+   "max": 2.3e-07,
+   "vgs": 10,
+   "vds": 44,
+   "id": 104,
+   "qgd": 5.2e-08
+  },
+  "vsd": [
+   104,
+   1.0,
+   1.3
+  ],
+  "trr": [
+   8e-08,
+   2.9e-07,
+   104
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF2805"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IRF2805-DataSheet-v01_01-EN.pdf",
+  "datasheet_rev": "Rev. 2.1, 2026-07-21",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg",
+   "lambda"
+  ],
+  "notes": "Values from the page-2 tables, TJ=25C. ID=175 A at TC=25C (silicon limited; package limit 75 A). VGS(th) 2.0-4.0 V at 250uA, no typ. RDS(on) 3.9 typ / 4.7 max mohm at VGS=10V, ID=104A. gfs 91 S min at VDS=25V, ID=104A. Ciss/Coss/Crss 5110/1190/210 pF typ at VDS=25V, 1 MHz. Qg 150 typ / 230 max nC, Qgd 52 nC typ at ID=104A, VDS=44V, VGS=10V. VSD 1.3 V max at IS=104A; typ ~1.0 V read off Fig 7 (25C curve at ~104 A). trr 80 ns, Qrr 290 nC typ at IF=104A, di/dt=100A/us. No gate resistance given: library default rg=2; lambda default 0.005 (as other IR entries).",
+  "minutes": 4,
+  "verified": true
+ }
+}

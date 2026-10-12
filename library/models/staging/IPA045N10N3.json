@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPA045N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPA045N10N3 G OptiMOS 3 Power-Transistor, 100 V, TO-220-FP (Final Data Sheet Rev. 2.4, 2016-01-22); datasheet spells the part 'IPA045N10N3 G'",
+  "fig": "Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 100,
+  "id": 64,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    64,
+    0.0039,
+    0.0045
+   ],
+   [
+    6,
+    32,
+    0.0047,
+    0.0077
+   ]
+  ],
+  "gfs": [
+   119,
+   60,
+   0.576,
+   64
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    6.32e-09,
+    8.41e-09
+   ],
+   "coss": [
+    1.1e-09,
+    1.46e-09
+   ],
+   "crss": [
+    4.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.8e-08,
+   "max": 1.17e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 64,
+   "qgd": 1.6e-08
+  },
+  "vsd": [
+   64,
+   0.9,
+   1.0
+  ],
+  "trr": [
+   6.9e-08,
+   1.4e-07,
+   64
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPA045N10N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipa045n10n3-g-ds-en.pdf?folderId=db3a304313b8b5a60113cee8763b02d7&fileId=db3a30432239cccd0122600237f57ece",
+  "datasheet_rev": "Rev. 2.4, 2016-01-22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Infineon datasheet tables at Tj=25C. VGS(th) 2/2.7/3.5 V at ID=150uA. RDS(on) 3.9/4.5 mOhm at VGS=10V, ID=64A and 4.7/7.7 mOhm at VGS=6V, ID=32A. gfs 60 min / 119 typ at ID=64A, |VDS|>2|ID|RDS(on)max = 0.576 V (same convention as the BSC entries). Caps at VDS=50V. Qg 88 typ / 117 max nC, VDD=50V, ID=64A, VGS 0-10V; Qgd 16 nC. VSD 0.9 typ / 1.0 max at IF=64A. trr 69 ns, Qrr 140 nC at IF=64A. Rg 1.4 ohm typ given. lambda uses the library default for Infineon power MOSFETs (0.005). TO-220 FullPAK; same die as IPP045N10N3 G but lower ID (64 A) from package thermal limit.",
+  "minutes": 5,
+  "verified": true
+ }
+}

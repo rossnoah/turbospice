@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "HAT2167H",
+  "mfg": "Renesas",
+  "pol": "N",
+  "ds": "Renesas HAT2167H Silicon N Channel Power MOS FET, Power Switching (REJ03G0039-0500, Rev.5.00, Sep 20, 2005)",
+  "fig": "Absolute Maximum Ratings and Electrical Characteristics tables",
+  "vds": 30,
+  "id": 40,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0042,
+    0.0055
+   ],
+   [
+    4.5,
+    20,
+    0.0061,
+    0.0093
+   ]
+  ],
+  "gfs": [
+   70,
+   42,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.7e-09,
+    null
+   ],
+   "coss": [
+    6.2e-10,
+    null
+   ],
+   "crss": [
+    2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 40,
+   "qgd": 3.7e-09
+  },
+  "vsd": [
+   40,
+   0.85,
+   1.1
+  ],
+  "rg": 0.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "HAT2167H"
+  ],
+  "datasheet_url": "https://www.renesas.com/us/en/document/dst/hat2167h-datasheet",
+  "datasheet_rev": "REJ03G0039-0500 Rev.5.00, Sep 20, 2005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel LFPAK, 30 V. All values from the Electrical Characteristics table (Ta=25C). VGS(off) 1.0 min / 2.5 max at VDS=10V, ID=1mA; no typical given, so vth typ is null (the datasheet's transfer/output curves were not used). RDS(on) 4.2/5.5 mohm at VGS=10V, ID=20A and 6.1/9.3 mohm at VGS=4.5V, ID=20A. |yfs| 70 typ / 42 min S at ID=20A, VDS=10V. Ciss/Coss/Crss 2700/620/200 pF typ at VDS=10V, VGS=0, 1MHz (no max). Rg 0.5 ohm typ from table. Qg 17 nC typ at VDD=10V, VGS=4.5V, ID=40A; Qgs 8 nC, Qgd 3.7 nC. VDF 0.85 typ / 1.10 max at IF=40A. trr 30 ns at IF=40A, 100A/us but no Qrr given, so trr is omitted. ID 40 A from Absolute Maximum Ratings. Datasheet is marked 'Not recommended for new design'.",
+  "minutes": 5,
+  "verified": true
+ }
+}

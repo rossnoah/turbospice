@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB205T-60NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB205T-60NZ Schottky barrier diode data sheet, 2016.09 Rev.A (TO-220, cathode common dual)",
+  "fig": "Absolute maximum ratings (VRM 60 V, VR 60 V, Io 15 A total / 1/2 Io per diode, IFSM 100 A); Electrical characteristic table (VF max 0.58 V at IF=7.5 A, IR max 600 uA at VR=60 V); Fig. 'VF-IF characteristics' Ta=25 C curve (4th of five from the left) read at 15.8 mA/65.5 mA/168 mA/1.5 A/3.17 A/4.5 A/7.5 A (0.230/0.266/0.295/0.380/0.435/0.465/0.526 V); 'VF dispersion map' avg 537.0 mV at 7.5 A; Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=1/4/10/15/30 V (~805/389/221/184/131 pF); 'Ct dispersion map' avg 1290.5 pF at VR=0 V; per diode",
+  "vf": [
+   [
+    0.0158,
+    0.23
+   ],
+   [
+    1.5,
+    0.38
+   ],
+   [
+    7.5,
+    0.526
+   ]
+  ],
+  "vf_max": [
+   7.5,
+   0.58
+  ],
+  "ct": [
+   3.89e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 7.5,
+  "ir_max": [
+   60,
+   0.0006
+  ],
+  "trr_note": "datasheet 'trr dispersion map' (IF=0.5 A, IR=1 A, Irr=0.25*IR) gives only a population plot, no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB205T-60NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb205t-60nz-e.pdf",
+  "datasheet_rev": "2016.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky in TO-220; one diode modelled (iave = 1/2 Io = 7.5 A, VF/IR table values per diode per the Io footnote). Datasheet fetched from Rohm's datasheet path (rb205t-60nz-e.pdf), verified as a 3-page PDF data sheet. Curves read by pixel measurement of page 2 rendered at 300 dpi, calibrated to frame and decade gridlines (VF-IF: 146.7 px/decade, 0.706 px/mV; readings approx +/-5 mV). Typical 7.5 A reading 0.526 V sits under the 0.537 V dispersion average and the 0.58 V max. No Ct table value, so ct is from the typical curve.",
+  "minutes": 8,
+  "verified": true
+ }
+}

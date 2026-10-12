@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR10BGE30A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBR10BGE30A Schottky Barrier Diode datasheet (2026/04/21 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 10 A per device, Io/2 per diode); Electrical Characteristics table (VF max 0.55 V at 5 A, IR max 100 uA at 30 V, per diode); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.24 V at 10 mA, 0.38 V at 1 A, 0.49 V at 5 A); Fig. 'VR-Ct characteristics' (25 C, 1 MHz, per diode: ~190 pF at 4 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.01,
+    0.24
+   ],
+   [
+    1.0,
+    0.38
+   ],
+   [
+    5.0,
+    0.49
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.55
+  ],
+  "ct": [
+   1.9e-10,
+   4
+  ],
+  "vrrm": 30,
+  "iave": 5,
+  "ir_max": [
+   30,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR10BGE30A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr10bge30atl-e.pdf",
+  "datasheet_rev": "2026/04/21 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Common-cathode dual (TO-252GE); one diode modeled, iave = Io/2 = 5 A per diode. VF points pixel-traced from the 25 C curve of the VF-IF figure (0.002 A 0.193 V, 0.02 A 0.255 V, 0.2 A 0.319 V, 1 A 0.377 V, 3 A 0.439 V, 5 A 0.489 V). Ct read off VR-Ct curve (344 pF at 1 V, 189 pF at 4 V, 122 pF at 10 V). trr dispersion map shows avg 11.8 ns (IF 0.5 A, IR 1 A, Irr 0.25 A) - not included, consistent with other Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

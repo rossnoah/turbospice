@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ30NS100A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ30NS100A Schottky Barrier Diode data sheet, TO-263S, taping code TL (2019/05/27 Rev.002; file rbq30ns100atl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 100 V, Io 30 A per device = 15 A per diode, IFSM 100 A); Electrical characteristics table, per diode (VF max 0.77 V at IF=15 A, IR max 200 uA at VR=100 V); VF-IF characteristics, per diode, Tj=25 C curve (~0.205 V at 2 mA, ~0.266 V at 20 mA, ~0.330 V at 0.2 A, ~0.428 V at 2 A, ~0.51 V at 5 A, ~0.616 V at 15 A, ~0.721 V at 30 A); VR-Ct characteristics, per diode (f=1 MHz, Tj=25 C: ~805 pF at 1 V, ~446 pF at 4 V, ~285 pF at 10 V, ~166 pF at 30 V, ~144 pF at 40 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.002,
+    0.205
+   ],
+   [
+    0.2,
+    0.33
+   ],
+   [
+    15.0,
+    0.616
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.77
+  ],
+  "ct": [
+   2.85e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 15,
+  "ir_max": [
+   100,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ30NS100A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq30ns100atl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Common-cathode dual 100 V Schottky (Io 30 A per device, Io/2 per diode); one diode modelled, iave = 15 A per diode as for RBQ30T65ANZ. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (4th from left below the ~9 A crossover, 2nd from left above it) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 1 mA..100 A, linear 0..1400 mV). Ct read from the VR-Ct figure at 10 V. trr dispersion map (avg 20.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

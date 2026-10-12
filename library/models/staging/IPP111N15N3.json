@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP111N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB108N15N3 G / IPP111N15N3 G / IPI111N15N3 G OptiMOS 3 Power-Transistor, 150 V (Rev. 2.2, 2017-02-23); catalogue name IPP111N15N3, datasheet spells it 'IPP111N15N3 G' (PG-TO220-3)",
+  "fig": "Maximum ratings (ID 83 A at TC=25 C); Static characteristics (VGS(th) 2/3/4 V at 160 uA, RDS(on) TO220 at 10 V/83 A and 8 V/41 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=75 V, 1 MHz); Gate charge (Qg 0-10 V at VDD=75 V, ID=83 A, Qgd); Reverse diode (VSD at 83 A, trr/Qrr at IF=83 A)",
+  "vds": 150,
+  "id": 83,
+  "vth": [
+   2,
+   3,
+   4,
+   0.00016
+  ],
+  "ron": [
+   [
+    10,
+    83,
+    0.0094,
+    0.0111
+   ],
+   [
+    8,
+    41,
+    0.0095,
+    0.0113
+   ]
+  ],
+  "gfs": [
+   94,
+   47,
+   1.843,
+   83
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    3.23e-09,
+    null
+   ],
+   "coss": [
+    3.78e-10,
+    null
+   ],
+   "crss": [
+    7e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.1e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 83,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   83,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.32e-07,
+   4.15e-07,
+   83
+  ],
+  "rg": 2.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPP111N15N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp-i111n15n3-ipb108n15n3-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2017-02-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (shared datasheet with IPB108N15N3 G and IPI111N15N3 G; linked from the IPP111N15N3-G product page). TO220/TO262 RDS(on) rows used (9.4/11.1 mOhm at 10 V/83 A, 9.5/11.3 mOhm at 8 V/41 A). All values Tj=25 C. gfs 47 min / 94 typ at ID=83 A, condition |VDS|>2|ID|RDS(on)max recorded as VDS=1.843 V (2*83 A*11.1 mOhm); vds field unused by fit. Ciss/Coss/Crss typ only (no max in this revision). Qg 41/55 nC at VGS 0..10 V, VDD=75 V, ID=83 A; Qgd 7 nC, Qgs 18 nC, Vplateau 5.7 V. VSD 1.0 typ / 1.2 max at IF=83 A. trr 132 ns / Qrr 415 nC at VR=75 V, IF=IS, di/dt=100 A/us. RG typ 2.4 ohm. Web search budget was exhausted; datasheet located via the Infineon product page link.",
+  "minutes": 6,
+  "verified": true
+ }
+}

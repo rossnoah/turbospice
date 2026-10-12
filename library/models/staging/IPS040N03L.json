@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPS040N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD040N03L G / IPS040N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 1.02, 2008-04-15); datasheet spells the part IPS040N03L G (PG-TO251-3-11)",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics, Reverse Diode (page 3)",
+  "vds": 30,
+  "id": 90,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0033,
+    0.004
+   ],
+   [
+    4.5,
+    30,
+    0.0047,
+    0.0059
+   ]
+  ],
+  "gfs": [
+   89,
+   44,
+   0.24,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.9e-09,
+    3.9e-09
+   ],
+   "coss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.8e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 4.2e-09
+  },
+  "vsd": [
+   30,
+   0.83,
+   1.1
+  ],
+  "trr": [
+   null,
+   2e-08,
+   66
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPS040N03L"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd040n03l-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.02, 2008-04-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Combined IPD040N03L G (TO252) / IPS040N03L G (TO251) datasheet; electrical tables are shared. PDF text layer is scrambled, values read from rendered page images. VGS(th) 1.0..2.2 V at 250 uA, no typ. RDS(on) 3.3/4.0 mOhm at 10 V and 4.7/5.9 mOhm at 4.5 V, ID=30 A. gfs 44 min / 89 typ S at ID=30 A, |VDS|>2*ID*RDS(on)max = 0.24 V. Ciss/Coss/Crss at VDS=15 V; Crss has no max. Qg 38 nC typ at VGS=0-10 V (no max; 18 typ / 24 max nC at 0-4.5 V), Qgd 4.2 nC from the 4.5 V gate-charge block (VDD=15 V, ID=30 A). VSD 0.83/1.1 V at IF=30 A. Qrr 20 nC max at IF=IS=66 A, trr not given; Qrr stored in the typ slot as the only value printed. ID 90 A is the TC=25 C, VGS=10 V rating. Rg 1.5 ohm typ.",
+  "minutes": 6,
+  "verified": true
+ }
+}

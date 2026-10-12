@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONR62818",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONR62818 80V N-Channel AlphaSGT MOSFET (Rev 2.0, September 2019)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 80,
+  "id": 50,
+  "vth": [
+   1.3,
+   1.8,
+   2.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    0.0055,
+    0.0066
+   ],
+   [
+    4.5,
+    15,
+    0.0075,
+    0.0095
+   ]
+  ],
+  "gfs": [
+   65,
+   null,
+   5,
+   18
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    2.42e-09,
+    null
+   ],
+   "coss": [
+    2.8e-10,
+    null
+   ],
+   "crss": [
+    1.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.4e-08,
+   "max": 4.8e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 18,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   2.4e-08,
+   1e-07,
+   18
+  ],
+  "rg": 1.35,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONR62818"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONR62818.pdf",
+  "datasheet_rev": "Rev 2.0, September 2019",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN 3.3x3.3 EP single N-channel. VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=50A is the TC=25C package-limited absolute maximum. Rg typ 1.35 ohm (0.6-2.0). Qg(10V) typ 34nC max 48nC at VDS=40V ID=18A; Qgd 4.0nC. trr 24ns, Qrr 100nC at IF=18A, 500A/us. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

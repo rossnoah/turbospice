@@ -1,0 +1,25 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "VS-E5PX6006",
+    "mfg": "Vishay",
+    "type": "fastrecovery",
+    "ds": "Vishay VS-E5PX6006L-N3 Hyperfast Rectifier, 60 A FRED Pt G5 (Document Number 96758, Revision 18-May-2022); datasheet part number is VS-E5PX6006L-N3",
+    "fig": "Absolute Maximum Ratings (VRRM 600 V, IF(AV) 60 A); Electrical Specifications table (VF 1.7 V typ / 2.2 V max at 60 A, 25 C; CT 65 pF typ at VR = 200 V; IR max 25 uA at rated VR); Fig. 1 'Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 0.77 V, 10 A = 1.17 V, 60 A = 1.71 V",
+    "vf": [[1.0, 0.77], [10.0, 1.17], [60.0, 1.71]],
+    "vf_max": [60.0, 2.2],
+    "ct": [6.5e-11, 200],
+    "vrrm": 600,
+    "iave": 60,
+    "ir_max": [600, 2.5e-5]
+  },
+  "meta": {
+    "datasheet_url": "https://www.vishay.com/docs/96758/vs-e5px6006l-n3.pdf",
+    "datasheet_rev": "Document Number 96758, Revision 18-May-2022",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Single diode, TO-247AD 2L. trr omitted from the entry: the datasheet's trr is a dIF/dt test (trr 26 ns typ at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V, 25 C), not the IF/IR/Irr test fit_models.diode_tt() needs, and no IR is printed (diode_tt reads trr['ir'] eagerly, so a partial trr dict would crash). Without trr the model gets no Tt. Recovery data available if a dI/dt-aware path is added: IF = 40 A, dIF/dt = 1000 A/us, VR = 400 V, 25 C: trr 44 ns, IRRM 16 A, Qrr 381 nC; IF = 60 A same conditions: trr 46 ns, IRRM 17 A, Qrr 462 nC (Tt = Qrr/IF would be 9.5 ns / 7.7 ns). Fig. 1 readings at 60 A (1.71 V) agree with the table's 1.7 V typ. Catalogue name VS-E5PX6006 used as model name.",
+    "minutes": 12
+  }
+}

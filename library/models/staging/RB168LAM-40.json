@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB168LAM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB168LAM-40 Schottky Barrier Diode data sheet, SOD-128 (PMDTM), taping code TR (2022/01/18 Rev.003; file rb168lam-40tr-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 1 A, IFSM 40 A); Characteristics table (VF max 0.69 V at IF=1 A, IR max 0.5 uA at VR=40 V); Fig. 'VF-IF characteristics' Tj=25C curve (4th from left) read at 1 mA -> 0.333 V, 3 mA -> 0.362 V, 0.01 A -> 0.396 V, 0.03 A -> 0.429 V, 0.1 A -> 0.467 V, 0.3 A -> 0.518 V, 1 A -> 0.617 V, 3 A -> 0.771 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25C) read ~102 pF at 1 V, ~76 pF at 2 V, ~56 pF at 4 V, ~36 pF at 10 V, ~26 pF at 20 V, ~19.4 pF at 40 V",
+  "vf": [
+   [
+    0.01,
+    0.396
+   ],
+   [
+    0.1,
+    0.467
+   ],
+   [
+    1.0,
+    0.617
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.69
+  ],
+  "ct": [
+   5.6e-11,
+   4
+  ],
+  "vrrm": 40,
+  "iave": 1,
+  "ir_max": [
+   40,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB168LAM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb168lam-40tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A / 40 V super-low-IR SBD in SOD-128. Table gives only max VF and IR; typical forward points traced off the Tj=25C curve of the VF-IF figure by pixel scanning a 400 dpi grayscale render (log axis 100 A..0.1 mA at 157.6 px/decade, linear 0..1600 mV at 0.591 px/mV), averaging rows 3 px above and below each current (10 mA point read on rows 1285-1309 since it sits on a grid line; 1 A point checked on rows 960-1000). The five temperature curves keep their left-to-right order (175,125,75,25,-25C); label-arrow crossings excluded. 1 A typ 0.617 V is consistent with the 0.69 V max. Ct read from the VR-Ct figure by column scan. trr dispersion map (avg 9.6 ns at IF=IR=0.1 A, Irr=0.01 A) not entered, as for other Schottky entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

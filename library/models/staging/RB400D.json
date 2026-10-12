@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB400D",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB400D Schottky Barrier Diode datasheet (2017/05/16 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 0.5 A); Characteristics table (VF max 0.55 V at 0.5 A; IR max 30 uA at 10 V, 50 uA at 30 V; Ct typ 130 pF at 0 V, 25 pF at 10 V, 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.296 V at 10 mA, 0.373 V at 0.1 A, 0.500 V at 0.5 A); 'trr dispersion map' (Ave 7.35 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.296
+   ],
+   [
+    0.1,
+    0.373
+   ],
+   [
+    0.5,
+    0.5
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.55
+  ],
+  "ct": [
+   2.5e-11,
+   10
+  ],
+  "trr": {
+   "typ": 7.35e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 0.5,
+  "ir_max": [
+   30,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB400D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb400dt146-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 0.5 A Schottky in SOT-346 (SC-59, SMD3), marking D3A. Forward curve read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame and decade gridlines. Additional 25 C forward readings: 0.229 V at 1 mA, 0.260 V at 3 mA, 0.314 V at 20 mA, ~0.60 V at 1 A (the four temperature curves cross near 1 A / 0.6 V). The 0.5 A point is log-interpolated between curve readings at 0.4 A (0.473 V) and 0.6 A (0.522 V); it sits under the 0.55 V max. Ct is the table typical at 10 V (curve agrees, ~25 pF). trr is the average (7.35 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL (<part>t146-e.pdf, T146 is the taping code), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

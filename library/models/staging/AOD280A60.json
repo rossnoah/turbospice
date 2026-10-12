@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOD280A60",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOD280A60/AOI280A60 600V aMOS5 N-Channel Power Transistor (Rev 3.2, November 2023); AOD280A60 is the TO-252 version",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 600,
+  "id": 14,
+  "vth": [
+   2.4,
+   3.0,
+   3.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7,
+    0.25,
+    0.28
+   ]
+  ],
+  "gfs": [
+   11,
+   null,
+   10,
+   7
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    1.35e-09,
+    null
+   ],
+   "coss": [
+    3.8e-11,
+    null
+   ],
+   "crss": [
+    1e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.35e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 480,
+   "id": 7,
+   "qgd": 5.5e-09
+  },
+  "vsd": [
+   7,
+   0.86,
+   1.2
+  ],
+  "trr": [
+   2.8e-07,
+   3.8e-06,
+   7
+  ],
+  "rg": 5.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AOD280A60"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOD280A60.pdf",
+  "datasheet_rev": "Rev.3.2 November 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2, checked on the rendered page: VGS(th) test current is 250 uA; the text layer says 250mA). Only one RDS(on) point (VGS=10V, ID=7A), so the fit uses gfs=11 S at VDS=10V, ID=7A. ID=14 A at TC=25C. Caps at VGS=0, VDS=100V, f=1MHz (Ciss 1350p, Coss 38p, Crss 1p); Co(er)=35p and Co(tr)=140p (0-480V) not used. Qg 23.5 nC typ (no max) at VGS=10V, VDS=480V, ID=7A; Qgs 9n, Qgd 5.5n. Rg 5.3 ohm typ. Body diode VSD 0.86 typ / 1.2 max at IS=7A; trr 280 ns, Qrr 3.8 uC, Irm 23 A at IF=7A, di/dt=100A/us, VDS=400V. Superjunction device: strongly nonlinear Coss not captured by the single-point fit. Datasheet shared with AOI280A60 (TO-251A).",
+  "minutes": 4,
+  "verified": true
+ }
+}

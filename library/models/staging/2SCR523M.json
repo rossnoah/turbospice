@@ -1,0 +1,128 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR523M",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR523M / 2SCR523EB / 2SCR523UB NPN 100mA 50V General Purpose Transistor datasheet (20151204 - Rev.002); 2SCR523M is the SOT-723 (VMT3) package",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 100 mA; hFE 120-560 at IC 1 mA, VCE 6 V; VCE(sat) typ 100 mV / max 300 mV at IC/IB 50/5 mA; fT 350 MHz typ at IE -10 mA, VCE 10 V; Cob 1.6 pF typ at VCB 10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE 5 V: ~152 at 0.1 mA, ~155 at 1 mA and 10 mA, ~150 at 30 mA, ~138 at 100 mA; VCE 1 V drops to ~72 at 100 mA, not used) and Fig.3 (VCE 5 V, 25 C curve ~148 at 0.1 mA, ~135 at 100 mA, consistent); Fig.1 'Ground Emitter Propagation Characteristics' (VCE 2 V, 25 C: VBE ~0.53 V at 10 uA, ~0.585 V at 0.1 mA, ~0.64 V at 1 mA, ~0.71 V at 10 mA); Fig.5/Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current' (25 C, IC/IB = 10: ~0.045 V at 10 mA, ~0.11 V at 100 mA; IC/IB = 20: ~0.14 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.65 V at 1 mA, ~0.74 V at 10 mA, ~0.86 V at 100 mA); Fig.9 capacitance (Cib ~12 pF at VEB 0.5 V, ~15 pF at 0.1 V); Fig.2 'Typical Output Characteristics' (IB 100/200/350 uA: IC rises ~0.5/0.8/1.1 mA from VCE 2 V to 5 V at ~15/29/49 mA, i.e. VA ~85-130 V)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    155,
+    120,
+    560
+   ],
+   [
+    0.0001,
+    5,
+    152,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    155,
+    null,
+    null
+   ],
+   [
+    0.03,
+    5,
+    150,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    138,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.001,
+   2,
+   0.64,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.1,
+    0.3
+   ],
+   [
+    0.01,
+    0.001,
+    0.045,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.11,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.14,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.001,
+    0.0001,
+    0.65,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.74,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.86,
+    null
+   ]
+  ],
+  "ft": [
+   350000000.0,
+   0.01,
+   10
+  ],
+  "cobo": [
+   1.6e-12,
+   10
+  ],
+  "cibo": [
+   1.2e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 50,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "2SCR523M"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr523mt2l-e.pdf",
+  "datasheet_rev": "20151204 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN. Datasheet covers 2SCR523M/EB/UB (same die, different packages). Table gives hFE limits at 1 mA (VCE 6 V; typical 155 read from Fig.4 at VCE 5 V), VCE(sat) at 50/5 mA (listed first), fT at 10 mA, Cob. Other hFE points, VBE(on) at 1 mA (Fig.1, VCE 2 V), extra VCE(sat)/VBE(sat) points and Cib are curve readings. vaf=100 read from Fig.2 output-curve slopes (~85-130 V across IB 100-350 uA). No switching times in the datasheet, so 'sw' omitted. mfg written as catalogue 'Rohm'.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4542DY_P",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4542DY N- and P-Channel 30-V (D-S) MOSFET (Document Number 70666, S09-0868-Rev. G, 18-May-09); P-channel half of the complementary dual (catalogue name Si4542DY_P)",
+  "fig": "Absolute Maximum Ratings and Specifications tables (P-Ch rows, pages 1-2); P-channel Transfer Characteristics, Capacitance and Source-Drain Diode Forward Voltage figures (pages 5-6)",
+  "vds": 30,
+  "id": 6.1,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [
+   [10, 6.1, 0.026, 0.032],
+   [4.5, 5.1, 0.036, 0.045]
+  ],
+  "gfs": [16, null, 15, 6.1],
+  "transfer": [[2.5, 1.0], [3.0, 6.5], [3.5, 15.9], [4.0, 26.0]],
+  "caps": {
+   "vds": 15,
+   "ciss": [2.55e-09, null],
+   "coss": [4.2e-10, null],
+   "crss": [2.15e-10, null]
+  },
+  "qg": {"typ": 3.2e-08, "max": 5.0e-08, "vgs": 10, "vds": 15, "id": 6.1, "qgd": 5.0e-09},
+  "vsd": [1.7, 0.76, 1.2],
+  "trr": [5.0e-08, 5.5e-08, 1.7],
+  "rg": 4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4542DY_P"],
+  "datasheet_url": "https://web.archive.org/web/20220814182153id_/https://www.vishay.com/docs/70666/70666.pdf",
+  "datasheet_rev": "S09-0868-Rev. G, 18-May-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda"],
+  "notes": "Dual complementary SO-8 (Q1 N + Q2 P); this entry models only the P-channel device, magnitudes recorded (signs dropped for pchan). Document number 70666 was given by web-search results (mirror copies); the PDF is an archived copy of the Vishay original (vishay.com no longer hosts it). The datasheet gives VGS(th) only as -1.0 V min at VDS=VGS, ID=-250 uA (no typical, no maximum; the threshold figure is variance vs temperature only), so fit_models.py cannot get vth_typ: recorded as [1.0, null, null, 0.00025] and marked partial (same handling as IRF7207/IRF7201). Transfer points read from the P-channel Transfer Characteristics figure, 25 C (middle) curve, VDS not stated: 2.5 V ~1.0 A, 3.0 V ~6.5 A, 3.5 V ~15.9 A, 4.0 V ~26 A (curve reading, +-1 A). RDS(on) 26/32 mOhm at VGS=-10V ID=-6.1A, 36/45 mOhm at VGS=-4.5V ID=-5.1A (typ/max). gfs 16 S typ at VDS=-15V ID=-6.1A. No capacitance table: Ciss/Coss/Crss read from the Capacitance figure at VDS=-15V as ~2550/420/215 pF (at 0 V: ~3150/1580/860 pF; at 30 V: ~2450/300/170 pF). Qg 32/50 nC, Qgs 7.0, Qgd 5.0 nC at VDS=-15V VGS=-10V ID=-6.1A. Rg 2/4/6.8 Ohm (typ 4 used). VSD max 1.2 V at IS=-1.7A; typ 0.76 V read from the Source-Drain Diode Forward Voltage figure (TJ=25 C). trr 50/90 ns, Qrr 55 nC typ at IF=-1.7A, di/dt=100 A/us. ID(on) >= 20 A at VDS<=-5V VGS=-10V; IDM 40 A; PD 2.0 W. An unrelated Fairchild/onsemi SI4542DY (PowerTrench) exists under the same number; not used.",
+  "minutes": 15
+ }
+}

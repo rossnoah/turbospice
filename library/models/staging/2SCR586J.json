@@ -1,0 +1,141 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR586J",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR586J FRG NPN 5.0A 80V Power Transistor, TO-263AB/LPTL (20180702 - Rev.001); AEC-Q101 grade of 2SCR586J (same ratings, hFE range and marking CR586)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 80 V, IC 5 A; hFE 120-390 at 500 mA, 3 V; VCE(sat) 100/300 mV typ/max at 2 A/100 mA; fT 200 MHz typ at VCE 10 V, IE -500 mA; Cob 50 pF typ at VCB 10 V; ton 45 ns, tstg 700 ns, tf 180 ns typ at IC = 2.5 A, IB1 = 250 mA, IB2 = -250 mA, VCC = 10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = 3 V: VBE 0.69 V at 500 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 3 V curve: 236 at 1 mA, 248 at 10 mA, 258 at 100 mA, 258 at 500 mA, 254 at 1 A, 240 at 2 A, 207 at 3 A, 148 at 4 A, 102 at 5 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.107 V at 2 A, 0.24 V at 5 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.85 V at 2 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE = 10 V: ~210 MHz at -500 mA, peak ~230 MHz at -1 A); Fig.9 capacitance (Cib about 1090 pF at VEB = 0.5 V; Cob about 50 pF at VCB = 10 V)",
+  "hfe": [
+   [
+    0.5,
+    3,
+    258,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    236,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    248,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    258,
+    null,
+    null
+   ],
+   [
+    1.0,
+    3,
+    254,
+    null,
+    null
+   ],
+   [
+    2.0,
+    3,
+    240,
+    null,
+    null
+   ],
+   [
+    3.0,
+    3,
+    207,
+    null,
+    null
+   ],
+   [
+    4.0,
+    3,
+    148,
+    null,
+    null
+   ],
+   [
+    5.0,
+    3,
+    102,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   3,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    2.0,
+    0.1,
+    0.1,
+    0.3
+   ],
+   [
+    5.0,
+    0.25,
+    0.24,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    2.0,
+    0.1,
+    0.85,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.5,
+   10
+  ],
+  "cobo": [
+   5e-11,
+   10
+  ],
+  "cibo": [
+   1.09e-09,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 2.5,
+   "ib1": 0.25,
+   "ib2": 0.25,
+   "ts_typ": 7e-07
+  },
+  "vceo": 80,
+  "icmax": 5.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR586J"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr586jfrgtll-e.pdf",
+  "datasheet_rev": "20180702 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Single NPN in TO-263AB (LPTL). The standard-grade 2SCR586JGTLL datasheet is no longer hosted by ROHM (fscdn URL 404s); used ROHM's own datasheet for the AEC-Q101 grade 2SCR586J FRG, which has the same part number core, marking, ratings and hFE range (120-390) as the 2SCR586J product page. Typical hFE points read off Fig.4 (VCE = 3 V curve; at <= 1 A the 2/3/5 V curves overlap and the band centre was used); VBE(on) read off Fig.1 25 C curve at 500 mA (other readings: 0.516 V at 1 mA, 0.575 V at 10 mA, 0.638 V at 100 mA, 0.72 V at 1 A, 0.766 V at 2 A); VBE(sat) read off Fig.7 (25 C, IC/IB = 20) and placed in the min slot as the typical, as other ROHM entries do; second VCE(sat) point (5 A, IC/IB = 20, typ only) read off Fig.6 (Fig.6 confirms ~0.1 V at 2 A); Cib read off Fig.9 at VEB = 0.5 V. vaf is the library default (Fig.2 output curves only go to 2 V and are too coarse for an Early voltage). Complement: 2SAR586J.",
+  "minutes": 15,
+  "verified": true
+ }
+}

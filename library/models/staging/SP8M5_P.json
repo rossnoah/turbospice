@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M5_P",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8M5 4V Drive Nch+Pch MOS FET (Rev.A); P-channel (Tr2) half of the complementary dual (catalogue name SP8M5_P)",
+  "fig": "Absolute maximum ratings; P-ch Electrical characteristics table (page 3); P-ch Body diode characteristics; P-ch Fig.6 Source Current vs. Source-Drain Voltage (VSD typ reading)",
+  "vds": 30,
+  "id": 7.0,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7.0,
+    0.02,
+    0.028
+   ],
+   [
+    4.5,
+    3.5,
+    0.025,
+    0.035
+   ],
+   [
+    4.0,
+    3.5,
+    0.03,
+    0.042
+   ]
+  ],
+  "gfs": [
+   null,
+   6.0,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.6e-09,
+    null
+   ],
+   "coss": [
+    4.5e-10,
+    null
+   ],
+   "crss": [
+    3.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 7.0,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   1.6,
+   0.75,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M5_P"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20061018143018/http://www.rohm.com/products/databook/tr/pdf/sp8m5.pdf",
+  "datasheet_rev": "Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Discontinued part; ROHM no longer hosts the datasheet, so the archived copy of ROHM's own sp8m5.pdf (Wayback 2006-10-18) was used. Dual complementary SOP8 (N + P); this entry models only the P-channel device (Tr2), magnitudes per library convention. VGS(th) 1.0-2.5 V at ID=-1mA, VDS=-10V, no typ given (left null). RDS(on) 20/28 mOhm at VGS=-10V ID=-7A; 25/35 at -4.5V/-3.5A; 30/42 at -4.0V/-3.5A. |Yfs| min 6.0 S at ID=-3.5A, VDS=-10V (no typ). Ciss/Coss/Crss 2600/450/350 pF typ at VDS=-10V. Qg 25 nC typ (Qgs 5.5, Qgd 10) at VGS=-5V, VDD=-15V, ID=-7A. VSD max 1.2 V at IS=-1.6A; typ 0.75 V read off P-ch Fig.6 (Ta=25C curve at 1.6 A). No Rg, trr or Qrr given. Built-in G-S protection diode not modelled. BVDSS 30 V, ID 7 A continuous.",
+  "minutes": 12,
+  "verified": true
+ }
+}

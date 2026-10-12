@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB168VAM100",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB168VAM100 Schottky Barrier Diode data sheet, 2017/05/16 Rev.001 (SOD-323HE / TUMD2M)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, Io 1 A, IFSM 5 A); Characteristics table (VF max 0.84 V at IF=1 A, IR max 0.3 uA at VR=100 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100/1000 mA (0.350/0.418/0.526/0.747 V; 1 mA point not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (22.4 pF; also ~31 pF at 5 V, ~16 pF at 20 V)",
+  "vf": [
+   [
+    0.01,
+    0.418
+   ],
+   [
+    0.1,
+    0.526
+   ],
+   [
+    1.0,
+    0.747
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.84
+  ],
+  "ct": [
+   2.24e-11,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 1,
+  "ir_max": [
+   100,
+   3e-07
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10): average 6.7 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB168VAM100"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb168vam100tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky (super low IR). VF-IF and Ct values read from the datasheet curves by pixel measurement of a 400 dpi render (axes located from gridlines). The VF-IF curves do not cross; Tj=25 C is the fourth curve from the left. The 25 C curve reads 0.747 V at 1 A, under the 0.84 V table max. ROHM marks the part Not Recommended for New Designs.",
+  "minutes": 10,
+  "verified": true
+ }
+}

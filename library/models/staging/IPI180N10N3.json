@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI180N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP180N10N3 G / IPI180N10N3 G OptiMOS 3 Power-Transistor, 100 V, PG-TO262-3 (Rev. 2.2, 2010-08-11); datasheet spells the type 'IPI180N10N3 G'",
+  "fig": "Maximum ratings (ID 43 A at TC=25 C); Static characteristics (VGS(th) 2/2.7/3.5 V at 33 uA, RDS(on) at VGS=10 V/33 A and 6 V/16 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=50 V); Gate charge characteristics (Qg 0-10 V, Qgd, VDD=50 V, ID=33 A); Reverse diode (VSD, trr, Qrr) (pages 1-3)",
+  "vds": 100,
+  "id": 43,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   3.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    33,
+    0.0155,
+    0.018
+   ],
+   [
+    6,
+    16,
+    0.0193,
+    0.033
+   ]
+  ],
+  "gfs": [
+   40,
+   20,
+   1.188,
+   33
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.35e-09,
+    1.8e-09
+   ],
+   "coss": [
+    2.37e-10,
+    3.15e-10
+   ],
+   "crss": [
+    1.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 33,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   33,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5.5e-08,
+   9.2e-08,
+   33
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPI180N10N3"
+  ],
+  "datasheet_url": "https://storage.googleapis.com/graviton-electric-symbols/document_assets/lcsc/2005292207_Infineon-Technologies-IPP180N10N3-G_C537169.pdf",
+  "datasheet_rev": "Rev. 2.2, 2010-08-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own combined IPP180N10N3 G / IPI180N10N3 G datasheet (10 pages), served from an LCSC/Flux distributor mirror; infineon.com URL patterns returned empty. PDF text layer is font-scrambled, so values were read from rendered pages 1-3 (tables only, Tj=25 C). gfs condition |VDS|>2|ID|RDS(on)max at ID=33 A, recorded as VDS=1.188 V (2*33 A*18 mOhm). trr 55 ns / Qrr 92 nC at VR=15 V, IF=33 A, diF/dt=100 A/us. Crss has no max. Also given: Qgs 7 nC, Qsw 6 nC, Vplateau 4.9 V, Qoss 25/33 nC. lambda 0.01 matches the sibling IPA180N10N3 entry.",
+  "minutes": 4,
+  "verified": true
+ }
+}

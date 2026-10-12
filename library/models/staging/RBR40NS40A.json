@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR40NS40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR40NS40A Schottky Barrier Diode data sheet, TO-263S (SC-83), cathode-common dual, taping code TL (2019/05/28 Rev.003; file rbr40ns40atl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 40 V, Io 40 A total = 20 A per diode at Tc=85 C, IFSM 100 A per diode); Electrical characteristics per diode (VF max 0.55 V at IF=20 A; IR max 430 uA at VR=40 V); VF-IF Characteristics Tj=25 C curve, per diode (~0.188 V at 10 mA, ~0.250 V at 0.1 A, ~0.316 V at 1 A, ~0.340 V at 2 A, ~0.428 V at 10 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C, per diode: ~798 pF at 4 V, ~514 pF at 10 V, ~366 pF at 20 V)",
+  "vf": [
+   [
+    0.01,
+    0.188
+   ],
+   [
+    1.0,
+    0.316
+   ],
+   [
+    10.0,
+    0.428
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   0.55
+  ],
+  "ct": [
+   7.98e-10,
+   4
+  ],
+  "vrrm": 40,
+  "iave": 20,
+  "ir_max": [
+   40,
+   0.00043
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR40NS40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr40ns40atl-e.pdf",
+  "datasheet_rev": "2019/05/28 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 20 A, 40 V) in TO-263S; one diode modelled, so iave = Io/2 = 20 A. Datasheet gives only VF max (no typ), so forward points are read off the Tj=25 C curve (fourth from left) of the VF-IF figure by pixel scan of a 300 dpi render (log axis 100 A..1 mA at 140.4 px/decade, linear 0..1200 mV at 0.588 px/mV). Above ~10 A the temperature curves converge and partly merge (at 20 A the 25 C trace is ~0.50 V but not cleanly separable), so 10 A is the highest unambiguous reading; consistent with 0.55 V max at 20 A. Ct read from the VR-Ct figure by pixel scan (log axis 100..10000 pF at 346.75 px/decade). trr dispersion map (avg 37.2 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

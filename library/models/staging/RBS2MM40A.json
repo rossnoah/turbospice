@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBS2MM40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBS2MM40A Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 20 V DC, Io 2 A); Characteristics table (VF typ 0.42 / max 0.48 V at 2 A; IR typ 150 / max 400 uA at 20 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.157 V at 10 mA, 0.222 V at 0.1 A; 0.42 V at 2 A from the table typ, curve agrees at ~0.417 V); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 38.6 pF at 10 V); 'trr dispersion map' (Ave 9.65 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.157
+   ],
+   [
+    0.1,
+    0.222
+   ],
+   [
+    2.0,
+    0.42
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.48
+  ],
+  "ct": [
+   3.86e-11,
+   10
+  ],
+  "trr": {
+   "typ": 9.65e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 2,
+  "ir_max": [
+   20,
+   0.0004
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBS2MM40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbs2mm40atr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 2 A super-low-VF Schottky in SOD-123FL (PMDU). vrrm is the repetitive peak VRM = 40 V (duty <= 0.5); the DC reverse rating VR is only 20 V, and IR max is specified at 20 V. Curves read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the major gridlines. Additional 25 C forward readings: ~0.175 V at 1 mA, ~0.27 V at 0.32 A, ~0.342 V at 1 A. Additional Ct reading: ~28 pF at 20 V. trr is the average (9.65 ns) of a 10-piece dispersion map, used as typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

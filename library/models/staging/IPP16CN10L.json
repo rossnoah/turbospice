@@ -1,0 +1,5 @@
+{"family": "mosfets", "entry": {},
+ "meta": {"parts": ["IPP16CN10L"], "datasheet_url": "", "datasheet_rev": "",
+          "status": "no_datasheet", "missing": [], "defaults_used": [],
+          "notes": "Retry pass: still no copy of the Infineon IPP16CN10L G datasheet (OptiMOS 2, 100 V logic level, Rev. 1.01 2007-10-01 per alldatasheet listing). First pass tried Infineon URL patterns and product pages (part obsolete, EOL 2012). This pass: two web searches (the shared WebSearch budget then ran out). datasheet.iiic.cc/datasheets-0/infineon_technologies/IPP16CN10L_G.pdf returns an HTML page, not a PDF; Wayback copy of that URL was 429/404. alldatasheet.com and alltransistors.com return Cloudflare challenge pages to curl. datasheetarchive.com 16cn10l page has no direct PDF link. Mouser.de product page had no datasheet link. ic-components.com PDF is a one-page sales sheet for a VBsemi 'IPP16CN10L G VB' substitute, not the Infineon datasheet (discarded). Next retry: search with budget for a Mouser/Digi-Key/Rochester-hosted Infineon PDF (alias IPP16CN10LGXKSA1), or fetch alldatasheet in a browser.",
+          "minutes": 8}}

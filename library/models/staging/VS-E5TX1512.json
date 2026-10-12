@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5TX1512",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5TX1512-M3 Hyperfast Rectifier, 15 A FRED Pt G5 (Document Number 96608, Revision 31-Jul-2023); datasheet part number is VS-E5TX1512-M3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 15 A); Electrical Specifications table (VF 2.5 V typ / 3.3 V max at 15 A, 25 C; CT 10 pF typ at VR = 200 V; IR max 50 uA at rated VR); Fig. 1 'Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 1.34 V, 10 A = 2.25 V (15 A point taken from the table typ 2.5 V; the curve reads about 2.51 V there)",
+  "vf": [
+   [
+    1.0,
+    1.34
+   ],
+   [
+    10.0,
+    2.25
+   ],
+   [
+    15.0,
+    2.5
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   3.3
+  ],
+  "ct": [
+   1e-11,
+   200
+  ],
+  "vrrm": 1200,
+  "iave": 15,
+  "ir_max": [
+   1200,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "VS-E5TX1512"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96608/vs-e5tx1512-m3.pdf",
+  "datasheet_rev": "Document Number 96608, Revision 31-Jul-2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-220AC 2L. trr omitted (as for the other VS-E5 entries): the datasheet gives trr only for dIF/dt-driven tests (29 ns typ / 44 ns max at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; 77.5 ns at IF = 15 A, 1000 A/us, VR = 800 V), not the IF/IR/Irr test the trr field encodes. Fig. 1 read by pixel trace of a 300 dpi render (grid calibrated: 130 px/V, 186 px/decade); TJ = 25 C is the third curve from the left (125 C curve reads 2.17 V at 15 A vs table 2.1 V, consistent).",
+  "minutes": 7,
+  "verified": true
+ }
+}

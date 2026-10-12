@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6375",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild FDS6375 P-Channel 2.5V Specified PowerTrench MOSFET (September 2001, FDS6375 Rev E(W))",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 20,
+  "id": 8,
+  "vth": [
+   0.4,
+   0.7,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    8,
+    0.014,
+    0.024
+   ],
+   [
+    2.5,
+    7,
+    0.019,
+    0.032
+   ]
+  ],
+  "gfs": [
+   35,
+   null,
+   5,
+   8
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.694e-09,
+    null
+   ],
+   "coss": [
+    4.8e-10,
+    null
+   ],
+   "crss": [
+    2.29e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.6e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 8,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   2.1,
+   0.7,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6375"
+  ],
+  "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6375-d.pdf",
+  "datasheet_rev": "September 2001, Rev E(W)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel, SO-8; magnitudes stored (all datasheet values are negative). onsemi-hosted copy of the Fairchild datasheet. VGS(th) 0.4/0.7/1.5 V at 250 uA. RDS(on) 14/24 mOhm at VGS=4.5V ID=8A, 19/32 mOhm at 2.5V 7A (18/39 mOhm at 4.5V, TJ=125C). gFS 35 S typ at VDS=5V ID=8A. Ciss/Coss/Crss 2694/480/229 pF at VDS=10V. Qg 26/36 nC, Qgs 5 nC, Qgd 6 nC at VDS=10V ID=8A VGS=4.5V. VSD 0.7/1.2 V at IS=2.1A. VGSS +-8 V, ID pulsed 50 A. No Rg and no trr/Qrr given. ID(on) >= 50 A at VGS=4.5V VDS=5V could serve as a test check.",
+  "minutes": 3,
+  "verified": true
+ }
+}

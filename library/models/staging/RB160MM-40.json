@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB160MM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB160MM-40 Schottky Barrier Diode datasheet (2025/02/26 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 1 A, IFSM 30 A); Characteristics table (VF 0.46 typ / 0.51 max V at 1 A; IR 4 typ / 30 max uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.199 V at 1 mA, 0.326 V at 0.1 A, 0.438 V at 1 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 57 pF at 10 V); 'trr dispersion map' (Ave 12.4 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.001,
+    0.199
+   ],
+   [
+    0.1,
+    0.326
+   ],
+   [
+    1.0,
+    0.438
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.51
+  ],
+  "ct": [
+   5.7e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.24e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 1,
+  "ir_max": [
+   40,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB160MM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb160mm-40tr-e.pdf",
+  "datasheet_rev": "2025/02/26 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 1 A Schottky in SOD-123FL (PMDU). Curves read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the major gridlines (VF axis 0-1200 mV, IF axis 1e-4..100 A; Ct axis 10-1000 pF, VR 0-40 V). Additional 25 C forward readings: 0.136 V at 0.1 mA, 0.260 V at 10 mA, 0.366 V at 0.3 A. The 25 C curve reads 0.438 V at 1 A, a little under the table typical 0.46 V (table max 0.51 V). Additional Ct readings: ~170 pF at 1 V, ~93 pF at 4 V, ~41 pF at 20 V. 25 C reverse curve shows ~8 uA at 40 V (table typ 4 uA, max 30 uA). trr is the average (12.4 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

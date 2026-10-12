@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR2LAM60B",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR2LAM60B Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-128 / PMDTM)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 2 A, IFSM 75 A); Characteristics table (VF max 0.52 V at 2 A, IR max 150 uA at 60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/10 mA/100 mA/1 A/2 A (0.179/0.241/0.306/0.403/0.460 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=4/10/20 V (~129/83/60 pF)",
+  "vf": [
+   [
+    0.01,
+    0.241
+   ],
+   [
+    0.1,
+    0.306
+   ],
+   [
+    2.0,
+    0.46
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.52
+  ],
+  "ct": [
+   1.29e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 2,
+  "ir_max": [
+   60,
+   0.00015
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 17.85 ns (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RBR2LAM60B"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr2lam60btr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Datasheet fetched from Rohm's datasheet path for orderable part RBR2LAM60BTR (same pattern as the RB050LAM-60 entry); verified as a PDF datasheet. Curves read by pixel scan of page 2 rendered at 400 dpi, calibrated to frame and decade gridlines (VF-IF: 4th of five temperature curves from the left is Tj=25 C per its label arrow; readings approx +/-5 mV; 3 A reading skipped because curves merge there). Typical 0.460 V at 2 A sits under the 0.52 V table max. No Ct table value, so ct is from the typical curve.",
+  "minutes": 8,
+  "verified": true
+ }
+}

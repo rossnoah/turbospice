@@ -1,0 +1,118 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC4081U3",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC5658 / 2SC4617EB / 2SC4617 / 2SC4081UB / 2SC4081U3 / 2SC2412K General purpose small signal amplifier (50V, 150mA) (20190920 - Rev.003); 2SC4081U3 in UMT3 (SOT-323)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 150 mA; hFE 120-390 at VCE 6 V, IC 1 mA; VCE(sat) max 400 mV at IC 50 mA, IB 5 mA; fT 180 MHz typ at VCE 12 V, IE -2 mA; Cob 2.0 pF typ (3.5 max) at VCB 12 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE 6 V, 25 C: VBE about 0.69 V at 10 mA); Fig.2 'Grounded Emitter Output Characteristics' (IB <= 0.15 mA curves flat from ~0.6 to 2 V, no finite Early slope readable); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 6 V: about 258 at 1 mA, 242 at 10 mA, 234 at 50 mA, 214 at 100 mA, 152 at 150 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: about 0.040 V at 10 mA, 0.083 V at 50 mA, 0.14 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: about 0.72 V at 10 mA, 0.90 V at 100 mA); Fig.8 fT vs. emitter current (about 180-200 MHz at -2 mA, agrees with table); Fig.9 Cob/Cib vs. reverse voltage (Cib about 9.5 pF at VEB = 0.5 V; Cob about 1.85 pF at 12 V, table 2.0 pF used)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    258,
+    120,
+    390
+   ],
+   [
+    0.01,
+    6,
+    242,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    234,
+    null,
+    null
+   ],
+   [
+    0.1,
+    6,
+    214,
+    null,
+    null
+   ],
+   [
+    0.15,
+    6,
+    152,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   6,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.083,
+    0.4
+   ],
+   [
+    0.1,
+    0.01,
+    0.14,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.04,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.72,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.9,
+    null
+   ]
+  ],
+  "ft": [
+   180000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   2e-12,
+   12
+  ],
+  "cibo": [
+   9.5e-12,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SC4081U3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4081u3t106r-e.pdf",
+  "datasheet_rev": "20190920 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves for IB <= 0.15 mA are flat from ~0.6 to 2 V and higher-IB curves are in quasi-saturation; Fig.4 6 V/2 V/1 V gain curves coincide below ~10 mA, so no finite Early voltage can be read; library default)"
+  ],
+  "notes": "Shared six-part ROHM datasheet (2SC5658/2SC4617EB/2SC4617/2SC4081UB/2SC4081U3/2SC2412K), same die, differing only in package and PD (200 mW for 2SC4081U3). hFE min/max 120-390 spans Q and R ranks; typicals read off Fig.4 (VCE = 6 V). VBE(on) typ read off Fig.1 at 10 mA (25 C curve). VCE(sat) typicals from Fig.6 IC/IB = 10 curve; VBE(sat) typicals from Fig.7 placed in the min slot with null max (as BC848B). Cib read off Fig.9. No switching-time data, so no sw block.",
+  "minutes": 10,
+  "verified": true
+ }
+}

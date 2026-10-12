@@ -1,0 +1,129 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "QST3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM QST3 PNP -5A -30V Middle Power Transistor, TSMT6 (2013.05 - Rev.C)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -5 A; hFE 270-680 at -500 mA, -2 V; VCE(sat) -170/-250 mV typ/max at -2 A/-40 mA; fT 200 MHz typ at VCE -2 V, IE 500 mA; Cob 60 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.569 V at 10 mA, 0.627 V at 100 mA, 0.686 V at 500 mA, 0.718 V at 1 A); Fig.2 'Typical Output Characteristics' (IB -1/-2/-3 mA: IC 0.340/0.649/0.937 A at 1 V rising to 0.361/0.697/1.012 A at 3 V, VA about 24-31 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = -2 V: 337 at 1 mA, 331 at 10 mA, 322 at 100 mA, 303 at 500 mA, 290 at 1 A, 263 at 2 A, 235 at 3 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.656 V at 100 mA, 0.805 V at 1 A, 0.899 V at 2 A); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage / Collector output capacitance vs. Collector-Base Voltage' (25 C, f = 1 MHz: Cib about 690 pF at VEB 0.5 V, just below the 700 pF gridline; Cob 58 pF at 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    303,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    337,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    331,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    322,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    290,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    263,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    235,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.686,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.569
+  ],
+  "vcesat": [
+   [
+    2.0,
+    0.04,
+    0.17,
+    0.25
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.656,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.805,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.899,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.5,
+   2
+  ],
+  "cobo": [
+   6e-11,
+   10
+  ],
+  "cibo": [
+   6.9e-10,
+   0.5
+  ],
+  "vaf": 30,
+  "vceo": 30,
+  "icmax": 5.0
+ },
+ "meta": {
+  "parts": [
+   "QST3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/qst3-e.pdf",
+  "datasheet_rev": "2013.05 - Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP middle-power transistor in TSMT6 (complement QSX2); not a dual. hFE points from Fig.3 25 C curve at VCE = -2 V (table test condition), points above 3 A omitted (steep roll-off). VBE(on) at 500 mA plus vbe_low at 10 mA from Fig.1. vaf from Fig.2 output-curve slopes (about 24-31 V, 30 used), not a default; note Fig.4 shows the -1/-2/-5 V gain curves overlapping within line width below 0.5 A, which would imply a higher VA. fT uses the table typical 200 MHz; Fig.8 shows only about 110 MHz at 0.5 A (datasheet inconsistency). Cib read off Fig.9 on the 0.5 V gridline: about 690 pF (curve sits just under the 700 pF line; an earlier 589 pF reading was a misread, that value is only reached near 1 V). No switching times in the datasheet, so no sw block. All magnitudes positive as in other PNP entries.",
+  "minutes": 15,
+  "verified": true
+ }
+}

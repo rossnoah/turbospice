@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "IRF1310"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: still no manufacturer datasheet for the exact catalogue part IRF1310 (TO-220AB, the original 4th-generation 0.04 ohm part; datasheets360 lists it at 43 A). Tried: Wayback CDX for irf.com/product-info/datasheets/data/irf1310* (only irf1310n.pdf, irf1310nl.pdf (404), irf1310npbf.pdf and irf1310s.pdf are archived; no irf1310.pdf capture); alldatasheet.com / alldatasheet.fr (403 even with browser UA), chipdocs.com (connection refused), datasheet4u search (no IRF1310 listing), datasheetarchive (only IRF1310N variants plus price-guide/cross-reference scans), web searches. Found and checked the archived IR IRF1310S datasheet (PD-9.1221, Revision 0, SMD-220/D2Pak, 100 V / 41 A / 0.04 ohm; https://web.archive.org/web/20061017184325id_/http://www.irf.com/product-info/datasheets/data/irf1310s.pdf): its header and every page name only IRF1310S, so under the exact-part rule its figures are not used for IRF1310 (same handling as the earlier IRF1310NPbF rejection). Note the catalogue's 41 A rating matches IRF1310S, not the TO-220 IRF1310 (43 A), so the coordinator may want to re-check the catalogue entry or add IRF1310S as its own unit from PD-9.1221 (it gives Vth 2-4 V @250uA, RDS(on) max 0.04 @10V/25A, gfs min 12 S @25A, Ciss/Coss/Crss 2500/630/130 pF @25V, Qg max 110 nC, VSD max 2.5 V @25A, trr/Qrr 140 ns/0.79 uC). No values taken from sibling parts.",
+  "minutes": 12
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ20BGE45A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ20BGE45A Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/20 Rev.003; file rbq20bge45atl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V duty<=0.5, VR 45 V DC, Io 20 A total (Io/2 per diode) at Tc=143 C, IFSM 100 A per diode, Tj 150 C); Electrical Characteristics table, per diode (VF 0.51 typ / 0.59 max at IF=10 A; IR 20 typ / 120 max uA at 40 V, 35 typ / 200 max uA at 45 V); VF-IF Characteristics, per diode, Tj=25 C curve (~0.213 V at 2 mA, ~0.238 V at 5 mA, ~0.285 V at 30 mA, ~0.347 V at 0.3 A, ~0.412 V at 2 A); VR-Ct Characteristics, per diode (f=1 MHz, Tj=25 C: ~900 pF at 1 V, ~683 pF at 2 V, ~505 pF at 4 V, ~322 pF at 10 V, ~168 pF at 40 V)",
+  "vf": [
+   [
+    0.005,
+    0.238
+   ],
+   [
+    0.3,
+    0.347
+   ],
+   [
+    10.0,
+    0.51
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.59
+  ],
+  "ct": [
+   3.22e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 10,
+  "ir_max": [
+   45,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ20BGE45A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq20bge45atl-e.pdf",
+  "datasheet_rev": "2026/04/20 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 10 A / 45 V) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 10 A). vf: two low/mid points read off the Tj=25 C curve (fourth from left) of the VF-IF figure by pixel measurement of a 400 dpi render (log axis 100 A..1 mA, linear 0..1200 mV); top point is the table typical 0.51 V at 10 A. Ct read from the VR-Ct figure (9.6-10.4 V average). vrrm uses VRM 45 V. trr dispersion map (avg 24.2 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

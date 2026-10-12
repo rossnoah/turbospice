@@ -1,0 +1,11 @@
+{"family": "bjts",
+ "entry": {},
+ "meta": {"parts": ["2SAR502UB"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet not obtained (retry pass). First pass: Rohm fscdn pattern 2sar502ubtl-e.pdf / 2sar502ub-e / 2sar502ubhzgtl-e all 404; rohm.com product page 403. Retry: fscdn 2sar502ubtl-e.pdf still 404; www.rohm.com/datasheet/2SAR502UB and /2SAR502UBTL return 403 even with a browser user agent; Wayback (web.archive.org/web/2020id_/ for the fscdn URL and the rohm.com/datasheet URL) returned 429, then the CDX API refused connections; web search was unavailable again (shared per-turn search budget used up), so no distributor or datasheet-archive copy could be located without guessing URLs. Retry later with a working web search or Wayback access.",
+  "minutes": 5}
+}

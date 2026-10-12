@@ -1,0 +1,21 @@
+{"family": "jfets",
+ "entry": {
+  "name": "PN4416",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems 2N/PN SST4416 2N4416A N-Channel JFET High Frequency Amplifier (Doc 201133 07/25/2019 Rev#A11). PN4416 is the TO-92 'PN series' optional package of 2N4416; the 2N/PN/SST4416 rows apply",
+  "fig": "Electrical Characteristics table p.1 (min/max only, no typicals): VGS(off) >= -6 V (no min magnitude for 2N/PN/SST4416) at VDS = 15 V, ID = 1 nA; IDSS 5-15 mA at VDS = 15 V, VGS = 0; gfs 4000-7500 uS and gos <= 100 uS at VDS = 15 V, VGS = 0, f = 1 kHz; capacitances maxima only at VDS = 15 V, VGS = 0, f = 1 MHz (printed Ciss <= 0.8 pF, Crss <= 4 pF, Coss <= 2 pF; Ciss/Crss values look transposed; not production tested); IGSS <= -1.0 nA at VGS = -15 V for PN/SST. High-frequency table p.1-2 (VDS = 15 V, ID = 5 mA). No typical-characteristics figures in the datasheet",
+  "vds": 15,
+  "idss_lim": [0.005, 0.015],
+  "vgsoff_lim": [-6, null],
+  "gfs_lim": [0.004, 0.0075],
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["PN4416"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_afdcd355bcd940ba8402214596e7c8c1.pdf",
+  "datasheet_rev": "Doc 201133 07/25/2019 Rev#A11",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto", "cgs", "cgd"],
+  "defaults_used": ["lambda"],
+  "notes": "Datasheet found via the Linear Systems product page (2N/PN/SST4416 Series) 'datasheet' link; web search budget was exhausted so no other source was searched. The 2-page sheet gives only min/max limits and no curves, so there is no typical IDSS, gfs or VGS(off) to fit Vto/Beta; capacitances are maxima only (and Ciss 0.8 pF / Crss 4 pF appear swapped), so cgs/cgd are left out. gos is only a max (100 uS), so the library JFET lambda default 0.02 is used. The Vishay 2N4416 library entry uses typicals from a different maker's sheet and was not used.",
+  "minutes": 4}}

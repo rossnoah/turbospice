@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI034NE7N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP034NE7N3 G / IPI034NE7N3 G OptiMOS 3 Power-Transistor, 75 V (Rev. 2.01, 2009-11-11); datasheet spells the part 'IPI034NE7N3 G' (PG-TO262-3)",
+  "fig": "Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 2-3)",
+  "vds": 75,
+  "id": 100,
+  "vth": [
+   2.3,
+   3.1,
+   3.8,
+   0.000155
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.003,
+    0.0034
+   ]
+  ],
+  "gfs": [
+   150,
+   75,
+   0.68,
+   100
+  ],
+  "caps": {
+   "vds": 37.5,
+   "ciss": [
+    6.11e-09,
+    8.13e-09
+   ],
+   "coss": [
+    1.38e-09,
+    1.84e-09
+   ],
+   "crss": [
+    6.6e-11,
+    9.9e-11
+   ]
+  },
+  "qg": {
+   "typ": 8.8e-08,
+   "max": 1.17e-07,
+   "vgs": 10,
+   "vds": 37.5,
+   "id": 100,
+   "qgd": 1.8e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5e-08,
+   7.6e-08,
+   100
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI034NE7N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp034ne7n3-g-ds-en.pdf",
+  "datasheet_rev": "Rev. 2.01, 2009-11-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Combined IPP034NE7N3 G / IPI034NE7N3 G datasheet (IPI = TO-262 package, same electrical tables); PDF text layer is font-scrambled so values read from rendered pages 2-3. Tj=25C: VGS(th) 2.3/3.1/3.8 V at ID=155uA. RDS(on) 3.0 typ / 3.4 max mOhm at VGS=10V, ID=100A (only one RDS(on) row given). gfs 75 min / 150 typ S at |VDS|>2|ID|RDS(on)max = 0.68 V, ID=100A. Ciss/Coss/Crss 6110/1380/66 pF typ, 8130/1840/99 pF max at VDS=37.5V, 1 MHz. Qg 88 typ / 117 max nC, Qgd 18 nC at VDD=37.5V, ID=100A, VGS 0-10V. VSD 1.0 typ / 1.2 max at IF=100A. trr 50 ns, Qrr 76 nC at IF=IS=100A, di/dt=100 A/us. Rg 1.9 ohm typ given. lambda is the library default for Infineon power MOSFETs (0.005).",
+  "minutes": 5,
+  "verified": true
+ }
+}

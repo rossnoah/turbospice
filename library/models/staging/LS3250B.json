@@ -1,0 +1,40 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "LS3250B",
+    "mfg": "Linear_Systems",
+    "pol": "NPN",
+    "ds": "Linear Integrated Systems LS3250A/B/C Monolithic Dual Matched NPN Transistor (Doc 201128, 11/23/2020, Rev# A8, ECN# LS3250)",
+    "fig": "Electrical Characteristics table, LS3250B column (BVCEO 40 V min; IC 50 mA abs max; hFE 100 min at IC 1 mA, 80 min at 10 mA, 60 min at 35 mA, VCE 5 V; VCE(sat) 0.35 V max at IC 10 mA, IB 1 mA; Cobo 2 pF max at VCB 10 V; fT 600 MHz at IC 1 mA, VCE 5 V). Typical characteristics (A/B/C shared, VCB = 5 V): Fig. 5 hFE vs IC (150 at 1 mA, 148 at 10 mA, 144 at 20 mA, 131 at 35 mA); Fig. 6 hFE vs temperature at 25 C (about 147 at IE 0.1 mA); Fig. 7 VCE(sat) vs IC at IC/IB = 10 (about 80 mV at 1 mA, 145 mV at 10 mA, 275 mV at 20 mA); Fig. 8 VCE(sat) at 25 C (150 mV at 10 mA/1 mA); Fig. 10 VBE vs IC (about 690 mV at 1 mA, 785 mV at 10 mA).",
+    "hfe": [
+      [0.0001, 5.7, 147, null, null],
+      [0.001, 5, 150, 100, null],
+      [0.01, 5, 148, 80, null],
+      [0.02, 5.7, 144, null, null],
+      [0.035, 5, 131, 60, null]
+    ],
+    "vbe_on": [0.001, 5.7, 0.69, null],
+    "vcesat": [
+      [0.01, 0.001, 0.15, 0.35],
+      [0.001, 0.0001, 0.08, null],
+      [0.02, 0.002, 0.275, null]
+    ],
+    "ft": [600000000.0, 0.001, 5],
+    "cobo": [2e-12, 10],
+    "vaf": 100,
+    "vceo": 40,
+    "icmax": 0.05
+  },
+  "meta": {
+    "parts": ["LS3250B"],
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_88c74da0975541359eea9fe86d5bd590.pdf",
+    "datasheet_rev": "Doc 201128, 11/23/2020, Rev# A8",
+    "status": "partial",
+    "missing": [
+      "cibo (no emitter-base input capacitance given anywhere in the datasheet)"
+    ],
+    "defaults_used": ["vaf=100 (no output-characteristics / Early-voltage data in datasheet)"],
+    "notes": "Monolithic dual matched NPN; one device modelled. The typical-characteristic curves are shared by the A/B/C grades and do not say which grade was measured; their hFE (about 150 at 1 mA) sits at the A-grade minimum, above the B minimum of 100 (B has no max). They were used as the typicals with the B-grade limits from the table. The curves are at VCB = 5 V, so VCE is about 5.7 V; the table rows use VCE 5 V. fT 600 MHz is printed in the MAX column (the text says 'up to 600MHz'). Cobo is the 2 pF maximum at VCB 10 V. VBE(on) 0.69 V at 1 mA is read from Fig. 10 (Fig. 9 gives about 0.70 V at IE 1 mA, 25 C). No VBE(sat), switching time or Cibo data. Not shipped until Cibo is available.",
+    "minutes": 7
+  }
+}

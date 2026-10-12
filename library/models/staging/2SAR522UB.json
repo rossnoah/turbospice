@@ -1,0 +1,135 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR522UB",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR522M / 2SAR522EB / 2SAR522UB PNP -200mA -20V General purpose transistor datasheet (20151127 - Rev.002); 2SAR522UB is the SOT-323FL (UMT3F) package",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -20 V, IC -200 mA, PD 200 mW for UB; hFE 120-560 at VCE -2 V, IC -1 mA; VCE(sat) typ -120 / max -300 mV at IC -100 mA, IB -10 mA; fT 350 MHz typ at VCE -10 V, IE 10 mA; Cob 3.0 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -2 V, 25 C: VBE ~0.57 V at 0.1 mA, ~0.627 V at 1 mA, ~0.69 V at 10 mA, ~0.79 V at 100 mA); Fig.2 'Typical Output Characteristics' (IB -0.1 mA: 15.15 -> 16.7 mA from 1 to 5 V; IB -0.3 mA: 42.0 -> 46.3 mA; VA ~38-39 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (VCE -2 V, 25 C: ~168 at 0.1 mA, ~170 at 1 mA, ~167 at 10 mA, ~161 at 20 mA, ~145 at 50 mA, ~132 at 100 mA, ~97 at 200 mA; Fig.4 at VCE -1/-3/-5 V agrees, ~168-185 flat); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.032 V at 10 mA, ~0.068 V at 50 mA, ~0.10 V at 100 mA, ~0.20 V at 200 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.75 V at 10 mA, ~0.84 V at 50 mA, ~0.89 V at 100 mA, ~0.945 V at 200 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE -10 V: peak ~400 MHz near 40 mA, consistent with table fT); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib ~12.5 pF at 0.1 V, ~11.3 pF at 0.5 V, ~10 pF at 1 V; Cob ~2.7 pF at 20 V, consistent with table)",
+  "hfe": [
+   [
+    0.0001,
+    2,
+    168,
+    null,
+    null
+   ],
+   [
+    0.001,
+    2,
+    170,
+    120,
+    560
+   ],
+   [
+    0.01,
+    2,
+    167,
+    null,
+    null
+   ],
+   [
+    0.05,
+    2,
+    145,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    132,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    97,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.001,
+   2,
+   0.627,
+   null
+  ],
+  "vcesat": [
+   [
+    0.1,
+    0.01,
+    0.12,
+    0.3
+   ],
+   [
+    0.01,
+    0.001,
+    0.032,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.068,
+    null
+   ],
+   [
+    0.2,
+    0.02,
+    0.2,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.05,
+    0.005,
+    0.84,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.89,
+    null
+   ],
+   [
+    0.2,
+    0.02,
+    0.945,
+    null
+   ]
+  ],
+  "ft": [
+   350000000.0,
+   0.01,
+   10
+  ],
+  "cobo": [
+   3e-12,
+   10
+  ],
+  "cibo": [
+   1.13e-11,
+   0.5
+  ],
+  "vaf": 38,
+  "vceo": 20,
+  "icmax": 0.2
+ },
+ "meta": {
+  "parts": [
+   "2SAR522UB"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar522ubtl-e.pdf",
+  "datasheet_rev": "20151127 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP. Shared ROHM datasheet for 2SAR522M/EB/UB (same electrical table and curves; only package/PD differ, UB PD 200 mW). Fetched via ROHM's fscdn datasheet URL pattern by orderable part name (2sar522ubtl-e.pdf). Magnitudes stored positive. hFE typ, VBE, VCE(sat) (other than the 100 mA table point), VBE(sat), Cib and VA are curve readings; table gives hFE limits at 1 mA, VCE(sat) typ/max at 100 mA, fT, Cob. vaf=38 from Fig.2 output slopes (not a default). No switching-time data in datasheet (no sw).",
+  "minutes": 10,
+  "verified": true
+ }
+}

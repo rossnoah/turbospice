@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PMEG3005AEA",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "Nexperia (formerly NXP) PMEG3005AEA Very low VF MEGA Schottky barrier rectifier, Product data sheet v.2 (14 June 2019)",
+  "fig": "Table 5 Limiting values (VR 30 V, IF 0.5 A); Table 7 Characteristics at 25 C (VF typ 150 mV at 1 mA, 285 mV at 100 mA, 380 mV at 500 mA; VF max 430 mV at 500 mA; IR max 150 uA at 30 V; Cd typ 55 pF at VR 1 V, 1 MHz)",
+  "vf": [
+   [
+    0.001,
+    0.15
+   ],
+   [
+    0.1,
+    0.285
+   ],
+   [
+    0.5,
+    0.38
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.43
+  ],
+  "ct": [
+   5.5e-11,
+   1
+  ],
+  "vrrm": 30,
+  "iave": 0.5,
+  "ir_max": [
+   30,
+   0.00015
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PMEG3005AEA"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PMEG3005AEA.pdf",
+  "datasheet_rev": "v.2, 20190614",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet now issued by Nexperia (ex-NXP; supersedes family sheet PMEG2005AEA_3005_4005 v.1); catalogue mfg NXP kept. All values from Table 7 typical/max columns (pulsed, Tamb 25 C); other typ VF points: 90 mV at 0.1 mA, 215 mV at 10 mA; IR typ 12 uA at 10 V, 40 uA at 30 V; Cd max 70 pF. Single diode, no trr given (Schottky).",
+  "minutes": 4,
+  "verified": true
+ }
+}

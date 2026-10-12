@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOB66916L",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOT66916L/AOB66916L 100V N-Channel AlphaSGT (Rev.1.0, December 2018)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 100,
+  "id": 120,
+  "vth": [
+   2.5,
+   2.95,
+   3.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.003,
+    0.0036
+   ],
+   [
+    6,
+    20,
+    0.0036,
+    0.0048
+   ]
+  ],
+  "gfs": [
+   80,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    6.18e-09,
+    null
+   ],
+   "coss": [
+    1.66e-09,
+    null
+   ],
+   "crss": [
+    2.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.8e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 20,
+   "qgd": 1.5e-08
+  },
+  "vsd": [
+   1.0,
+   0.68,
+   1.0
+  ],
+  "trr": [
+   4.5e-08,
+   2.87e-07,
+   20
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOB66916L"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOB66916L.pdf",
+  "datasheet_rev": "Rev.1.0, December 2018",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (TJ=25C). VGS(th) test current printed as 250mA in extracted text (micro glyph); 250uA used as in other AOS entries. RDS(on) at VGS=10V and 6V, ID=20A. Qg(10V) typ 78nC, no max printed. Rg typ 1.5 ohm. trr 45ns, Qrr 287nC at IF=20A, di/dt=500A/us. VSD typ 0.68V max 1V at IS=1A.",
+  "minutes": 2,
+  "verified": true
+ }
+}

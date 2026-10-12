@@ -1,0 +1,21 @@
+{"family": "jfets",
+ "entry": {
+  "name": "PN4117",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems 2N/PN/SST 4117, 4118, 4119 Ultra-High Input Impedance N-Channel JFET Amplifier (Doc 201135 07/25/2019 Rev#A11). PN4117 is the TO-92 version; the 4117 column covers 2N4117A/PN4117/SST4117",
+  "fig": "Electrical Characteristics table p.1, 4117 column (min/max only, no typicals): VGS(off) -0.6..-1.8 V at VDS = 10 V, ID = 1 nA; IDSS 0.03-0.60 mA at VDS = 10 V, VGS = 0; gfs 70-450 uS and gos <= 3 uS at VDS = 10 V, VGS = 0, f = 1 kHz; Ciss <= 3 pF, Crss <= 1.5 pF at f = 1 MHz (not production tested); IGSS <= -10 pA at VGS = -10 V for PN types. The 2-page datasheet has no typical-characteristics figures",
+  "vds": 10,
+  "idss_lim": [3e-05, 0.0006],
+  "vgsoff_lim": [-1.8, -0.6],
+  "gfs_lim": [7e-05, 0.00045],
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["PN4117"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_1c84ae3078504efe880db373f66841ef.pdf",
+  "datasheet_rev": "Doc 201135 07/25/2019 Rev#A11",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto", "cgs", "cgd"],
+  "defaults_used": ["lambda"],
+  "notes": "Same datasheet as 2N4117 (series sheet). It gives only min/max limits (no typicals, no curves), so there is no typical IDSS, gfs or VGS(off) to fit Vto/Beta; capacitances are maxima only (Ciss <= 3 pF, Crss <= 1.5 pF), so cgs/cgd are left out. gos is only a max (3 uS), so the library JFET lambda default 0.02 is used.",
+  "minutes": 3}}

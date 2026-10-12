@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQJ469EP",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQJ469EP Automotive P-Channel 80 V (D-S) 175 C MOSFET, PowerPAK SO-8L (Document Number 65936, S24-0154-Rev. D, 12-Feb-2024)",
+  "fig": "Absolute Maximum Ratings (VDS, ID at TC=25C) p.1; Specifications table p.2 (VGS(th), RDS(on) at -10 V and -6 V, gfs, Ciss/Coss/Crss at VDS=-40 V, Qg/Qgd at VGS=-10 V, Rg, VSD)",
+  "vds": 80,
+  "id": 32,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10.2,
+    0.021,
+    0.025
+   ],
+   [
+    6,
+    8.1,
+    0.024,
+    0.029
+   ]
+  ],
+  "gfs": [
+   35,
+   null,
+   15,
+   10.2
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    4.25e-09,
+    5.1e-09
+   ],
+   "coss": [
+    2.5e-10,
+    3e-10
+   ],
+   "crss": [
+    2.15e-10,
+    2.6e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.01e-07,
+   "max": 1.55e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 10.2,
+   "qgd": 2.1e-08
+  },
+  "vsd": [
+   8.1,
+   0.8,
+   1.2
+  ],
+  "rg": 3.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQJ469EP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/65936/sqj469ep.pdf",
+  "datasheet_rev": "S24-0154-Rev. D, 12-Feb-2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel PowerPAK SO-8L. All values from the Specifications table at TC=25C, stored as magnitudes. VGS(th) 1.5/2.0/2.5 V at ID=-250uA. RDS(on) typ/max 21/25 mOhm at -10V,-10.2A; 24/29 mOhm at -6V,-8.1A. gfs 35 S typ at VDS=-15V, ID=-10.2A. Caps typ/max at VGS=0, VDS=-40V, 1MHz. Qg 101 typ/155 max nC at VGS=-10V, VDS=-40V, ID=-10.2A; Qgd 21 nC. Rg 3.2 ohm typ (1.8-4.6) from datasheet. VSD 0.8 typ/1.2 max at IF=-8.1A. ID 32 A is package limited. No trr/Qrr given (trr omitted). Only the datasheet PDF was fetched.",
+  "minutes": 3,
+  "verified": true
+ }
+}

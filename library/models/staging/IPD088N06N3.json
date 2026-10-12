@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD088N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD088N06N3 G OptiMOS 3 Power-Transistor, 60 V, PG-TO252-3 (Rev. 2.0, 2008-11-26); datasheet spells the part 'IPD088N06N3 G'",
+  "fig": "Maximum ratings (ID 50 A at TC=25 C); Static characteristics (VGS(th) 2/3/4 V at 34 uA, RDS(on) 7.1/8.8 mOhm at VGS=10 V ID=50 A, RG 0.9 ohm, gfs 29/57 S at ID=50 A); Dynamic characteristics (Ciss/Coss/Crss at VDS=30 V); Gate Charge Characteristics (Qg 36/48 nC, Qgd 3 nC, VDD=30 V, ID=50 A, VGS=0..10 V); Reverse Diode (VSD 1.0/1.2 V at IF=50 A; trr 45 ns, Qrr 40 nC at IF=45 A)",
+  "vds": 60,
+  "id": 50,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   3.4e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0071,
+    0.0088
+   ]
+  ],
+  "gfs": [
+   57,
+   29,
+   0.88,
+   50
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    2.9e-09,
+    3.9e-09
+   ],
+   "coss": [
+    6.4e-10,
+    8.5e-10
+   ],
+   "crss": [
+    2.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.6e-08,
+   "max": 4.8e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 50,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   50,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   4.5e-08,
+   4e-08,
+   45
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD088N06N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd088n06n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2008-11-26",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (text layer scrambled; values read from rendered pages 1-3). All values from tables at Tj=25 C. Only one RDS(on) row is printed (VGS=10 V, ID=50 A), so the fit uses gfs typ 57 S at ID=50 A for Kp (same convention as sibling IPA093N06N3). gfs condition |VDS|>2|ID|RDS(on)max recorded as 0.88 V (2*50 A*8.8 mOhm). Qgd 3 nC typ (Qgs 16 nC, Qsw 11 nC, Vplateau 5.6 V). Crss has no max. trr 45 ns / Qrr 40 nC at IF=45 A, VR=30 V, 100 A/us. RG 0.9 ohm typ from the table. lambda uses the library default for Infineon power MOSFETs (0.005). ID 50 A is bondwire-limited (chip 67 A).",
+  "minutes": 6,
+  "verified": true
+ }
+}

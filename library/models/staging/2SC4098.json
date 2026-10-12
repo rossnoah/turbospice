@@ -1,0 +1,117 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC4098",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC4098 High frequency amplifier transistor (25V, 50mA, 300MHz), SOT-323/UMT3 (20161028 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 25 V, IC 50 mA; hFE 82-180 at VCE 6 V, IC 1 mA; VCE(sat) 100 mV typ / 300 mV max at IC 10 mA, IB 1 mA; fT 300 MHz typ (150 min) at VCE 6 V, IE -1 mA; Cob 1.3 pF typ (2.2 max) at VCB 6 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = 6 V, 25 C curve: VBE 0.637 V at 0.1 mA, 0.696 V at 1 mA, 0.754 V at 10 mA, 0.781 V at 30 mA); Fig.2 'Grounded Emitter Output Characteristics' (Early slope between VCE 2 and 8 V on the IB = 24...80 uA curves: VA about 105-154 V, median about 130 V; IB = 8/16 uA curves flat); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 6 V: 102 at 0.1 mA, 114 at 1 mA, 118 at 10 mA, 108 at 20 mA, 100 at 30 mA, 89 at 50 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: 0.055 V at 10 mA, 0.12 V at 50 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: 0.70 V at 1 mA, 0.79 V at 10 mA, 0.86 V at 50 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 6 V: about 300 MHz at 1 mA, peak about 520 MHz near 10 mA); Fig.9 Cob/Cib vs. voltage (Cib 2.9 pF at VEB 0.5 V; Cob 1.4 pF at 6 V, agrees with the table)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    114,
+    82,
+    180
+   ],
+   [
+    0.0001,
+    6,
+    102,
+    null,
+    null
+   ],
+   [
+    0.01,
+    6,
+    118,
+    null,
+    null
+   ],
+   [
+    0.02,
+    6,
+    108,
+    null,
+    null
+   ],
+   [
+    0.03,
+    6,
+    100,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    89,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.001,
+   6,
+   0.696,
+   null
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.1,
+    0.3
+   ],
+   [
+    0.05,
+    0.005,
+    0.12,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.79,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.86,
+    null
+   ]
+  ],
+  "ft": [
+   300000000.0,
+   0.001,
+   6
+  ],
+  "cobo": [
+   1.3e-12,
+   6
+  ],
+  "cibo": [
+   2.9e-12,
+   0.5
+  ],
+  "vaf": 130,
+  "vceo": 25,
+  "icmax": 0.05
+ },
+ "meta": {
+  "parts": [
+   "2SC4098"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4098-e.pdf",
+  "datasheet_rev": "20161028 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "RF NPN in UMT3 (SC-70), marking A, single rank P (82-180). hFE anchor typ 114 at 1 mA, 6 V read off Fig.4 (table gives only limits). VCE(sat) first point uses the table typical 100 mV; Fig.6 reads lower (0.055 V at 10 mA, IC/IB=10), the 50 mA point (0.12 V) is from Fig.6. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vbe_on from Fig.1 (no VBE in the table). fT uses the table typical (300 MHz at IE -1 mA), consistent with Fig.8. Cib read off Fig.9, whose y axis is not a clean log scale (read by interpolating between labelled gridlines 2/3/4/5 pF). vaf read from Fig.2 (not a default). No switching-time data, so no sw block.",
+  "minutes": 10,
+  "verified": true
+ }
+}

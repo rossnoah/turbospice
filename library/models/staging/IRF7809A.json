@@ -1,0 +1,28 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IRF7809A",
+    "mfg": "International_Rectifier",
+    "pol": "N",
+    "ds": "International Rectifier IRF7809A/IRF7811A HEXFET Chipset for DC-DC Converters, SO-8, PROVISIONAL DATASHEET (PD-93810/PD-93811, 01/19/00)",
+    "fig": "Absolute Maximum Ratings (p. 1); Electrical Characteristics and Source-Drain Rating tables (p. 2). The provisional datasheet has no typical-characteristic figures.",
+    "vds": 30,
+    "id": 14.5,
+    "ron": [[4.5, 15, 0.007, 0.0085]],
+    "caps": {"vds": 16, "ciss": [7.3e-9, null], "coss": [9e-10, null], "crss": [3.5e-10, null]},
+    "qg": {"typ": 6.1e-8, "max": 7.5e-8, "vgs": 5, "vds": 16, "id": 15, "qgd": 1.35e-8},
+    "vsd": [15, null, 1.0],
+    "rg": 1.1,
+    "lambda": 0.005
+  },
+  "meta": {
+    "parts": ["IRF7809A"],
+    "datasheet_url": "https://web.archive.org/web/20030729223415id_/http://www.irf.com:80/product-info/datasheets/data/irf7809a.pdf",
+    "datasheet_rev": "PD-93810 (provisional), 01/19/00",
+    "status": "partial",
+    "missing": ["vth", "gfs"],
+    "defaults_used": ["lambda"],
+    "notes": "Only datasheet for IRF7809A (the only version ever archived from irf.com) is the 4-page provisional IRF7809A/IRF7811A sheet; pages 3-4 are package/tape only, no curves. VGS(th) gives only min 1.0 V at 250 uA (no typ or max), so vth cannot be filled. No gfs and only one RDS(on) point (7 typ / 8.5 max mOhm at VGS=4.5V, ID=15A), so fit_models has nothing to set Kp from. Caps typ at VDS=16V. Qg cont-FET 61/75 nC at VGS=5V, VDS=16V, ID=15A; Qgd 13.5 nC. RG 1.1 ohm typ from table. VSD max 1.0 V at IS=15A (no typ; no curve). Qrr 94 nC at IS=15A but no trr, so trr omitted. ID 14.5 A at TA=25C (VGS>=4.5V). IRF7809AV/IRF7809AVPbF (PD-90010A / PD-95212A) are different, later parts with different ratings and were not used.",
+    "minutes": 8
+  }
+}

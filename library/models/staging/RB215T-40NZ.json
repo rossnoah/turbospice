@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB215T-40NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB215T-40NZ Schottky Barrier Diode data sheet, 2016.09 Rev.A (TO-220, cathode-common dual)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 20 A total = 10 A per diode, IFSM 100 A); Electrical characteristics table (VF max 0.55 V at IF=10 A, IR max 500 uA at VR=40 V); Fig. 'VF-IF characteristics' Ta=25 C curve read at 11.4 mA / 1.107 A / 7.95 A (0.206 / 0.336 / 0.457 V; also 0.238 V at 40 mA, 0.280 V at 0.2 A, 0.360 V at 1.84 A, 0.403 V at 3.95 A); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (418 pF; curve at 618 pF at VR=5 V)",
+  "vf": [
+   [
+    0.0114,
+    0.206
+   ],
+   [
+    1.107,
+    0.336
+   ],
+   [
+    7.95,
+    0.457
+   ]
+  ],
+  "vf_max": [
+   10,
+   0.55
+  ],
+  "ct": [
+   4.18e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 10,
+  "ir_max": [
+   40,
+   0.0005
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Ta=25 C, IF=0.5 A, IR=1 A, Irr=0.25*IR, n=10): average 27.4 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB215T-40NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb215t-40nz-e.pdf",
+  "datasheet_rev": "2016.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual (two Schottkys in TO-220); one device modelled. iave is per diode (Io 20 A is for the package, footnote: 1/2 Io per diode). vrrm uses the repetitive peak VRM 45 V (DC VR is 40 V). VF-IF and Ct read by pixel measurement of a 400 dpi render (Ct corrected 2026-10-11: earlier 612 pF was the VR=5 V reading; at VR=10 V the curve is 418 pF, 1000 pF gridline y=171, 100 pF y=312, curve y=224.5). Caution: the datasheet is internally inconsistent: the VF dispersion map (Ta=25 C, IF=3 A, n=30) gives an average of 472.9 mV, whereas the Ta=25 C VF-IF curve gives ~0.39 V at 3 A; the curve was used (it also stays under the 0.55 V max at 10 A). Ct dispersion map gives 2515.6 pF average at VR=0 V (not used).",
+  "minutes": 10,
+  "verified": true
+ }
+}

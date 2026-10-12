@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB160MM-50",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB160MM-50 Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 50 V, VR 40 V, Io 1 A); Characteristics table (VF typ 0.45 / max 0.51 V at 1 A, IR typ 5 / max 30 uA at 40 V); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 10 mA = 0.259 V, 100 mA = 0.326 V, 1 A = 0.442 V; Fig. 'VR-Ct characteristics' (1 MHz, 25 C) read 58.5 pF at 10 V",
+  "vf": [
+   [
+    0.01,
+    0.259
+   ],
+   [
+    0.1,
+    0.326
+   ],
+   [
+    1.0,
+    0.442
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.51
+  ],
+  "ct": [
+   5.85e-11,
+   10
+  ],
+  "vrrm": 50,
+  "iave": 1,
+  "ir_max": [
+   40,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB160MM-50"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb160mm-50tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, SOD-123FL (PMDU); datasheet URL uses the TR taping-code suffix. vrrm taken as the repetitive peak reverse voltage VRM = 50 V (DC reverse voltage VR is 40 V). VF points pixel-traced off the 25 C VF-IF curve at 400 dpi (+/- ~10 mV); 0.3 A ~0.377 V; the 1 A reading agrees with the table typ 0.45 V. Ct readings: ~171 pF at 1 V, ~91 pF at 4 V, 58.5 pF at 10 V, ~42 pF at 20 V, ~35 pF at 30 V. trr dispersion map gives avg 12.6 ns (IF=IR=0.1 A, Irr=0.01 A); not entered as trr, matching the other Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

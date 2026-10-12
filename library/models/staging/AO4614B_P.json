@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AO4614B_P",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AO4614B 40V Dual P + N-Channel MOSFET (Rev.3.1, August 2023); P-channel half of the complementary dual (catalogue name AO4614B_P)",
+  "fig": "Absolute Maximum Ratings; P-Channel Electrical Characteristics table (page 4)",
+  "vds": 40,
+  "id": 5,
+  "vth": [
+   1.7,
+   2.0,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5.0,
+    0.036,
+    0.045
+   ],
+   [
+    4.5,
+    4.0,
+    0.05,
+    0.063
+   ]
+  ],
+  "gfs": [
+   13,
+   null,
+   5,
+   5.0
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    9.4e-10,
+    1.175e-09
+   ],
+   "coss": [
+    9.7e-11,
+    null
+   ],
+   "crss": [
+    7.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": 2.2e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 5.0,
+   "qgd": 3.2e-09
+  },
+  "vsd": [
+   1.0,
+   0.76,
+   1.0
+  ],
+  "trr": [
+   2.1e-08,
+   1.4e-08,
+   5.0
+  ],
+  "rg": 14,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AO4614B_P"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4614B.pdf",
+  "datasheet_rev": "Rev.3.1, August 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary part (SOIC-8, N + P); this entry models only the P-channel device, values given as magnitudes per library convention. VGS(th) test current is 250 uA (pdftotext renders the mu as 'm'). RDS(on) rows at VGS=-10V/ID=-5A (36/45 mOhm) and VGS=-4.5V/ID=-4A (50/63 mOhm). Caps at VDS=-20V, Ciss min/typ/max 750/940/1175 pF. Qg(-10V) 17/22 nC at VDS=-20V, ID=-5A. Body diode VSD 0.76/1.0 V at IS=-1A; trr 21 ns, Qrr 14 nC at IF=-5A. Rg 6/14/22 Ohm.",
+  "minutes": 5,
+  "verified": true
+ }
+}

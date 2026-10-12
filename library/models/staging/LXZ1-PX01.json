@@ -1,0 +1,22 @@
+{"family": "diodes",
+ "entry": {
+  "name": "LXZ1-PX01",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS105 LUXEON Z Color Line Product Datasheet 20231110 (LXZ1-PX01, Lime, InGaN phosphor-converted)",
+  "fig": "Table 3 (VF 2.50 min / 2.85 typ / 3.50 max at 500 mA); Table 4b (DC forward current 700 mA max, PC Amber/Lime, Tj=85C); Fig. 4c 'Typical forward current vs. forward voltage' at Tj=85C, Lime curve read at 100 mA -> 2.72 V, 400 mA -> 2.82 V, 700 mA -> 2.90 V",
+  "vf": [[0.1, 2.72], [0.4, 2.82], [0.7, 2.90]],
+  "vf_max": [0.5, 3.5],
+  "iave": 0.7
+ },
+ "meta": {
+  "parts": ["LXZ1-PX01"],
+  "datasheet_url": "https://luxeonstar.com/wp-content/uploads/documentation/ds105.pdf",
+  "datasheet_rev": "DS105 20231110",
+  "status": "partial",
+  "missing": ["ct", "vrrm"],
+  "defaults_used": [],
+  "notes": "Retry pass: the first attempt had no search budget. The manufacturer datasheet is Lumileds DS105, LUXEON Z Color Line (the copy hosted by Luxeon Star, the same URL the LXZ1-PE01/PL02 retries used; Mouser also hosts a copy). The datasheet gives no junction capacitance, and Tables 4a/4b say only 'LUXEON LEDs are not designed to be driven in reverse bias' (no VR rating), so ct and vrrm are missing and the status is partial. The vf points are read off Fig. 4c at Tj=85C, the only IV curve that covers LXZ1-PX01; it starts at 100 mA and ends at 700 mA. The curve gives about 2.86 V at 500 mA, which agrees with the Table 3 typical of 2.85 V. iave = 700 mA, the DC forward current absolute maximum for PC Amber/Lime (Table 4b). Other data: VF tolerance +/-0.06 V, VF temperature coefficient -2 to -4 mV/C, Rth junction-to-solder-pad 5 C/W.",
+  "minutes": 4
+ }
+}

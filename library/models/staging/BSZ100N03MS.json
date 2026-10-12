@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ100N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ100N03MS G OptiMOS 3 M-Series Power-MOSFET 30 V, Final Data Sheet Rev. 2.1 (2021-07-20) (datasheet name BSZ100N03MS G)",
+  "fig": "Tables 4-7 (Static, Dynamic, Gate charge, Reverse diode); Diagram 10 (typ. VGS(th) vs Tj, read 1.6 V at 25 C)",
+  "vds": 30,
+  "id": 44,
+  "vth": [
+   1.0,
+   1.6,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0073,
+    0.0091
+   ],
+   [
+    4.5,
+    20,
+    0.0095,
+    0.0114
+   ]
+  ],
+  "gfs": [
+   52,
+   26,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.3e-09,
+    1.7e-09
+   ],
+   "coss": [
+    4.4e-10,
+    5.9e-10
+   ],
+   "crss": [
+    2.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.3e-09,
+   "max": 1.1e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   20,
+   0.88,
+   1.1
+  ],
+  "trr": [
+   null,
+   1e-08,
+   28
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ100N03MS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz100n03ms-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2021-07-20",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "PDF has no text layer; values read from rendered pages. Table values at Tj=25C. VGS(th) table gives only min 1.0 / max 2.0 at 250 uA; typ 1.6 V read off Diagram 10 (typ. VGS(th) vs Tj) at 25 C. gfs 52 typ / 26 min at ID=30 A, test condition |VDS|>2|ID|RDS(on)max (inequality only, no VDS value printed), so gfs VDS left null. Ciss/Coss/Crss at VDS=15 V, 1 MHz. Qg 8.3 nC typ / 11 max at VGS=0-4.5 V, VDD=15 V, ID=30 A (Qgd 2.0 nC); Qg at 10 V is 17/23 nC. Rg typ 0.9 ohm (0.4-1.6). Qrr given as max only (10 nC at IF=IS=28 A, VR=15 V, 400 A/us); used as the Qrr figure, trr not given. Also given: Qoss 12 nC typ, Vplateau 3.3 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ050N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ050N03MS G OptiMOS 3 M-Series Power-MOSFET, 30 V, Final Data Sheet Rev. 2.0, 2020-07-21; datasheet spells the part 'BSZ050N03MS G'",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.53 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 80,
+  "vth": [
+   1.0,
+   1.53,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0038,
+    0.0045
+   ],
+   [
+    4.5,
+    20,
+    0.0046,
+    0.0057
+   ]
+  ],
+  "gfs": [
+   75,
+   38,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.7e-09,
+    3.6e-09
+   ],
+   "coss": [
+    8e-10,
+    1.1e-09
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.4e-08,
+   "max": 4.6e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 3.8e-09
+  },
+  "vsd": [
+   20,
+   0.83,
+   1.1
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ050N03MS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz050n03ms-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2020-07-21",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own Final Data Sheet (PG-TSDSON-8 / S3O8). VGS(th) table gives only min 1 / max 2 V at 250 uA; typ ~1.53 V read from Diagram 10 at 25 C. RDS(on) 3.8/4.5 mOhm at VGS=10 V and 4.6/5.7 mOhm at 4.5 V, both ID=20 A. gfs min 38 / typ 75 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ only). Qg 34 typ / 46 max nC at VGS=0..10 V, VDD=15 V, ID=30 A; qgd 3.8 nC typ comes from the VGS=0..4.5 V rows (same VDD/ID); Qg at 4.5 V is 17 nC typ. Rg 0.7/1.4/2.5 ohm (typ used). VSD 0.83 typ / 1.1 max at IF=20 A. Qrr is given only as 20 nC max with no trr, so trr is left out. ID 80 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

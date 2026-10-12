@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4451DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4451DY P-Channel 12-V (D-S) MOSFET (Document Number 72115, S09-0705-Rev. C, 27-Apr-09)",
+  "fig": "Absolute Maximum Ratings (ID 10 s, TA=25C); Specifications table (Static, Dynamic); 'Capacitance' typical-characteristics figure (page 3) read at VDS=6 V",
+  "vds": 12,
+  "id": 14,
+  "vth": [
+   0.4,
+   null,
+   0.8,
+   0.00085
+  ],
+  "ron": [
+   [
+    4.5,
+    14,
+    0.0065,
+    0.00825
+   ],
+   [
+    2.5,
+    13,
+    0.008,
+    0.01025
+   ],
+   [
+    1.8,
+    12,
+    0.0105,
+    0.013
+   ]
+  ],
+  "gfs": [
+   55,
+   null,
+   10,
+   14
+  ],
+  "caps": {
+   "vds": 6,
+   "ciss": [
+    6.59e-09,
+    null
+   ],
+   "coss": [
+    2.47e-09,
+    null
+   ],
+   "crss": [
+    2.14e-09,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.1e-08,
+   "max": 1.2e-07,
+   "vgs": 4.5,
+   "vds": 6,
+   "id": 14,
+   "qgd": 2.34e-08
+  },
+  "vsd": [
+   2.7,
+   0.6,
+   1.1
+  ],
+  "rg": 3.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4451DY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/72115/si4451dy.pdf",
+  "datasheet_rev": "S09-0705-Rev. C, 27-Apr-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Magnitudes (P-channel), TJ=25C. VDS -12 V; ID -14 A (10 s rating, TA=25C; -10 A steady state). VGS(th) -0.40 min / -0.8 max at ID=-850uA, no typ (Threshold Voltage figure gives variance only). RDS(on) typ/max 6.5/8.25 mohm @ -4.5V,-14A; 8.0/10.25 @ -2.5V,-13A; 10.5/13 @ -1.8V,-12A. gfs 55 S typ at VDS=-10V, ID=-14A. The table gives no capacitances: Ciss/Coss/Crss read off the Capacitance figure at VDS=6 V (gridline): Ciss ~6590 pF, Coss ~2470 pF, Crss ~2140 pF (pixel-measured, +-~50 pF). Qg 81 typ/120 max nC, Qgs 8.6, Qgd 23.4 nC at VDS=-6V, VGS=-4.5V, ID=-14A. Rg 3.0 ohm typ. VSD -0.6 typ/-1.1 max at IS=-2.7A. trr 185 ns typ at IF=-2.7A but no Qrr given, so trr omitted.",
+  "minutes": 5,
+  "verified": true
+ }
+}

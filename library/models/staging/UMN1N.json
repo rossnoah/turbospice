@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "UMN1N",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM UMN1N Switching Diode (High speed switching) data sheet, 2018/06/06 Rev.003 (SOT-353/SC-88A/UMD5; four-element array)",
+  "fig": "Absolute Maximum Ratings (VR 80 V, VRM 80 V, Io 25 mA, IFM 80 mA, IFSM 250 mA, PD 150 mW 4 elements total); Characteristics table, per element (VF max 0.9 V at 5 mA, IR max 0.1 uA at 70 V, Ct max 3.5 pF at 6 V/1 MHz, trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.612/0.736/0.941 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=6 V (0.45 pF)",
+  "vf": [
+   [
+    0.001,
+    0.612
+   ],
+   [
+    0.01,
+    0.736
+   ],
+   [
+    0.1,
+    0.941
+   ]
+  ],
+  "vf_max": [
+   0.005,
+   0.9
+  ],
+  "ct": [
+   4.5e-13,
+   6
+  ],
+  "ct_max": [
+   3.5e-12,
+   6
+  ],
+  "vrrm": 80,
+  "iave": 0.025,
+  "ir_max": [
+   70,
+   1e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "UMN1N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/umn1ntr-e.pdf",
+  "datasheet_rev": "2018/06/06 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Four-element switching diode array (UMD5); one element modelled, table values are per element (PD 150 mW is the 4-element total). Io 25 mA used as iave. VF points pixel-read from the 25 C curve on page 2 rendered at 400 dpi (1 mA and 10 mA interpolated from rows just off the decade grid lines; 100 mA is the plot's top edge, extrapolated +2 mV from 0.939 V at 97.6 mA). Ct read at 6 V (curve ~0.50 pF at 0 V, 0.42 pF at 20 V). No typical trr, so Tt left unset. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/switching/<part>tr-e.pdf, TR is the taping code on the datasheet), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,92 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SAR375P5",
+    "mfg": "ROHM",
+    "pol": "PNP",
+    "ds": "ROHM 2SAR375P5 PNP -1.5A -120V Middle Power Transistor (20190107 - Rev.001)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 120-390 at -200 mA, -5 V; VCE(sat) -160/-320 mV at -800 mA/-80 mA; fT 280 MHz; Cob 25 pF); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = -5 V), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = -5 V curve), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C), Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib at 0.5 V)",
+    "hfe": [
+      [
+        0.2,
+        5,
+        170,
+        120,
+        390
+      ],
+      [
+        0.01,
+        5,
+        176,
+        null,
+        null
+      ],
+      [
+        0.6,
+        5,
+        162,
+        null,
+        null
+      ],
+      [
+        1.0,
+        5,
+        142,
+        null,
+        null
+      ],
+      [
+        1.4,
+        5,
+        84,
+        null,
+        null
+      ]
+    ],
+    "vbe_on": [
+      0.2,
+      5,
+      0.7,
+      null
+    ],
+    "vcesat": [
+      [
+        0.8,
+        0.08,
+        0.16,
+        0.32
+      ]
+    ],
+    "vbesat": [
+      [
+        0.8,
+        0.08,
+        0.85,
+        null
+      ]
+    ],
+    "ft": [
+      280000000.0,
+      0.4,
+      10
+    ],
+    "cobo": [
+      2.5e-11,
+      10
+    ],
+    "cibo": [
+      4.33e-10,
+      0.5
+    ],
+    "vaf": 100,
+    "vceo": 120,
+    "icmax": 1.5
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar375p5t100q-e.pdf",
+    "datasheet_rev": "20190107 - Rev.001",
+    "status": "ok",
+    "notes": "Magnitudes entered positive like the other PNP entries. Table: hFE 120-390 at IC=-200 mA, VCE=-5 V (rank Q 120-270, rank R 180-390), no typ; typ 170 read from Fig.4 VCE=-5 V curve (flat ~175 from 1 mA to 100 mA, 162 at 0.6 A, ~142 at 1 A, ~84 at 1.4 A). The figure sample sits in rank Q/low R; the min/max entered cover both ranks. VBE 0.70 V at 200 mA from Fig.1 25 C curve (0.55 V at 1 mA, 0.66 V at 40 mA, 0.73 V at 0.36 A). VCE(sat) typ/max 160/320 mV at 800 mA/80 mA from table. VBE(sat) 0.85 V typ at 0.8 A/80 mA (IC/IB=10) read from Fig.7, entered in the min slot with null max (D44H11 convention). fT 280 MHz at VCE=-10 V, IE=400 mA (table). Cob 25 pF at VCB=-10 V (table; Fig.9 reads ~23 pF). Cib 433 pF at VEB=0.5 V from Fig.9 (no table value). vaf=100 library default (no Early voltage printed; Fig.2 output curves, 0 to -2 V, are nearly flat at low IB). No switching-time data in the datasheet, so no sw. The PDF fetched is the T100Q URL but the document covers 2SAR375P5 in general (ranks Q and R). PD 0.5 W (2.0 W on ceramic board), ICP -3 A.",
+    "minutes": 15
+  }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONY36352_Bottom",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONY36352 30V Dual Asymmetric N-Channel MOSFET (Rev.1.2, September 2024); this entry is Q2, the low-side (bottom) FET (catalogue name AONY36352_Bottom)",
+  "fig": "Q2 Electrical Characteristics table p.6 (Static, Dynamic, Switching parameters); Absolute Maximum Ratings p.1 (VDS 30 V, ID 85 A at TC=25C, Q2 column)",
+  "vds": 30,
+  "id": 85,
+  "vth": [
+   1.1,
+   1.5,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00167,
+    0.002
+   ],
+   [
+    4.5,
+    20,
+    0.002,
+    0.0025
+   ]
+  ],
+  "gfs": [
+   165,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.555e-09,
+    null
+   ],
+   "coss": [
+    5.2e-10,
+    null
+   ],
+   "crss": [
+    7.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.7e-08,
+   "max": 5.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.4e-08,
+   2.65e-08,
+   20
+  ],
+  "rg": 2.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONY36352_Bottom"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONY36352.pdf",
+  "datasheet_rev": "Rev.1.2, September 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual asymmetric half-bridge part (DFN 5x6D); modelled Q2 only (low-side/bottom FET: source S2, drain on S1/D2). All values from the Q2 table: VGS(th) 1.1/1.5/1.9 V (test current printed 'ID=250mA', an evident typo for 250uA, used 250e-6 as other AOS entries); RDS(on) 1.67/2 mOhm at 10V and 2/2.5 mOhm at 4.5V, ID=20A; gfs 165 S at VDS=5V ID=20A; Ciss 2555/Coss 520/Crss 75 pF at 15 V; Qg(10V) 37 typ/52 max nC, Qgd 3 nC; Rg 2.4 ohm typ (1.2-3.6); VSD 0.7/1.0 V at IS=1A; trr 14 ns, Qrr 26.5 nC at IF=20A. ID 85 A is package limited (note G). No curves needed.",
+  "minutes": 3,
+  "verified": true
+ }
+}

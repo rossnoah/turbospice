@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSF045N03MQ3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSF045N03MQ3 G OptiMOS 3 M-Series Power-MOSFET, MG-WDSON-2 (CanPAK M) (Rev. 1.0, 2008-11-12); datasheet spells the part 'BSF045N03MQ3 G'",
+  "fig": "Maximum ratings p.1 (VDS 30 V, ID 63 A at TC=25C); Electrical characteristics p.2-3 (VGS(th), RDS(on), RG, gfs, Ciss/Coss/Crss, Qg/Qgd at VGS 0-4.5 V, VSD, Qrr)",
+  "vds": 30,
+  "id": 63,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0038,
+    0.0045
+   ],
+   [
+    4.5,
+    20,
+    0.0047,
+    0.0059
+   ]
+  ],
+  "gfs": [
+   76,
+   38,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.6e-09,
+    null
+   ],
+   "coss": [
+    7.9e-10,
+    null
+   ],
+   "crss": [
+    5.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.6e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 20,
+   "qgd": 3.6e-09
+  },
+  "vsd": [
+   20,
+   0.83,
+   null
+  ],
+  "trr": [
+   null,
+   1.6e-08,
+   25
+  ],
+  "rg": 1.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSF045N03MQ3"
+  ],
+  "datasheet_url": "https://www.micro-semiconductor.com/datasheet/84-BSF045N03MQ3-G.pdf",
+  "datasheet_rev": "Rev. 1.0, 2008-11-12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is obsolete and no longer hosted by infineon.com; the original Infineon datasheet (11 pages, Rev. 1.0 2008-11-12, PDF title 'db3a30431d8a6b3c011d9036ba6903f8_BSF045N03MQ3_G_rev1.0.pdf') was taken from a distributor archive (micro-semiconductor.com). Its text layer is scrambled, so values were read from rendered pages 1-3. All values from the tables at Tj=25C. VGS(th) gives only min 1 V / max 2.2 V at ID=250 uA (no typ; left null). gfs min 38 S, typ 76 S at ID=30 A with |VDS|>2|ID|RDS(on)max (no numeric VDS, left null). VSD typ 0.83 V at IF=20 A, no max given (null). Qrr is a max (16 nC) at IF=IS=25 A, VR=15 V, diF/dt=400 A/us; no trr given (null). Qg 16 nC typ at VGS 0-4.5 V, VDD=15 V, ID=20 A (Qgd 3.6 nC); the datasheet also gives Qg 34 nC typ at VGS 0-10 V. Rg 1.3 ohm typ given. Single N-channel device.",
+  "minutes": 12,
+  "verified": true
+ }
+}

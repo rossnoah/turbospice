@@ -1,0 +1,19 @@
+{"family": "diodes",
+ "entry": {
+  "name": "STW8B12C",
+  "mfg": "Seoul_Semiconductor",
+  "type": "LED",
+  "ds": "Seoul Semiconductor Product Data Sheet 'STW8B12C - Mid-Power LED', Mid-Power LED 3020 Series (Cool, Neutral, Warm white), page footer version 1.0",
+  "fig": "Table 3 Characteristics (IF 100 mA typ / 120 mA max; VF 2.9 min / 3.4 max at 100 mA, no typ; Pd 408 mW); Table 4 VF bins Y3..A1 2.9-3.4 V at 100 mA; Fig. 3 'Forward Voltage vs. Forward Current', Ta=25C (linear axes), read: 20 mA @ 2.85 V, 40 mA @ 2.99 V, 100 mA @ 3.21 V",
+  "vf": [[0.02, 2.85], [0.04, 2.99], [0.1, 3.21]],
+  "vf_max": [0.1, 3.4],
+  "iave": 0.12
+ },
+ "meta": {"parts": ["STW8B12C"],
+  "datasheet_url": "https://www.neumueller.com/datenblatt/seoulsemiconductor/STW8B12C.pdf",
+  "datasheet_rev": "1.0 (page footer); hosted by distributor Neumueller, Seoul Semiconductor document",
+  "status": "partial",
+  "missing": ["ct", "vrrm"],
+  "defaults_used": [],
+  "notes": "White (InGaN + phosphor) 3.0x2.0 mm mid-power LED. Datasheet gives no junction capacitance and no reverse-voltage rating (handling note 15: reverse voltage must not be applied; an ESD protection zener is included in the package), so ct and vrrm are left out and the part cannot ship. No reverse leakage spec, so no ir_max. vf points read off Fig. 3 (linear current axis, so low-current points below ~10 mA are not readable reliably; ~4 mA at ~2.5 V). The 100 mA curve reading 3.21 V is inside the 2.9-3.4 V table range.",
+  "minutes": 6}}

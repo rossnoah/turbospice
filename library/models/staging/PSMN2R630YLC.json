@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN2R630YLC",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) PSMN2R6-30YLC N-channel 30 V 2.8 mOhm logic level MOSFET in LFPAK using NextPower technology (product data sheet, Rev. 01, 2 May 2011; (c) Nexperia 2017 copy) (catalog name PSMN2R630YLC)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Table 5 Limiting values",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.05,
+   1.54,
+   1.95,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00235,
+    0.0028
+   ],
+   [
+    4.5,
+    25,
+    0.0031,
+    0.00365
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.435e-09,
+    null
+   ],
+   "coss": [
+    5.49e-10,
+    null
+   ],
+   "crss": [
+    1.78e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 5.5e-09
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.1
+  ],
+  "trr": [
+   3.3e-08,
+   3.1e-08,
+   25
+  ],
+  "rg": 0.96,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN2R630YLC"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN2R6-30YLC.pdf",
+  "datasheet_rev": "Product data sheet, Rev. 01, 2 May 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet is Nexperia (spelled PSMN2R6-30YLC). All values from Table 7 at Tj=25 C. ID 100 A at Tmb=25 C (package limited, Table 5). VGS(th) at ID=1 mA. RG 0.96 ohm typ (f=1 MHz). Kp/Rx from the two RDS(on) points (VGS=10 V and 4.5 V, ID=25 A); no tabulated gfs (Fig 8 curve not used). Qg(tot) 39 nC typ at VGS=10 V, VDS=15 V, ID=25 A (18 nC at 4.5 V); QGD 5.5 nC. Capacitances at VDS=15 V, typ only. trr 33 ns / Qr 31 nC at IS=25 A, dIS/dt=-100 A/us, VDS=15 V. VSD 0.8 typ / 1.1 max at IS=25 A.",
+  "minutes": 4,
+  "verified": true
+ }
+}

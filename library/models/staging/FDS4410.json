@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS4410",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDS4410 Single N-Channel Logic Level PWM Optimized PowerTrench MOSFET (April 1998, FDS4410 Rev.B1)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching/gate charge, Drain-Source Diode)",
+  "vds": 30,
+  "id": 10,
+  "vth": [
+   1.0,
+   2.0,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.011,
+    0.0135
+   ],
+   [
+    4.5,
+    9,
+    0.017,
+    0.02
+   ]
+  ],
+  "gfs": [
+   27,
+   null,
+   10,
+   10
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.34e-09,
+    null
+   ],
+   "coss": [
+    3.4e-10,
+    null
+   ],
+   "crss": [
+    1.25e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 3.1e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 10,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   2.1,
+   0.73,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "FDS4410"
+  ],
+  "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2309151411_onsemi-FDS4410_C3289783.pdf",
+  "datasheet_rev": "Rev.B1, April 1998",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Part is obsolete; onsemi.com and onsemi.cn block curl and the Wayback Machine refused connections, so the original Fairchild datasheet PDF (April 1998, Rev.B1) was taken from the LCSC document mirror. All values come from the Electrical Characteristics table at TA=25 C. VGS(th) 1/2/3 V at 250 uA. RDS(on) is 11/13.5 mOhm at 10 V, 10 A and 17/20 mOhm at 4.5 V, 9 A. gFS is 27 S typ at VDS=10 V, ID=10 A. Caps at VDS=15 V, 1 MHz: Ciss 1340, Coss 340, Crss 125 pF (typ only). Qg is 22 nC typ / 31 max at VGS=10 V, VDS=15 V, ID=10 A; Qgs 5 nC, Qgd 4 nC. VSD is 0.73 typ / 1.2 max at IS=2.1 A. The datasheet gives no Rg and no trr/Qrr, so rg uses the library default of 2 and trr is omitted. lambda 0.005 matches the sibling Fairchild entries. ID 10 A is the continuous rating at Note 1a.",
+  "minutes": 5,
+  "verified": true
+ }
+}

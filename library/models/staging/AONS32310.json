@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS32310",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS32310 30V N-Channel MOSFET (Rev.4.0, May 2019)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 30,
+  "id": 400,
+  "vth": [
+   0.8,
+   1.3,
+   1.8,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0008,
+    0.00105
+   ],
+   [
+    4.5,
+    20,
+    0.0011,
+    0.00143
+   ]
+  ],
+  "gfs": [
+   68,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.535e-08,
+    null
+   ],
+   "coss": [
+    1.43e-09,
+    null
+   ],
+   "crss": [
+    9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.4e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 3.5e-08
+  },
+  "vsd": [
+   1.0,
+   0.6,
+   1.0
+  ],
+  "trr": [
+   2e-08,
+   6.5e-08,
+   20
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS32310"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS32310.pdf",
+  "datasheet_rev": "Rev.4.0, May 2019",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel. VGS(th) test current printed as 'ID=250mA' is the usual AOS symbol-font rendering of 250uA; used 250uA. ID=400A is the TC=25C rating (IDSM 60A at TA=25C). Rg typ 1.3 ohm (0.6-2). Qg(10V) typ 240nC (no max printed), Qg(4.5V) typ 110nC, Qgd 35nC at VDS=15V ID=20A. VSD typ 0.6V max 1V at IS=1A. trr 20ns, Qrr 65nC at IF=20A. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 2,
+  "verified": true
+ }
+}

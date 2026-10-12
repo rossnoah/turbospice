@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC060N10NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC060N10NS3 G OptiMOS 3 Power-Transistor 100 V, PG-TDSON-8 (SuperSO8), Final Data Sheet Rev. 2.5 (2021-04-20); datasheet spells the part 'BSC060N10NS3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 100,
+  "id": 105,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0053,
+    0.006
+   ],
+   [
+    6,
+    25,
+    0.0066,
+    0.0115
+   ]
+  ],
+  "gfs": [
+   85,
+   43,
+   0.6,
+   50
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    3.7e-09,
+    4.9e-09
+   ],
+   "coss": [
+    6.5e-10,
+    8.6e-10
+   ],
+   "crss": [
+    2.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.1e-08,
+   "max": 6.8e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   50,
+   0.87,
+   1.2
+  ],
+  "trr": [
+   6.1e-08,
+   1.09e-07,
+   25
+  ],
+  "rg": 1.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC060N10NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc060n10ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.5, 2021-04-20",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables (PDF is image-only; pages rendered and read). VGS(th) 2.0/2.7/3.5 V at 90 uA. RDS(on) 5.3 typ/6.0 max mOhm at VGS=10 V, ID=50 A; 6.6 typ/11.5 max mOhm at VGS=6 V, ID=25 A. gfs 43 min / 85 typ S at ID=50 A, |VDS|>2*ID*RDS(on)max = 0.6 V. Caps at VDS=50 V: Ciss 3700/4900, Coss 650/860, Crss 25 pF (no max). Qg 51 typ / 68 max nC, Qgd 9 nC at VDD=50 V, ID=25 A, VGS 0-10 V. VSD 0.87 typ / 1.2 max at IF=50 A. trr 61 ns, Qrr 109 nC at IF=25 A, di/dt=100 A/us. Rg 1.6 ohm typ. ID 105 A is the TC=25 C rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

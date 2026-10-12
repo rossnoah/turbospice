@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "DFLS220L",
+  "mfg": "Diodes_Inc.",
+  "type": "schottky",
+  "ds": "Diodes Inc. DFLS220L 2.0A Surface Mount Schottky Barrier Rectifier (DS30517 Rev. 6-2, August 2022)",
+  "fig": "Electrical Characteristics table (VF typ 0.32 V @ 1 A, VF max 0.36 V @ 1 A, IR max 1.0 mA @ 20 V, CT typ 75 pF @ 10 V); Fig. 1 'Typical Forward Characteristics' TA=25C curve read at 10 mA -> 0.15 V and 100 mA -> 0.21 V",
+  "vf": [
+   [
+    0.01,
+    0.15
+   ],
+   [
+    0.1,
+    0.21
+   ],
+   [
+    1.0,
+    0.32
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.36
+  ],
+  "ct": [
+   7.5e-11,
+   10
+  ],
+  "vrrm": 20,
+  "iave": 2.0,
+  "ir_max": [
+   20,
+   0.001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "DFLS220L"
+  ],
+  "datasheet_url": "https://www.diodes.com/assets/Datasheets/DFLS220L.pdf",
+  "datasheet_rev": "DS30517 Rev. 6-2 (August 2022)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "1 A point is the table typical (0.32 V); the Fig. 1 25C curve reads ~0.30 V at 1 A. Table also gives VF typ 0.375 V / max 0.42 V at 2 A, IR typ 0.26 mA at 5 V. Fig. 3 CT ~265 pF at 0 V, 100 pF at 5 V. No trr given (Schottky).",
+  "minutes": 4,
+  "verified": true
+ }
+}

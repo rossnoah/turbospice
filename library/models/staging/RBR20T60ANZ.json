@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR20T60ANZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBR20T60ANZ Schottky Barrier Diode datasheet (2017.07 - Rev.B)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, Io 20 A total / 10 A per diode); Electrical and Thermal Characteristics table (VF max 0.64 V at 10 A, IR max 400 uA at 60 V); 'VF-IF characteristics' (Tj = 25 C curve: 0.277 V at 0.1 A, 0.355 V at 1 A, ~0.55 V at 10 A) and 'VR-Ct characteristics' (25 C, 1 MHz: ~186 pF at 10 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.1,
+    0.277
+   ],
+   [
+    1.0,
+    0.355
+   ],
+   [
+    10.0,
+    0.55
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.64
+  ],
+  "ct": [
+   1.86e-10,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 10,
+  "ir_max": [
+   60,
+   0.0004
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR20T60ANZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr20t60anz-e.pdf",
+  "datasheet_rev": "2017.07 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Common-cathode dual 60 V Schottky in TO220FN; one diode modelled (Io 20 A is the package total with IO/2 per diode, so iave = 10 A). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (4th from left at low current) of the VF-IF figure by pixel measurement of a 200 dpi render (log axis 0.01..100 A, linear 0..1400 mV). The curves of all temperatures cross near 6-10 A; the 10 A point (~0.55 V) was taken by following the 25 C curve through the crossing (it becomes 2nd from left above it, ending ~0.88 V at 40 A), so it is less precise. Ct read from the VR-Ct figure at 10 V. trr dispersion map (avg 16.2 ns) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC014N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon OptiMOS 3 Power-MOSFET BSC014N03LS G, 30 V (Rev. 1.0, 2008-08-20); datasheet spells the part BSC014N03LS G",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables (pages 1-3); Fig. 10 Typ. gate threshold voltage (25 C: ~1.6 V at 250 uA)",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.0,
+   1.6,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0012,
+    0.0014
+   ],
+   [
+    4.5,
+    30,
+    0.0017,
+    0.0021
+   ]
+  ],
+  "gfs": [
+   130,
+   65,
+   0.084,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.6e-09,
+    1e-08
+   ],
+   "coss": [
+    2.6e-09,
+    3.5e-09
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.7e-08,
+   "max": 6.3e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   30,
+   0.78,
+   1.1
+  ],
+  "trr": [
+   null,
+   3e-08,
+   100
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC014N03LS"
+  ],
+  "datasheet_url": "https://www.s-manuals.com/pdf/datasheet/b/s/bsc014n03lsg_infineon.pdf",
+  "datasheet_rev": "Rev. 1.0, 2008-08-20",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is no longer manufactured; infineon.com no longer serves the datasheet (dgdl URL patterns return HTML) and the Wayback Machine was offline, so the original Infineon datasheet PDF (BSC014N03LS G, Rev. 1.0 2008-08-20, 11 pages) was taken from the s-manuals.com archive. Table values at Tj=25 C. VGS(th) typ is not in the table (min 1.0, max 2.2 V at 250 uA); 1.6 V typ read from Fig. 10 at 25 C. gfs 130 typ / 65 min at ID=30 A, |VDS|>2|ID|RDS(on)max = 0.084 V. Qg 47 nC typ / 63 max at VGS=0-4.5 V, VDD=15 V, ID=30 A (Qgd 10 nC); Qg 98/131 nC at 0-10 V also given. Rg 1.5 ohm typ (0.7-2.6). Qrr is max only (30 nC at VR=15 V, IF=IS=100 A, 400 A/us); no trr given, so trr[0] is null and the max Qrr is used as in other Infineon entries. Lambda default 0.005 as for other Infineon entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

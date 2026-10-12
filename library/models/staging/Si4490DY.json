@@ -1,0 +1,45 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4490DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4490DY N-Channel 200-V (D-S) MOSFET (Document Number 71341, S09-0705-Rev. C, 27-Apr-09)",
+  "fig": "Absolute Maximum Ratings and Specifications tables (pp. 1-2); Capacitance figure (p. 3) read at VDS=100 V: Ciss ~1660 pF, Coss ~100 pF, Crss ~50 pF",
+  "vds": 200,
+  "id": 4.0,
+  "vth": [2.0, null, null, 0.00025],
+  "ron": [
+   [10, 4.0, 0.065, 0.080],
+   [6.0, 4.0, 0.070, 0.090]
+  ],
+  "gfs": [19, null, 15, 5],
+  "caps": {
+   "vds": 100,
+   "ciss": [1.66e-09, null],
+   "coss": [1.0e-10, null],
+   "crss": [5.0e-11, null]
+  },
+  "qg": {
+   "typ": 3.4e-08,
+   "max": 4.2e-08,
+   "vgs": 10,
+   "vds": 100,
+   "id": 4.0,
+   "qgd": 1.2e-08
+  },
+  "vsd": [2.8, 0.75, 1.2],
+  "rg": 0.85,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4490DY"],
+  "datasheet_url": "https://www.vishay.com/docs/71341/si4490dy.pdf",
+  "datasheet_rev": "S09-0705-Rev. C, 27-Apr-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda (0.01)"],
+  "notes": "Datasheet gives VGS(th) min 2.0 V only (VDS=VGS, ID=250 uA; no typ/max) and the Threshold Voltage figure shows only variance vs temperature, so vth typ/max are missing and the part is partial. The RDS(on)-vs-VGS figure (ID=4 A) shows the knee near 5 V but cannot give VGS(th) at 250 uA. Capacitances are curve readings at VDS=100 V (no capacitance table). Rg typ 0.85 ohm from the table. trr 70 ns typ (IF=2.8 A, 100 A/us) given but no Qrr, so trr field omitted. id is the 10 s TA=25 C rating (4.0 A; steady state 2.85 A). Web search budget was exhausted; the PDF was located by probing Vishay's /docs/<docnum>/si4490dy.pdf URL pattern (doc 71341).",
+  "minutes": 8
+ }
+}

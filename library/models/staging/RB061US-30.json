@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB061US-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB061US-30 Schottky Barrier Diode data sheet, 2017/05/16 Rev.001 (TSMD8, two independent diodes; values per diode)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 2 A per diode, IFSM 8 A); Characteristics table (VF typ/max 0.30/0.35 V at 1 A, 0.35/0.40 V at 2 A; IR typ/max 280/900 uA at 15 V; Ct typ 70 pF at VR=20 V, 1 MHz; trr max 20 ns); Fig. 'VF-IF characteristics' Tj=25 C curve (3rd from left) read at 1 mA/10 mA/100 mA/1 A/2 A/3 A (0.099/0.163/0.230/0.320/0.368/0.406 V)",
+  "vf": [
+   [
+    0.01,
+    0.163
+   ],
+   [
+    0.1,
+    0.23
+   ],
+   [
+    2.0,
+    0.368
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.4
+  ],
+  "ct": [
+   7e-11,
+   20
+  ],
+  "vrrm": 30,
+  "iave": 2,
+  "ir_max": [
+   15,
+   0.0009
+  ],
+  "trr_note": "datasheet gives trr max 20 ns (IF=0.5 A, IR=1 A, Irr=0.25*IR) and a dispersion map (IF=IR=0.1 A, Irr=0.01 A) averaging 21.7 ns, no typ value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB061US-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb061us-30tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual part: two independent Schottky diodes in TSMD8; one diode modelled (all datasheet values are per diode). VF-IF curve read by pixel measurement of page 2 rendered at 300 dpi grayscale (frame and major gridlines located; each reading interpolated between rows 4 px either side of the decade line). The curve sits ~20 mV above the table typ VF (0.32 vs 0.30 V at 1 A, 0.368 vs 0.35 V at 2 A); the curve is used, as in other Rohm entries. Ct from the table (70 pF at 20 V; the VR-Ct curve agrees). PDF fetched from Rohm's part-name datasheet URL pattern (taping code TR per the datasheet) and verified as the datasheet with file/pdftotext.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ30NS65A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ30NS65A Schottky Barrier Diode data sheet, 2019/05/27 Rev.003 (TO-263S, cathode-common dual)",
+  "fig": "Absolute Maximum Ratings (VRM 65 V, Io 30 A with Io/2 per diode, IFSM 100 A per diode); Electrical Characteristics table per diode (VF typ 0.64 / max 0.69 V at IF=15 A; IR2 max 200 uA at VR=65 V); Fig. 'VF-IF characteristics' (per diode) Tj=25 C curve read at 30 mA / 1 A (0.282 / 0.387 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at VR=10 V (253 pF)",
+  "vf": [
+   [
+    0.03,
+    0.282
+   ],
+   [
+    1.0,
+    0.387
+   ],
+   [
+    15.0,
+    0.64
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.69
+  ],
+  "ct": [
+   2.53e-10,
+   10
+  ],
+  "vrrm": 65,
+  "iave": 15,
+  "ir_max": [
+   65,
+   0.0002
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.5 A, IR=1 A, Irr=0.25 A, n=10): average 23.7 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RBQ30NS65A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq30ns65atl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual 65 V Schottky (low-IR series) in TO-263S; one diode modelled (Io 30 A is per device, Io/2 = 15 A per diode, so iave = 15; all table and curve data are per diode). The datasheet was fetched from ROHM's part-name datasheet URL pattern (taping-code file name rbq30ns65atl-e.pdf). The 15 A vf point is the table VF typ (0.64 V); the curve reading at 15 A (~0.636 V) agrees, but the temperature curves cross near 10 A, so the table value is used. The low-current points were read by pixel measurement of page 3 rendered at 300 dpi, calibrated on the major gridlines (log 0.001..100 A at 140.5 px/decade, linear 0..1200 mV at 0.589 px/mV). The 25 C curve is the fourth from the left (150/125/75 C lie to its left, -25 C to its right). Other 25 C readings: 0.221 V at 3 mA, 0.347 V at 0.3 A, 0.439 V at 3 A. Ct curve readings: 366 pF at 4.8 V and 179 pF at 20 V. Table IR typ is 35 uA at 65 V and 25 uA at 60 V.",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB65R420CFD",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon 650V CoolMOS CFD2 Power Transistor IPx65R420CFD (IPW/IPB/IPP/IPA/IPD/IPI65R420CFD), Final Data Sheet Rev. 2.5, 2013-07-31; IPB = D2PAK",
+  "fig": "Table 6 Static characteristics; Table 7 Dynamic characteristics; Table 8 Gate charge characteristics; Table 9 Reverse diode characteristics; Table 16 'Typ. transfer characteristics' (|VDS| = 20 V, 25 C: ~3.6 A at VGS = 6 V, ~9.4 A at 7 V, ~17.9 A at 8 V); Table 18 'Typ. capacitances' (Crss ~2.8 pF at VDS = 100 V)",
+  "vds": 650,
+  "id": 8.7,
+  "vth": [
+   3.5,
+   4.0,
+   4.5,
+   0.0003
+  ],
+  "ron": [
+   [
+    10,
+    3.4,
+    0.378,
+    0.42
+   ]
+  ],
+  "transfer": [
+   [
+    6.0,
+    3.6
+   ],
+   [
+    7.0,
+    9.4
+   ],
+   [
+    8.0,
+    17.9
+   ]
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    8.7e-10,
+    null
+   ],
+   "coss": [
+    4.5e-11,
+    null
+   ],
+   "crss": [
+    2.8e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.15e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 480,
+   "id": 5.2,
+   "qgd": 1.86e-08
+  },
+  "vsd": [
+   5.2,
+   0.9,
+   null
+  ],
+  "trr": [
+   9e-08,
+   3e-07,
+   5.2
+  ],
+  "rg": 4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB65R420CFD"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/80eb/0900766b81393e4d.pdf",
+  "datasheet_rev": "Rev. 2.5, 2013-07-31",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own URLs for this EOL part return 404; the RS Components copy is the unmodified Infineon datasheet (Rev. 2.5 Final). PDF text layer is scrambled, so all values were read from rendered pages. Tables at Tj=25C: V(BR)DSS 650 V; ID 8.7 A (TC=25C); VGS(th) 3.5/4/4.5 V at ID=0.3 mA; RDS(on) 0.378 typ / 0.42 max ohm at VGS=10 V, ID=3.4 A (only one RDS(on) point, no gfs given, so the 25 C transfer curve is used for Kp/Vto); Rg 4 ohm typ; Ciss 870 pF, Coss 45 pF at VDS=100 V (Crss not tabulated, read from Table 18 curve: ~2.8 pF at 100 V; the curve's Coss at 100 V reads ~50 pF, consistent with the table); Qg 31.5 nC, Qgd 18.6 nC, Qgs 6.4 nC at VDD=480 V, ID=5.2 A, VGS 0-10 V; Vplateau 6.4 V; VSD 0.9 V typ at IF=5.2 A (no max); trr 90 ns, Qrr 0.3 uC at IF=5.2 A, di/dt 100 A/us, VR=400 V. Transfer points read from Table 16 25 C curve (the curve with the higher threshold that reaches ~27 A at 10 V): 3.6 A @ 6 V, 9.4 A @ 7 V, 17.9 A @ 8 V (sqrt(ID) linear in VGS, consistent with square law). lambda is the library default for Infineon power MOSFETs (0.005). Same die as IPW/IPP/IPA/IPD/IPI65R420CFD.",
+  "minutes": 8,
+  "verified": true
+ }
+}

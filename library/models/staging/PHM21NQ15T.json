@@ -1,0 +1,112 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PHM21NQ15T",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Philips Semiconductors PHM21NQ15T TrenchMOS standard level FET, SOT685-1 QLPAK (Product data, Rev. 02, 11 September 2003, 9397 750 11844)",
+  "fig": "Table 5 Characteristics (static, dynamic, source-drain diode); Table 1/limiting values (VDS, ID); Fig. 5 output characteristics (Tj=25 C, saturation currents at VDS=4 V used as transfer points)",
+  "vds": 150,
+  "id": 22.2,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.04,
+    0.055
+   ],
+   [
+    5,
+    3,
+    0.042,
+    null
+   ]
+  ],
+  "transfer": [
+   [
+    3.7,
+    4.5
+   ],
+   [
+    3.9,
+    8.8
+   ],
+   [
+    4.1,
+    14.0
+   ],
+   [
+    4.3,
+    20.4
+   ],
+   [
+    4.5,
+    27.5
+   ],
+   [
+    4.7,
+    34.8
+   ],
+   [
+    5.0,
+    46.3
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.08e-09,
+    null
+   ],
+   "coss": [
+    2.85e-10,
+    null
+   ],
+   "crss": [
+    9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.62e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 75,
+   "id": 20,
+   "qgd": 1.16e-08
+  },
+  "vsd": [
+   10,
+   0.83,
+   1.2
+  ],
+  "trr": [
+   1.5e-07,
+   2.15e-07,
+   10
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PHM21NQ15T"
+  ],
+  "datasheet_url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/1168/PHM21NQ15T.pdf",
+  "datasheet_rev": "Product data, Rev. 02, 11 September 2003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Philips (now NXP/Nexperia) part; Philips datasheet hosted by DigiKey. All values Tj=25 C. id = continuous ID at VGS=10 V, Tmb=25 C (22.2 A). RDSon 40 typ / 55 max mOhm at VGS=10 V, ID=15 A; 42 mOhm typ (no max, null) at VGS=5 V, ID=3 A, both from Table 5. VGS(th) 2/3/4 V at ID=1 mA. Capacitances typical only (no max given, null) at VDS=25 V. No gfs in table. Transfer points read off Fig. 5 output characteristics at VDS=4 V (flat saturation region; approximate, +/-0.3 A): 3.7 V->4.5 A, 3.9 V->8.8 A, 4.1 V->14.0 A, 4.3 V->20.4 A, 4.5 V->27.5 A, 4.7 V->34.8 A, 5.0 V->46.3 A. Qg(tot) 36.2 nC at VGS=10 V, VDD=75 V, ID=20 A; Qgs 8 nC, Qgd 11.6 nC. VSD 0.83 typ / 1.2 max V at IS=10 A. trr 150 ns, Qr 215 nC at IS=10 A, dIS/dt=-100 A/us.",
+  "minutes": 6,
+  "verified": true
+ }
+}

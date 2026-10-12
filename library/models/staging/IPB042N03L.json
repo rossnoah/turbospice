@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB042N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP042N03L G / IPB042N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 2.0, 2010-02-22); datasheet spells the part 'IPB042N03L G' (PG-TO263-3)",
+  "fig": "Maximum ratings (ID 70 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Fig. 10 'Typ. gate threshold voltage' (VGS(th) typ read at Tj=25 C)",
+  "vds": 30,
+  "id": 70,
+  "vth": [
+   1.0,
+   1.67,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0035,
+    0.0042
+   ],
+   [
+    4.5,
+    30,
+    0.0048,
+    0.006
+   ]
+  ],
+  "gfs": [
+   87,
+   44,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.9e-09,
+    3.9e-09
+   ],
+   "coss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.8e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 4.2e-09
+  },
+  "vsd": [
+   30,
+   0.85,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB042N03L"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-ipp042n03l-ds-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2010-02-22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon combined IPP042N03L G / IPB042N03L G datasheet (Infineon-IPP042N03L-DS-v02_00-en, linked as 'Datasheet' from the IPB042N03L G product page). PDF text layer is scrambled; values read from rendered pages. All table values at Tj=25 C. VGS(th) table gives only min 1 / max 2.2 V at 250 uA; typ ~1.67 V read from Fig. 10 (same 250 uA) at Tj=25 C. RDS(on) 3.5/4.2 mOhm at VGS=10 V and 4.8/6 mOhm at 4.5 V, both ID=30 A. gfs min 44 / typ 87 S at ID=30 A (|VDS|>2|ID|RDS(on)max; vds field null, unused by fit). Caps at VDS=15 V, VGS=0, 1 MHz (Crss 60 pF typ only). Qg 38 nC typ at VGS=0..10 V, VDD=15 V, ID=30 A (no max); qgd 4.2 nC from the VGS=0..4.5 V rows (same VDD/ID). Also given: Qg 18 nC at 4.5 V, Vplateau 3.0 V, Qoss 28 nC. RG typ 1.5 ohm. VSD 0.85 typ / 1.1 max at IF=30 A. Qrr max 20 nC with no trr, so trr omitted. ID 70 A is the TC=25 C, VGS=10 V rating (package limited).",
+  "minutes": 5,
+  "verified": true
+ }
+}

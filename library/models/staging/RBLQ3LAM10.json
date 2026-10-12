@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBLQ3LAM10",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBLQ3LAM10 Schottky Barrier Diode data sheet, SOD-128 (PMDTM), trench MOS structure, taping code TR (2021/06/10 Rev.002; file rblq3lam10tr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 100 V, Io 3 A, IFSM 80 A); Electrical Characteristics table (VF 0.58 typ / 0.64 max V at IF=3 A, Tj=25 C; IR max 30 uA at VR=100 V; Ct typ 140 pF at VR=4 V, f=1 MHz); Typical VF-IF Characteristics, Tj=25 C curve (~0.241 V at 2 mA, ~0.252 V at 3 mA, ~0.314 V at 30 mA, ~0.389 V at 0.3 A, ~0.57 V at 3 A)",
+  "vf": [
+   [
+    0.003,
+    0.252
+   ],
+   [
+    0.3,
+    0.389
+   ],
+   [
+    3,
+    0.58
+   ]
+  ],
+  "vf_max": [
+   3,
+   0.64
+  ],
+  "ct": [
+   1.4e-10,
+   4
+  ],
+  "vrrm": 100,
+  "iave": 3,
+  "ir_max": [
+   100,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBLQ3LAM10"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rblq3lam10tr-e.pdf",
+  "datasheet_rev": "2021/06/10 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 3 A / 100 V trench-MOS Schottky in SOD-128. Low-current VF points read off the Tj=25 C curve (fifth from left at low current; -40 C is to its right, 100-175 C to its left) of the Typical VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..1200 mV). The 3 A point uses the table typical 0.58 V (curve reads ~0.57 V, consistent). Ct is the table typical at 4 V. No trr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

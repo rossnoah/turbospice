@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6911",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDS6911 Dual N-Channel Logic Level PowerTrench MOSFET 20V, 7.5A, 13mOhm (December 2011, FDS6911 Rev C1); one of the two identical N-channel devices modelled",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics tables (On, Dynamic, Switching, Drain-Source Diode), pages 1-3; Figure 6 Body Diode Forward Voltage (VSD typ at IS=1.3 A, 25C read ~0.73 V)",
+  "vds": 20,
+  "id": 7.5,
+  "vth": [
+   1.0,
+   1.8,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.5,
+    0.0106,
+    0.013
+   ],
+   [
+    4.5,
+    6.5,
+    0.013,
+    0.017
+   ]
+  ],
+  "gfs": [
+   36,
+   null,
+   5,
+   7.5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.13e-09,
+    null
+   ],
+   "coss": [
+    3e-10,
+    null
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": 2.4e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 7.5,
+   "qgd": 2.7e-09
+  },
+  "vsd": [
+   1.3,
+   0.73,
+   1.2
+  ],
+  "rg": 2.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6911"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/19ef/0900766b812cf81d.pdf",
+  "datasheet_rev": "December 2011, Rev C1",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel in SO-8 (two identical devices Q1/Q2); entry models one device. Fairchild/onsemi direct URLs returned HTML; RS Components copy of the original Fairchild datasheet used. VGS(th) 1/1.8/3 V at 250 uA. RDS(on) 10.6/13 mOhm at VGS=10V ID=7.5A, 13/17 mOhm at VGS=4.5V ID=6.5A (14.5/20 mOhm at TJ=125C). gFS 36 S typ at VDS=5V ID=7.5A. Ciss/Coss/Crss 1130/300/100 pF at VDS=15V. RG 2.4 ohm typ. Qg(tot) 17/24 nC at VGS=10V, 9/13 nC at VGS=5V, Qgs 3.1 nC, Qgd 2.7 nC (VDD=15V ID=7.5A). VSD max 1.2 V at IS=1.3A (table gives no typ; typ 0.73 V read from Fig. 6 25C curve). trr 24 ns, Qrr 13 nC at IF=7.5A di/dt=100A/us. ID(on) >= 20 A at VGS=10V VDS=5V could serve as a test check.",
+  "minutes": 4,
+  "verified": true
+ }
+}

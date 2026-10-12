@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF1010EZ",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF1010EZPbF/IRF1010EZSPbF/IRF1010EZLPbF HEXFET Power MOSFET (PD-95483C, 07/06/10; datasheet spells the part IRF1010EZPbF)",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.92 V at 51 A)",
+  "vds": 60,
+  "id": 75,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.0001
+  ],
+  "ron": [
+   [
+    10,
+    51,
+    0.0068,
+    0.0085
+   ]
+  ],
+  "gfs": [
+   null,
+   200,
+   25,
+   51
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.81e-09,
+    null
+   ],
+   "coss": [
+    4.2e-10,
+    null
+   ],
+   "crss": [
+    2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.8e-08,
+   "max": 8.6e-08,
+   "vgs": 10,
+   "vds": 48,
+   "id": 51,
+   "qgd": 2.1e-08
+  },
+  "vsd": [
+   51,
+   0.92,
+   1.3
+  ],
+  "trr": [
+   4.1e-08,
+   5.4e-08,
+   51
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRF1010EZ"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf1010ez-datasheet-en.pdf",
+  "datasheet_rev": "PD-95483C, 07/06/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Static table at TJ=25C: V(BR)DSS 60 V; RDS(on) 6.8 typ / 8.5 max mohm at VGS=10V, ID=51A; VGS(th) 2.0-4.0 V at ID=100uA (no typical); gfs 200 S min at VDS=25V, ID=51A. ID=75 A package limited at TC=25C (84 A silicon limited). Ciss/Coss/Crss 2810/420/200 pF typ at VDS=25V, 1 MHz. Qg 58 typ/86 max nC, Qgd 21 nC typ at ID=51A, VDS=48V, VGS=10V. No Rg given, library default 2 ohm used. VSD 1.3 V max at IS=51A; typical 0.92 V read off Fig 7 (25C curve at 51 A). trr 41 ns, Qrr 54 nC typ at IF=51A, di/dt=100A/us.",
+  "minutes": 6,
+  "verified": true
+ }
+}

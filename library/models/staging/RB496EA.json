@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB496EA",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB496EA Schottky Barrier Diode datasheet (2017/05/16 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VR 20 V, Io 1 A per diode, IFSM 10 A); Characteristics table, per diode (VF max 0.35 V at 0.5 A, 0.40 V at 1.0 A; IR max 500 uA at 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.169 V at 10 mA, 0.236 V at 0.1 A, 0.348 V at 1.0 A); Fig. 'VR-Ct characteristics' (25 C, 1 MHz: ~47 pF at 10 V); 'trr dispersion map' (Ave 11.8 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.169
+   ],
+   [
+    0.1,
+    0.236
+   ],
+   [
+    1.0,
+    0.348
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.4
+  ],
+  "ct": [
+   4.7e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.18e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 20,
+  "iave": 1.0,
+  "ir_max": [
+   10,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB496EA"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb496eatr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual independent (two separate anode/cathode pairs) 1 A super-low-VF Schottky in TSMD5 (SOT-25T); one diode modelled, all figures are per diode. Forward curve read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the gridlines (78.8 px/100 mV, 141.7 px/decade), interpolated between rows adjacent to the gridlines; other readings 0.106 V at 1 mA, 0.302 V at 0.5 A, all under the table maxima. The table gives no capacitance; Ct read off the VR-Ct curve (pixel measurement: ~135 pF at 1 V, 65 pF at 5 V, 47 pF at 10 V, 34 pF at 20 V). vrrm uses the only reverse rating, VR = 20 V (DC). trr is the average of a 10-piece dispersion map, used as typical. Datasheet fetched from Rohm's part-name datasheet URL (taping code TR), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

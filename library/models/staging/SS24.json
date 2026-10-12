@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "SS24",
+  "mfg": "Fairchild",
+  "type": "schottky",
+  "ds": "Fairchild SS22 - S210 Schottky Rectifier datasheet, SS22 - S210 Rev. 1.1.2 (October 2013)",
+  "fig": "Absolute Maximum Ratings (VRRM 40 V for SS24, IF(AV) 2.0 A); Electrical Characteristics (VF max 500 mV at IF = 2.0 A for SS22-SS24, IR 0.4 mA at rated VR, 25 C); Fig. 2 'Forward Current Characteristics' SS22-24 curve (TA = 25 C) read at 0.1 A = 0.27 V, 1 A = 0.42 V, 2 A = 0.49 V; Fig. 4 'Total Capacitance' SS22-24 curve read ~210 pF at 4 V",
+  "vf": [
+   [
+    0.1,
+    0.27
+   ],
+   [
+    1.0,
+    0.42
+   ],
+   [
+    2.0,
+    0.49
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.5
+  ],
+  "ct": [
+   2.1e-10,
+   4
+  ],
+  "vrrm": 40,
+  "iave": 2,
+  "ir_max": [
+   40,
+   0.0004
+  ]
+ },
+ "meta": {
+  "parts": [
+   "SS24"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/9eaa/0900766b8145d63f.pdf",
+  "datasheet_rev": "SS22 - S210 Rev. 1.1.2, October 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Fairchild's own series datasheet (RS Components-hosted copy). Single diode, SMB/DO-214AA. The datasheet table lists IR as 0.4 mA at rated VR (25 C) without saying typ or max; it is recorded as ir_max. Forward points and capacitance are readings of the shared SS22-24 typical curves.",
+  "minutes": 6,
+  "verified": true
+ }
+}

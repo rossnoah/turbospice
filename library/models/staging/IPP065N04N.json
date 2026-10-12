@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP065N04N",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP065N04N G OptiMOS 3 Power-Transistor, 40 V, PG-TO220-3 (Rev. 1.0, 2009-07-17); datasheet name carries the ' G' suffix",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables (pages 1-3)",
+  "vds": 40,
+  "id": 50,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.0002
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0054,
+    0.0065
+   ]
+  ],
+  "gfs": [
+   49,
+   24,
+   0.39,
+   30
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2.1e-09,
+    2.8e-09
+   ],
+   "coss": [
+    6.2e-10,
+    8.2e-10
+   ],
+   "crss": [
+    2.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.4e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 3.3e-09
+  },
+  "vsd": [
+   30,
+   0.91,
+   null
+  ],
+  "trr": [
+   null,
+   2e-08,
+   50
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP065N04N"
+  ],
+  "datasheet_url": "https://pdf3.datasheet.su/Infineon%20Technologies/IPP065N04N%20G.pdf (archived copy of Infineon's own datasheet; Infineon URLs returned 404/empty)",
+  "datasheet_rev": "Rev. 1.0, 2009-07-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables at Tj=25 C. VGS(th) 2 min / 4 max V at ID=200 uA, no typ (null); Fig. 10 is at ID=250 uA, a different test current, so not used. RDS(on) 5.4 typ / 6.5 max mOhm at VGS=10 V, ID=50 A (only row; normal-level part). gfs 49 typ / 24 min S at ID=30 A, |VDS|>2*ID*RDS(on)max = 0.39 V. id 50 A continuous (TC=25 C, VGS=10 V). Caps at VDS=20 V, VGS=0, 1 MHz: Ciss 2100/2800 pF, Coss 620/820 pF, Crss 22 pF typ (no max). Qg 26 typ / 34 max nC, Qgd 3.3 nC at VDD=20 V, ID=30 A, VGS 0-10 V. VSD 0.91 V typ at IF=30 A (no max; null). Qrr is a max only (20 nC) at VR=15 V, IF=IS (IS = 50 A diode continuous rating), 400 A/us, recorded as the qrr value as in the IPB065N03L entry; trr not given (null). RG 1.5 ohm typ. lambda 0.005 as other Infineon OptiMOS 3 entries.",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ040N04LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ040N04LS G OptiMOS 3 Power-Transistor, 40 V, PG-TSDSON-8, Final Data Sheet Rev. 2.0, 2020-07-09 (datasheet name 'BSZ040N04LS G')",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode; Diagram 10 Typ. gate threshold voltage (25 C: ~1.63 V at 36 uA)",
+  "vds": 40,
+  "id": 105,
+  "vth": [
+   1.2,
+   1.63,
+   2.0,
+   3.6e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0033,
+    0.004
+   ],
+   [
+    4.5,
+    20,
+    0.0045,
+    0.0056
+   ]
+  ],
+  "gfs": [
+   79,
+   40,
+   0.16,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.8e-09,
+    5.1e-09
+   ],
+   "coss": [
+    8.3e-10,
+    1.1e-09
+   ],
+   "crss": [
+    4.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.1e-08,
+   "vgs": 4.5,
+   "vds": 20,
+   "id": 20,
+   "qgd": 4.9e-09
+  },
+  "vsd": [
+   20,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   null,
+   2.6e-08,
+   58
+  ],
+  "rg": 1.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ040N04LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz040n04ls-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2020-07-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values at Tj=25C from the datasheet tables. Datasheet part name is 'BSZ040N04LS G'. VGS(th) typ is not in Table 4 (only 1.2 min / 2.0 max at ID=36uA), so typ 1.63 V was read off Diagram 10 at 25 C. gfs 79 typ / 40 min at ID=20A; vds = 2*ID*RDS(on)max = 2*20A*4.0mohm = 0.16 V (condition |VDS|>2|ID|RDS(on)max). id = 105 A (VGS=10V, TC=25C). Qg 23 nC typ / 31 max at VGS=0-4.5V, VDD=20V, ID=20A (Qg 0-10V is 48 typ / 64 max nC). Qrr 26 nC at IF=IS=58 A, VR=20V, diF/dt=400A/us; no trr given. Rg typ 1.8 ohm. Caps at VDS=20V. VSD 0.8 typ / 1.2 max at IF=20A.",
+  "minutes": 6,
+  "verified": true
+ }
+}

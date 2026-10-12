@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRS050P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRS050P03FRA Pch -30V -5A Power MOSFET (20190809 - Rev.002); marking RRS050P03; identical tables and curves in RRS050P03HZG (20190809 - Rev.001). No datasheet for the plain RRS050P03 is hosted any more; FRA/HZG are the automotive versions of the same part",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.83 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (~8 S at 5 A, 25 C, VDS = -10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.87 V at 5 A)",
+  "vds": 30,
+  "id": 5.0,
+  "vth": [
+   1.0,
+   1.83,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5.0,
+    0.036,
+    0.05
+   ],
+   [
+    4.5,
+    2.5,
+    0.052,
+    0.072
+   ],
+   [
+    4.0,
+    2.5,
+    0.058,
+    0.08
+   ]
+  ],
+  "gfs": [
+   8.0,
+   4.0,
+   10,
+   5.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    8.5e-10,
+    null
+   ],
+   "coss": [
+    1.2e-10,
+    null
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.2e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 5.0,
+   "qgd": 3.6e-09
+  },
+  "vsd": [
+   5.0,
+   0.87,
+   1.2
+  ],
+  "rg": 9.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRS050P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrs050p03fratb-e.pdf",
+  "datasheet_rev": "20190809 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel SOP8. Plain RRS050P03 datasheet not found at ROHM (404s); used the RRS050P03FRA datasheet (marking RRS050P03), cross-checked identical to RRS050P03HZG. Magnitudes, signs dropped for pchan. VGS(th) 1.0-2.5 V at VDS=-10V, ID=-1mA (typ read from Fig.9: ~1.83 V at 25 C). RDS(on) typ/max 36/50, 52/72, 58/80 mOhm at VGS -10V/-5A, -4.5V/-2.5A, -4.0V/-2.5A. |Yfs| min 4 S at VDS=-10V, ID=-5A (typ ~8 S read from Fig.10 at 5 A). Ciss/Coss/Crss 850/120/120 pF at VDS=-10V, VGS=0, 1MHz (table gives Coss = Crss). Qg 9.2 nC typ, Qgs 2.4, Qgd 3.6 nC at VDD=-15V, ID=-5A, VGS=-5V. RG 9.5 ohm typ. VSD max 1.2 V at IS=-5A (typ ~0.87 V from Fig.21). No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

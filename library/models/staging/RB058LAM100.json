@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB058LAM100",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB058LAM100TF Schottky Barrier Diode (AEC-Q101) data sheet, 2022/01/18 Rev.004 (SOD-128 / PMDTM); catalogue name RB058LAM100 (datasheet title adds the TF suffix)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, VR 100 V, Io 3 A, IFSM 80 A); Characteristics table (VF max 0.81 V at IF = 3 A, IR max 3 uA at VR = 100 V); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 10 mA / 0.3 A / 3 A (0.380 / 0.508 / 0.723 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C) read at VR = 10 V (84.5 pF)",
+  "vf": [
+   [
+    0.01,
+    0.38
+   ],
+   [
+    0.3,
+    0.508
+   ],
+   [
+    3.0,
+    0.723
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.81
+  ],
+  "ct": [
+   8.45e-11,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 3,
+  "ir_max": [
+   100,
+   3e-06
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives trr average 21.8 ns (IF = IR = 0.1 A, Irr = 0.01 A, n = 10); not used, as for the other Rohm Schottky entries (no trr block / Tt set)"
+ },
+ "meta": {
+  "parts": [
+   "RB058LAM100"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb058lam100tftr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Curves read by pixel measurement of page 2 rendered at 400 dpi (VF-IF 25 C curve, the 4th of five temperature curves; VR-Ct curve, also 217-241 pF at 1 V, 60 pF at 20 V, 49.6 pF at 30 V). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/schottky_barrier/<part>tftr-e.pdf), verified as the PDF datasheet. Other curves on the datasheet (VR-IR, derating, surge) not used.",
+  "minutes": 9,
+  "verified": true
+ }
+}

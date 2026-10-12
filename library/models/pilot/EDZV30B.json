@@ -1,0 +1,23 @@
+{
+  "family": "zener_families",
+  "entry": {
+    "prefix": "EDZV", "mfg": "Rohm",
+    "ds": "Rohm EDZV series / EDZV30B Zener Diode datasheet (2020/12/21 Rev.004)",
+    "fig": "Characteristic table (VZ 29.19-30.69 V at IZ = 2 mA, ZZ max at 2 mA, ZZK max at 0.5 mA, IR max at VR); EDZV30B 'VZ-IZ characteristics' (25 C, typical VZ), 'VF-IF characteristics' (25 C), 'VR-Ct characteristics' (1 MHz)",
+    "tol": 0.025,
+    "vf": [[0.001, 0.74], [0.01, 0.815], [0.1, 0.92]],
+    "pd": 0.15,
+    "ct": [8e-12, 0],
+    "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+    "rows": [
+      ["30B", 29.5, 0.002, 200, 0.0005, 200, 1e-07, 23]
+    ]
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/edzvt2r30b-e.pdf",
+    "datasheet_rev": "2020/12/21 Rev.004",
+    "status": "ok",
+    "notes": "Single-row zener family (fit_models.zeners builds name = prefix + suffix = EDZV30B). Rohm gives no nominal VZ, only min 29.19 / max 30.69 at 2 mA (midpoint 29.94 V); vz = 29.5 V is read off the Ta=25 C curve of the part-specific 'VZ-IZ characteristics' figure at 2 mA (curve is vertical at ~29.45 V below 1 mA). Use 29.94 instead if the convention is the table nominal. tol = half the min-max span / midpoint (~2.5%). ZZ (200 ohm at 2 mA) and ZZK (200 ohm at 0.5 mA) are maxima; the typical 'Zz-Iz' figure shows ~100 ohm at 2 mA (0.5x the limit, close to fit_models' 0.6x assumption) and ~250 ohm at 0.5 mA. IR 0.1 uA max at 23 V; the typical VR-IR figure shows ~1.7 pA at 23 V (25 C). No VF limit in the datasheet (so no vf_max); vf points are the 25 C typical curve: 0.68 V at 0.1 mA, 0.74 V at 1 mA, 0.815 V at 10 mA, 0.92 V at 100 mA. Ct ~8 pF at 0 V, ~4 pF at 5 V, ~2.7 pF at 23 V. pd 150 mW.",
+    "minutes": 10
+  }
+}

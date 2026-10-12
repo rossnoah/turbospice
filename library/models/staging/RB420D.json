@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB420D",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB420D Schottky Barrier Diode datasheet (2019/08/09 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 100 mA); Characteristics table (VF max 0.45 V at 10 mA; IR max 1 uA at 10 V; Ct typ 6 pF at 10 V, 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.284 V at 1 mA, 0.357 V at 10 mA, 0.515 V at 100 mA); Fig. 'VR-Ct characteristics' (consistent with the 6 pF table typical at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.284
+   ],
+   [
+    0.01,
+    0.357
+   ],
+   [
+    0.1,
+    0.515
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.45
+  ],
+  "ct": [
+   6e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB420D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb420dt146-e.pdf",
+  "datasheet_rev": "2019/08/09 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 100 mA Schottky in SOT-346 (SC-59). Forward curve read by pixel tracing of page 2 rendered at 400 dpi, calibrated on the frame and decade gridlines (0.8 px/mV, 158 px/decade). Additional 25 C readings: 0.216 V at 0.1 mA, ~0.72 V at 0.3 A, ~0.96 V at 1 A (the four temperature curves cross between ~130 and ~300 mA; above the crossing the 25 C curve is second from the left, identified by extrapolating each curve's slope through the crossing region, so the >0.3 A readings are less certain and were not used in vf). No trr given. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>t146-e.pdf), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

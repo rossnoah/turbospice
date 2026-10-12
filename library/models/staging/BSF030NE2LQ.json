@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSF030NE2LQ",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon OptiMOS Power-MOSFET BSF030NE2LQ Final Data Sheet (Rev. 2.3, 2011-09-19)",
+  "fig": "Tables 4-7 (static, dynamic, gate charge, reverse diode); Diagram 10 (typ VGS(th) vs Tj) for VGS(th) typ",
+  "vds": 25,
+  "id": 75,
+  "vth": [
+   1.2,
+   1.6,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0025,
+    0.003
+   ],
+   [
+    4.5,
+    30,
+    0.0033,
+    0.0041
+   ]
+  ],
+  "gfs": [
+   110,
+   55,
+   0.246,
+   30
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    1.7e-09,
+    null
+   ],
+   "coss": [
+    6.6e-10,
+    null
+   ],
+   "crss": [
+    7.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 30,
+   "qgd": 2.7e-09
+  },
+  "vsd": [
+   30,
+   0.86,
+   1.0
+  ],
+  "trr": [
+   null,
+   1e-08,
+   28
+  ],
+  "rg": 0.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSF030NE2LQ"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/1085219/BSF030NE2LQ.pdf",
+  "datasheet_rev": "Rev. 2.3, 2011-09-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is obsolete; Infineon's dgdl link (Infineon-BSF030NE2LQ-DS-v02_03-en.pdf) now redirects to a 404 page, so the original Infineon Final Data Sheet Rev 2.3 (2011-09-19) was taken from the datasheet4u.com archive mirror (checked: genuine Infineon PDF). Values from tables at Tj=25 C except VGS(th) typ: table gives 1.2 min / 2.0 max at 250 uA with no typ; typ 1.6 V read off Diagram 10 at Tj=25 C (same 250 uA test current). RDS(on) 2.5/3.0 mOhm at VGS=10 V and 3.3/4.1 mOhm at VGS=4.5 V, ID=30 A. gfs 55 min / 110 typ S at ID=30 A, |VDS|>2|ID|RDS(on)max (0.246 V using 4.1 mOhm). Ciss 1700, Coss 660, Crss 72 pF typ at VDS=12 V (no max). Qg 23 nC typ at VGS=0-10 V, VDD=12 V, ID=30 A; Qgd 2.7 nC from the 0-4.5 V table at the same VDD/ID (Qg 11.3 nC at 4.5 V). VSD 0.86 typ / 1.0 max at IF=30 A. Qrr 10 nC at IF=Is (Is=28 A), VR=15 V, 400 A/us; trr not given. Rg 0.6 ohm typ. ID 75 A at VGS=10 V, TC=25 C. CanPAK M (MG-WDSON-2) package.",
+  "minutes": 8,
+  "verified": true
+ }
+}

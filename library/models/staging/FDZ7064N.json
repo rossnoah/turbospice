@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDZ7064N",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDZ7064N 30V N-Channel Logic Level PowerTrench BGA MOSFET (FDZ7064N Rev. D4 (W), May 2004)",
+  "fig": "Electrical Characteristics table (Off, On, Dynamic, Switching, Drain-Source Diode); Absolute Maximum Ratings (ID continuous, Note 1a)",
+  "vds": 30,
+  "id": 13.5,
+  "vth": [
+   0.8,
+   1.2,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    14.5,
+    0.0054,
+    0.007
+   ],
+   [
+    4.5,
+    13.5,
+    0.0061,
+    0.008
+   ]
+  ],
+  "gfs": [
+   92,
+   null,
+   10,
+   13.5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.843e-09,
+    null
+   ],
+   "coss": [
+    5.22e-10,
+    null
+   ],
+   "crss": [
+    2.09e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": 4.3e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 13.5,
+   "qgd": 7.4e-09
+  },
+  "vsd": [
+   1.8,
+   0.7,
+   1.2
+  ],
+  "trr": [
+   3e-08,
+   3.5e-08,
+   13.5
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDZ7064N"
+  ],
+  "datasheet_url": "http://web.archive.org/web/2010id_/http://www.fairchildsemi.com/ds/FD/FDZ7064N.pdf",
+  "datasheet_rev": "FDZ7064N Rev. D4 (W), May 2004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda"
+  ],
+  "notes": "Archived Fairchild datasheet (onsemi URLs returned Access Denied). All values from the Electrical Characteristics table at TA=25C. VGS(th) 0.8/1.2/2.0 V at ID=250uA. RDS(on) 5.4/7.0 mOhm at VGS=10V ID=14.5A, 6.1/8.0 mOhm at VGS=4.5V ID=13.5A (125C point 9.0/13 mOhm not used). gFS 92 S typ at VDS=10V ID=13.5A. Ciss/Coss/Crss 3843/522/209 pF typ at VDS=15V. Qg 31 typ/43 max nC at VDS=15V ID=13.5A VGS=4.5V; Qgs 8 nC, Qgd 7.4 nC. VSD 0.7 typ/1.2 max at IS=1.8A. trr 30 ns, Qrr 35 nC at IF=13.5A di/dt=100A/us. Possible test checks: BVDSS >= 30 V; switching td(on)/tr/td(off)/tf 10/9/71/18 ns typ (VDD=15V, ID=1A, VGS=10V, RGEN=6 ohm); 125C RDS(on) 9.0 typ at VGS=4.5V.",
+  "minutes": 4,
+  "verified": true
+ }
+}

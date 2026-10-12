@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC032NE2LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC032NE2LS OptiMOS Power-MOSFET, 25 V, SuperSO8 (Final Data Sheet Rev. 2.3, 2019-11-04)",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 (Typ. gate threshold voltage vs Tj) for VGS(th) typ",
+  "vds": 25,
+  "id": 84,
+  "vth": [
+   1.2,
+   1.6,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0027,
+    0.0032
+   ],
+   [
+    4.5,
+    30,
+    0.0038,
+    0.0048
+   ]
+  ],
+  "gfs": [
+   93,
+   46,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    1.2e-09,
+    1.596e-09
+   ],
+   "coss": [
+    4.7e-10,
+    6.25e-10
+   ],
+   "crss": [
+    5.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.6e-08,
+   "max": 2.1e-08,
+   "vgs": 10,
+   "vds": 12,
+   "id": 30,
+   "qgd": 1.9e-09
+  },
+  "vsd": [
+   30,
+   0.87,
+   1.0
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC032NE2LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC032NE2LS-DataSheet-v02_03-EN.pdf",
+  "datasheet_rev": "Rev. 2.3, 2019-11-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values Tj=25C from the Infineon final datasheet. VGS(th) table gives only min 1.2 / max 2.0 V at ID=250uA; typ 1.6 V read off Diagram 10 at Tj=25C (same 250 uA test current). id = 84 A continuous (VGS=10V, TC=25C; 22 A at TA=25C, RthJA=50K/W). RDS(on) 2.7/3.2 mohm at VGS=10V and 3.8/4.8 mohm at 4.5V, ID=30A. gfs typ 93 S / min 46 S at ID=30A, |VDS|>2|ID|RDS(on)max. Capacitances at VDS=12V (Ciss 1200/1596, Coss 470/625, Crss 51 typ pF). Rg typ 0.9 ohm (0.5-1.8) given. Qg 16 nC typ / 21 max at VGS=0-10V, VDD=12V, ID=30A; Qgd 1.9 nC is listed under the VGS=0-4.5V condition (same VDD/ID). VSD 0.87 typ / 1.0 max at IF=30A. Datasheet gives Qrr 10 nC typ (VR=15V, IF=IS, 400A/us) but no trr, so trr is omitted. Qoss 9.4 nC typ not used by the fitter.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,43 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "BC817-40",
+    "mfg": "NXP",
+    "pol": "NPN",
+    "ds": "NXP Semiconductors BC817; BC817W; BC337 45 V, 500 mA NPN general-purpose transistors, Product data sheet Rev. 06 (17 November 2009), BC817_BC817W_BC337_6 (cross-checked against the successor Nexperia BC817 series Rev. 8, 1 July 2022: same table values)",
+    "fig": "Table 7 Characteristics (hFE 250-600 at IC 100 mA, VCE 1 V for -40; hFE min 40 at 500 mA, 1 V; VCEsat max 700 mV at IC 500 mA, IB 50 mA; VBE max 1.2 V at IC 500 mA, VCE 1 V; Cc 3 pF typ at VCB 10 V; fT min 100 MHz at IC 10 mA, VCE 5 V); Fig 3 'Selection -40: DC current gain vs collector current' (VCE 1 V, 25 C curve: about 375 at 1 mA, 372 at 10 mA, 345 at 100 mA, 290 at 200 mA, 85 at 500 mA); Fig 6 'Selection -40: VBEsat vs IC' (IC/IB = 10, 25 C: about 0.73 V at 10 mA, 0.85 V at 100 mA, 1.0 V at 500 mA); Fig 9 'Selection -40: VCEsat vs IC' (IC/IB = 10, 25 C: about 0.010 V at 10 mA, 0.042 V at 100 mA, 0.21 V at 500 mA); Fig 12 'Selection -40: IC vs VCE' (IB = 1.2 mA curve: about 0.306 A at 2 V, 0.336 A at 5 V, Early voltage about 29 V)",
+    "hfe": [
+      [0.1, 1, 345, 250, 600],
+      [0.001, 1, 375, null, null],
+      [0.01, 1, 372, null, null],
+      [0.2, 1, 290, null, null],
+      [0.5, 1, 85, 40, null]
+    ],
+    "vbe_on": [0.5, 1, null, 1.2],
+    "vcesat": [
+      [0.5, 0.05, 0.21, 0.7],
+      [0.1, 0.01, 0.042, null],
+      [0.01, 0.001, 0.01, null]
+    ],
+    "vbesat": [
+      [0.01, 0.001, 0.73, null],
+      [0.1, 0.01, 0.85, null],
+      [0.5, 0.05, 1.0, null]
+    ],
+    "ft": [100000000.0, 0.01, 5],
+    "cobo": [3e-12, 10],
+    "vaf": 29,
+    "vceo": 45,
+    "icmax": 0.5
+  },
+  "meta": {
+    "parts": ["BC817-40"],
+    "datasheet_url": "https://www.rlocman.ru/i/File/dat/NXP/Transistors_Bipolar_BJT_Single/BC817.pdf",
+    "datasheet_rev": "Rev. 06 - 17 November 2009 (NXP); successor Nexperia BC817_SER Rev. 8, 1 July 2022 at https://assets.nexperia.com/documents/data-sheet/BC817_SER.pdf",
+    "status": "partial",
+    "missing": ["cibo (neither the NXP Rev. 06 nor the Nexperia Rev. 8 datasheet gives an emitter/input capacitance in the table or any figure)"],
+    "defaults_used": [],
+    "notes": "NXP no longer hosts the datasheet (product moved to Nexperia); used an archived copy of the NXP Rev. 06 datasheet and cross-checked the Nexperia Rev. 8 version, which has identical table values and no Ce either. Only fT minimum (100 MHz) is given, placed as the ft value as the existing Nexperia BC817-25 entry does. VBE(on) has only a max (1.2 V at 500 mA), so typ is null. hFE typicals read off Fig 3 (25 C, VCE 1 V), anchor at 100 mA with the -40 limits 250-600. VCEsat/VBEsat typicals read off Figs 9/6 (IC/IB = 10), VBEsat typicals placed in the min slot with null max as other entries do. vaf read off Fig 12 (IB = 1.2 mA curve slope between 2 and 5 V), not a default. Only cibo missing.",
+    "minutes": 12
+  }
+}

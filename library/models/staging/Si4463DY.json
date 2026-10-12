@@ -1,0 +1,29 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4463DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4463DY P-Channel 2.5-V (G-S) MOSFET (S-51654 Rev. A, 21-Apr-97, FaxBack document #70707)",
+  "fig": "Absolute Maximum Ratings (VDS, ID TA=25C); Specifications table (VGS(th) min, rDS(on), gfs, VSD max, Qg/Qgd); Capacitance figure (page 3-3) read at VDS=10 V; Source-Drain Diode Forward Voltage figure (page 3-4) for VSD typ",
+  "vds": 20,
+  "id": 10,
+  "vth": [0.6, null, null, 0.00025],
+  "ron": [[4.5, 10, 0.012, 0.014], [2.5, 8.8, 0.017, 0.020]],
+  "gfs": [40, null, 10, 10],
+  "caps": {"vds": 10, "ciss": [7.35e-09, null], "coss": [1.15e-09, null], "crss": [5.5e-10, null]},
+  "qg": {"typ": 4.8e-08, "max": 7.0e-08, "vgs": 4.5, "vds": 10, "id": 10, "qgd": 7e-09},
+  "vsd": [2.1, 0.68, 1.2],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4463DY"],
+  "datasheet_url": "https://www.farnell.com/datasheets/33731.pdf",
+  "datasheet_rev": "S-51654 Rev. A, 21-Apr-97",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda", "rg"],
+  "notes": "Original Siliconix datasheet (Farnell-hosted copy; Vishay no longer hosts the non-B/C part). VGS(th) given only as min -0.6 V at ID=-250uA (no typ, no max); the Threshold Voltage figure is only variance vs temperature, so fit_models.py lacks vth typ/max -> partial (same precedent as Si4401DY). Magnitudes, TJ=25C: rDS(on) typ/max 12/14 mOhm @ -4.5V,-10A; 17/20 mOhm @ -2.5V,-8.8A. gfs 40 S at VDS=-10V, ID=-10A. VSD max 1.2 V at IS=-2.1A (no typ in table; ~0.68 V read off the 25C Source-Drain Diode Forward Voltage curve). Qg 48 typ/70 max nC, Qgs 15, Qgd 7 nC at VDS=-10V, VGS=-4.5V, ID=-10A. No Rg in datasheet (rg default). trr 45/80 ns at IF=-2.1A but no Qrr, so trr omitted. id=10 A (TA=25C, t<=10s). No capacitance table: Ciss ~7350 pF, Coss ~1150 pF, Crss ~550 pF read off the Capacitance figure at VDS=-10 V (Qg test voltage).",
+  "minutes": 6
+ }
+}

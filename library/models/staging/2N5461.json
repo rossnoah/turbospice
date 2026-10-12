@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "2N5461",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix 2N/SST5460 Series P-Channel JFETs (Document Number 70262, S-04030 Rev. D, 04-Jun-01); datasheet spells it 2N/SST5461",
+  "fig": "Specifications table p.9-2, 2N/SST5461 columns (VDS = -15 V): VGS(off) 1..7.5 V (ID = -1 mA), IDSS -2..-9 mA, gfs 1.5..5 mS (VGS = 0, f = 1 kHz); series typ column Ciss 4.5 pF, Crss 1.2 pF (VDS = -15 V, VGS = 0, f = 1 MHz) -> Cgs = 4.5 - 1.2 = 3.3 pF, Cgd = 1.2 pF. Typical device: the labelled VGS(off) = 3 V curves (the 1.5 V sample's IDSS ~1.75 mA is below the 2N5461 minimum; the 3 V sample lies inside all 2N5461 limits): p.9-4 Transfer Characteristics VGS(off) = 3 V, VDS = -15 V, 25 C: ID ~ -5.8 mA at VGS = 0 (p.9-3 Output Characteristics VGS(off) = 3 V shows ~ -5.5 mA at VDS = -15 V); p.9-4 Transconductance vs VGS, VGS(off) = 3 V, 25 C: gfs ~3.2 mS at VGS = 0; p.9-3 On-Resistance and Output Conductance vs VGS(off): gos ~23 uS at VGS(off) = 3 V, VDS = -15 V -> lambda ~ 23 uS / 5.8 mA ~ 0.004 /V",
+  "vds": -15,
+  "idss": 0.0058,
+  "gfs": 0.0032,
+  "idss_lim": [
+   0.002,
+   0.009
+  ],
+  "vgsoff_lim": [
+   1.0,
+   7.5
+  ],
+  "gfs_lim": [
+   0.0015,
+   0.005
+  ],
+  "cgs": 3.3e-12,
+  "cgd": 1.2e-12,
+  "lambda": 0.004
+ },
+ "meta": {
+  "parts": [
+   "2N5461"
+  ],
+  "datasheet_url": "https://cdn.eicom.ru/media/PDF24/1620923.pdf",
+  "datasheet_rev": "Document 70262, S-04030 Rev. D, 04-Jun-01",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Archived copy of the Vishay Siliconix (Siliconix) 2N/SST5460 series datasheet (6-page PDF, verified by first-page text). Table typicals are series-wide only, so IDSS/gfs typicals come from the datasheet's labelled VGS(off) = 3 V typical curves, which fall inside the 2N5461 limits; the fitted Vto = -2 IDSS/gfs ~ 3.6 V is consistent with the curve's ~3 V cutoff. Lambda read from the gos vs VGS(off) curve, not a default. Capacitances from the series typ column.",
+  "minutes": 10,
+  "verified": true
+ }
+}

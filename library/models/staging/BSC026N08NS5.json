@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC026N08NS5",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC026N08NS5 OptiMOS 5 Power-Transistor, 80 V, PG-TDSON-8 (Final Data Sheet Rev. 2.3, 2022-09-23)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 80,
+  "id": 184,
+  "vth": [
+   2.2,
+   3.0,
+   3.8,
+   0.000115
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0022,
+    0.0026
+   ],
+   [
+    6,
+    25,
+    0.003,
+    0.0039
+   ]
+  ],
+  "gfs": [
+   120,
+   60,
+   0.26,
+   50
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    5.2e-09,
+    6.8e-09
+   ],
+   "coss": [
+    8.4e-10,
+    1.1e-09
+   ],
+   "crss": [
+    3.8e-11,
+    6.6e-11
+   ]
+  },
+  "qg": {
+   "typ": 7.4e-08,
+   "max": 9.2e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 50,
+   "qgd": 1.6e-08
+  },
+  "vsd": [
+   50,
+   0.85,
+   1.1
+  ],
+  "trr": [
+   5.6e-08,
+   9.2e-08,
+   50
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC026N08NS5"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC026N08NS5-DS-v02_01-EN.pdf?fileId=5546d4624cb7f111014d2ebc5a4e0e40",
+  "datasheet_rev": "Rev. 2.3, 2022-09-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet PDF (served Rev. 2.3 despite v02_01 in URL). VGS(th) 2.2/3.0/3.8 V at 115 uA. RDS(on) 2.2 typ / 2.6 max mOhm at VGS=10 V, ID=50 A; 3.0 / 3.9 mOhm at VGS=6 V, ID=25 A. gfs 60 min / 120 typ at ID=50 A, |VDS|>2|ID|RDS(on)max (= 0.26 V). Caps at VDS=40 V, f=1 MHz. Qg 74 typ / 92 max nC, VGS 0-10 V, VDD=40 V, ID=50 A, Qgd 16 nC typ. RG 1.9 ohm typ. VSD 0.85 typ / 1.1 max at IF=50 A. trr 56 ns, Qrr 92 nC typ at IF=50 A, VR=40 V, 100 A/us. ID 184 A is the TC=25 C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

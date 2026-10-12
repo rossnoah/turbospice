@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4425BDY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4425BDY P-Channel 30-V (D-S) MOSFET, Document Number 72000, S09-0767-Rev. E, 04-May-09",
+  "fig": "Absolute Maximum Ratings and Specifications tables (pages 1-2); page 3 'Capacitance' curve pixel-read at 300 dpi at VDS = -15 V (126 px per 1000 pF): Ciss ~3200 pF, Coss ~660 pF, Crss ~520 pF",
+  "vds": 30,
+  "id": 11.4,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11.4,
+    0.01,
+    0.012
+   ],
+   [
+    4.5,
+    9.1,
+    0.015,
+    0.019
+   ]
+  ],
+  "gfs": [
+   29,
+   null,
+   15,
+   11.4
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.2e-09,
+    null
+   ],
+   "coss": [
+    6.6e-10,
+    null
+   ],
+   "crss": [
+    5.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.4e-08,
+   "max": 1e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 11.4,
+   "qgd": 1.7e-08
+  },
+  "vsd": [
+   2.5,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4425BDY"
+  ],
+  "datasheet_url": "https://www.vishay.com/doc?72000",
+  "datasheet_rev": "S09-0767-Rev. E, 04-May-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel SO-8 (end of life Nov-2024, successor Si4425FDY). Datasheet located via vishay.com part search (doc 72000; doc 70098 is a SPICE model and was not opened). Magnitudes, signs dropped for pchan. VGS(th) min 1.0 / max 3.0 V at ID=-250uA, no typ (null). RDS(on) typ/max 10/12 mohm at -10V/-11.4A and 15/19 mohm at -4.5V/-9.1A. gfs 29 S typ at VDS=-15V, ID=-11.4A. VSD 0.8 typ / 1.2 max at IS=-2.5A. Qg 64 typ / 100 max nC at VDS=-15V, VGS=-10V, ID=-11.4A; Qgs 11, Qgd 17 nC. Capacitances not tabulated: pixel-read from page 3 Capacitance curve at 15 V (Ciss ~3155-3200, Coss ~660 (710 at 12 V, 620 at 18 V), Crss ~525 pF); Coss/Crss corrected from an earlier misread of 760/560 pF. No Rg given, so rg left at library default. trr 41 ns typ at IF=-2.5A but no Qrr, so trr omitted. ID = 11.4 A (TA=25C, 10 s; steady state 8.8 A).",
+  "minutes": 7,
+  "verified": true
+ }
+}

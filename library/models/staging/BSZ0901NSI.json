@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ0901NSI",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ0901NSI OptiMOS Power-MOSFET, 30 V (Final Data Sheet Rev. 2.4, 2020-11-13)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 30,
+  "id": 142,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0018,
+    0.0021
+   ],
+   [
+    4.5,
+    20,
+    0.0022,
+    0.0028
+   ]
+  ],
+  "gfs": [
+   100,
+   50,
+   0.084,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.6e-09,
+    3.458e-09
+   ],
+   "coss": [
+    1e-09,
+    1.33e-09
+   ],
+   "crss": [
+    1.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 2.7e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 6.5e-09
+  },
+  "vsd": [
+   7,
+   0.55,
+   0.7
+  ],
+  "trr": [
+   null,
+   2e-09,
+   69
+  ],
+  "rg": 0.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSZ0901NSI"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz0901nsi-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2020-11-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the datasheet tables at Tj=25C. VGS(th) gives only min 1.2 / max 2.0 V at ID=250 uA (VDS=VGS; no typ). RDS(on) 1.8/2.1 mOhm at VGS=10V and 2.2/2.8 mOhm at VGS=4.5V, both ID=20A. gfs 100 typ / 50 min S at ID=20A, VDS>2*ID*RDS(on)max = 0.084 V. Caps at VDS=15V (Ciss 2600/3458, Coss 1000/1330, Crss 140 typ pF). Qg uses the 0-4.5V row (20 typ / 27 max nC, VDD=15V, ID=30A, Qgd 6.5 nC); the 0-10V total is 41 typ / 55 max nC. Qrr 2 nC typ at VR=15V, IF=IS (IS=69 A continuous rating, so IF taken as 69 A), diF/dt=400 A/us; no trr given. Rg typ 0.8 ohm (0.4-1.6). Integrated monolithic Schottky-like diode in parallel with the body diode (VSD 0.55 typ / 0.7 max at IF=7A); modelled through the VSD/Qrr figures only. ID 142 A is the VGS=10V, TC=25C rating. lambda 0.005 is the library default used by the other Infineon OptiMOS entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

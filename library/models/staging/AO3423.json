@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AO3423",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AO3423 20V P-Channel MOSFET (Rev 5.1, December 2023)",
+  "fig": "Product Summary, Absolute Maximum Ratings and Electrical Characteristics tables",
+  "vds": 20,
+  "id": 2.0,
+  "vth": [
+   0.5,
+   0.85,
+   1.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    2.0,
+    0.076,
+    0.092
+   ],
+   [
+    4.5,
+    2.0,
+    0.094,
+    0.118
+   ],
+   [
+    2.5,
+    1.0,
+    0.128,
+    0.166
+   ]
+  ],
+  "gfs": [
+   6.8,
+   null,
+   5,
+   2.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.25e-10,
+    4e-10
+   ],
+   "coss": [
+    6.3e-11,
+    8.5e-11
+   ],
+   "crss": [
+    3.7e-11,
+    5.2e-11
+   ]
+  },
+  "qg": {
+   "typ": 3.2e-09,
+   "max": 4.5e-09,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 2.0,
+   "qgd": 9e-10
+  },
+  "vsd": [
+   1.0,
+   0.76,
+   1.0
+  ],
+  "trr": [
+   6.1e-09,
+   1.4e-09,
+   2.0
+  ],
+  "rg": 11.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AO3423"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AO3423.pdf",
+  "datasheet_rev": "Rev 5.1, December 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel SOT23. All values from the Electrical Characteristics table (magnitudes; signs dropped for pchan). VGS(th) at ID=-250uA (datasheet text renders the micro sign as 'm'). RDS(on) typ/max at VGS=-10V/ID=-2A, -4.5V/-2A, -2.5V/-1A. gfs 6.8 S at VDS=-5V, ID=-2A. Caps at VGS=0, VDS=-10V, 1MHz (typ, max). Qg 3.2/4.5 nC at VGS=-4.5V, VDS=-10V, ID=-2A, Qgd 0.9 nC. VSD 0.76 typ / 1 max at IS=-1A. trr 6.1 ns, Qrr 1.4 nC at IF=-2A. Rg 11.2 ohm typ from table. ID = 2 A continuous at TA=25C.",
+  "minutes": 4,
+  "verified": true
+ }
+}

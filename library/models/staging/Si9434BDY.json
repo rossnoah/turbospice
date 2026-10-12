@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si9434BDY"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NOT A TRUE NO-DATASHEET RESULT (retry pass also blocked): WebSearch again refused the query because the turn's shared 200-search budget was exhausted, so no search was performed. Search-engine workarounds via curl/archives were not attempted (forbidden by the tool), and Vishay document numbers may not be guessed. Re-run this unit with search budget available; candidate sources: Vishay Siliconix datasheet PDF via search, Wayback copy of it, Mouser/Digi-Key hosted copy, alldatasheet/datasheetarchive.",
+  "minutes": 2
+ }
+}

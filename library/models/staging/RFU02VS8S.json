@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFU02VS8S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFU02VS8S Super Fast Recovery Diode datasheet (2015.04 - Rev.B; marked Not Recommended for New Designs; series 'Ultra Fast Recovery'), TUMD2S",
+  "fig": "Absolute Maximum Ratings (VRM 800 V, VR 800 V, Io 0.2 A glass-epoxy board, IFSM 1 A); Electrical Characteristics table (VF 2.2 typ / 3.0 max V at 0.2 A; IR 0.01 typ / 10 max uA at 800 V; trr 20 typ / 35 max ns at IF=0.1 A, IR=0.1 A and 13 typ / 25 max ns at IF=0.1 A, IR=0.2 A, Irr=0.1xIR; Ct 4 pF typ at VR=0 V, f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 2 mA (0.761 V) and 20 mA (1.19 V), 0.2 A point from the table typ",
+  "vf": [
+   [
+    0.002,
+    0.761
+   ],
+   [
+    0.02,
+    1.19
+   ],
+   [
+    0.2,
+    2.2
+   ]
+  ],
+  "vf_max": [
+   0.2,
+   3.0
+  ],
+  "ct": [
+   4e-12,
+   0
+  ],
+  "trr": {
+   "typ": 1.3e-08,
+   "max": 2.5e-08,
+   "if": 0.1,
+   "ir": 0.2,
+   "irr": 0.02
+  },
+  "vrrm": 800,
+  "iave": 0.2,
+  "ir_max": [
+   800,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFU02VS8S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet-nrnd/discrete/diode/fast_recovery/rfu02vs8s.pdf",
+  "datasheet_rev": "2015.04 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode. VF-IF Tj=25 C curve pixel readings (300 dpi, plot frame located programmatically; VF 0-4 V linear, IF 1 mA-1 A log): 1.5 mA 0.715 V, 2 mA 0.761 V, 5 mA 0.903 V, 10 mA 1.018 V, 20 mA 1.19 V, 50 mA 1.46 V, 0.1 A 1.753 V, 0.2 A 2.145 V, 0.3 A 2.455 V, 0.5 A 2.896 V, 0.7 A 3.24 V; table typ 2.2 V used at 0.2 A (VF dispersion map average 2.139 V). The forward curve is very soft (about 0.43 V/decade at low current), so the fit may want a high N. Ct curve (f=1 MHz): ~4 pF at 0 V, ~2 pF at 5 V, ~1.4 pF at 20 V, ~1.2 pF at 30 V; table/dispersion-map value 4 pF (avg 3.98 pF) at 0 V used. IR curve at 25 C ~25 nA at 800 V (dispersion avg 26.8 nA). trr: the IF=0.1 A, IR=0.2 A condition used (same as other Rohm FRD entries). English datasheet (Ct row mislabelled 'Thermal capacitance') cross-checked against the Japanese edition (same rev, same values), both official Rohm NRND PDFs found via web search / sibling RFU02VS6S URL pattern, verified as PDF datasheets.",
+  "minutes": 7,
+  "verified": true
+ }
+}

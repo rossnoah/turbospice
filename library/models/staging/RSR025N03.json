@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSR025N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSR025N03 Nch 30V 2.5A Small Signal MOSFET (TSMT3/SOT-346T) Datasheet (20170316 - Rev.003, marked Not Recommended for New Designs)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 2.5 A); Electrical characteristics table (VGS(th) limits at 1 mA, RDS(on) at VGS=10/4.5/4.0 V, RG 9.8 ohm, |Yfs| min, Ciss/Coss/Crss at VDS=10 V); Gate charge table (Qg/Qgs/Qgd at VGS=5 V); Body diode table (VSD max 1.2 V at IS=3.2 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.62 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~3.5 S at 2.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.87 V at 3.2 A)",
+  "vds": 30,
+  "id": 2.5,
+  "vth": [
+   1.0,
+   1.62,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2.5,
+    0.05,
+    0.07
+   ],
+   [
+    4.5,
+    2.5,
+    0.074,
+    0.105
+   ],
+   [
+    4.0,
+    2.5,
+    0.083,
+    0.118
+   ]
+  ],
+  "gfs": [
+   3.5,
+   1.5,
+   10,
+   2.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.65e-10,
+    null
+   ],
+   "coss": [
+    5.5e-11,
+    null
+   ],
+   "crss": [
+    3.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.9e-09,
+   "max": 4.1e-09,
+   "vgs": 5,
+   "vds": 15,
+   "id": 2.5,
+   "qgd": 9e-10
+  },
+  "vsd": [
+   3.2,
+   0.87,
+   1.2
+  ],
+  "rg": 9.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSR025N03"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20190413062205id_/https://www.rohm.com/datasheet/RSR025N03/rsr025N03-e",
+  "datasheet_rev": "20170316 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Manufacturer datasheet no longer hosted by ROHM (fscdn 404); used the Wayback Machine archive of ROHM's own www.rohm.com/datasheet/RSR025N03 PDF (Rev.003, 2017). All table values Ta=25C. No VGS(th) typ in the table: 1.62 V read from Fig.9 at 25 C (line ~1.70 V at -25 C to ~1.46 V at 125 C). |Yfs| table gives only min 1.5 S at VDS=10V, ID=2.5A; typ 3.5 S read from Fig.10 25 C curve at 2.5 A (curves 25-125 C span ~2.8-3.9 S). VSD table gives only max 1.2 V at IS=3.2 A; typ 0.87 V read from Fig.21 25 C curve at 3.2 A. Capacitances typ only (Fig.18 curve at 10 V reads lower, ~Ciss 160 / Coss 50 / Crss 35 pF; table used). Qg 2.9 typ / 4.1 max nC at VGS=5V, VDD=15V, ID=2.5A; Qgs 0.8 nC. Rg 9.8 ohm typ from table. No trr/Qrr given. Part has built-in G-S protection diode (not modelled).",
+  "minutes": 12,
+  "verified": true
+ }
+}

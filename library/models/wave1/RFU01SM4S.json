@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RFU01SM4S",
+    "mfg": "Rohm",
+    "type": "fastrecovery",
+    "ds": "ROHM RFU01SM4S Super Fast Recovery Diode data sheet, 2016.09 Rev.A",
+    "fig": "Electrical Characteristics table (VF typ 1.15 V / max 1.8 V at 100 mA, IR max 10 uA at 450 V, trr typ 25 ns / max 35 ns at IF=IR=0.1 A, Irr=0.1xIR, Ct 1.5 pF typ at 0 V); Absolute Maximum Ratings (VRM 450 V, Io 100 mA); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA (0.81 V) and 300 mA (1.50 V)",
+    "vf": [[0.01, 0.81], [0.1, 1.15], [0.3, 1.5]],
+    "vf_max": [0.1, 1.8],
+    "ct": [1.5e-12, 0],
+    "trr": {"typ": 2.5e-08, "max": 3.5e-08, "if": 0.1, "ir": 0.1, "irr": 0.01},
+    "vrrm": 450,
+    "iave": 0.1,
+    "ir_max": [450, 1e-05]
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfu01sm4s-e.pdf",
+    "datasheet_rev": "2016.09 Rev.A",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Single diode, EMD2/SOD-523. VF at 100 mA is the table typical (curve reads ~1.16 V, consistent). 10 mA and 300 mA points read off the Tj=25 C VF-IF curve (4th curve from left), +/-20 mV reading uncertainty. Steep soft forward curve (~0.34 V/decade) implies a high fitted N, as for other high-voltage fast-recovery parts. Ct 1.5 pF is the table typ at VR=0 (VR-Ct curve: ~0.75 pF at 5 V, ~0.6 pF at 30 V). pdftotext renders the IR unit as 'mA'; the page image shows uA.",
+    "minutes": 8
+  }
+}

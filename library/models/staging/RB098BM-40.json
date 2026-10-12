@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB098BM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB098BM-40 Schottky Barrier Diode data sheet (2019/05/27_Rev.003; TO-252, cathode-common dual, Super Low IR, taping code TL; file rb098bm-40tl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V at duty<=0.5, VR 40 V, Io 6 A per device = Io/2 per diode at Tc=120 C, IFSM 50 A per diode); Electrical Characteristics table, per diode (VF max 0.77 V at IF=3 A; IR max 1.5 uA at VR=40 V); Fig. 'VF-IF characteristics' per diode, Tj=25 C curve (0.337 V at 2 mA, 0.362 V at 5 mA, 0.380 V at 10 mA, 0.411 V at 30 mA, 0.446 V at 0.1 A, 0.485 V at 0.3 A, ~0.553 V at 1 A, 0.612 V at 2 A, 0.661 V at 3 A, 0.746 V at 5 A); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode: ~126 pF at 4 V, ~114 pF at 5 V, ~83 pF at 10 V, ~60 pF at 20 V, ~50 pF at 30 V, ~45 pF at 40 V)",
+  "vf": [
+   [
+    0.01,
+    0.38
+   ],
+   [
+    0.1,
+    0.446
+   ],
+   [
+    3.0,
+    0.661
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.77
+  ],
+  "ct": [
+   8.3e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 3,
+  "ir_max": [
+   40,
+   1.5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB098BM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb098bm-40tl-e.pdf",
+  "datasheet_rev": "2019/05/27_Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky in TO-252; one diode modelled (all table values and curves are per diode). iave is the per-diode Io/2 = 3 A of the 6 A device rating; vrrm uses the 40 V DC reverse rating (VRM 45 V is at duty<=0.5 only). VF points read off the Tj=25 C VF-IF curve (4th of 5 curves; 150/125/75/25/-25 C left to right, label leader lines excluded by tracing each curve row by row) by pixel scan of a 300 dpi render (x 0..1400 mV linear, y 1 mA..100 A log); 3 A reading 0.661 V is consistent with the 0.77 V max. Ct read off the VR-Ct curve by pixel scan (y 10..1000 pF log). trr dispersion map gives only an average 10.3 ns (IF=0.5 A, IR=1 A, Irr=0.25 A, n=10), no typ/max spec; left out, as for the other Rohm Schottky entries.",
+  "minutes": 9,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONR21357",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AONR21357 30V P-Channel MOSFET (Rev 2.1, November 2023)",
+  "fig": "Product Summary, Absolute Maximum Ratings and Electrical Characteristics tables, TJ=25C",
+  "vds": 30,
+  "id": 34,
+  "vth": [
+   1.3,
+   1.7,
+   2.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0063,
+    0.0078
+   ],
+   [
+    4.5,
+    16,
+    0.0098,
+    0.0123
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.83e-09,
+    null
+   ],
+   "coss": [
+    4.3e-10,
+    null
+   ],
+   "crss": [
+    3.65e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5e-08,
+   "max": 7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3.2e-08,
+   6.2e-08,
+   20
+  ],
+  "rg": 14,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONR21357"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONR21357.pdf",
+  "datasheet_rev": "Rev 2.1, November 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel DFN 3x3 EP; magnitudes used (signs dropped for pchan). ID=34 A at TC=25C (package limited). VGS(th) 1.3/1.7/2.3 V at ID=-250uA (text renders micro as 'm'). RDS(on) 6.3/7.8 mohm at -10V/-20A, 9.8/12.3 mohm at -4.5V/-16A. gFS 50 S at VDS=-5V ID=-20A. Caps typ only at VDS=-15V f=1MHz: Ciss 2830, Coss 430, Crss 365 pF. Qg(10V) 50 typ/70 max at VGS=-10V VDS=-15V ID=-20A (Qg(4.5V) 25/35 nC also given); Qgd 12 nC. Rg 14 typ / 28 max ohm. VSD 0.7 typ / 1 max at IS=-1A. trr 32 ns, Qrr 62 nC at IF=-20A di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

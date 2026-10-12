@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB228NS100",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB228NS100 Schottky Barrier Diode data sheet, 2019/05/27 Rev.003 (TO-263S / SC-83, cathode-common dual, super low IR, taping code TL)",
+  "fig": "Absolute Maximum Ratings (VRM 110 V, VR 100 V, Io 30 A per device with Io/2 per diode at Tc = 83 C, IFSM 100 A per diode); Electrical Characteristics table, per diode (VF max 0.87 V at IF = 5 A, IR max 5 uA at VR = 100 V); Fig. 'VF-IF characteristics' (per diode) Tj = 25 C curve read at 10 mA / 0.3 A / 5 A (0.360 / 0.475 / 0.729 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C, per diode) read at VR = 10 V (136 pF)",
+  "vf": [
+   [
+    0.01,
+    0.36
+   ],
+   [
+    0.3,
+    0.475
+   ],
+   [
+    5.0,
+    0.729
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.87
+  ],
+  "ct": [
+   1.36e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 15,
+  "ir_max": [
+   100,
+   5e-06
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives trr average 13.2 ns (IF = 0.5 A, IR = 1.0 A, Irr = 0.25 A, n = 10, per diode); not used, as for the other Rohm Schottky entries (no trr block / Tt set)"
+ },
+ "meta": {
+  "parts": [
+   "RB228NS100"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb228ns100tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky; one diode modelled (all table values and curves are per diode; iave = Io/2 = 15 A per diode; VR 100 V used for vrrm as in the RB088NS100 sibling entry, VRM is 110 V). Curves read by pixel measurement of page 3 rendered at 400 dpi (VF-IF Tj = 25 C curve, the 4th of five temperature curves from the left; also 0.430 V at 0.1 A, 0.559 V at 1 A, 0.676 V at 3 A, 0.804 V at 10 A, all under the 0.87 V max at 5 A. VR-Ct curve, also ~370 pF at 1 V, ~214 pF at 4 V, ~98 pF at 20 V, ~80.5 pF at 30 V). The published VF-IF and VR-Ct curves and the VF/IR table limits are the same as RB088NS100's, despite the higher Io rating. Datasheet fetched from Rohm's part-name datasheet URL pattern (.../diode/schottky_barrier/<part>tl-e.pdf) and verified as the PDF datasheet. VR-IR curve not used.",
+  "minutes": 5,
+  "verified": true
+ }
+}

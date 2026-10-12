@@ -1,0 +1,16 @@
+{
+  "family": "bjts",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "BC817-16"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "No ROHM datasheet found for BC817-16 (catalogue mfg 'Rohm'). ROHM fscdn URL patterns (bc817-16-e, bc817-16hz-e, bc817-16hzg-e, bc817-e, bc817hz-e, bc817-16t116-e under databook/datasheet/discrete/transistor/bipolar/) all 404; rohm.com product/search pages return 403; web searches (including site:rohm.com) find only Nexperia, Diodes Inc. (DS11107), onsemi (BC817-16LT1/D), Taiwan Semi, Diotec and MCC datasheets, no ROHM part of this number. Other makers' datasheets not used because the catalogue attributes the part to ROHM; the coordinator may choose to re-source it from another maker (Nexperia BC817 series already backs BC817-25). RETRY PASS: ROHM did sell BC817 in SST3 (DigiKey/Octopart list BC817-25T116, NRND/obsolete), but no ROHM BC817 datasheet PDF was found. Tried: web searches (ROHM BC817-16 datasheet, BC817-16T116, SST3, fscdn.rohm.com, mouser rohm); DigiKey product page (403 to curl and WebFetch); Octopart page (no PDF link retrievable); alldatasheet/datasheetarchive searches (Cloudflare challenge / no ROHM hits); Wayback CDX listings of fscdn.rohm.com .../datasheet/discrete/transistor/bipolar/bc8* (only BC846/847/848/856/857/858 archived, no BC817) and .../datasheet-nrnd/.../bc* (none), plus prefix searches of fscdn.rohm.com and www.rohm.com/products filtered for bc817 (none). The shared web-search budget ran out before a search for BC817-16T116/-25T116/-40T116 datasheet PDFs could run; a later retry could try that. No document numbers were guessed and no models were opened.",
+    "minutes": 18
+  }
+}

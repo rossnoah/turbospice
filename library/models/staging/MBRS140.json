@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MBRS140",
+  "mfg": "OnSemi",
+  "type": "schottky",
+  "ds": "ON Semiconductor MBRS140T3G, SBRS8140T3G Surface Mount Schottky Power Rectifier (Publication Order Number MBRS140T3/D, Rev. 8, January 2012); datasheet names the part MBRS140T3G (T3 = tape and reel, G = Pb-free)",
+  "fig": "Maximum Ratings (VRRM 40 V, IF(AV) 1.0 A at TL = 115 C); Electrical Characteristics table (VF max 0.6 V at 1.0 A, 25 C; iR max 1.0 mA at rated dc voltage, 25 C); Fig. 1 'Typical Forward Voltage' TC = 25 C curve read at 0.02 A -> 0.22 V, 0.1 A -> 0.27 V, 1.0 A -> 0.41 V; Fig. 3 'Typical Capacitance' read at VR = 4 V -> 55 pF (note on figure: 160 pF typical at 0 V)",
+  "vf": [
+   [
+    0.02,
+    0.22
+   ],
+   [
+    0.1,
+    0.27
+   ],
+   [
+    1.0,
+    0.41
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.6
+  ],
+  "ct": [
+   5.5e-11,
+   4
+  ],
+  "vrrm": 40,
+  "iave": 1,
+  "ir_max": [
+   40,
+   0.001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "MBRS140"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/MBRS140T3G-ON-Semiconductor-datasheet-14053487.pdf",
+  "datasheet_rev": "MBRS140T3/D Rev. 8, January 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A 40 V Schottky in SMB. onsemi.com direct PDF (mbrs140t3-d.pdf, now Rev. 15) returned 403 to curl, so the distributor-hosted copy of onsemi's own Rev. 8 datasheet was used. Per search snippet, Rev. 15 tightens VF max to 0.55 V at 1 A; Rev. 8 table value 0.6 V used here. Forward points read by pixel tracing of the 25 C curve in Fig. 1 (log-grid lines 0.02/0.1/1 A, 0.1 V per 59 px at 200 dpi). No trr (Schottky).",
+  "minutes": 8,
+  "verified": true
+ }
+}

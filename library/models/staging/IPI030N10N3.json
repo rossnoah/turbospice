@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI030N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP030N10N3 G / IPI030N10N3 G OptiMOS 3 Power-Transistor, 100 V, PG-TO220-3 / PG-TO262-3 (Rev. 2.1, 2011-07-18) (catalog name IPI030N10N3; datasheet spells it 'IPI030N10N3 G')",
+  "fig": "Maximum ratings (ID 100 A at TC=25 C); Static characteristics (VGS(th) 2/2.7/3.5 V at 275 uA, RDS(on) at 10 V/100 A and 6 V/50 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=50 V); Gate charge characteristics (Qg 0-10 V, Qgd); Reverse diode (VSD, trr, Qrr)",
+  "vds": 100,
+  "id": 100,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   0.000275
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0026,
+    0.003
+   ],
+   [
+    6,
+    50,
+    0.0031,
+    0.0048
+   ]
+  ],
+  "gfs": [
+   188,
+   94,
+   0.6,
+   100
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.11e-08,
+    1.48e-08
+   ],
+   "coss": [
+    1.94e-09,
+    2.58e-09
+   ],
+   "crss": [
+    6.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-07,
+   "max": 2.06e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 100,
+   "qgd": 2.8e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   8.6e-08,
+   2.32e-07,
+   100
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI030N10N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp030n10n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2011-07-18",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF shared by IPP030N10N3 G (TO-220) and IPI030N10N3 G (TO-262); same die, same tables. All values at Tj=25 C. gfs condition |VDS|>2|ID|RDS(on)max at ID=100 A, recorded as VDS=0.6 V (2*100 A*3 mOhm); vds field unused by fit. Qg 0..10 V at VDD=50 V, ID=100 A (155 typ / 206 max nC), Qgd 28 nC. Reverse recovery trr 86 ns, Qrr 232 nC at IF=IS=100 A, VR=50 V, 100 A/us. Crss has no max. RG typ 1.9 ohm. ID is package-limited 100 A.",
+  "minutes": 4,
+  "verified": true
+ }
+}

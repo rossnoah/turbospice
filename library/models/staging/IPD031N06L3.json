@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD031N06L3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD031N06L3 G OptiMOS(TM)3 Power-Transistor, 60 V, PG-TO-252-3 (Rev. 2.0, 2008-12-09); datasheet spells the part IPD031N06L3 G",
+  "fig": "Maximum ratings table; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode table (pages 1-3)",
+  "vds": 60,
+  "id": 100,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   9.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0025,
+    0.0031
+   ],
+   [
+    4.5,
+    50,
+    0.0035,
+    0.0052
+   ]
+  ],
+  "gfs": [
+   165,
+   83,
+   0.62,
+   100
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1e-08,
+    1.3e-08
+   ],
+   "coss": [
+    1.7e-09,
+    2.3e-09
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.9e-08,
+   "max": 7.9e-08,
+   "vgs": 4.5,
+   "vds": 30,
+   "id": 100,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   100,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   4.4e-08,
+   6.6e-08,
+   90
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD031N06L3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd031n06l3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2008-12-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon-hosted datasheet (link found on the official product page). PDF text layer is font-scrambled, so values were read from rendered pages 1-3. Single N-channel logic-level. VGS(th) 1.2/1.7/2.2 V at VDS=VGS, ID=93 uA. RDS(on) 2.5/3.1 mOhm at VGS=10V, ID=100A; 3.5/5.2 mOhm at VGS=4.5V, ID=50A. gfs 83 min / 165 typ at |VDS|>2|ID|RDS(on)max (=0.62 V), ID=100A. Caps at VGS=0, VDS=30V, 1MHz: Ciss 10000/13000, Coss 1700/2300, Crss 70 pF typ. Qg 59 typ / 79 max nC at VDD=30V, ID=100A, VGS=0..4.5V; Qgd 11 nC. Rg 1.3 ohm typ. VSD 0.9/1.2 V at IF=100A. trr 44 ns, Qrr 66 nC at VR=30V, IF=90A, di/dt=100A/us. ID 100 A at TC=25C (bondwire-limited; chip 172 A). lambda library default 0.005 as for sibling IPP037N06L3.",
+  "minutes": 6,
+  "verified": true
+ }
+}

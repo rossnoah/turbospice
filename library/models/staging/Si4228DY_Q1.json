@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4228DY_Q1",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4228DY Dual N-Channel 25 V (D-S) MOSFET, SO-8 Dual (Document Number 66591, S10-1043-Rev. A, 03-May-10); catalogue name Si4228DY_Q1 = one device of the dual",
+  "fig": "Absolute Maximum Ratings (VDS, ID per leg at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at 10/4.5/2.5 V, gfs, Ciss/Coss/Crss at VDS=12.5 V, Qg/Qgd at VGS=10 V, Rg, VSD, trr/Qrr); 'Threshold Voltage' vs TJ figure p.4 (VGS(th) typ ~0.95 V at 25 C, ID=250uA)",
+  "vds": 25,
+  "id": 8,
+  "vth": [
+   0.6,
+   0.95,
+   1.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7,
+    0.015,
+    0.018
+   ],
+   [
+    4.5,
+    7,
+    0.016,
+    0.02
+   ],
+   [
+    2.5,
+    5,
+    0.02,
+    0.024
+   ]
+  ],
+  "gfs": [
+   68,
+   null,
+   15,
+   7
+  ],
+  "caps": {
+   "vds": 12.5,
+   "ciss": [
+    7.9e-10,
+    null
+   ],
+   "coss": [
+    1.46e-10,
+    null
+   ],
+   "crss": [
+    7.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.65e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 12.5,
+   "id": 8.6,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   6.9,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   1.5e-08,
+   6e-09,
+   6.9
+  ],
+  "rg": 2.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4228DY_Q1"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/66591/si4228dy.pdf",
+  "datasheet_rev": "S10-1043-Rev. A, 03-May-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel 25 V SO-8; one device modelled (both identical, per-leg ratings). VGS(th) 0.6 min / 1.4 max at ID=250uA (table gives no typ); typ 0.95 V read off the Threshold Voltage vs TJ figure at 25 C. RDS(on) typ/max 15/18 mOhm at 10V,7A; 16/20 at 4.5V,7A; 20/24 at 2.5V,5A. gfs 68 S typ at VDS=15V, ID=7A. Caps typ at VDS=12.5V, VGS=0, 1MHz: Ciss 790, Coss 146, Crss 76 pF (no max). Qg 16.5 typ/25 max nC at VGS=10V, VDS=12.5V, ID=8.6A (7.8/12 nC at 4.5V); Qgs 1.6, Qgd 1.7 nC (given at the 4.5V condition). Rg 0.5/2.5/5 ohm (typ used). VSD 0.82 typ/1.2 max at IS=6.9A. trr 15 ns, Qrr 6 nC at IF=6.9A, 100A/us. ID 8 A per leg at TC=25C (package limited).",
+  "minutes": 4,
+  "verified": true
+ }
+}

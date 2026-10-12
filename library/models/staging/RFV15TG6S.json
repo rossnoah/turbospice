@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFV15TG6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFV15TG6S Super Fast Recovery Diode data sheet (2016.07 - Rev.B), TO-220AC",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 15 A); Electrical Characteristics table (VF 1.6 min / 2.3 typ / 2.8 max V at IF = 15 A, IR 0.03 typ / 10 max uA at 600 V, trr 20 typ / 30 max ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1 A (0.63 V) and 1 A (1.03 V), 15 A reads 2.30 V vs table typ 2.3 V; Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (52 pF)",
+  "vf": [
+   [
+    0.1,
+    0.63
+   ],
+   [
+    1.0,
+    1.03
+   ],
+   [
+    15.0,
+    2.3
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   2.8
+  ],
+  "ct": [
+   5.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 15,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFV15TG6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfv15tg6s-e.pdf",
+  "datasheet_rev": "2016.07 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue kind 'Silicon'; datasheet calls it a super fast recovery (hyper fast / hard recovery) diode, so type 'fastrecovery' like the other ROHM RFV/RFVS entries. Curve readings by pixel measurement of page 2 rendered at 220 dpi. Product page marks the part Not Recommended for New Designs. Datasheet also gives trr 30 ns typ at IF=15 A, VR=400 V, dIF/dt=200 A/us and Qrr 200 nC at 125 C (not used).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB510SM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB510SM-40 Schottky Barrier Diode datasheet (2019/07/16 Rev.002)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 100 mA); Characteristics table (VF max 0.48 V at 10 mA, IR1 max 0.4 uA at 10 V, IR2 max 2.0 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.331 V at 1 mA, 0.433 V at 10 mA, 0.80 V at 100 mA) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: 1.95 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.331
+   ],
+   [
+    0.01,
+    0.433
+   ],
+   [
+    0.1,
+    0.8
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.48
+  ],
+  "ct": [
+   1.95e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   4e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB510SM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb510sm-40t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Forward points read off the VF-IF figure by pixel measurement at 400 dpi. Above ~20-50 mA the five temperature curves bunch together; the Tj=25 C curve was taken as the 4th from the left assuming curve order is preserved (it is the 4th at both low and high current where curves are separable); the 100 mA reading (0.80 V) is less certain than the 1 mA and 10 mA readings. Ct from VR-Ct figure (6.1 pF at 0 V, 1.95 pF at 10 V).",
+  "minutes": 12,
+  "verified": true
+ }
+}

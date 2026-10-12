@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MBR0540",
+  "mfg": "International_Rectifier",
+  "type": "schottky",
+  "ds": "International Rectifier MBR0540 Schottky Diode 0.5 Amp, SOD123 (Bulletin PD-20203 rev. A 10/06); product line later transferred to Vishay (sold as MBR0540 / MBR0540PbF)",
+  "fig": "Electrical Specifications table (VFM max 0.48 V @ 0.5 A and 0.56 V @ 1 A at 25 C; IRM max 20 uA @ 40 V, 25 C; CT max 60 pF @ 5 V); Fig. 1 'Max. Forward Voltage Drop Characteristics' 25 C curve read at 300 dpi: 0.304 V @ 10 mA, 0.383 V @ 100 mA, 0.554 V @ 1 A; Fig. 3 'Typical Junction Capacitance' ~52 pF @ 5 V",
+  "vf": [
+   [
+    0.01,
+    0.304
+   ],
+   [
+    0.1,
+    0.383
+   ],
+   [
+    1.0,
+    0.554
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.48
+  ],
+  "ct": [
+   5.2e-11,
+   5
+  ],
+  "ct_max": [
+   6e-11,
+   5
+  ],
+  "vrrm": 40,
+  "iave": 0.5,
+  "ir_max": [
+   40,
+   2e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "MBR0540"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/MBR0540-Vishay-datasheet-34958.pdf",
+  "datasheet_rev": "Bulletin PD-20203 rev. A 10/06",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass. The catalogue lists the maker as GI (General Instrument / General Semiconductor, now Vishay General Semiconductor), but searches found no GI or Vishay General Semiconductor MBR0540 datasheet; the MBR0540 sold by Vishay is the former International Rectifier SOD123 part (Mouser: 844-MBR0540 -> 844-MBR0540PBF). Following the SS3P5 precedent, the datasheet of the part's actual maker was used and mfg set to International_Rectifier (the PDF, served by Octopart as the Vishay MBR0540 datasheet, is IR-branded, www.irf.com). Coordinator may change mfg to Vishay or GI if the catalogue name must be kept. Tried: web searches for Vishay / General Semiconductor MBR0540; alldatasheet Vishay copy (Cloudflare challenge, nothing downloaded); then the Octopart copy, checked as a 6-page IR datasheet PDF. Fig. 1 is the MAXIMUM forward characteristic (no typical curve is given), so the vf points are max-curve readings; they agree with the table maxima (0.49 V read @ 0.5 A vs 0.48 V table; 0.554 V @ 1 A vs 0.56 V table). ct is the Fig. 3 typical reading at 5 V. Single diode; no trr (Schottky). No model or SPICE file was opened.",
+  "minutes": 12,
+  "verified": true
+ }
+}

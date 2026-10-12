@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SST310",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems U/J/SST308 Series Single N-Channel High Frequency JFET Amplifier (Doc 201117 05/09/14 Rev#A6, ECN# U/J/SST 308); SST310 is the SOT-23 J/SST310 column",
+  "fig": "Specific Electrical Characteristics table p.2, J/SST310 column: VGS(off) -2..-6.5 V (min/max only) at VDS = 10 V, ID = 1 nA; IDSS 24..75 mA (min/max only) at VDS = 10 V, VGS = 0; gfs >= 8 mS at VDS = 10 V, ID = 10 mA, f = 1 kHz (series typ 14 mS); gos 110 uS typ (series) / 250 uS max at the same bias (lambda = gos/ID = 110 uS / 10 mA = 0.011); Ciss 4 pF typ and Crss 1.9 pF typ (series) at VDS = 10 V, VGS = -10 V, f = 1 MHz, so Cgd = 1.9 pF and Cgs = Ciss - Crss = 2.1 pF. Common table p.1: rDS(on) 35 ohm typ (series) at VGS = 0, ID = 1 mA. No typical-characteristics figures in the 2-page datasheet",
+  "vds": 10,
+  "idss_lim": [0.024, 0.075],
+  "vgsoff_lim": [-6.5, -2],
+  "gfs_min": [0.008, 0.01],
+  "cgs": 2.1e-12,
+  "cgd": 1.9e-12,
+  "lambda": 0.011
+ },
+ "meta": {"parts": ["SST310"],
+  "datasheet_url": "https://siliconsupplies.com/media/literature/linear-systems/J310.pdf",
+  "datasheet_rev": "Doc 201117 05/09/14 Rev#A6",
+  "status": "partial",
+  "missing": ["vto", "idss"],
+  "defaults_used": [],
+  "notes": "Amplifier-type JFET, SOT-23. The Linear Systems U/J/SST308 series datasheet (distributor-hosted copy of LIS Doc 201117 Rev A6) gives VGS(off) and IDSS for J/SST310 only as min/max limits, with no typical values and no curves; gfs typ 14 mS is a series typical at ID = 10 mA, not at VGS = 0, so neither the idss/gfs path nor the vto/idss path of fit_models.py can be fed without inventing a midpoint. gfs_min entry is [min 8 mS, at ID = 10 mA] following the existing [value, current] usage. lambda from printed series-typical gos (not a library default). Same datasheet and same gap as staging/J309.json.",
+  "minutes": 4}}

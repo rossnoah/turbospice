@@ -1,0 +1,20 @@
+{"family": "jfets",
+ "entry": {
+  "name": "LS5912",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS5911 LS5912 LS5912C Improved Low Noise Wideband Monolithic Dual N-Channel JFET Amplifier (Doc 201132 03/03/2020 Rev#A9)",
+  "fig": "Static Electrical Characteristics table p.1, LS5912 column (VDS = 10 V: VGS(off) -1..-5 V at ID = 1 nA; IDSS 7-40 mA at VGS = 0, pulsed); Dynamic Electrical Characteristics table p.2 (VDG = 10 V, ID = 5 mA: gfs 4000-10000 uS at f = 1 kHz, 7000 uS typ at 100 MHz only; gos <= 100 uS at 1 kHz; Ciss <= 5 pF, Crss <= 1.2 pF at f = 1 MHz). Min/max limits only for the DC/low-frequency parameters; no typical-characteristics figures (p.2-3 are package outlines and notes)",
+  "vds": 10,
+  "idss_lim": [0.007, 0.04],
+  "vgsoff_lim": [-5, -1],
+  "gfs_min": [0.004, 0.005]
+ },
+ "meta": {"parts": ["LS5912"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_edd9e16766324ddf87cc2c10da969385.pdf",
+  "datasheet_rev": "Doc 201132 03/03/2020 Rev#A9",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto", "cgs", "cgd", "lambda"],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET; one device modelled. Datasheet gives only min/max limits for IDSS, VGS(off) and 1 kHz gfs (at ID = 5 mA, not VGS = 0), and max-only gos/Ciss/Crss; the only typical gfs (7000 uS) is at 100 MHz. fit_models.py jfet() needs typical idss+gfs (or vto+idss) plus cgs/cgd, which cannot be taken without inventing values. lambda not defaulted because an output-conductance spec exists (max only), following the 2N4118 precedent. gfs_min recorded as [min gfs, ID] like SST441; gfs max 10 mS noted in fig. Datasheet found via the linearsystems.com LS5911 Series product page 'Datasheet' button.",
+  "minutes": 5}}

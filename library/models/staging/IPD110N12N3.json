@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD110N12N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD110N12N3 G / IPS110N12N3 G OptiMOS 3 Power-Transistor 120 V, PG-TO252-3, Final Data Sheet Rev. 2.4 (2015-06-24); datasheet names the part 'IPD110N12N3 G'",
+  "fig": "Maximum ratings; Static characteristics (page 2); Dynamic characteristics, Gate charge characteristics and Reverse diode tables (page 3)",
+  "vds": 120,
+  "id": 75,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   8.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    75,
+    0.0092,
+    0.011
+   ]
+  ],
+  "gfs": [
+   83,
+   42,
+   1.65,
+   75
+  ],
+  "caps": {
+   "vds": 60,
+   "ciss": [
+    3.24e-09,
+    4.31e-09
+   ],
+   "coss": [
+    4.08e-10,
+    5.43e-10
+   ],
+   "crss": [
+    2.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.9e-08,
+   "max": 6.5e-08,
+   "vgs": 10,
+   "vds": 60,
+   "id": 75,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   75,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   9e-08,
+   2.49e-07,
+   75
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPD110N12N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd110n12n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2015-06-24",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 2/3/4 V at ID=83 uA. RDS(on) 9.2 typ / 11 max mOhm at VGS=10 V, ID=75 A (only one RDS(on) condition given). gfs 42 min / 83 typ S at ID=75 A, |VDS|>2*ID*RDS(on)max = 1.65 V. ID 75 A at TC=25 C. Ciss 3240/4310, Coss 408/543, Crss 22 typ (no max) pF at VDS=60 V, f=1 MHz. Qg 49 typ / 65 max nC at VDD=60 V, ID=75 A, VGS 0..10 V; Qgd 12 nC. VSD 1.0 typ / 1.2 max at IF=75 A. trr 90 ns, Qrr 249 nC at VR=60 V, IF=IS (75 A), diF/dt=100 A/us. Rg 1.5 ohm typ. Same datasheet covers IPS110N12N3 G (TO251).",
+  "minutes": 3,
+  "verified": true
+ }
+}

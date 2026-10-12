@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6680",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDS6680 Single N-Channel Logic Level PWM Optimized PowerTrench MOSFET (April 1998, FDS6680 Rev.E1)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching/gate charge, Drain-Source Diode); Figure 6 body diode forward voltage (VSD typ reading)",
+  "vds": 30,
+  "id": 11.5,
+  "vth": [
+   1.0,
+   1.7,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11.5,
+    0.0085,
+    0.01
+   ],
+   [
+    4.5,
+    9.5,
+    0.0125,
+    0.015
+   ]
+  ],
+  "gfs": [
+   40,
+   null,
+   15,
+   11.5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.07e-09,
+    null
+   ],
+   "coss": [
+    5.1e-10,
+    null
+   ],
+   "crss": [
+    2.35e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.7e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 11.5,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   2.1,
+   0.78,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "FDS6680"
+  ],
+  "datasheet_url": "https://farnell.com/datasheets/82034.pdf",
+  "datasheet_rev": "FDS6680 Rev.E1, April 1998",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg",
+   "lambda"
+  ],
+  "notes": "Original Fairchild datasheet (distributor-hosted copy of the maker's PDF; onsemi no longer hosts the obsolete FDS6680). ID=11.5 A continuous at TA=25C (Note 1a). VGS(th) 1/1.7/3 V at 250uA. RDS(on) 8.5/10 mohm at 10V/11.5A, 12.5/15 mohm at 4.5V/9.5A. gFS 40 S at VDS=15V, ID=11.5A. Caps typ only at VDS=15V, f=1MHz. Qg 19 typ/27 max nC at VGS=5V, VDS=15V, ID=11.5A; Qgs 7, Qgd 6 nC. VSD max 1.2 V at IS=2.1A (no typ in table); typ 0.78 V read off Figure 6 25C curve at 2.1 A. No Rg, trr or Qrr given, so trr omitted and rg library default 2 used; lambda library default 0.005 (as other Fairchild entries).",
+  "minutes": 8,
+  "verified": true
+ }
+}

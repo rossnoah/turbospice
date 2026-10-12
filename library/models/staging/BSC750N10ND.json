@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC750N10ND",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC750N10ND G OptiMOS 2 Power-Transistor, dual N-channel 100 V, PG-TDSON-8 (Rev. 1.0, 2007-12-14); datasheet type name is BSC750N10ND G",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3)",
+  "vds": 100,
+  "id": 13,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   1.2e-05
+  ],
+  "ron": [
+   [
+    10,
+    13,
+    0.062,
+    0.075
+   ]
+  ],
+  "gfs": [
+   13,
+   6.5,
+   1.95,
+   13
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    5.4e-10,
+    7.2e-10
+   ],
+   "coss": [
+    7.6e-11,
+    1e-10
+   ],
+   "crss": [
+    8e-12,
+    1.2e-11
+   ]
+  },
+  "qg": {
+   "typ": 8e-09,
+   "max": 1.1e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 13,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   13,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   6.7e-08,
+   1.14e-07,
+   13
+  ],
+  "rg": 0.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC750N10ND"
+  ],
+  "datasheet_url": "https://www.s-manuals.com/pdf/datasheet/b/s/bsc750n10ndg_infineon.pdf",
+  "datasheet_rev": "Rev. 1.0, 2007-12-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel part; one device modelled (all table values are per transistor). Infineon no longer hosts the PDF (dgdl/assets URLs return HTML); archived copy of the same manufacturer datasheet used. All values from tables: VGS(th) 2/3/4 V at 12 uA; RDS(on) 62 typ/75 max mOhm at VGS=10 V, ID=13 A (only one RDS(on) condition given); gfs 6.5 min/13 typ S at ID=13 A, VDS>2*ID*RDS(on)max = 1.95 V; Ciss/Coss/Crss 540/76/8 pF typ (720/100/12 max) at VDS=50 V; Qg 8 typ/11 max nC, Qgd 2 nC at VDD=50 V, ID=13 A, VGS 0-10 V; VSD 1.0 typ/1.2 max V at IF=13 A; trr 67 ns, Qrr 114 nC at IF=IS=13 A, VR=50 V, 100 A/us; Rg 0.8 ohm typ. ID 13 A is the TC=25 C rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

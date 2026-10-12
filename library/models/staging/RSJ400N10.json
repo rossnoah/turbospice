@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSJ400N10",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSJ400N10 Nch 100V 40A Power MOSFET, TO-263S (LPT(S)), Datasheet 20210712 Rev.003",
+  "fig": "Absolute maximum ratings (VDSS 100 V, ID 40 A at Tc=25C); Electrical characteristics (VGS(th) 1.0/2.5 V at 1 mA, RDS(on) at VGS=10 V and 4 V, RG, |Yfs| min); Ciss/Coss/Crss at VDS=25 V 1 MHz; Gate charge (Qg, Qgd at VDD=50 V, ID=40 A, VGS=10 V); Body diode VSD max; Fig.9 (VGS(th) typ at 25C ~1.5 V); Fig.10 (|Yfs| at 20 A, 25C ~42 S); Fig.20 (VSD at 40 A, 25C ~0.9 V)",
+  "vds": 100,
+  "id": 40,
+  "vth": [
+   1.0,
+   1.5,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.019,
+    0.027
+   ],
+   [
+    4,
+    20,
+    0.021,
+    0.03
+   ]
+  ],
+  "gfs": [
+   42,
+   23,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.6e-09,
+    null
+   ],
+   "coss": [
+    2.7e-10,
+    null
+   ],
+   "crss": [
+    1.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 40,
+   "qgd": 1.8e-08
+  },
+  "vsd": [
+   40,
+   0.9,
+   1.5
+  ],
+  "rg": 2.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSJ400N10"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsj400n10tl-e.pdf",
+  "datasheet_rev": "20210712 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel TO-263S. Table: VGS(th) 1.0 min / 2.5 max at VDS=10V, ID=1mA (no typ); typ 1.5 V read from Fig.9 at Tj=25C. RDS(on) typ/max 19/27 mohm at VGS=10V ID=20A, 21/30 mohm at VGS=4V ID=20A. RG 2.9 ohm typ. |Yfs| 23 S min at VDS=10V ID=20A (no typ in table); typ ~42 S read from Fig.10 (Ta=25C curve at 20 A, curves span ~38-50 S there). Ciss/Coss/Crss 3600/270/180 pF typ at VDS=25V, 1MHz. Qg 90 nC typ, Qgs 12, Qgd 18 nC at VDD=50V, ID=40A, VGS=10V. VSD max 1.5 V at IS=40A (no typ in table); typ ~0.9 V read from Fig.20 (25C curve at 40 A). No trr/Qrr given, trr omitted. ID 40 A at Tc=25C.",
+  "minutes": 4,
+  "verified": true
+ }
+}

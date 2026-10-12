@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR10NS40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR10NS40A Schottky Barrier Diode data sheet, TO-263S (SC-83), cathode-common dual, taping code TL (2019/05/28 Rev.003; file rbr10ns40atl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 40 V, Io 10 A total = 5 A per diode, IFSM 50 A per diode); Electrical characteristics per diode (VF max 0.62 V at IF=5 A; IR max 120 uA at VR=40 V); VF-IF Characteristics Tj=25 C curve, per diode (~0.238 V at 10 mA, ~0.302 V at 0.1 A, ~0.338 V at 0.316 A, ~0.384 V at 1 A, ~0.444 V at 2.55 A, ~0.523 V at 5 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C, per diode: ~98 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.238
+   ],
+   [
+    0.316,
+    0.338
+   ],
+   [
+    5.0,
+    0.523
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.62
+  ],
+  "ct": [
+   9.8e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 5,
+  "ir_max": [
+   40,
+   0.00012
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR10NS40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr10ns40atl-e.pdf",
+  "datasheet_rev": "2019/05/28 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 5 A, 40 V) in TO-263S; one diode modelled, so iave = Io/2 = 5 A (datasheet: Io 10 A, Io/2 per diode). Datasheet gives only VF max (no typ), so all three forward points are read off the Tj=25 C curve (fourth from left) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA at 140 px/decade, linear 0..1200 mV); the 5 A reading (~0.523 V) sits below the 0.62 V max, consistent. Ct read from the VR-Ct figure at 10 V (~98 pF). trr dispersion map (avg 10.7 ns at IF=0.5 A, IR=1 A) not used for Schottky entries.",
+  "minutes": 9,
+  "verified": true
+ }
+}

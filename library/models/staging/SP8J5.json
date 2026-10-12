@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8J5",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8J5FRA / SP8J5 4V Drive Pch+Pch MOS FET, SOP8 (20190527-Rev.C); one datasheet covers both SP8J5 and the AEC-Q101 SP8J5FRA",
+  "fig": "Absolute maximum ratings, Electrical characteristics and Body diode tables; Fig.1 Typical Transfer Characteristics (VDS=-10V, 25 C: ~1.83 V at ID=1 mA); Fig.6 Reverse Drain Current vs. Source-Drain Voltage (25 C: ~0.77 V at 1.6 A)",
+  "vds": 30,
+  "id": 7.0,
+  "vth": [
+   1.0,
+   1.83,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7,
+    0.02,
+    0.028
+   ],
+   [
+    4.5,
+    3.5,
+    0.025,
+    0.035
+   ],
+   [
+    4.0,
+    3.5,
+    0.03,
+    0.042
+   ]
+  ],
+  "gfs": [
+   null,
+   6.0,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.6e-09,
+    null
+   ],
+   "coss": [
+    4.5e-10,
+    null
+   ],
+   "crss": [
+    3.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 7,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   1.6,
+   0.77,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8J5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8j5fra-e.pdf",
+  "datasheet_rev": "20190527-Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (no Rg given; 2 ohm)"
+  ],
+  "notes": "Dual P-channel (Pch+Pch) SOP8; one device modelled (datasheet: same ratings and characteristics for Tr1 and Tr2). Magnitudes, signs dropped for pchan. ROHM's combined SP8J5FRA/SP8J5 datasheet (header lists both part numbers). VGS(th) min/max 1.0/2.5 V at VDS=-10V, ID=-1mA, no typ in table; 1.83 V read from Fig.1 25C curve at 1 mA. RDS(on) typ/max: 20/28 mohm at -10V/-7A, 25/35 at -4.5V/-3.5A, 30/42 at -4.0V/-3.5A. |Yfs| min 6.0 S at VDS=-10V, ID=-3.5A, no typ. Caps typ at VDS=-10V, VGS=0, 1MHz: Ciss 2600, Coss 450, Crss 350 pF. Qg 25 nC typ (Qgs 5.5, Qgd 10) at VDD=-15V, VGS=-5V, ID=-7A (Fig.9 agrees); no max. VSD max 1.2 V at IS=-1.6A; typ 0.77 V read from Fig.6 25C curve at 1.6 A. ID 7 A continuous, PD 2.0 W total (ceramic board). No trr/Qrr. Built-in G-S ESD protection diode not modelled.",
+  "minutes": 7,
+  "verified": true
+ }
+}

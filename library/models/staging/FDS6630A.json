@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6630A",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDS6630A N-Channel Logic Level PowerTrench MOSFET (April 1999, FDS6630A Rev. C1)",
+  "fig": "Absolute Maximum Ratings (page 1); Electrical Characteristics table (On, Dynamic, Switching/gate charge, Drain-Source Diode), page 2",
+  "vds": 30,
+  "id": 6.5,
+  "vth": [
+   1,
+   1.7,
+   3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6.5,
+    0.028,
+    0.038
+   ],
+   [
+    4.5,
+    5.5,
+    0.04,
+    0.053
+   ]
+  ],
+  "gfs": [
+   13,
+   null,
+   5,
+   6.5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.6e-10,
+    null
+   ],
+   "coss": [
+    1.15e-10,
+    null
+   ],
+   "crss": [
+    4.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5e-09,
+   "max": 7e-09,
+   "vgs": 5,
+   "vds": 5,
+   "id": 6.5,
+   "qgd": 9e-10
+  },
+  "vsd": [
+   2.1,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6630A"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/efbb/0900766b812cf81b.pdf",
+  "datasheet_rev": "April 1999, Rev. C1",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel, SO-8, VGSS +-20 V. onsemi URL returned HTML; used RS Components copy of the original Fairchild datasheet (PDF verified). VGS(th) 1/1.7/3 V at 250 uA. RDS(on) 28/38 mOhm at VGS=10V ID=6.5A, 40/53 mOhm at VGS=4.5V ID=5.5A (44/60 mOhm at 10V TJ=125C). gFS 13 S typ at VDS=5V ID=6.5A. Ciss/Coss/Crss 460/115/45 pF at VDS=15V. Qg 5/7 nC, Qgs 2 nC, Qgd 0.9 nC at VDS=5V ID=6.5A VGS=5V. VSD 0.8/1.2 V at IS=2.1A. td(on)/tr/td(off)/tf 5/8/17/13 ns typ at VDD=15V ID=1A VGS=10V RGEN=6 Ohm. No Rg and no trr/Qrr given. ID(on) >= 20 A at VGS=10V VDS=5V could serve as a test check. Pulsed ID 40 A.",
+  "minutes": 3,
+  "verified": true
+ }
+}

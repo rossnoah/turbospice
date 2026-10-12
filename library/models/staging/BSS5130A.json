@@ -1,0 +1,118 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BSS5130A",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM BSS5130A General purpose amplification (-30V, -1A), SOT-23 (SST3) datasheet (20190410 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -1 A; hFE1 270-680 at IC -100 mA, VCE -2 V; hFE2 min 90 at IC -1 A, VCE -2 V; VCE(sat)2 typ -180 / max -380 mV at IC/IB -500/-25 mA; VCE(sat)1 typ -100 / max -220 mV at IC/IB -100/-1 mA; VBE(sat) max -1.1 V at IC/IB -1 A/-100 mA; VBE(on) max -0.75 V at VCE -2 V, IC -100 mA; fT 320 MHz typ at IE 100 mA, VCE -2 V; Cob 7 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -2 V, 25 C: VBE ~0.57 V at 1 mA, ~0.62 V at 10 mA, ~0.68 V at 100 mA, ~0.88 V at 1 A); Fig.3 'DC Current Gain vs. Collector Current (I)' (VCE -2 V, 25 C: ~490 at 1 mA, ~475 at 10 mA, ~427 at 100 mA, ~335 at 300 mA, ~230 at 500 mA; ~55 at 1 A not used, below the table hFE2 min, quasi-saturation drop); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.235 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.78 V at 100 mA, ~0.95 V at 1 A); Fig.9 'Emitter Input Capacitance / Collector Output Capacitance' (Cib ~72 pF at VEB 0.5 V; Cob ~7.5 pF at VCB 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    427,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    490,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    475,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    335,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    230,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.68,
+   0.75
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.18,
+    0.38
+   ],
+   [
+    0.1,
+    0.001,
+    0.1,
+    0.22
+   ],
+   [
+    1.0,
+    0.1,
+    0.235,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.78,
+    null
+   ],
+   [
+    1.0,
+    0.1,
+    null,
+    1.1
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   7.2e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "BSS5130A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bss5130at116-e.pdf",
+  "datasheet_rev": "20190410 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only span VCE 0-2 V and are in quasi-saturation, giving no usable Early slope; Fig.4 shows hFE at VCE -2 V and -5 V coincident up to ~100 mA, i.e. large VA)"
+  ],
+  "notes": "Single PNP, SOT-23. Magnitudes stored positive as in other PNP entries. Table gives hFE limits only (no typ); typ values are Fig.3 25 C readings. The 1 A point is left out of hfe: the table gives only min 90 while Fig.3 reads ~55 (sharp quasi-saturation drop); the 0.5 A curve point covers the roll-off. VCE(sat) table point at IC/IB=20 listed first so Rc anchors on it. vbesat curve point is IC/IB=20 (Fig.7); table max at IC/IB=10. No switching times in datasheet, so no 'sw' block. Cibo from Fig.9 curve. mfg written as catalogue 'Rohm'.",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "2N5116",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems 2N5114 Series (2N5114/2N5115/2N5116) Single P-Channel JFET Switch (Doc 201134 07/24/2019 Rev#A7 ECN# 2N5114)",
+  "fig": "Static Electrical Characteristics table p.1, 2N5116 column (min/max only): VGS(off) 1..4 V at VDS = -15 V, ID = -1 nA; IDSS -5..-55 mA at VDS = -15 V, VGS = 0; rDS(on) <= 150 ohm at VGS = 0, ID = -1 mA; VDS(on) -0.5 V typ / -0.6 V max at VGS = 0, ID = -3 mA. Dynamic Electrical Characteristics table p.2 (series typicals): gfs 4.5 mS and gos 20 uS at VDS = -15 V, ID = -1 mA, f = 1 kHz; Ciss 20 pF typ (25 max) at VDS = -15 V, VGS = 0; Crss 6 pF typ (7 max) at VDS = 0, VGS = 5 V (2N5116 row). Cgs = Ciss - Crss = 14 pF; cgd = Crss typ; lambda = gos/ID = 20 uS / 1 mA. No typical-characteristics figures in the datasheet",
+  "vds": -15,
+  "idss_lim": [0.005, 0.055],
+  "vgsoff_lim": [1, 4],
+  "rds_max": 150,
+  "cgs": 1.4e-11,
+  "cgd": 6e-12,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["2N5116"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_68c35a7b63574bc9b1f224ff4a694ddf.pdf",
+  "datasheet_rev": "Doc 201134 07/24/2019 Rev#A7",
+  "status": "partial",
+  "missing": ["vto", "rds"],
+  "defaults_used": [],
+  "notes": "Switch-type JFET (fit path vto + rds). The datasheet gives no typical VGS(off) (only 1..4 V) and no typical rDS(on) (only max 150 ohm), and no curves, so vto and rds are left out rather than invented. The only typical on-state figure is VDS(on) -0.5 V at ID = -3 mA (not a small-signal rDS(on) point). gfs 4.5 mS typ is at ID = -1 mA (not at VGS = 0) and no typical IDSS exists, so the idss/gfs path cannot be used either. Capacitances and lambda are table typicals (lambda from gos/ID, not a default). Datasheet found via the Linear Systems product page jfetswitches/2n5114-series 'Datasheet' link.",
+  "minutes": 6}}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB511SM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB511SM-30 Schottky Barrier Diode datasheet (2019/07/17 Rev.005)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 30 V, Io 100 mA); Characteristics table (VF max 0.37 V at IF 10 mA, IR max 7 uA at VR 10 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA 0.217 V, 10 mA 0.300 V, 100 mA 0.56 V (curves converge near 100 mA); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 1.87 pF at VR 10 V (about 6.9 pF near 0 V)",
+  "vf": [
+   [
+    0.001,
+    0.217
+   ],
+   [
+    0.01,
+    0.3
+   ],
+   [
+    0.1,
+    0.56
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.37
+  ],
+  "ct": [
+   1.87e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   7e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB511SM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb511sm-30t2r-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Small-signal Schottky, SOD-523 (EMD2). Curve points read by pixel-scanning the rendered datasheet figures against their major grid lines. The 100 mA point sits where the four temperature curves merge, so it is less precise (+/- ~20 mV). No trr given, so no Tt. Io 100 mA used as iave.",
+  "minutes": 8,
+  "verified": true
+ }
+}

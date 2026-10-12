@@ -1,0 +1,44 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SC5824",
+    "mfg": "Rohm",
+    "pol": "NPN",
+    "ds": "ROHM 2SC5824 NPN 3.0A 60V Middle Power Transistor, MPT3/SOT-89 (2013.11 - Rev.E)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 60 V, IC 3.0 A; hFE 120-390 at VCE 2 V, IC 100 mA; VCE(sat) 200 typ / 500 max mV at IC 2 A, IB 200 mA; fT 200 MHz typ at VCE 10 V, IE 100 mA; Cob 20 pF typ at VCB 10 V; tstg 150 ns typ at IC 3 A, IB1 = IB2 = 300 mA, VCC ~25 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE ~0.59 V at 10 mA, ~0.66 V at 100 mA, ~0.81 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope from VCE 1 to 5 V: IB = 1 mA 0.295 -> 0.308 A, VA ~87 V; IB = 2 mA 0.568 -> 0.598 A, VA ~76 V; IB = 3 mA 0.847 -> 0.871 A (2 to 5 V), VA ~104 V; median 87 V); Fig.4 'DC current Gain vs. Collector Current (II)' (25 C, VCE = 2 V curve: ~315 at 1 mA, ~312 at 10 mA, ~310 at 100 mA, ~282 at 1 A, ~170 at 2 A, ~88 at 3 A, ~32 at 5 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.14 V at 1 A, ~0.27 V at 2 A; table typical 0.2 V used at 2 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.71 V at 100 mA, ~0.91 V at 1 A); Fig.9 Cob curve (~20 pF at 10 V, agrees with table)",
+    "hfe": [
+      [0.1, 2, 310, 120, 390],
+      [0.001, 2, 315, null, null],
+      [0.01, 2, 312, null, null],
+      [1.0, 2, 282, null, null],
+      [2.0, 2, 170, null, null],
+      [3.0, 2, 88, null, null],
+      [5.0, 2, 32, null, null]
+    ],
+    "vbe_on": [0.1, 2, 0.66, null],
+    "vcesat": [
+      [2.0, 0.2, 0.2, 0.5],
+      [1.0, 0.1, 0.14, null]
+    ],
+    "vbesat": [
+      [1.0, 0.1, 0.91, null],
+      [0.1, 0.01, 0.71, null]
+    ],
+    "ft": [200000000.0, 0.1, 10],
+    "cobo": [2e-11, 10],
+    "vaf": 87,
+    "sw": {"vcc": 25, "ic": 3.0, "ib1": 0.3, "ib2": 0.3, "ts_typ": 1.5e-07},
+    "vceo": 60,
+    "icmax": 3.0
+  },
+  "meta": {
+    "parts": ["2SC5824"],
+    "datasheet_url": "https://static.chipdip.ru/lib/401/DOC012401081.pdf",
+    "datasheet_rev": "2013.11 - Rev.E",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance Cib in table or figures; Fig.9 gives only Cob)"],
+    "defaults_used": [],
+    "notes": "Archived copy of ROHM's own datasheet (fscdn.rohm.com 2sc5824-e.pdf returns 404). hFE anchor typ (310 at 100 mA, 2 V) read off Fig.4, table gives only 120-390. VCE(sat) table units print as 'V' but values 200/500 are mV (feature list: 0.50 V max at 2 A/200 mA). VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vaf read from Fig.2 (not a default). Switching: table tstg 150 ns typ stored as ts_typ. Only cibo is missing for fit_models.",
+    "minutes": 10
+  }
+}

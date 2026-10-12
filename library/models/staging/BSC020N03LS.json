@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC020N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC020N03LS G OptiMOS 3 Power-MOSFET, 30 V, Final Data Sheet Rev. 2.0, 2020-08-10; datasheet spells the part 'BSC020N03LS G'",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.65 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 176,
+  "vth": [
+   1.0,
+   1.65,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0017,
+    0.002
+   ],
+   [
+    4.5,
+    30,
+    0.0023,
+    0.0029
+   ]
+  ],
+  "gfs": [
+   130,
+   65,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.4e-09,
+    7.2e-09
+   ],
+   "coss": [
+    1.9e-09,
+    2.5e-09
+   ],
+   "crss": [
+    1.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7e-08,
+   "max": 9.3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   30,
+   0.8,
+   1.1
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC020N03LS"
+  ],
+  "datasheet_url": "https://atta.szlcsc.com/upload/public/pdf/source/20240509/0D11511321C8401E5E729F47D148FA77.pdf",
+  "datasheet_rev": "Rev. 2.0, 2020-08-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own Final Data Sheet for BSC020N03LS G (PG-TDSON-8 / SuperSO8), unmodified copy mirrored by LCSC (Infineon URL returned empty). VGS(th) table gives only min 1 / max 2.2 V at 250 uA; typ 1.65 V read from Diagram 10 at 25 C. RDS(on) 1.7/2.0 mOhm at VGS=10 V and 2.3/2.9 mOhm at 4.5 V, both ID=30 A. gfs min 65 / typ 130 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ only). Qg 70 typ / 93 max nC at VGS=0..10 V, VDD=15 V, ID=30 A; qgd 7 nC typ is from the VGS=0..4.5 V rows (same VDD/ID); Qg 34 nC typ at 4.5 V. Rg 0.9/1.9/3.3 ohm (typ used). VSD 0.8 typ / 1.1 max at IF=30 A. Qrr only as max 25 nC with no trr, so trr omitted. ID 176 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

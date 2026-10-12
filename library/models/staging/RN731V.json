@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RN731V",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RN731V PIN Diodes data sheet, 2019/06/28 Rev.003 (SOD-323FL/SC-90A/UMD2)",
+  "fig": "Absolute Maximum Rating (VR 50 V, IF 50 mA); Characteristic table (VF max 1.0 V at 50 mA, IR max 100 nA at 50 V, Ct max 0.4 pF at 35 V/1 MHz, rF max 7.0 ohm at 10 mA/100 MHz); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/50 mA (0.719/0.844/0.973 V; 0.605 V at 0.1 mA); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=1 V (0.33 pF; ~0.45 pF at 0 V, 0.26 pF at 5 V, 0.20 pF at 35 V)",
+  "vf": [
+   [
+    0.001,
+    0.719
+   ],
+   [
+    0.01,
+    0.844
+   ],
+   [
+    0.05,
+    0.973
+   ]
+  ],
+  "vf_max": [
+   0.05,
+   1.0
+  ],
+  "ct": [
+   3.3e-13,
+   1
+  ],
+  "ct_max": [
+   4e-13,
+   35
+  ],
+  "vrrm": 50,
+  "iave": 0.05,
+  "ir_max": [
+   50,
+   1e-07
+  ],
+  "trr_note": "PIN diode for AGC/attenuators; datasheet gives no trr or carrier lifetime, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RN731V"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/pin/rn731vte-17-e.pdf",
+  "datasheet_rev": "2019/06/28 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PIN diode (catalogue kind Silicon), modelled as a silicon junction diode; the rF-IF (RF resistance) and Ct-f curves are not representable in the D model and were not used. No separate VRM given, so vrrm = VR rating 50 V. Curves read by pixel measurement of pages 2-3 rendered at 400 dpi (25 C VF-IF curve, VR-Ct curve). Datasheet found via web search, verified as PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

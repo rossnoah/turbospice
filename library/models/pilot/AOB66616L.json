@@ -1,0 +1,80 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOB66616L",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOT66616L/AOB66616L (Rev.2.0, April 2019)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters)",
+  "vds": 60,
+  "id": 140,
+  "vth": [
+   2.4,
+   2.9,
+   3.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0025,
+    0.0032
+   ],
+   [
+    6,
+    20,
+    0.0034,
+    0.0046
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    2.87e-09,
+    null
+   ],
+   "coss": [
+    9.4e-10,
+    null
+   ],
+   "crss": [
+    3.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.25e-08,
+   "max": 6e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   2.6e-08,
+   8.7e-08,
+   20
+  ],
+  "rg": 1.25,
+  "lambda": 0.005
+ },
+ "meta": {
+  "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2403271727_Alpha---Omega-Semicon-AOB66616L_C541714.pdf",
+  "datasheet_rev": "Rev.2.0, April 2019 (AOS datasheet, LCSC-hosted copy)",
+  "status": "ok",
+  "notes": "All values from the p.2 Electrical Characteristics table. Test currents printed as 'mA' in the PDF text (ID=250mA) are the usual 250 uA (the mu glyph is mis-encoded). Second RDS(on) point is at VGS = 6 V (no 4.5 V spec; not logic level). Crss is very small (38 pF) vs Ciss 2870 pF (shielded-gate trench). trr/Qrr at di/dt = 500 A/us. id = 140 A is package-limited TC=25 C rating. lambda = 0.005 by convention.",
+  "minutes": 5
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB055LAM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB055LAM-40 Schottky Barrier Diode data sheet, 2022/01/18 Rev.004 (SOD-128/PMDTM)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 3 A, IFSM 70 A); Characteristics table (VF max 0.55 V at 1.5 A / 0.62 V at 3.0 A, IR max 100 uA at 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA/100 mA/1 A (0.254/0.320/0.428 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (69 pF)",
+  "vf": [
+   [
+    0.01,
+    0.254
+   ],
+   [
+    0.1,
+    0.32
+   ],
+   [
+    1.0,
+    0.428
+   ]
+  ],
+  "vf_max": [
+   1.5,
+   0.55
+  ],
+  "ct": [
+   6.9e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 3,
+  "ir_max": [
+   40,
+   0.0001
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10): average 14.6 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set (the recovery of a Schottky is junction-capacitance discharge, not stored charge)"
+ },
+ "meta": {
+  "parts": [
+   "RB055LAM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb055lam-40tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 3 A Schottky in SOD-128. Curves read by pixel measurement of page 2 rendered at 400 dpi: VF-IF 25 C curve (4th of five from the left, identified by the label arrow tips; re-measured at 300 dpi with axes calibrated on the frame and gridlines, 0 mV at x=488 px, 1200 mV at x=1200.5 px, 117.7 px/decade, after an earlier reading of 0.287/0.354/0.492 V was found to be off; 1 mA reads 0.193 V, not used; 1.5 A reads about 0.465 V, consistent with the 0.55 V max) and VR-Ct curve (also 212 pF at 1 V, 109 pF at 4 V, 49 pF at 20 V). Datasheet fetched from Rohm's part-name datasheet URL pattern (search found the product page but no direct PDF), verified as the PDF datasheet. Same treatment as sister part RB160LAM-40 (no Tt from the trr dispersion map).",
+  "minutes": 10,
+  "verified": true
+ }
+}

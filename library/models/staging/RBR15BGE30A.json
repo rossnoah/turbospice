@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR15BGE30A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR15BGE30A Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/21 Rev.003; file rbr15bge30atl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 30 V, Io 15 A per device = Io/2 per diode, IFSM 100 A per diode); Electrical characteristics per diode (VF max 0.51 V at IF=7.5 A, IR max 200 uA at VR=30 V); VF-IF Characteristics per diode, Tj=25 C curve (~0.170 V at 1.82 mA, ~0.214 V at 9.7 mA, ~0.275 V at 96.8 mA, ~0.343 V at 0.97 A, ~0.388 V at 2.99 A, ~0.468 V at 9.68 A); VR-Ct Characteristics per diode (f=1 MHz, Tj=25 C: ~271 pF at 10 V, ~224 pF at 15 V, ~191 pF at 20 V)",
+  "vf": [
+   [
+    0.00182,
+    0.17
+   ],
+   [
+    0.0968,
+    0.275
+   ],
+   [
+    9.68,
+    0.468
+   ]
+  ],
+  "vf_max": [
+   7.5,
+   0.51
+  ],
+  "ct": [
+   2.71e-10,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 7.5,
+  "ir_max": [
+   30,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR15BGE30A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr15bge30atl-e.pdf",
+  "datasheet_rev": "2026/04/21 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 7.5 A, 30 V) in TO-252; one diode modelled, so iave = Io/2 = 7.5 A per diode (the 15 A rating is per device). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (4th from left; 150/125/75 C lie to its left, -25 C to its right) of the per-diode VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, 140 px/decade; linear 0..1200 mV). Ct typical read from the per-diode VR-Ct figure at 10 V. trr dispersion map (avg 21.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

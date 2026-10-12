@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SUM75N06-09L",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix SUM75N06-09L N-Channel 60-V (D-S), 175 C MOSFET, Document Number 72037, S-80274-Rev. B, 11-Feb-08",
+  "fig": "Absolute Maximum Ratings and MOSFET Specifications tables (pages 1-2); page 4 'Source-Drain Diode Forward Voltage' curve, TJ = 25 C, read at IS = 90 A (VSD ~0.97 V)",
+  "vds": 60,
+  "id": 90,
+  "vth": [
+   1,
+   2,
+   3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0075,
+    0.0093
+   ],
+   [
+    4.5,
+    30,
+    0.0105,
+    0.0135
+   ]
+  ],
+  "gfs": [
+   75,
+   25,
+   15,
+   30
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.4e-09,
+    null
+   ],
+   "coss": [
+    4.3e-10,
+    null
+   ],
+   "crss": [
+    2.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.7e-08,
+   "max": 7.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 90,
+   "qgd": 1.3e-08
+  },
+  "vsd": [
+   90,
+   0.97,
+   1.4
+  ],
+  "trr": [
+   4e-08,
+   4e-08,
+   50
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SUM75N06-09L"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2010id_/http://www.vishay.com/docs/72037/72037.pdf",
+  "datasheet_rev": "S-80274-Rev. B, 11-Feb-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel TO-263 (D2PAK) TrenchFET, obsolete; archived copy of Vishay doc 72037 (vishay.com URL now returns HTML). VGS(th) 1/2/3 V at 250 uA. RDS(on) typ/max 7.5/9.3 mOhm at 10 V, 30 A and 10.5/13.5 mOhm at 4.5 V, 30 A. gfs 25 min / 75 typ S at VDS=15 V, ID=30 A. Ciss/Coss/Crss typ 2400/430/210 pF at VDS=25 V (no max). Qg 47 typ / 75 max nC, Qgs 12, Qgd 13 nC at VDS=30 V, VGS=10 V, ID=90 A. VSD max 1.4 V at IF=90 A; no typ in table, typ ~0.97 V read off page 4 diode curve (25 C) at 90 A (+/-0.02 V). trr 40 ns typ, Qrr 0.040 uC typ at IF=50 A, di/dt=100 A/us. ID=90 A at TC=25 C (package-limited rating in product summary also 90 A). No Rg given: library default rg.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "CSD17556Q5B",
+  "mfg": "TI",
+  "pol": "N",
+  "ds": "Texas Instruments CSD17556Q5B 30-V N-Channel NexFET Power MOSFET (SLPS392D, March 2013, revised November 2017)",
+  "fig": "Electrical Characteristics table 5.1 (VGS(th), RDS(on), gfs, Ciss/Coss/Crss, RG, Qg/Qgd, VSD, Qrr/trr)",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.15,
+   1.4,
+   1.65,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    40,
+    0.0012,
+    0.0014
+   ],
+   [
+    4.5,
+    40,
+    0.0015,
+    0.0018
+   ]
+  ],
+  "gfs": [
+   197,
+   null,
+   15,
+   40
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.4e-09,
+    7.02e-09
+   ],
+   "coss": [
+    1.77e-09,
+    2.31e-09
+   ],
+   "crss": [
+    6.8e-11,
+    8.8e-11
+   ]
+  },
+  "qg": {
+   "typ": 3e-08,
+   "max": 3.9e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 40,
+   "qgd": 7.5e-09
+  },
+  "vsd": [
+   40,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   3.6e-08,
+   6.8e-08,
+   40
+  ],
+  "rg": 0.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "CSD17556Q5B"
+  ],
+  "datasheet_url": "https://www.ti.com/lit/ds/symlink/csd17556q5b.pdf",
+  "datasheet_rev": "SLPS392D, revised November 2017",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table at TA=25C. id = 100 A continuous drain current (package limited); silicon-limited rating at TC=25C is 215 A. RG typ 0.7 ohm (max 1.4). Qg 30 nC typ / 39 max at VGS=4.5V, VDS=15V, ID=40A; Qgd 7.5 nC. Body diode Qrr 68 nC, trr 36 ns at IF=40A, di/dt=300A/us. No transfer-curve points taken (table data only).",
+  "minutes": 4,
+  "verified": true
+ }
+}

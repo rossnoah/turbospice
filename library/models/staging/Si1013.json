@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si1013",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si1013R/X P-Channel 1.8 V (G-S) MOSFET, Document Number 71167, S10-2432-Rev. D, 25-Oct-10 (datasheet names the parts Si1013R (SC-75A) and Si1013X (SC-89); same die and electrical table)",
+  "fig": "Product Summary, Features (VGS(th) 0.8 V typ), Absolute Maximum Ratings and Specifications tables (page 1-2); page 3 'Capacitance' curve read at VDS = -10 V (Ciss ~71 pF, Coss ~17 pF, Crss ~4 pF)",
+  "vds": 20,
+  "id": 0.35,
+  "vth": [
+   0.45,
+   0.8,
+   null,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    0.35,
+    0.8,
+    1.2
+   ],
+   [
+    2.5,
+    0.3,
+    1.2,
+    1.6
+   ],
+   [
+    1.8,
+    0.15,
+    1.8,
+    2.7
+   ]
+  ],
+  "gfs": [
+   0.4,
+   null,
+   10,
+   0.25
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    7.1e-11,
+    null
+   ],
+   "coss": [
+    1.7e-11,
+    null
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 0.25,
+   "qgd": 4.5e-10
+  },
+  "vsd": [
+   0.15,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si1013"
+  ],
+  "datasheet_url": "https://cdn.components.ru/media/PDF/1442618.pdf",
+  "datasheet_rev": "S10-2432-Rev. D, 25-Oct-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel small-signal TrenchFET (SC-75A Si1013R / SC-89 Si1013X share one spec table). Copy of Vishay doc 71167 Rev. D from a distributor mirror (vishay.com direct PDF URL returned HTML). Magnitudes, signs dropped for pchan. VGS(th) min 0.45 V at ID=-250uA in the table, no max; typ 0.8 V from the page-1 Features list ('Low Threshold: 0.8 V (Typ.)'), so max left null. RDS(on) typ/max at -4.5V/-350mA, -2.5V/-300mA, -1.8V/-150mA. gfs 0.4 S typ at VDS=-10V, ID=-250mA. VSD 0.8 typ / 1.2 max at IS=-150mA. Qg 1500 pC typ (no max), Qgs 150, Qgd 450 pC at VDS=-10V, VGS=-4.5V, ID=-250mA. Capacitances not tabulated: read from page 3 Capacitance curve at 10 V. No Rg, no trr/Qrr given. ID = 350 mA steady state at TA=25C (400 mA for 5 s). Gate has 2 kV ESD protection (BVGSS ~6.3 V per page 4), not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "QST2",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM QST2 Transistors, General purpose amplification (-12V, -3A), TSMT6 (20190527-Rev.C)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -6 A (ICP -10 A); hFE 270-680 at IC -500 mA, VCE -2 V; VCE(sat) -120/-250 mV typ/max at IC -3 A, IB -60 mA; fT 250 MHz typ at VCE -2 V, IE 500 mA; Cob 80 pF typ at VCB -10 V). Curve temperature labels '25 C' and '125 C' are swapped consistently in Figs.1, 2 and 4 (printed '25 C' curve has the highest hFE and the lowest VBE, physically the 125 C curve); the curve physically between -40 C and 125 C (printed '125 C') is read as 25 C. Fig.1 'DC current gain vs. collector current' (VCE = -2 V, 25 C curve: 440 at 1 mA, 427 at 10 mA, 412 at 100 mA, 395 at 500 mA, 375 at 1 A, 343 at 2 A, 317 at 3 A, 270 at 5 A); Fig.4 'Grounded emitter propagation characteristics' (VCE = -2 V, 25 C curve: VBE 0.636 V at 110 mA, 0.70 V at 500 mA, 0.733 V at 1 A, 0.78 V at 2 A; x axis is log with its 0.1 V decade misprinted '0'); Fig.2 'VCE(sat)/VBE(sat) vs. collector current' (IC/IB = 20, 25 C VBE(sat) curve: 0.66 V at 100 mA, 0.72 V at 500 mA); Fig.6 'Cob/Cib vs. voltage' (Cib 655 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    395,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    440,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    427,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    412,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    375,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    343,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    317,
+    null,
+    null
+   ],
+   [
+    5.0,
+    2,
+    270,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.7,
+   null
+  ],
+  "vbe_low": [
+   0.11,
+   2,
+   0.636
+  ],
+  "vcesat": [
+   [
+    3.0,
+    0.06,
+    0.12,
+    0.25
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.66,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.72,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.5,
+   2
+  ],
+  "cobo": [
+   8e-11,
+   10
+  ],
+  "cibo": [
+   6.55e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 12,
+  "icmax": 6.0
+ },
+ "meta": {
+  "parts": [
+   "QST2"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/qst2-e.pdf",
+  "datasheet_rev": "20190527-Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet; library default)"
+  ],
+  "notes": "Single PNP in TSMT6 (equivalent circuit: one transistor, collector on pins 1/2/5/6). The figures are internally inconsistent with the table and carry swapped temperature labels: in Figs.1, 2 and 4 the '25 C' and '125 C' labels are exchanged (printed 25 C curve has higher hFE and lower VBE than the 125 C one, and the printed 25 C hFE of ~730 at 1 mA exceeds the 680 max); the curve between -40 C and 125 C was used as 25 C (395 at 500 mA, centred in the 270-680 table range). Fig.5 shows fT ~95 MHz and Fig.6 Cob ~96 pF at 10 V, against the table's 250 MHz and 80 pF; table typicals used for ft and cobo. Fig.2/Fig.3 VCE(sat) curves disagree with each other (flat 5.6 mV vs 13 mV at low current) and with the table (Fig.3 IC/IB=50 reads ~0.23 V at 3 A vs table typ 0.12 V), so only the table VCE(sat) point is used. vbe_low is the lowest current available in Fig.4 (110 mA). VBE(sat) from the Fig.2 middle curve, below the ~1 A region where the three temperature curves cross. Magnitudes given as positive values as in other PNP entries.",
+  "minutes": 20,
+  "verified": true
+ }
+}

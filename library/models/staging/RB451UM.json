@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB451UM",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB451UM Schottky Barrier Diode datasheet (2016.07 Rev.A)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 40 V DC, Io 100 mA, IFSM 1 A); Electrical Characteristics table (VF1 max 0.30 V at 10 mA, VF2 max 0.45 V at 100 mA; IR1 max 20 uA at 10 V, IR2 max 90 uA at 40 V; Ct typ 6.0 pF at VR = 10 V, f = 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.180 V at 1 mA, 0.249 V at 10 mA, 0.380 V at 100 mA)",
+  "vf": [
+   [
+    0.001,
+    0.18
+   ],
+   [
+    0.01,
+    0.249
+   ],
+   [
+    0.1,
+    0.38
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.45
+  ],
+  "ct": [
+   6e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   40,
+   9e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB451UM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb451um-e.pdf",
+  "datasheet_rev": "2016.07 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 100 mA Schottky in UMD3F (SOT-323FL, SC-85); pin 1 anode, pin 2 NC, pin 3 cathode. Ct is the table typical (6.0 pF at 10 V; the VR-Ct curve agrees, ~6.3 pF at 10 V, ~30 pF at 0 V, ~4.2 pF at 30 V). The table prints IR in 'mA' in the extracted text (symbol-font mu); the VR-IR curve axis is uA and Rohm lists 0.09 mA = 90 uA, so ir_max is 90 uA at 40 V. Forward points read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame and gridlines (0 to 1000 mV, 0.1 to 1000 mA); the 25 C curve is the third from the left. Further 25 C readings: 0.147 V at 0.3 mA, 0.200 V at 2 mA, 0.211 V at 3 mA, 0.226 V at 5 mA, 0.275 V at 20 mA, 0.294 V at 30 mA, 0.326 V at 50 mA, 0.347 V at 70 mA; above ~150 mA the temperature curves cross and merge, so no higher-current point was taken. Readings sit under the 0.30 V / 0.45 V table maxima. No trr given (no Tt).",
+  "minutes": 6,
+  "verified": true
+ }
+}

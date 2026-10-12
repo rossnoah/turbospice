@@ -1,0 +1,26 @@
+{
+  "family": "zener_families",
+  "entry": {
+    "prefix": "UMZ",
+    "mfg": "Rohm",
+    "ds": "Rohm UMZ6.8EN Zener diode data sheet (2 pp., 2009.12 Rev.D); datasheet spells it 'UMZ6.8EN', orderable UMZ6.8ENTR; anode-common twin type (two zeners) in UMD5",
+    "fig": "Electrical characteristics table (VZ 6.47-7.14 V at IZ = 5 mA, IR max 0.50 uA at VR = 3.5 V, ZZ max 40 ohm at IZ = 5 mA); Absolute maximum ratings (P = 200 mW, total of 2 elements); 'Vz dispersion map' (25 C, IZ = 5 mA, n = 30, AVE 6.954 V); 'Zz-Iz characteristics' (typ ~15 ohm at 0.1 mA, read as izk/zzk; ~5 ohm at 1 mA, ~3 ohm at 10 mA); 'Ct dispersion map' (f = 1 MHz, VR = 0 V, AVE 19.06 pF; 'VR-Ct' curve ~18 pF at 0 V)",
+    "tol": 0.05,
+    "pd": 0.2,
+    "ct": [1.906e-11, 0],
+    "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+    "rows": [
+      ["6_8EN", 6.954, 0.005, 40, 0.0001, 15, 5e-7, 3.5]
+    ]
+  },
+  "meta": {
+    "parts": ["UMZ6_8EN"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/umz6.8en.pdf",
+    "datasheet_rev": "2009.12 Rev.D",
+    "status": "partial",
+    "missing": ["vf"],
+    "defaults_used": [],
+    "notes": "Dual anode-common zener array; one element modelled. The datasheet gives no forward (VF-IF) curve or table, so the forward fit cannot be done. VZ is the Vz dispersion-map average at 5 mA. izk/zzk read off the typical Zz-Iz curve at 0.1 mA (~15 ohm; typical, not a max). pd 0.2 W is the datasheet total for both elements (not split). tol 0.05 from the 6.47-7.14 V window around 6.8 V. Ct is the dispersion-map average at VR = 0 V.",
+    "minutes": 5
+  }
+}

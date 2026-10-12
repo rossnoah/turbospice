@@ -1,0 +1,20 @@
+{"family": "diodes",
+ "entry": {
+  "name": "L128-xxyyCB3500001",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS216 LUXEON 2835 Architectural Product Datasheet 20240513 (LUXEON 2835C 6V, L128-xxxxCB3500001; catalogue name uses 'xxyy' for the CCT/CRI digits)",
+  "fig": "Table 3 (VF 5.8 min / 6.0 typ / 6.6 max at 120 mA, Tj=25C); Table 4 abs max (DC IF 240 mA for L128-xxxxCx35000x1, reverse voltage 5 V); Fig. 4b 'Typical forward current vs. forward voltage', LUXEON 2835C 6V curve: 23 mA @ 5.4 V, 50 mA @ 5.6 V, 120 mA @ 6.0 V, 200 mA @ 6.4 V",
+  "vf": [[0.023, 5.4], [0.05, 5.6], [0.12, 6.0], [0.2, 6.4]],
+  "vf_max": [0.12, 6.6],
+  "vrrm": 5,
+  "iave": 0.24
+ },
+ "meta": {"parts": ["L128-xxyyCB3500001"],
+          "datasheet_url": "https://otmm.lumileds.com/adaptivemedia/832eef99dd3139f98fa943e60565a2920b270d04",
+          "datasheet_rev": "DS216 20240513",
+          "status": "partial",
+          "missing": ["ct"],
+          "defaults_used": [],
+          "notes": "Retry pass: found DS216 (Lumileds-hosted, 2024-05-13; older 2016-06-29 copy also on datasheet.octopart.com). 6V LUXEON 2835C package (internally series dies) modelled as a single LED diode with the package-level VF curve. Datasheet gives no junction capacitance, so ct (required by fit_models.diode) is missing -> partial. vrrm is the 5 V abs-max reverse rating (Table 4, transient/one-time condition). Figure 4b curve spans 23-240 mA only; no low-current data.",
+          "minutes": 6}}

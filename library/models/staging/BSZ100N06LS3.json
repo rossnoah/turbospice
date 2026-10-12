@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ100N06LS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ100N06LS3 G OptiMOS 3 Power-Transistor, 60 V, Final Data Sheet Rev. 2.4 (2021-04-29); datasheet name carries the ' G' suffix",
+  "fig": "Table 4 Static characteristics (VGS(th), RDS(on), RG, gfs), Table 5 Dynamic characteristics (Ciss/Coss/Crss), Table 6 Gate charge characteristics (Qg 0-10 V, Qgd), Table 7 Reverse diode (VSD, trr, Qrr)",
+  "vds": 60,
+  "id": 55,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   2.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0077,
+    0.01
+   ],
+   [
+    4.5,
+    20,
+    0.0116,
+    0.0179
+   ]
+  ],
+  "gfs": [
+   41,
+   20,
+   null,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    2.6e-09,
+    3.5e-09
+   ],
+   "coss": [
+    5e-10,
+    6.6e-10
+   ],
+   "crss": [
+    2.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.4e-08,
+   "max": 4.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   20,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   3e-08,
+   2.7e-08,
+   20
+  ],
+  "rg": 1.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ100N06LS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz100n06ls3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2021-04-29",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet PDF (image-only, values read from pages rendered at 160 dpi). All values at Tj=25C from Tables 4-7. id=55 A is the VGS=10V, TC=25C rating. gfs 41 typ / 20 min at ID=20 A. Qg uses the VGS=0..10 V row (34 nC typ / 45 max, VDD=30 V, ID=20 A); the datasheet also gives Qg=15 nC typ / 20 max for VGS=0..4.5 V; Qgd 3 nC is from the same VDD=30 V, ID=20 A test. Crss 24 pF typ (no max). trr 30 ns, Qrr 27 nC at IF=20 A, VR=30 V, diF/dt=100 A/us. RG 1.3 ohm typ given.",
+  "minutes": 5,
+  "verified": true
+ }
+}

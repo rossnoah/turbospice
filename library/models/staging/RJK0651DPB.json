@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RJK0651DPB",
+  "mfg": "Renesas",
+  "pol": "N",
+  "ds": "Renesas RJK0651DPB Silicon N Channel Power MOS FET, Power Switching, 60V 25A, Preliminary Datasheet (R07DS0076EJ0200, Rev.2.00, Apr 09, 2013)",
+  "fig": "Absolute Maximum Ratings (VDSS 60 V, ID 25 A); Electrical Characteristics table (VGS(off), RDS(on) at VGS=10 V and 4.5 V, |yfs|, Ciss/Coss/Crss at VDS=10 V, Rg, Qg/Qgd, VDF)",
+  "vds": 60,
+  "id": 25,
+  "vth": [
+   1.2,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    12.5,
+    0.011,
+    0.014
+   ],
+   [
+    4.5,
+    12.5,
+    0.013,
+    0.018
+   ]
+  ],
+  "gfs": [
+   40,
+   null,
+   10,
+   12.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.03e-09,
+    null
+   ],
+   "coss": [
+    2.5e-10,
+    null
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 25,
+   "id": 25,
+   "qgd": 3.7e-09
+  },
+  "vsd": [
+   25,
+   0.83,
+   1.1
+  ],
+  "rg": 0.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RJK0651DPB"
+  ],
+  "datasheet_url": "https://www.renesas.com/en/document/dst/rjk0651dpb-datasheet",
+  "datasheet_rev": "R07DS0076EJ0200 Rev.2.00, Apr 09, 2013 (Preliminary)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "N-channel LFPAK, 60 V / 25 A. Threshold is the datasheet's VGS(off): 1.2 min / 2.5 max at VDS=10 V, ID=1 mA, no typ. RDS(on) 11/14 mOhm at VGS=10 V and 13/18 mOhm at VGS=4.5 V, both at ID=12.5 A. |yfs| 40 S typ (no min) at ID=12.5 A, VDS=10 V. Capacitances typ at VDS=10 V, f=1 MHz. Rg 0.7 ohm typ from table. Qg 15 nC typ (Qgs 6.7, Qgd 3.7 nC) at VDD=25 V, VGS=4.5 V, ID=25 A. Body diode VDF 0.83 typ / 1.1 max at IF=25 A. trr 32 ns typ given but no Qrr, so no trr field. Datasheet marked Preliminary.",
+  "minutes": 4,
+  "verified": true
+ }
+}

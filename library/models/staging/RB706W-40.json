@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB706W-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB706W-40 Schottky Barrier Diode datasheet (2019/07/17 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VR 40 V, VRM 45 V, Io 30 mA per diode); Characteristics table, per diode (VF max 0.37 V at 1 mA; IR max 1 uA at 10 V; Ct typ 2 pF at 1 V, 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.147 V at 0.01 mA, 0.289 V at 1 mA, 0.742 V at 50 mA)",
+  "vf": [
+   [
+    1e-05,
+    0.147
+   ],
+   [
+    0.001,
+    0.289
+   ],
+   [
+    0.05,
+    0.742
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB706W-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb706w-40tl-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Two Schottky diodes in series in SOT-416 (EMD3, SC-75A); one diode modelled (table values are per diode). vrrm uses the DC VR rating 40 V (VRM 45 V repetitive peak). Forward curve read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the frame/decade gridlines. Additional 25 C readings: 0.115 V at 3 uA, 0.177 V at 30 uA, 0.246 V at 0.3 mA, 0.344 V at 3 mA, ~0.47 V at 10 mA (temperature crossover), 0.785 V at 70 mA. The VR-Ct figure reads lower than the table typ (about 1.2 pF at 1 V, 0.7 pF at 10 V); the table typical 2 pF at 1 V is used. No trr given. Datasheet fetched from Rohm's part-name datasheet URL pattern (product page returned 403), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

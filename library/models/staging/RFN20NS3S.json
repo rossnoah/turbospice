@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN20NS3S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFN20NS3S Super Fast Recovery Diode data sheet, 2012.06 Rev.A (LPDS / JEITA TO263S)",
+  "fig": "Absolute Maximum Ratings (VRM 350 V, Io 20 A at Tc=71 C 1-3pin common, IFSM 100 A); Electrical Characteristics table (VF typ 1.1 V / max 1.35 V at IF=20 A, IR typ 0.05 uA / max 10 uA at VR=350 V, trr typ 25 ns / max 35 ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/20 A (0.572/0.720/1.076 V; VF dispersion map average 1079 mV at 20 A); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (114 pF)",
+  "vf": [
+   [
+    0.1,
+    0.572
+   ],
+   [
+    1.0,
+    0.72
+   ],
+   [
+    20.0,
+    1.076
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   1.35
+  ],
+  "ct": [
+   1.14e-10,
+   10
+  ],
+  "trr": {
+   "typ": 2.5e-08,
+   "max": 3.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 350,
+  "iave": 20,
+  "ir_max": [
+   350,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN20NS3S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn20ns3s.pdf",
+  "datasheet_rev": "2012.06 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single silicon epitaxial planar fast recovery diode (series label 'Standard Fast Recovery', title 'Super Fast Recovery'); Io rating is for the 1-3pin common circuit, modelled as one diode. VF-IF and VR-Ct curves digitised by pixel scan of page 2 rendered at 200 dpi against the plot frame/gridlines. Other 25 C VF readings: 0.5 A 0.669 V, 2 A 0.776 V, 10 A 0.959 V. Ct curve: ~300 pF at 0.5 V, 266 pF at 1 V, 152 pF at 5 V, 114 pF at 10 V, 84 pF at 20 V, 70 pF at 30 V; Ct dispersion map average 412 pF at VR=0 V. VF at 20 A from the curve (1.076 V) agrees with the dispersion map average (1.079 V); the table typ 1.1 V is kept in fig text.",
+  "minutes": 7,
+  "verified": true
+ }
+}

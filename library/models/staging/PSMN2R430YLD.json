@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN2R430YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN2R4-30YLD N-channel 30 V, 2.4 mOhm logic level MOSFET in LFPAK56 using NextPowerS3 Technology (product data sheet, 7 February 2014) (catalog name PSMN2R430YLD)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.002,
+    0.0024
+   ],
+   [
+    4.5,
+    25,
+    0.0027,
+    0.0031
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.256e-09,
+    null
+   ],
+   "coss": [
+    1.175e-09,
+    null
+   ],
+   "crss": [
+    1.55e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.13e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 4.3e-09
+  },
+  "vsd": [
+   25,
+   0.81,
+   1.2
+  ],
+  "trr": [
+   3.03e-08,
+   2e-08,
+   25
+  ],
+  "rg": 0.78,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN2R430YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN2R4-30YLD.pdf",
+  "datasheet_rev": "Product data sheet, 7 February 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet; catalogue mfg NXP kept. LFPAK56, 30 V, ID 100 A (VGS=10 V, Tmb=25 C). VGS(th) 1.2/1.7/2.2 V at ID=1 mA. RDS(on) at ID=25 A, Tj=25 C: 2.0 typ/2.4 max mOhm (VGS=10 V), 2.7/3.1 mOhm (VGS=4.5 V). RG 0.78 ohm typ. Ciss/Coss/Crss 2256/1175/155 pF typ at VDS=15 V (no max given). QG(tot) 31.3 nC typ at VGS=10 V, VDS=15 V, ID=25 A (16.2 nC at 4.5 V); QGD 4.3 nC (listed under the 4.5 V conditions, same as siblings). VSD 0.81 typ/1.2 max at IS=25 A. trr 30.3 ns, Qr 20 nC typ at IS=25 A, dIS/dt=-100 A/us. No gfs in table; two RDS(on) points set Kp (as sibling PSMN1R430YLD). lambda library default 0.005.",
+  "minutes": 3,
+  "verified": true
+ }
+}

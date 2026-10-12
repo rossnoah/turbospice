@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6685",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild/onsemi FDS6685 30V P-Channel PowerTrench MOSFET (FDS6685/D, October-2017, Rev. 4)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 30,
+  "id": 8.8,
+  "vth": [
+   1.0,
+   1.7,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    8.8,
+    0.015,
+    0.02
+   ],
+   [
+    4.5,
+    6.7,
+    0.022,
+    0.035
+   ]
+  ],
+  "gfs": [
+   24,
+   null,
+   5,
+   8.8
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.604e-09,
+    null
+   ],
+   "coss": [
+    4.08e-10,
+    null
+   ],
+   "crss": [
+    2.02e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": 2.4e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 8.8,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   2.1,
+   0.73,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6685"
+  ],
+  "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6685-d.pdf",
+  "datasheet_rev": "October-2017, Rev. 4",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel, SO-8; magnitudes stored (all datasheet values are negative). onsemi-hosted copy of the Fairchild datasheet. VGS(th) 1.0/1.7/3.0 V at 250 uA. RDS(on) 15/20 mOhm at VGS=10V ID=8.8A, 22/35 mOhm at 4.5V 6.7A (19/32 mOhm at 10V, TJ=125C). gFS 24 S typ at VDS=5V ID=8.8A. Ciss/Coss/Crss 1604/408/202 pF at VDS=15V. Qg 17/24 nC, Qgs 5 nC, Qgd 6 nC at VDS=15V ID=8.8A VGS=5V (as printed). VSD 0.73/1.2 V at IS=2.1A. VGSS +-25 V, ID pulsed 50 A. No Rg and no trr/Qrr given. ID(on) >= 25 A at VGS=10V VDS=5V could serve as a test check.",
+  "minutes": 3,
+  "verified": true
+ }
+}

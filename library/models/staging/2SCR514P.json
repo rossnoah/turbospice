@@ -1,0 +1,124 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR514P",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR514P5 Middle Power Transistors (80V / 700mA), SOT-89 (MPT3) datasheet (20150730 - Rev.001); the datasheet spells the part 2SCR514P5 (current ordering name of 2SCR514P, same marking ND); the 2SCR514P FRA datasheet (20160920 - Rev.001) carries identical table values",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 80 V, IC 0.7 A (ICP 1.4 A); hFE 120-390 at IC 100 mA, VCE 3 V; VCE(sat) 100/300 mV typ/max at 300 mA/15 mA; fT 320 MHz typ at VCE 10 V, IE -200 mA; Cob 6 pF typ at VCB 10 V; tstg 650 ns typ at IC 350 mA, IB1 = -IB2 = 35 mA, VCC ~10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 3 V: ~235 at 1 mA, ~235 at 10 mA, ~235 at 100 mA, ~210 at 300 mA; 5 V and 3 V curves coincide below ~250 mA; Fig.3 25 C curve ~232 at 1-100 mA, consistent); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 3 V: VBE ~0.58 V at 1 mA, ~0.64 V at 10 mA, ~0.71 V at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20, 25 C: ~0.022 V at 10 mA, ~0.043 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.68 V at 10 mA, ~0.79 V at 100 mA, ~0.87 V at 500 mA); Fig.8 fT vs IE (peak ~330 MHz near 200 mA, table 320 MHz used); Fig.9 capacitance (Cib ~100 pF at VEB 0.5 V; Cob ~6 pF at 10 V, table value used)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    235,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    235,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    235,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    210,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.71,
+   null
+  ],
+  "vcesat": [
+   [
+    0.3,
+    0.015,
+    0.1,
+    0.3
+   ],
+   [
+    0.01,
+    0.0005,
+    0.022,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.043,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.68,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.79,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.87,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   6e-12,
+   10
+  ],
+  "cibo": [
+   1e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 0.35,
+   "ib1": 0.035,
+   "ib2": 0.035,
+   "ts_typ": 6.5e-07
+  },
+  "vceo": 80,
+  "icmax": 0.7
+ },
+ "meta": {
+  "parts": [
+   "2SCR514P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr514p5t100-e.pdf",
+  "datasheet_rev": "20150730 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only reach VCE 2 V and show quasi-saturation; Fig.4 3 V/5 V gain curves coincide, so no Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN. No plain '2SCR514P' datasheet is hosted by ROHM any more; used the 2SCR514P5 datasheet (same part, SOT-89, marking ND); the AEC-Q101 2SCR514P FRA datasheet has the same table. Table gives hFE limits at 100 mA, VCE(sat) at 300/15 mA, fT, Cob, tstg; other hFE points, VBE(on), extra VCE(sat)/VBE(sat) points and Cib are curve readings (Fig.1/4/6/7/9). vcesat lists the table point first. sw uses the table typical storage time (ts_typ). hFE above 300 mA omitted (sharp knee near IC max).",
+  "minutes": 10,
+  "verified": true
+ }
+}

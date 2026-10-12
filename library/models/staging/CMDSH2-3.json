@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "CMDSH2-3",
+  "mfg": "Central",
+  "type": "schottky",
+  "ds": "Central Semiconductor CMDSH2-3 Surface Mount Silicon High Current Schottky Diode (SOD-323) data sheet, R4 (13-November 2015)",
+  "fig": "Maximum Ratings (VRRM 30 V, IF 200 mA, IFSM 1.0 A, PD 250 mW); Electrical Characteristics table: VF typ 0.186/0.245/0.35/0.42 V at IF 2/15/100/200 mA (max 0.55 V at 200 mA), IR typ 19 uA / max 50 uA at VR=30 V, BVR min 30 V, CJ typ 6.0 pF at VR=10 V f=1 MHz",
+  "vf": [
+   [
+    0.002,
+    0.186
+   ],
+   [
+    0.015,
+    0.245
+   ],
+   [
+    0.2,
+    0.42
+   ]
+  ],
+  "vf_max": [
+   0.2,
+   0.55
+  ],
+  "ct": [
+   6e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.2,
+  "ir_max": [
+   30,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "CMDSH2-3"
+  ],
+  "datasheet_url": "https://central.aeminc.com/datasheets/CMDSH2-3_.PDF",
+  "datasheet_rev": "R4 (13-November 2015)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode, SOD-323. All values from the electrical characteristics table typical column (VF at 2/15/200 mA as the three forward points; 100 mA typ 0.35 V also printed). Datasheet link taken from Central's own part search page (centralsemi.com/search/search2.php -> central.aeminc.com/datasheets/), verified as the PDF datasheet. No trr given, so no Tt. Web search budget was exhausted, so the datasheet was located via Central's site search.",
+  "minutes": 5,
+  "verified": true
+ }
+}

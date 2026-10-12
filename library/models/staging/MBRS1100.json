@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MBRS1100",
+  "mfg": "OnSemi",
+  "type": "schottky",
+  "ds": "onsemi MBRS1100T3G, MBRS190T3G, SBRS81100N, SBRS8190N Schottky Power Rectifier (MBRS1100T3/D, Rev. 17, Dec 2025); datasheet orderable name MBRS1100T3G",
+  "fig": "Maximum Ratings and Electrical Characteristics tables (VRRM 100 V, IF(AV) 1.0 A at TL=163 C, VF max 0.75 V at 1 A, IR max 0.5 mA at rated VR, 25 C); Figure 1 'Typical Forward Voltage' 25 C curve read at 0.02 A -> 0.41 V, 0.1 A -> 0.49 V, 1 A -> 0.62 V; Figure 5 'Typical Capacitance' read at VR=4 V -> 95 pF (note: 270 pF at 0 V)",
+  "vf": [
+   [
+    0.02,
+    0.41
+   ],
+   [
+    0.1,
+    0.49
+   ],
+   [
+    1.0,
+    0.62
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.75
+  ],
+  "ct": [
+   9.5e-11,
+   4
+  ],
+  "vrrm": 100,
+  "iave": 1,
+  "ir_max": [
+   100,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "MBRS1100"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/mbrs1100t3-d.pdf",
+  "datasheet_rev": "MBRS1100T3/D Rev. 17 (December 2025)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Forward points read off Fig. 1 (log-scale, 25 C curve), accuracy about +/-0.01 V. Capacitance read off Fig. 5 at 4 V (about 95 pF; datasheet notes 270 pF typ at 0 V). Single diode in SMB. Only the datasheet PDF was downloaded; no model files opened.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K33",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K33HZG 60V Nch+Nch Power MOSFET (20190827 - Rev.001) (catalog name SP8K33; datasheet part SP8K33HZG, marking SP8K33)",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.47 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~9.5 S at 5 A, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.79 V at 5 A)",
+  "vds": 60,
+  "id": 5.0,
+  "vth": [
+   1.0,
+   1.47,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5.0,
+    0.034,
+    0.048
+   ],
+   [
+    4.5,
+    5.0,
+    0.038,
+    0.054
+   ],
+   [
+    4.0,
+    5.0,
+    0.04,
+    0.056
+   ]
+  ],
+  "gfs": [
+   9.5,
+   5.0,
+   10,
+   5.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    6.2e-10,
+    null
+   ],
+   "coss": [
+    1.45e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8e-09,
+   "max": 1.2e-08,
+   "vgs": 5,
+   "vds": 30,
+   "id": 5.0,
+   "qgd": 2.6e-09
+  },
+  "vsd": [
+   5.0,
+   0.79,
+   1.2
+  ],
+  "rg": 4.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K33"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8k33hzgtb-e.pdf",
+  "datasheet_rev": "20190827 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01, library default)"
+  ],
+  "notes": "Dual N-channel (Tr1 and Tr2 identical) in SOP8; one device modelled. Tables: VGS(th) 1.0-2.5 V (VDS=10V, ID=1mA), RDS(on) 34/48 mOhm @10V, 38/54 @4.5V, 40/56 @4.0V (ID=5A), RG 4.6 ohm typ, |Yfs| >= 5 S min (VDS=10V, ID=5A), Ciss/Coss/Crss 620/145/70 pF (VDS=10V), Qg 8.0 typ/12 max nC at VGS=5V VDD=30V ID=5A, Qgs 2.0, Qgd 2.6 nC, VSD 1.2 V max at IS=5A. Typical VGS(th), gfs typ and VSD typ read from Fig.9/10/21. No trr/Qrr given. Datasheet is the SP8K33HZG automotive version; the legacy SP8K33 (non-HZG / FRA) datasheet was not available on Rohm's site.",
+  "minutes": 8,
+  "verified": true
+ }
+}

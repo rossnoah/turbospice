@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF6201",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF6201PbF HEXFET Power MOSFET (PD-97500A, 11/11/2010); datasheet spells the part IRF6201PbF",
+  "fig": "Static/Dynamic/Diode Characteristics tables (page 2); Fig 15 Typical Threshold Voltage vs Junction Temperature (VGS(th) ~0.84 V at 25 C, ID = 100 uA); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.63 V at 2.5 A)",
+  "vds": 20,
+  "id": 27,
+  "vth": [
+   0.5,
+   0.84,
+   1.1,
+   0.0001
+  ],
+  "ron": [
+   [
+    4.5,
+    27,
+    0.0019,
+    0.00245
+   ],
+   [
+    2.5,
+    22,
+    0.0021,
+    0.00275
+   ]
+  ],
+  "caps": {
+   "vds": 16,
+   "ciss": [
+    8.555e-09,
+    null
+   ],
+   "coss": [
+    1.735e-09,
+    null
+   ],
+   "crss": [
+    1.29e-09,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-07,
+   "max": 1.95e-07,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 22,
+   "qgd": 6e-08
+  },
+  "vsd": [
+   2.5,
+   0.63,
+   1.2
+  ],
+  "trr": [
+   8.2e-08,
+   1.8e-07,
+   2.5
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRF6201"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf6201pbf.pdf?fileId=5546d462533600a4015355d97b3a1b06",
+  "datasheet_rev": "PD-97500A, 11/11/2010",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "20 V N-channel SO-8 HEXFET. Values from the TJ = 25 C tables. VGS(th) typ is not tabulated (min 0.5 / max 1.1 V at 100 uA); typ 0.84 V read off Fig 15 at 25 C. VSD typ read off Fig 7 at IS = 2.5 A, 25 C (~0.63 V); max 1.2 V from table. No gfs and no Rg given in the datasheet: gfs omitted (two RDS(on) points set Kp), rg left to the library default. Qg 130 nC typ / 195 max at VGS = 4.5 V, VDS = 10 V, ID = 22 A; Qgd 60 nC. Capacitances at VDS = 16 V, 1 MHz. trr 82 ns / Qrr 180 nC typ at IF = 2.5 A, di/dt = 100 A/us. ID 27 A is at TA = 25 C (VGS = 4.5 V).",
+  "minutes": 5,
+  "verified": true
+ }
+}

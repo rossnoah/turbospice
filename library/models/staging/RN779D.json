@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RN779D",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RN779D PIN Diodes data sheet, 2019/06/28 Rev.003 (SOT-346/SC-59/SMD3, two elements in series; values per element)",
+  "fig": "Absolute Maximum Rating (VR 50 V, IF 50 mA); Characteristic table, value per element (VF max 1.0 V at 10 mA, IR max 100 nA at 50 V, Ct max 0.9 pF at VR=35 V f=1 MHz, rF max 7.0 ohm at 10 mA 100 MHz); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/50 mA (0.667/0.800/0.933 V; also 0.545 V at 0.1 mA); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (0.51 pF; 0.39 pF at 35 V)",
+  "vf": [
+   [
+    0.001,
+    0.667
+   ],
+   [
+    0.01,
+    0.8
+   ],
+   [
+    0.05,
+    0.933
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   1.0
+  ],
+  "ct": [
+   5.1e-13,
+   10
+  ],
+  "ct_max": [
+   9e-13,
+   35
+  ],
+  "vrrm": 50,
+  "iave": 0.05,
+  "ir_max": [
+   50,
+   1e-07
+  ],
+  "trr_note": "PIN attenuator diode: datasheet gives no trr, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RN779D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/pin/rn779dt146-e.pdf",
+  "datasheet_rev": "2019/06/28 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "PIN diode (AGC/attenuator) in SOT-346, two elements in series; one element modelled as a plain silicon p-n junction. The RF behaviour (rF vs IF at 100 MHz, Ct vs frequency) is not representable in the diode family and is not modelled. Curve readings from 300 dpi renders of pages 2-3; IF max 50 mA used as iave (no separate average rating).",
+  "minutes": 8,
+  "verified": true
+ }
+}

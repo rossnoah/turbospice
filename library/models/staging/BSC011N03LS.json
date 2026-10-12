@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC011N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC011N03LS OptiMOS Power-MOSFET, 30 V, PG-TDSON-8, Final datasheet (Revision 2.6, 2024-05-11)",
+  "fig": "Table 2 Maximum ratings (ID 240 A at VGS=10 V, TC=25 C); Table 4 Static (VGS(th) 1.2/2 V at 250 uA, RDS(on), RG, gfs); Table 5 Dynamic (Ciss/Coss/Crss at VDS=15 V); Table 6 Gate charge (Qg 0-10 V, Qgd); Table 7 Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (250 uA curve read at Tj=25 C: ~1.57 V)",
+  "vds": 30,
+  "id": 240,
+  "vth": [
+   1.2,
+   1.57,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0009,
+    0.0011
+   ],
+   [
+    4.5,
+    30,
+    0.0011,
+    0.0014
+   ]
+  ],
+  "gfs": [
+   170,
+   85,
+   0.084,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.7e-09,
+    6.251e-09
+   ],
+   "coss": [
+    1.5e-09,
+    1.995e-09
+   ],
+   "crss": [
+    2.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.2e-08,
+   "max": 9.6e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.03e-08
+  },
+  "vsd": [
+   30,
+   0.8,
+   1.0
+  ],
+  "rg": 0.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC011N03LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC011N03LS-DS-v02_02-en.pdf",
+  "datasheet_rev": "Revision 2.6, 2024-05-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF. All table values at Tj=25 C. VGS(th) table gives only min 1.2 / max 2.0 V (no typ); typ 1.57 V read from Diagram 10 (250 uA curve at 25 C). gfs condition is |VDS|>2|ID|RDS(on)max at ID=30 A, recorded as VDS=0.084 V (2*30 A*1.4 mOhm); vds field unused by fit. Qg uses the VGS=0..10 V row (72/96 nC, VDD=15 V, ID=30 A); Qgd 10.3 nC is from the 0..4.5 V rows (same Miller plateau). Also given: Qg 36/48 nC at 0..4.5 V. Qrr 20 nC typ (VR=15 V, IF=IS, 400 A/us) is given but no trr and the IF is ambiguous (IF=IS, IS=115 A rating), so 'trr' is omitted. RG typ 0.6 ohm (0.3-1.2). Crss has no max.",
+  "minutes": 6,
+  "verified": true
+ }
+}

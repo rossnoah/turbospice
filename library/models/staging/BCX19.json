@@ -1,0 +1,141 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BCX19",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM BCX19 NPN small signal transistor, SOT-23 (SST3), Datasheet 20160606 - Rev.002",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 45 V, IC 500 mA; hFE1 100-600 at 100 mA, 1 V; hFE2 min 70 at 300 mA, 1 V; hFE3 min 40 at 500 mA, 1 V; VCE(sat) max 620 mV at 500 mA/50 mA; VBE(on) max 1.2 V at 500 mA, 1 V; fT 250 MHz typ at IE = -20 mA, VCE = 5 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 1 V: VBE ~0.61 V at 1 mA, 0.68 V at 10 mA, 0.76 V at 100 mA, 0.87 V at 500 mA); Fig.2 'Grounded Emitter Output Characteristics' (slope 2 -> 5 V: IB = 0.5 mA curve 75.5 -> 76.8 mA, VA ~170 V; IB = 1.0 mA curve 144.5 -> 146.5 mA, VA ~210 V; higher-IB curves rise much more steeply (IB = 1.5 mA VA ~56 V, 2.0 mA ~15 V), attributed to quasi-saturation/heating, not used); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 1 V: ~160 at 0.1 mA, 161 at 1 mA, 170 at 10 mA, 161 at 100 mA, 121 at 200 mA, 90 at 300 mA, 63 at 500 mA; agrees with Fig.3 25 C curve); Fig.5/Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.026 V at 10 mA, 0.055 V at 100 mA, 0.20 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.72 V at 10 mA, 0.81 V at 100 mA, 0.92 V at 500 mA); Fig.8 fT vs IE (~260-280 MHz peak near -50..-100 mA, table 250 MHz used); Fig.9 capacitances (Cob ~3.8 pF at VCB = 10 V; Cib ~40 pF at VEB = 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    1,
+    161,
+    100,
+    600
+   ],
+   [
+    0.0001,
+    1,
+    160,
+    null,
+    null
+   ],
+   [
+    0.001,
+    1,
+    161,
+    null,
+    null
+   ],
+   [
+    0.01,
+    1,
+    170,
+    null,
+    null
+   ],
+   [
+    0.2,
+    1,
+    121,
+    null,
+    null
+   ],
+   [
+    0.3,
+    1,
+    90,
+    70,
+    null
+   ],
+   [
+    0.5,
+    1,
+    63,
+    40,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   1,
+   0.87,
+   1.2
+  ],
+  "vbe_low": [
+   0.01,
+   1,
+   0.68
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.2,
+    0.62
+   ],
+   [
+    0.1,
+    0.01,
+    0.055,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.026,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.92,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.81,
+    null
+   ],
+   [
+    0.01,
+    0.0005,
+    0.72,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   3.8e-12,
+   10
+  ],
+  "cibo": [
+   4e-11,
+   0.5
+  ],
+  "vaf": 190,
+  "vceo": 45,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "BCX19"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bcx19t116-e.pdf",
+  "datasheet_rev": "20160606 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NPN, single device. Table gives only hFE limits; typicals read off Fig.4 (VCE = 1 V, 25 C), anchor 161 at 100 mA with the 100-600 limits; table minima at 300/500 mA placed with the curve typicals. VBE(on): curve typical 0.87 V at 500 mA (Fig.1) with table max 1.2 V; vbe_low 0.68 V at 10 mA from Fig.1 sets Is. VCE(sat) curve typicals at IC/IB = 10 from Fig.5/6. VBE(sat) curve is at IC/IB = 20 (not 10), so the vbesat rows use IB = IC/20; typicals placed in the min slot as other ROHM entries do. Cob/Cib from Fig.9 curves (no table capacitance). vaf read off Fig.2 low-IB curves (0.5 and 1.0 mA: ~170-210 V, ~190 used); higher-IB curves slope far more steeply (VA 15-56 V), which looks like quasi-saturation/self-heating rather than Early effect, so they were not used. No switching-time data, so no sw block. The ROHM URL bcx19t116-e.pdf is the standard-grade datasheet; an AEC-Q101 BCX19HZG datasheet (Rev.001) has identical table values.",
+  "minutes": 14,
+  "verified": true
+ }
+}

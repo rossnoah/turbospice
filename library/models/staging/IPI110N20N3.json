@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI110N20N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB107N20N3 G / IPP110N20N3 G / IPI110N20N3 G OptiMOS 3 Power-Transistor, 200 V, Rev. 2.3 (2011-07-14); datasheet spells the part 'IPI110N20N3 G' (PG-TO262-3)",
+  "fig": "Maximum ratings (p.1); Static characteristics (p.2, TO220/TO262 RDS(on) row); Dynamic characteristics, Gate charge characteristics, Reverse diode (p.3)",
+  "vds": 200,
+  "id": 88,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.00027
+  ],
+  "ron": [
+   [
+    10,
+    88,
+    0.0099,
+    0.011
+   ]
+  ],
+  "gfs": [
+   141,
+   71,
+   1.936,
+   88
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    5.34e-09,
+    7.1e-09
+   ],
+   "coss": [
+    4.01e-10,
+    5.33e-10
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.5e-08,
+   "max": 8.7e-08,
+   "vgs": 10,
+   "vds": 100,
+   "id": 44,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   88,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.42e-07,
+   6.4e-07,
+   44
+  ],
+  "rg": 2.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPI110N20N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp-i-110n20n3g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2011-07-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon combined datasheet (IPI110N20N3 G is the TO262 member). All values Tj=25 C, tables only. VGS(th) 2/3/4 V at VDS=VGS, ID=270 uA. RDS(on) TO220/TO262 row 9.9 typ / 11 max mOhm at VGS=10 V, ID=88 A (TO263 row 9.6/10.7 not used); only one RDS(on) table point. gfs 71 min / 141 typ S at |VDS|>2|ID|RDS(on)max, ID=88 A, recorded as VDS=1.936 V (2*88 A*11 mOhm). ID 88 A at TC=25 C (63 A at 100 C). Caps at VDS=100 V, VGS=0, 1 MHz; Crss 5 pF typ, no max. Qg 65/87 nC VGS 0-10 V, VDD=100 V, ID=44 A; Qgd 8 nC, Qgs 23 nC, Qsw 15 nC, Vplateau 4.4 V, Qoss 162/216 nC. VSD 1.0/1.2 V at IF=88 A. trr 142 ns, Qrr 640 nC at VR=100 V, IF=44 A, 100 A/us. RG 2.4 ohm typ.",
+  "minutes": 3,
+  "verified": true
+ }
+}

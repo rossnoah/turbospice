@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC072N03LD",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC072N03LD G OptiMOS 3 Power-Transistor (dual N-channel), 30 V, Data Sheet Rev. 1.4, 2009-10-23; datasheet spells the part 'BSC072N03LD G'",
+  "fig": "Maximum ratings, Static, Dynamic, Gate charge and Reverse diode tables (pages 1-3); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.7 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 20,
+  "vth": [
+   1.0,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.006,
+    0.0072
+   ],
+   [
+    4.5,
+    20,
+    0.0075,
+    0.0094
+   ]
+  ],
+  "gfs": [
+   57,
+   28,
+   null,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.6e-09,
+    3.5e-09
+   ],
+   "coss": [
+    9.2e-10,
+    1.2e-09
+   ],
+   "crss": [
+    4.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": 4.1e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 3.4e-09
+  },
+  "vsd": [
+   20,
+   0.87,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC072N03LD"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/c058/0900766b81329381.pdf",
+  "datasheet_rev": "Rev. 1.4, 2009-10-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own data sheet for BSC072N03LD G (PG-TDSON-8 dual), mirrored by RS Components; verified as the Infineon PDF. Dual N-channel part: one of the two identical MOSFETs is modelled. VGS(th) table gives only min 1 / max 2.2 V at 250 uA; typ ~1.7 V read from Diagram 10 at 25 C. RDS(on) 6.0/7.2 mOhm at VGS=10 V and 7.5/9.4 mOhm at 4.5 V, both ID=20 A. gfs min 28 / typ 57 S at ID=20 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ 49 pF only). Qg 31 typ / 41 max nC at VGS=0..10 V, VDD=15 V, ID=20 A; qgd 3.4 nC typ is from the VGS=0..4.5 V rows (same VDD/ID); Qg 15 typ at 4.5 V. Rg 1.5 typ / 2.3 max ohm (typ used). VSD 0.87 typ / 1.1 max at IF=20 A. Qrr only as max 10 nC with no trr, so trr omitted. ID 20 A is the TC=25 C, VGS=10 V rating (package limited).",
+  "minutes": 4,
+  "verified": true
+ }
+}

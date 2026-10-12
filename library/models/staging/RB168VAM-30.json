@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB168VAM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB168VAM-30 Schottky Barrier Diode datasheet (2020/10/07 Rev.002), SOD-323HE (TUMD2M)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 1 A, IFSM 5 A); Characteristics table (VF max 0.73 V at IF 1 A; IR max 0.3 uA at VR 30 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/3 mA/10 mA/30 mA/100 mA/300 mA/0.5 A/0.7 A/1 A/2 A = 0.361/0.391/0.425/0.455/0.495/0.541/0.572/0.597/0.634/0.730 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 28.0 pF at 10 V (42.3 pF at 4 V, 20.9 pF at 20 V, 17.9 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.425
+   ],
+   [
+    0.1,
+    0.495
+   ],
+   [
+    1.0,
+    0.634
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.73
+  ],
+  "ct": [
+   2.8e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 1,
+  "ir_max": [
+   30,
+   3e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB168VAM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb168vam-30tr-e.pdf",
+  "datasheet_rev": "2020/10/07 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A low-IR Schottky. Forward points and capacitance read by pixel measurement of a 330 dpi render of the 25 C curves (fourth of five curves in VF-IF, ordered 150/125/75/25/-25 C). Curve 1 A reading (0.634 V) is under the table max 0.73 V. Table gives no typical VF/IR, only maxima. Datasheet also gives a trr dispersion map (avg 4.7 ns at IF=IR=0.1 A, Irr=0.01 A); omitted, consistent with the other Schottky entries. Datasheet URL from Rohm's standard datasheet path (file name from the TR taping code).",
+  "minutes": 6,
+  "verified": true
+ }
+}

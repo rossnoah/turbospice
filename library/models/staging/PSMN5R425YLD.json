@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN5R425YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN5R4-25YLD N-channel 25 V, 5.69 mOhm logic level MOSFET in LFPAK56 using NextPowerS3 Technology, Product data sheet, 1 April 2016 ((c) Nexperia 2017 copy) (catalogue name PSMN5R425YLD; datasheet spells PSMN5R4-25YLD)",
+  "fig": "Table 5 Limiting values; Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 25,
+  "id": 70,
+  "vth": [
+   1.2,
+   1.8,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.00493,
+    0.00569
+   ],
+   [
+    4.5,
+    10,
+    0.0068,
+    0.00835
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    8.58e-10,
+    null
+   ],
+   "coss": [
+    6.26e-10,
+    null
+   ],
+   "crss": [
+    5.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.24e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 15,
+   "qgd": 1.3e-09
+  },
+  "vsd": [
+   10,
+   0.81,
+   1.2
+  ],
+  "trr": [
+   2.27e-08,
+   1.29e-08,
+   15
+  ],
+  "rg": 0.75,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN5R425YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN5R4-25YLD.pdf",
+  "datasheet_rev": "Product data sheet, 1 April 2016",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel logic-level MOSFET, LFPAK56 (SOT669), NextPowerS3 'SchottkyPlus'. Catalogue mfg NXP; datasheet is Nexperia (ex-NXP). VGS(th) 1.2/1.8/2.2 V at ID=1 mA. RDS(on) typ/max 4.93/5.69 mOhm at VGS=10 V, ID=15 A and 6.8/8.35 mOhm at VGS=4.5 V, ID=10 A. RG 0.75 ohm typ. No gfs in tables, so gfs omitted (optional). Caps typ only at VDS=12 V, 1 MHz. QG(tot) 12.4 nC at VGS=10 V (5.7 nC at 4.5 V), VDS=12 V, ID=15 A; QGD 1.3 nC (listed at VGS=4.5 V, same ID/VDS). VSD 0.81 typ / 1.2 max at IS=10 A. trr 22.7 ns, Qr 12.9 nC (includes capacitive recovery) at IS=15 A, -100 A/us, VDS=15 V. ID 70 A at Tmb=25C, VGS=10 V.",
+  "minutes": 4,
+  "verified": true
+ }
+}

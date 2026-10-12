@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6162",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6162 60V N-Channel AlphaSGT (Rev.1.1, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C; Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 100,
+  "vth": [
+   2.1,
+   2.6,
+   3.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00175,
+    0.0021
+   ],
+   [
+    6,
+    20,
+    0.00225,
+    0.0029
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    4.85e-09,
+    null
+   ],
+   "coss": [
+    1.7e-09,
+    null
+   ],
+   "crss": [
+    1.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7e-08,
+   "max": 1e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 1.6e-08
+  },
+  "vsd": [
+   1.0,
+   0.67,
+   1.0
+  ],
+  "trr": [
+   3e-08,
+   1.5e-07,
+   20
+  ],
+  "rg": 0.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6162"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6162.pdf",
+  "datasheet_rev": "Rev.1.1 September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=100 A at TC=25C (package limited). VGS(th) 2.1/2.6/3.2 V at ID=250uA (PDF text renders the mu as 'm'). RDS(on) 1.75/2.1 mOhm at 10V and 2.25/2.9 mOhm at 6V, ID=20A. Rg 0.3/0.7/1.2 ohm. Body diode VSD 0.67 typ / 1.0 max at IS=1A; trr 30 ns, Qrr 150 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

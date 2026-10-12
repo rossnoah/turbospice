@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB068MM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB068MM-30 Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 2 A); Characteristics table (VF max 0.70 V at 2 A, IR max 0.8 uA at 30 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.355 V at 1 mA, 0.482 V at 0.1 A, 0.612 V at 2 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 83 pF at 10 V); 'trr dispersion map' (Ave 21.8 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.001,
+    0.355
+   ],
+   [
+    0.1,
+    0.482
+   ],
+   [
+    2.0,
+    0.612
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.7
+  ],
+  "ct": [
+   8.3e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2.18e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 30,
+  "iave": 2,
+  "ir_max": [
+   30,
+   8e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB068MM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb068mm-30tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 V / 2 A super-low-IR Schottky in SOD-123FL (PMDU). Curves read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the frame and major gridlines. Additional 25 C forward readings: 0.322 V at 0.3 mA, 0.428 V at 10 mA, 0.517 V at 0.3 A, ~0.568 V at 1 A, 0.646 V at 3 A (all under the 0.70 V max at 2 A). Additional Ct readings: ~225 pF at 1 V, ~128 pF at 4 V, ~61 pF at 20 V, ~51 pF at 30 V. trr is the average (21.8 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

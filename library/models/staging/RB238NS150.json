@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB238NS150",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB238NS150 Schottky Barrier Diode datasheet (2019/05/27 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 150 V, Io 40 A total = 20 A per diode); Electrical Characteristics table, per diode (VF typ/max 0.79/0.87 V at 20 A; IR typ/max 1/30 uA at 150 V); Fig. 'VF-IF characteristics' per diode, Tj = 25 C curve (vf points: 0.338 V at 10 mA, 0.498 V at 1 A, 0.790 V at 20 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, 25 C, per diode: 346 pF at 10 V); 'trr dispersion map' (Ave 25.7 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 A, per diode)",
+  "vf": [
+   [
+    0.01,
+    0.338
+   ],
+   [
+    1.0,
+    0.498
+   ],
+   [
+    20.0,
+    0.79
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   0.87
+  ],
+  "ct": [
+   3.46e-10,
+   10
+  ],
+  "trr": {
+   "typ": 2.57e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 150,
+  "iave": 20,
+  "ir_max": [
+   150,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB238NS150"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb238ns150tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual 150 V Schottky in TO-263S (LPDS); one diode modelled (all table and curve values are per diode; iave = Io/2 = 20 A). Curves read by pixel measurement of page 3 rendered at 330 dpi, calibrated on the frame and gridlines. The 25 C forward curve reads 0.790 V at 20 A, matching the table typical 0.79 V. vf holds three points spread over the range because fit_models.py takes exactly three; other 25 C curve readings: 0.402 V at 0.1 A, 0.591 V at 3 A, 0.718 V at 10 A. Additional Ct readings: ~930 pF at 1 V, ~538 pF at 4 V, ~246 pF at 20 V, ~201 pF at 30 V, ~176 pF at 40 V. trr is the average (25.7 ns) of a 10-piece dispersion map, used as typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern (.../schottky_barrier/<part>tl-e.pdf), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

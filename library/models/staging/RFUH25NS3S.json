@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFUH25NS3S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFUH25NS3S Super Fast Recovery Diode data sheet, 2012.06 - Rev.A (LPDS / JEITA TO263S)",
+  "fig": "Absolute Maximum Ratings (VRM 350 V, Io 20 A at Tc=57 C); Electrical Characteristics table (VF 1.25 typ / 1.45 max V at 20 A, IR 0.05 typ / 10 max uA at 350 V, trr 18 typ / 30 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.12/1/20 A (0.572/0.737/1.236 V; VF dispersion map average 1.218 V at 20 A); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (103 pF; Ct dispersion map average 386 pF at 0 V)",
+  "vf": [
+   [
+    0.12,
+    0.572
+   ],
+   [
+    1.0,
+    0.737
+   ],
+   [
+    20.0,
+    1.236
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   1.45
+  ],
+  "ct": [
+   1.03e-10,
+   10
+  ],
+  "vrrm": 350,
+  "iave": 20,
+  "ir_max": [
+   350,
+   1e-05
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  }
+ },
+ "meta": {
+  "parts": [
+   "RFUH25NS3S"
+  ],
+  "datasheet_url": "https://dfsimgcdn1.hqbuy.com/group5/M00/00/9C/wKiCzGDeYJ2AZwszAAdR-VRnrmU066.pdf",
+  "datasheet_rev": "2012.06 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Archived copy of ROHM's own datasheet (PDF metadata author ROHM CO., LTD; same as mouser.com/pdfDocs/rfuh25ns3s.pdf, which returned HTML to curl; Rohm fscdn URL 404). Io 20 A is for pins 1-3 common (single diode in TO-263S). Curve points read by pixel calibration of a 300 dpi render; the 20 A curve reading (1.236 V) agrees with table typ 1.25 V.",
+  "minutes": 12,
+  "verified": true
+ }
+}

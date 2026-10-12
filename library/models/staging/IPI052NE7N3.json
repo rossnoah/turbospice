@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI052NE7N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP052NE7N3 G / IPI052NE7N3 G OptiMOS 3 Power-Transistor, 75 V, PG-TO220-3 / PG-TO262-3 (Rev. 2.01, 2009-11-11); datasheet name carries the ' G' suffix",
+  "fig": "Maximum ratings (ID 80 A at TC=25 C); Static characteristics (VGS(th) at 91 uA, RDS(on) at VGS=10 V, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=37.5 V, 1 MHz); Gate Charge Characteristics (Qg 0-10 V, Qgd); Reverse Diode (VSD, trr, Qrr) (pages 1-3)",
+  "vds": 75,
+  "id": 80,
+  "vth": [
+   2.3,
+   3.1,
+   3.8,
+   9.1e-05
+  ],
+  "ron": [
+   [
+    10,
+    80,
+    0.0047,
+    0.0052
+   ]
+  ],
+  "gfs": [
+   103,
+   52,
+   0.832,
+   80
+  ],
+  "caps": {
+   "vds": 37.5,
+   "ciss": [
+    3.57e-09,
+    4.75e-09
+   ],
+   "coss": [
+    8.05e-10,
+    1.07e-09
+   ],
+   "crss": [
+    4e-11,
+    6e-11
+   ]
+  },
+  "qg": {
+   "typ": 5.1e-08,
+   "max": 6.8e-08,
+   "vgs": 10,
+   "vds": 37.5,
+   "id": 80,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   80,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   4.8e-08,
+   8.7e-08,
+   80
+  ],
+  "rg": 2.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI052NE7N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp052ne7n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.01, 2009-11-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared IPP052NE7N3 G / IPI052NE7N3 G datasheet (IPI = PG-TO262-3). PDF text layer is font-scrambled; values read from rendered pages 1-3, all tables at Tj=25 C, no curves needed. VGS(th) 2.3/3.1/3.8 V at ID=91 uA. RDS(on) 4.7 typ / 5.2 max mOhm at VGS=10 V, ID=80 A (only RDS(on) condition given). gfs 52 min / 103 typ S at |VDS|>2|ID|RDS(on)max, ID=80 A, recorded as VDS=0.832 V (2*80 A*5.2 mOhm). Caps at VDS=37.5 V, VGS=0, 1 MHz: Ciss 3570/4750, Coss 805/1070, Crss 40/60 pF typ/max. Qg 51 typ / 68 max nC, Qgs 20, Qgd 11 nC, plateau 5.5 V, VDD=37.5 V, ID=80 A, VGS 0-10 V. VSD 1.0/1.2 V at IF=80 A. trr 48 ns, Qrr 87 nC at VR=37.5 V, IF=IS (80 A), 100 A/us. ID 80 A continuous at TC=25 C. RG 2.2 ohm typ. lambda 0.005 is the library default used for other Infineon power MOSFETs.",
+  "minutes": 4,
+  "verified": true
+ }
+}

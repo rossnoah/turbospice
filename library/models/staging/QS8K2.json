@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "QS8K2",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM QS8K2 30V Nch+Nch Middle Power MOSFET datasheet (20150730 - Rev.001, marked Not Recommended for New Designs)",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~0.95 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve ~7.0 S at 3.5 A, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.84 V at 3.5 A)",
+  "vds": 30,
+  "id": 3.5,
+  "vth": [
+   0.5,
+   0.95,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    3.5,
+    0.038,
+    0.054
+   ],
+   [
+    4.0,
+    3.5,
+    0.04,
+    0.056
+   ],
+   [
+    2.5,
+    3.5,
+    0.055,
+    0.077
+   ]
+  ],
+  "gfs": [
+   7.0,
+   3.0,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.85e-10,
+    null
+   ],
+   "coss": [
+    9e-11,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.6e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 3.5,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   3.5,
+   0.84,
+   1.2
+  ],
+  "rg": 8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "QS8K2"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/qs8k2tr-e.pdf",
+  "datasheet_rev": "20150730 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel (Tr1 and Tr2 identical per datasheet); one device modelled. Datasheet watermarked 'Not Recommended for New Designs'. Table values at Ta=25C. VGS(th) typ not in table (0.5-1.5 V); typ 0.95 V read off Fig.9 at 25 C. |Yfs| table gives only min 3.0 S at VDS=10V, ID=3.5A; typ 7.0 S read off Fig.10 (25 C curve, second from top). VSD typ 0.84 V at 3.5 A read off Fig.21 (table max 1.2 V). Table lists the VGS=2.5V RDS(on) row at ID=3.5A (as printed). Rg 8 ohm typ from table. Qg 4.6 nC typ at VDD~15V, ID=3.5A, VGS=4.5V (Qgs 0.7, Qgd 1.5 nC). Built-in G-S protection diode not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

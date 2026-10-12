@@ -1,0 +1,39 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4886DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4886DY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 71142, S09-0869-Rev. B, 18-May-09)",
+  "fig": "Absolute Maximum Ratings (p.1); MOSFET Specifications table (p.2); Capacitance figure p.3 (VDS = 15 V: Ciss ~1600 pF, Coss ~500 pF, Crss ~200 pF); Transfer Characteristics p.2 (25 C curve: ~10 A at VGS 2.3 V, ~20 A at 2.5 V, ~30 A at 2.65 V)",
+  "vds": 30,
+  "id": 13,
+  "vth": [0.8, null, null, 0.00025],
+  "ron": [
+   [10, 13, 0.0078, 0.010],
+   [4.5, 11, 0.0105, 0.0135]
+  ],
+  "gfs": [38, null, 15, 13],
+  "transfer": [[2.3, 10], [2.5, 20], [2.65, 30]],
+  "caps": {
+   "vds": 15,
+   "ciss": [1.6e-09, null],
+   "coss": [5.0e-10, null],
+   "crss": [2.0e-10, null]
+  },
+  "qg": {"typ": 1.45e-08, "max": 2.0e-08, "vgs": 5.0, "vds": 15, "id": 13, "qgd": 4.3e-09},
+  "vsd": [2.6, 0.74, 1.1],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4886DY"],
+  "datasheet_url": "https://datasheet.datasheetarchive.com/originals/library/Datasheets-UD1/DSAUD0019441.pdf",
+  "datasheet_rev": "Document Number 71142, S09-0869-Rev. B, 18-May-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["rg (no Rg given; 2 ohm)", "lambda (0.01)"],
+  "notes": "30 V N-channel SO-8 TrenchFET. Datasheet (archived copy of the Vishay sheet via datasheetarchive.com; Vishay no longer hosts it, and vishay.com/docs/74649 is an R-C thermal model, not used) gives VGS(th) min 0.80 V only at 250 uA, no typ/max, and the threshold figure is a variance plot, so vth typ/max are missing (same as the IRF7xxx partials). id = 13 A is the 10 s rating at TA = 25 C (9.5 A steady state). RDS(on) typ/max 7.8/10 mohm at 10 V, 13 A and 10.5/13.5 mohm at 4.5 V, 11 A. gfs 38 S typ at VDS = 15 V, ID = 13 A. No capacitance table: caps read from the Capacitance figure at VDS = 15 V. Qg 14.5 typ/20 max nC and Qgd 4.3 nC at VGS = 5 V, VDS = 15 V, ID = 13 A. VSD 0.74 typ/1.1 max at IS = 2.6 A. trr 40 ns typ at IF = 2.6 A but no Qrr, so trr field omitted. Transfer points are rough curve readings (curves for three temperatures cross near 35 A).",
+  "minutes": 8
+ }
+}

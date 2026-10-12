@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR20BGE40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR20BGE40A Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/21 Rev.003; file rbr20bge40atl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 40 V DC, Io 20 A total (Io/2 per diode) at Tc=142 C, IFSM 100 A per diode, Tj 150 C); Electrical Characteristics table, per diode (VF max 0.55 V at IF=10 A; IR max 360 uA at VR=40 V); VF-IF Characteristics, per diode, Tj=25 C curve (~0.163 V at 2 mA, ~0.205 V at 10 mA, ~0.250 V at 50 mA, ~0.268 V at 0.1 A, ~0.288 V at 0.2 A, ~0.316 V at 0.5 A, ~0.338 V at 1 A, ~0.367 V at 2 A, ~0.404 V at 4 A, ~0.454 V at 7.5 A, ~0.487 V at 10 A); VR-Ct Characteristics, per diode (f=1 MHz, Tj=25 C: ~445 pF at 4 V, ~285 pF at 10 V, ~202 pF at 20 V)",
+  "vf": [
+   [
+    0.01,
+    0.205
+   ],
+   [
+    0.1,
+    0.268
+   ],
+   [
+    10.0,
+    0.487
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.55
+  ],
+  "ct": [
+   2.85e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 10,
+  "ir_max": [
+   40,
+   0.00036
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR20BGE40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr20bge40atl-e.pdf",
+  "datasheet_rev": "2026/04/21 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 10 A / 40 V) in TO-252; one diode modelled (table values and curves are per diode; iave = Io/2 = 10 A). Table gives only max VF and IR. Typical VF points read off the Tj=25 C curve of the VF-IF figure (fourth from left at low current; 150/125/75 C left, -25 C right) by pixel measurement of a 400 dpi render (log axis 100 A..1 mA, linear 0..1200 mV); 0.1 A and 10 A rows fall on grid lines so they are averages of readings at 0.098/0.102 A and 9.7/10.3 A. 10 A reading 0.487 V is under the table max 0.55 V. Ct read from the VR-Ct figure at 9.8-10.2 V (287/283 pF). trr dispersion map (avg 22.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used, matching other Rohm Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

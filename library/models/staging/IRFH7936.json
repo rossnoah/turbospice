@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH7936",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH7936PbF HEXFET Power MOSFET, 30 V, PQFN 5x6 mm (August 16, 2013); datasheet spells the part IRFH7936PbF",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.83 V at 16 A)",
+  "vds": 30,
+  "id": 54,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   5e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0041,
+    0.0048
+   ],
+   [
+    4.5,
+    16,
+    0.006,
+    0.0068
+   ]
+  ],
+  "gfs": [
+   null,
+   48,
+   15,
+   16
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.36e-09,
+    null
+   ],
+   "coss": [
+    4.5e-10,
+    null
+   ],
+   "crss": [
+    2.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": 2.6e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 16,
+   "qgd": 5.5e-09
+  },
+  "vsd": [
+   16,
+   0.83,
+   1.0
+  ],
+  "trr": [
+   1.4e-08,
+   1.5e-08,
+   16
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH7936"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh7936pbf.pdf",
+  "datasheet_rev": "August 16, 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 30 V PQFN 5x6 HEXFET. ID 54 A at TC=25C (20 A at TA=25C). RDS(on) typ/max 4.1/4.8 mOhm at VGS=10V ID=20A and 6.0/6.8 mOhm at VGS=4.5V ID=16A. VGS(th) 1.35/1.8/2.35 V at 50 uA. gfs min 48 S at VDS=15V ID=16A (no typ). Caps at VDS=15V, VGS=0, 1 MHz. Qg typ/max 17/26 nC at VDS=15V VGS=4.5V ID=16A, Qgd typ 5.5 nC. RG typ 1.5 ohm (max 2.3). VSD max 1.0 V at 16 A; typ ~0.83 V read from Fig 7 (25 C curve). trr/Qrr typ 14 ns / 15 nC at IF=16A, di/dt=300A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

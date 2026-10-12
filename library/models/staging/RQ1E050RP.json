@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RQ1E050RP",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RQ1E050RP Pch -30V -5A Small Signal MOSFET datasheet (20180827 Rev.002)",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 (VGS(th) vs Tj), Fig.10 (|Yfs| vs ID), Fig.21 (IS vs VSD)",
+  "vds": 30,
+  "id": 5.0,
+  "vth": [
+   1.0,
+   1.84,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5.0,
+    0.022,
+    0.031
+   ],
+   [
+    4.5,
+    2.5,
+    0.032,
+    0.045
+   ],
+   [
+    4.0,
+    2.5,
+    0.036,
+    0.05
+   ]
+  ],
+  "gfs": [
+   7.8,
+   3.1,
+   10,
+   5.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.3e-09,
+    null
+   ],
+   "coss": [
+    1.8e-10,
+    null
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 5.0,
+   "qgd": 4.5e-09
+  },
+  "vsd": [
+   5.0,
+   0.84,
+   1.2
+  ],
+  "rg": 10,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RQ1E050RP"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rq1e050rp-e.pdf",
+  "datasheet_rev": "20180827 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel TSMT8, magnitudes (signs dropped for pchan). VGS(th) min/max 1.0/2.5 V at VDS=-10V, ID=-1mA; table has no typ, 1.84 V read from Fig.9 at Tj=25C (line 2.0 V at -25C to ~1.52 V at 125C, consistent with 3.3 mV/C). RDS(on) typ/max: 22/31 mohm at -10V/-5A, 32/45 at -4.5V/-2.5A, 36/50 at -4.0V/-2.5A. |Yfs| min 3.1 S at VDS=-10V, ID=-5A; typ 7.8 S read from Fig.10 Ta=25C curve at 5A. Caps typ only at VGS=0, VDS=-10V, 1MHz: Ciss 1300, Coss 180, Crss 160 pF. Qg 13 nC typ (Qgs 3.5, Qgd 4.5) at VDD=-15V, ID=-5A, VGS=-5V; no max. VSD max 1.2 V at IS=-5A; typ 0.84 V read from Fig.21 Ta=25C curve at 5A. RG 10 ohm typ from table. ID 5 A continuous. No trr/Qrr given. Built-in G-S protection diode not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

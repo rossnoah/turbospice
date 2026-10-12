@@ -1,0 +1,14 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": ["BSO440N10NS3"],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "BSO440N10NS3 G (Infineon OptiMOS 3, 100 V, SO-8, order code BSO440N10NS3GXT, obsolete per Mouser): still no datasheet PDF found. Pass 1: the infineon.com product page returned 404 and guessed dgdl URLs returned HTML. Mouser has no datasheet link, and alldatasheet, datasheet4u, datasheetspdf and datasheetarchive have no BSO-prefixed copy. Retry pass: web searches for 'BSO440N10NS3 G datasheet pdf' and '\"BSO440N10NS3\" Infineon' found only the Mouser listing (no datasheet link), oneic.com and szcwdz.com distributor listings (no PDF link) and sibling parts (BSZ440N10NS3 G, BSC440N10NS3 G). The Wayback availability API has no snapshot of the Infineon product page, and the Wayback CDX query returned 429. The datasheetarchive search page has no BSO440 results, and the alldatasheet search has no BSO440 PDF. The retry pass then hit the shared web-search limit; untried: LCSC/Digi-Key/Farnell/TME listings and the Wayback CDX query once rate limiting clears. Sibling-part values were not used (different package, ID, thermal and capacitance data).",
+    "minutes": 6
+  }
+}

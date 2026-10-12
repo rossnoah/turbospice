@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFP9240",
+  "mfg": "International_Rectifier",
+  "pol": "P",
+  "ds": "International Rectifier IRFP9240 HEXFET Power MOSFET, PD-9.481C (scanned data book pages 1037-1042)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics and Source-Drain Ratings tables (page 2); Fig 6 Typical Gate Charge (VDS=-160V curve: ~37 nC at VGS=-10V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C curve: ~3.5 V at 12 A)",
+  "vds": 200,
+  "id": 12,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.2,
+    null,
+    0.5
+   ]
+  ],
+  "gfs": [
+   null,
+   4.2,
+   50,
+   7.2
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.2e-09,
+    null
+   ],
+   "coss": [
+    3.7e-10,
+    null
+   ],
+   "crss": [
+    8.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.7e-08,
+   "max": 4.4e-08,
+   "vgs": 10,
+   "vds": 160,
+   "id": 11,
+   "qgd": 2.7e-08
+  },
+  "vsd": [
+   12,
+   3.5,
+   5.0
+  ],
+  "trr": [
+   2.5e-07,
+   2.9e-06,
+   11
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFP9240"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2005id_/http://www.irf.com/product-info/datasheets/data/irfp9240.pdf",
+  "datasheet_rev": "PD-9.481C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Archived original IR datasheet (scanned image PDF, read from rendered pages); tables cross-checked against Vishay Siliconix IRFP9240 doc 91239 Rev. C (identical values). P-channel; magnitudes stored positive as in IRF9640 entry. RDS(on) max 0.50 ohm (VGS=-10V, ID=-7.2A), no typ; VGS(th) -2 to -4 V at -250 uA, no typ; gfs min 4.2 S at VDS=-50V, ID=-7.2A. Ciss/Coss/Crss typ 1200/370/81 pF at VDS=-25V. Qg max 44 nC, Qgs max 7.1, Qgd max 27 nC (ID=-11A, VDS=-160V, VGS=-10V); Qg typ ~37 nC read off Fig 6 VDS=-160V curve at VGS=-10V (+/-1 nC). VSD max 5.0 V at IS=-12A; typ ~3.5 V read off Fig 7 25 C curve at 12 A (+/-0.1 V). trr/Qrr typ 250 ns / 2.9 uC at IF=-11A, di/dt=100 A/us. No Rg given: rg=2 library default; lambda=0.005 as other IR parts.",
+  "minutes": 6,
+  "verified": true
+ }
+}

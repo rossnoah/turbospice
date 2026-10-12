@@ -1,0 +1,21 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SST406",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems SST/U401 - SST/U406 Low Noise Low Drift Monolithic Dual N-Channel JFET Amplifier (Doc 201123 07/24/2019 Rev# A9, ECN# SST/U401 SST/U406); SST406 is the SOIC-8 version, U406 grade (widest offset/drift limits); one side of the dual modelled",
+  "fig": "Electrical Characteristics table p.1 (common to all grades: Gfss 2000-7000 uS at VDG = 10 V, VGS = 0, f = 1 kHz; Gfs 1000-2000 uS at VDG = 15 V, ID = 200 uA; IDSS 0.5-10 mA at VDG = 10 V, VGS = 0 (min/max only, no typ); VGS(off) -0.5..-2.5 V at VDS = 15 V, ID = 1 nA (min/max only)); p.2 table (GOS 2 uS typ at VDS = 15 V, ID = 200 uA, so lambda = 2 uS / 200 uA = 0.01/V; Ciss 4 pF typ, Crss 1.5 pF typ at VDS = 15 V, ID = 200 uA, f = 1 MHz, so Cgs = 4 - 1.5 = 2.5 pF, Cgd = Crss = 1.5 pF). The datasheet has no typical-characteristics figures and gives no typical IDSS, VGS(off) or Gfss",
+  "vds": 10,
+  "idss_lim": [0.0005, 0.01],
+  "vgsoff_lim": [-2.5, -0.5],
+  "gfs_lim": [0.002, 0.007],
+  "cgs": 2.5E-12,
+  "cgd": 1.5E-12,
+  "lambda": 0.01
+ },
+ "meta": {"parts": ["SST406"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_308e63da37984f968ba300664e2937fd.pdf",
+  "datasheet_rev": "Doc 201123 07/24/2019 Rev# A9",
+  "status": "partial", "missing": ["idss", "gfs", "vto"], "defaults_used": [],
+  "notes": "Datasheet linked from the LIS product page linearsystems.com/jfet-amplifiers-duals/sst%2Fu401-series. 2-page datasheet with only min/max for IDSS, VGS(off) and Gfss and no typical curves, so the square-law fit has no typical IDSS/gfs or Vto: partial. Lambda and capacitances are table typicals (not defaults). Dual part: one device modelled. Web search budget was exhausted; datasheet found via the manufacturer site instead.",
+  "minutes": 5}}

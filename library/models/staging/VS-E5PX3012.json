@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5PX3012",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5PX3012L-N3 Hyperfast Rectifier, 30 A FRED Pt G5 (Document Number 96442, Revision 13-May-2022); datasheet part number is VS-E5PX3012L-N3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 30 A); Electrical Specifications table (VF 2.6 V typ / 3.15 V max at 30 A, 25 C; VF 2.1 V typ at 30 A, 125 C; CT 17 pF typ at VR = 200 V; IR max 50 uA at rated VR); Fig. 1 'Typical Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 1.14 V, 10 A = 1.94 V, 30 A = 2.56 V (125 C curve reads 2.12 V at 30 A, matching the table's 2.1 V)",
+  "vf": [
+   [
+    1.0,
+    1.14
+   ],
+   [
+    10.0,
+    1.94
+   ],
+   [
+    30.0,
+    2.56
+   ]
+  ],
+  "vf_max": [
+   30.0,
+   3.15
+  ],
+  "ct": [
+   1.7e-11,
+   200
+  ],
+  "vrrm": 1200,
+  "iave": 30,
+  "ir_max": [
+   1200,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "VS-E5PX3012"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96442/vs-e5px3012l-n3.pdf",
+  "datasheet_rev": "Document Number 96442, Revision 13-May-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-247AD 2L. trr omitted like the sibling VS-E5PX entries: datasheet trr (26 ns typ) is specified at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V (no IR / Irr condition for the fit's IF/IR formula); recovery at 20 A/600 A/us (trr 100 ns, Irrm 12 A, Qrr 530 nC, 25 C) and 30 A/1000 A/us (trr 80 ns, Irrm 22 A, Qrr 900 nC) also given. Fig. 1 read by pixel measurement of the 200 dpi render.",
+  "minutes": 6,
+  "verified": true
+ }
+}

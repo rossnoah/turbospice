@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF302LAM2S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF302LAM2S Super Fast Recovery Diode datasheet (2017.06 - Rev.A), PMDTM / SOD-128",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 3 A); Electrical Characteristics table (VF 0.72 min / 0.84 typ / 0.92 max at 3 A, IR max 10 uA at 200 V, trr 16 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25*IR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA / 1 A / 3 A (0.543 / 0.637 / 0.759 / 0.834 V; 3 A point uses the table typ 0.84 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (32 pF)",
+  "vf": [
+   [
+    0.01,
+    0.543
+   ],
+   [
+    0.1,
+    0.637
+   ],
+   [
+    3.0,
+    0.84
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.92
+  ],
+  "ct": [
+   3.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.6e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 3,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF302LAM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf302lam2s-e.pdf",
+  "datasheet_rev": "2017.06 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery (silicon epitaxial planar) diode. Curves digitized from the 200 dpi render of page 2 by pixel scan (VF axis 0-1200 mV linear, IF log; Ct axis log). Ct also read at 1 V (75 pF), 4 V (48 pF), 20 V (24 pF).",
+  "minutes": 8,
+  "verified": true
+ }
+}

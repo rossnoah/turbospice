@@ -1,0 +1,24 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2N3391A",
+    "mfg": "Fairchild",
+    "pol": "NPN",
+    "ds": "Fairchild 2N3390 / 2N3391 / 2N3391A / 2N3392 / 2N3393 NPN General Purpose Amplifier (3390-93, Rev B, 1997)",
+    "fig": "Absolute Maximum Ratings (VCEO 25 V, IC 500 mA) and Electrical Characteristics table (hFE 250-500 at IC = 2 mA, VCE = 4.5 V for 2N3391/A; Cob 2.0-10 pF max at VCB = 10 V). The datasheet has no typical-characteristic figures (it says 'Sourced from Process 10. See PN100A for characteristics').",
+    "hfe": [[0.002, 4.5, null, 250, 500]],
+    "vcesat": [],
+    "cobo": [1e-11, 10],
+    "vceo": 25,
+    "icmax": 0.5
+  },
+  "meta": {
+    "datasheet_url": "http://web.archive.org/web/20040413043142/http://www.fairchildsemi.com:80/ds/2N/2N3391A.pdf",
+    "datasheet_rev": "3390-93, Rev B (1997)",
+    "status": "partial",
+    "missing": ["hfe typical (only min/max 250-500 at 2 mA; fit needs a typical anchor)", "vbe_on", "vcesat", "vbesat", "ft", "cibo", "vaf (no Early data; library default 100 would apply)"],
+    "defaults_used": [],
+    "notes": "The only datasheet is the 1997 Fairchild Rev B family sheet for 2N3390-2N3393 (onsemi's site blocks downloads; the LCSC copy of the onsemi 2N3391A datasheet is the same Fairchild Rev B). It gives only ratings, ICBO/IEBO, hFE min/max at a single point, Cob 2-10 pF, small-signal hfe 250-800 and NF 5 dB max (2N3391A only). There are no VBE(on), VCE(sat), VBE(sat), fT, Cibo, or typical curves. It points to PN100A (Process 10) for characteristics, but that is a different part's datasheet, so I did not use it. cobo is stored as the 10 pF max. No vendor model files were opened.",
+    "minutes": 6
+  }
+}

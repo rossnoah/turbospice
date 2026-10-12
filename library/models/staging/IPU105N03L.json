@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPU105N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD105N03L G / IPF105N03L G / IPS105N03L G / IPU105N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 1.02, 2008-04-15) (catalog name IPU105N03L; datasheet spells it IPU105N03L G, PG-TO251-3-21)",
+  "fig": "Maximum ratings (ID 35 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge characteristics (Qg 0-10 V, Qgd); Reverse diode (VSD)",
+  "vds": 30,
+  "id": 35,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0088,
+    0.0105
+   ],
+   [
+    4.5,
+    25,
+    0.0124,
+    0.0155
+   ]
+  ],
+  "gfs": [
+   51,
+   26,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "coss": [
+    4.6e-10,
+    6.1e-10
+   ],
+   "crss": [
+    2.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   30,
+   0.93,
+   1.1
+  ],
+  "rg": 1.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPU105N03L"
+  ],
+  "datasheet_url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2582/IP(D,F,S,U)105N03L%20G.pdf",
+  "datasheet_rev": "Rev. 1.02, 2008-04-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon datasheet PDF (DigiKey-hosted copy) covering IPD/IPF/IPS/IPU105N03L G; IPU105N03L G is the PG-TO251-3-21 (IPAK) variant. The datasheet gives one shared set of ratings and characteristics for all four packages, so values are identical to IPD105N03L. Tj=25 C. VGS(th) only min 1.0 / max 2.2 V at 250 uA (no typ). RDS(on) 8.8/10.5 mOhm at VGS=10 V, ID=30 A and 12.4/15.5 mOhm at 4.5 V, ID=25 A (measured drain tab to source pin). gfs 26 min / 51 typ S at ID=30 A, |VDS|>2|ID|RDS(on)max; the datasheet prints no numeric VDS, so gfs vds is null (field unused by fit). Caps at VDS=15 V, 1 MHz; Crss 22 pF has no max. Qg uses the VGS=0..10 V row (14 nC typ, VDD=15 V, ID=30 A); Qgd 1.6 nC from the 0..4.5 V rows. VSD 0.93/1.1 V at IF=30 A. Qrr max 10 nC but no trr, so 'trr' omitted. RG typ 1.2 ohm.",
+  "minutes": 3,
+  "verified": true
+ }
+}

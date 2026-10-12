@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ42DN25NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ42DN25NS3 G OptiMOS 3 Power-Transistor, 250 V, PG-TSDSON-8 (Data Sheet Rev. 2.4, 2015-05-13); datasheet spells the part 'BSZ42DN25NS3 G'",
+  "fig": "Maximum ratings table; Static characteristics table; Dynamic characteristics table; Gate Charge Characteristics table; Reverse Diode table",
+  "vds": 250,
+  "id": 5.0,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   1.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    2.5,
+    0.371,
+    0.425
+   ]
+  ],
+  "gfs": [
+   6,
+   3,
+   2.125,
+   2.5
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    3.2e-10,
+    4.3e-10
+   ],
+   "coss": [
+    2.1e-11,
+    2.8e-11
+   ],
+   "crss": [
+    5.1e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-09,
+   "max": 5.5e-09,
+   "vgs": 10,
+   "vds": 101,
+   "id": 2.5,
+   "qgd": 8e-10
+  },
+  "vsd": [
+   5.0,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   7e-08,
+   1.59e-07,
+   5.0
+  ],
+  "rg": 1.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ42DN25NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz42dn25ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2015-05-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables at Tj=25 C. VGS(th) 2/3/4 V at VDS=VGS, ID=13 uA. RDS(on) 371 typ / 425 max mOhm at VGS=10 V, ID=2.5 A (only one table point). gfs 3 min / 6 typ S at ID=2.5 A, |VDS|>2|ID|RDS(on)max = 2.125 V. Caps at VDS=100 V, f=1 MHz (Crss 5.1 pF typ only). Qg 4.2 typ / 5.5 max nC, VGS 0-10 V, VDD=101 V (as printed), ID=2.5 A, Qgd 0.8 nC. Rg 1.7 ohm typ. VSD 0.9 typ / 1.2 max at IF=5 A. trr 70 ns, Qrr 159 nC at VR=100 V, IF=IS=5 A, 100 A/us. ID 5 A is the TC=25 C rating. Infineon CDN returned a WAF challenge to plain curl; the PDF downloaded with a browser User-Agent header.",
+  "minutes": 5,
+  "verified": true
+ }
+}

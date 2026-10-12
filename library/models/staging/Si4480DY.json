@@ -1,0 +1,22 @@
+{"family": "mosfets",
+ "entry": {
+  "name": "Si4480DY", "mfg": "Vishay", "pol": "N",
+  "ds": "Vishay Siliconix Si4480DY N-Channel 80-V (D-S) MOSFET (Document Number 70645, S-03951 Rev. D, 26-May-03)",
+  "fig": "Absolute Maximum Ratings and Specifications table (page 1-2); page 3 'Capacitance' curve read at VDS = 40 V (Ciss ~1870 pF, Coss ~240 pF, Crss ~55 pF); page 4 'Source-Drain Diode Forward Voltage' curve, TJ = 25 C (~0.74 V at IS = 2.1 A)",
+  "vds": 80, "id": 6.0,
+  "vth": [2.0, null, null, 0.00025],
+  "ron": [[10, 6.0, 0.026, 0.035], [6.0, 5.5, 0.030, 0.040]],
+  "gfs": [25, null, 15, 6.0],
+  "caps": {"vds": 40, "ciss": [1.87E-9, null], "coss": [2.4E-10, null], "crss": [5.5E-11, null]},
+  "qg": {"typ": 3.0E-8, "max": 5.0E-8, "vgs": 10, "vds": 40, "id": 6.0, "qgd": 5.6E-9},
+  "vsd": [2.1, 0.74, 1.2],
+  "lambda": 0.005
+ },
+ "meta": {"parts": ["Si4480DY"],
+  "datasheet_url": "https://pdf.dzsc.com/SI4/Vishay_SI4480DY-T1100544.pdf",
+  "datasheet_rev": "Document Number 70645, S-03951 Rev. D, 26-May-03",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda", "rg"],
+  "notes": "Retry pass: web search found a distributor-archive copy (pdf.dzsc.com) of the Vishay Siliconix Si4480DY datasheet, doc 70645 Rev. D (5 pages incl. Vishay legal notice); verified as the Vishay part (80 V, 0.035 ohm @ 10 V), not the Fairchild Si4480DY or Si4480EY. Rev. E (2009) on alldatasheet was not needed. Partial: the table gives VGS(th) min 2 V only (no typ or max), and the Threshold Voltage figure plots only variance vs temperature, so no absolute typical VGS(th) is printed; everything else is filled. Rg is given only as 1.5-4.0 ohm (no typ), so rg is left out and the library default (2 ohm) applies. trr 50 ns typ is given but no Qrr, so trr is left out. Capacitances read off the page-3 curve at VDS = 40 V; VSD typ read off the 25 C diode curve at 2.1 A.",
+  "minutes": 8}}

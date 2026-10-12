@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB500VM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB500VM-40 Schottky Barrier Diode Data sheet, 2021/02/10_Rev.007 (SOD-323FL / SC-90A / UMD2)",
+  "fig": "Characteristics table (VF max 0.45 V at IF = 10 mA; IR max 1 uA at VR = 10 V; Ct typ 6 pF at VR = 10 V, f = 1 MHz); Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 100 mA, IF 100 mA); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read 216 mV at 0.1 mA, 283 mV at 1 mA, 356 mV at 10 mA, 442 mV at 50 mA, ~512 mV at 100 mA; Fig. 'VR-Ct CHARACTERISTICS' (~5.5 pF at 10 V, consistent with table)",
+  "vf": [
+   [
+    0.0001,
+    0.216
+   ],
+   [
+    0.01,
+    0.356
+   ],
+   [
+    0.1,
+    0.512
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.45
+  ],
+  "ct": [
+   6e-12,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB500VM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb500vm-40te-17-e.pdf",
+  "datasheet_rev": "2021/02/10_Rev.007",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Datasheet gives only max VF at one point, so the three vf points are typical readings off the 25 C VF-IF curve (pixel-measured on a 400 dpi render; 1 mA 283 mV and 50 mA 442 mV are spare checks). vrrm uses the repetitive peak reverse voltage VRM = 45 V (DC VR rating is 40 V). iave = Io 100 mA. Ct from the table typ value. No trr given.",
+  "minutes": 8,
+  "verified": true
+ }
+}

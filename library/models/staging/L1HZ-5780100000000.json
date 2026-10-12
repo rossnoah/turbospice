@@ -1,0 +1,5 @@
+{"family": "diodes", "entry": {},
+ "meta": {"parts": ["L1HZ-5780100000000"], "datasheet_url": "", "datasheet_rev": "",
+          "status": "no_datasheet", "missing": [], "defaults_used": [],
+          "notes": "Retry pass: still no datasheet located. The shared WebSearch budget (200 calls per turn) was again exhausted before the first search for this part ran, so no search could be made. I did not guess Lumileds DS document numbers or URLs (the brief forbids it), and did not query search engines or distributor search pages via curl to get around the limit. Retry in a batch with search budget: search 'L1HZ-5780100000000 datasheet' / the LUXEON product line for the L1HZ prefix, then try lumileds.com, the Wayback Machine, and Mouser/Digi-Key copies. Expect partial even once found: sibling LUXEON datasheets (DS144 LUXEON C, DS236 LUXEON 2835) give no junction capacitance and no reverse-voltage rating ('not designed to be driven in reverse bias'), so ct and vrrm would be missing.",
+          "minutes": 2}}

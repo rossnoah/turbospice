@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB218NS-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB218NS-60 Schottky Barrier Diode data sheet, 2019/05/27 Rev.003 (TO-263S, cathode-common dual; orderable RB218NS-60TL)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 20 A per device = Io/2 = 10 A per diode at Tc=115 C, IFSM 100 A per diode); Electrical Characteristics per diode (VF max 0.83 V at IF=10 A, IR max 5 uA at VR=60 V); Fig. 'VF-IF characteristics' (per diode) Tj=25 C curve (4th of five from the left) read at 3 mA/30 mA/0.1 A/0.3 A/1 A/3 A/5 A/10 A/20 A (0.324/0.387/0.420/0.455/0.503/0.572/0.626/0.727/0.843 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at VR=1/2/4/10/20/30/40 V (~561/434/322/208/152/126/111 pF)",
+  "vf": [
+   [
+    0.003,
+    0.324
+   ],
+   [
+    0.3,
+    0.455
+   ],
+   [
+    10.0,
+    0.727
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.83
+  ],
+  "ct": [
+   3.22e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 10,
+  "ir_max": [
+   60,
+   5e-06
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 17.7 ns (Tj=25 C, IF=0.5 A, IR=1.0 A, Irr=0.25 A, n=10, per diode) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB218NS-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb218ns-60tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky in TO-263S: one diode modelled; all values are per diode (iave = Io/2 = 10 A, table and curves are labelled 'per diode'). Datasheet fetched from Rohm's datasheet path for the orderable part RB218NS-60TL and checked to be the PDF datasheet. Curves read by pixel measurement of page 3 rendered at 400 dpi, calibrated to the frame and decade gridlines (VF-IF: 0.6675 px/mV, 187 px/decade; Ct: 23.6 px/V, 462 px/decade); readings approx +/-5 mV / +/-3%. Typical 0.727 V at 10 A sits under the 0.83 V table maximum. Ct has no table value, so ct comes from the typical curve and there is no ct_max. IR curve (Tj=25 C) is ~0.25 uA typ at 60 V, well under the 5 uA maximum.",
+  "minutes": 10,
+  "verified": true
+ }
+}

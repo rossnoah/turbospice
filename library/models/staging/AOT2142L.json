@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOT2142L",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOT2142L/AOTF2142L 40V N-Channel MOSFET (Rev.3.0, September 2016)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C, AOT2142L TO-220)",
+  "vds": 40,
+  "id": 120,
+  "vth": [
+   1.3,
+   1.8,
+   2.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00155,
+    0.0019
+   ],
+   [
+    4.5,
+    20,
+    0.00195,
+    0.0025
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    8.32e-09,
+    null
+   ],
+   "coss": [
+    1.438e-09,
+    null
+   ],
+   "crss": [
+    8.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   1.0,
+   0.66,
+   1.0
+  ],
+  "trr": [
+   2.6e-08,
+   8.3e-08,
+   20
+  ],
+  "rg": 1.15,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOT2142L"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOT2142L.pdf",
+  "datasheet_rev": "Rev.3.0, September 2016",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Datasheet covers AOT2142L (TO-220) and AOTF2142L (TO-220F); modelled the AOT2142L (ID 120A at TC=25C, package limited). All values from the Electrical Characteristics table at TJ=25C. Qg 100nC typ at VGS=10V, VDS=20V, ID=20A (no max given); Qg(4.5V)=45nC typ. Rg typ 1.15 ohm (0.5-1.8). VSD 0.66 typ / 1 max at IS=1A. trr 26ns, Qrr 83nC at IF=20A, 400A/us. lambda 0.005 matches other AOS power trench entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

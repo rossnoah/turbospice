@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPU135N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD135N03L G / IPF135N03L G / IPS135N03L G / IPU135N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 1.04, 2008-04-15); IPU135N03L G is the PG-TO251-3 package (catalog name IPU135N03L)",
+  "fig": "Maximum ratings (ID 30 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge characteristics (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 Typ. gate threshold voltage (VGS(th) typ ~1.75 V at 25 C)",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.0,
+   1.75,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0113,
+    0.0135
+   ],
+   [
+    4.5,
+    20,
+    0.0164,
+    0.0205
+   ]
+  ],
+  "gfs": [
+   43,
+   22,
+   1.23,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.7e-10,
+    1e-09
+   ],
+   "coss": [
+    3.5e-10,
+    4.7e-10
+   ],
+   "crss": [
+    1.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.2e-09
+  },
+  "vsd": [
+   30,
+   0.98,
+   1.2
+  ],
+  "rg": 1.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPU135N03L"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/IPD135N03L_G.pdf",
+  "datasheet_rev": "Rev. 1.04, 2008-04-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of the official Infineon multi-type datasheet covering IPD/IPF/IPS/IPU135N03L G (one shared table for all four packages); downloaded and verified independently. Datasheet spells the part IPU135N03L G (PG-TO251-3). Values at Tj=25 C from tables. VGS(th) table gives only min 1 / max 2.2 V at 250 uA; typ 1.75 V read from Diagram 10 at 25 C. RDS(on) 4.5 V row at ID=20 A (10 V row at 30 A). gfs condition |VDS|>2|ID|RDS(on)max at ID=30 A, recorded as VDS=1.23 V (2*30 A*20.5 mOhm); vds field unused by fit. Qg uses VGS=0..10 V row (10 nC typ, no max, VDD=15 V, ID=30 A); Qgd 1.2 nC is from the 0..4.5 V rows. Crss has no max. Qrr max 10 nC given but no trr, so trr omitted. RG typ 1.2 ohm. ID 30 A at VGS=10 V, TC=25 C.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6512",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6512 30V N-Channel MOSFET (Rev.2.1, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 30,
+  "id": 210,
+  "vth": [
+   1.0,
+   1.5,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0014,
+    0.0017
+   ],
+   [
+    4.5,
+    20,
+    0.0019,
+    0.0024
+   ]
+  ],
+  "gfs": [
+   85,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.43e-09,
+    null
+   ],
+   "coss": [
+    1.327e-09,
+    null
+   ],
+   "crss": [
+    1.75e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.3e-08,
+   "max": 6.4e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.03e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   2.2e-08,
+   5.8e-08,
+   20
+  ],
+  "rg": 0.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6512"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6512.pdf",
+  "datasheet_rev": "Rev.2.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel. VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=210A is the TC=25C rating. RDS(on) 10V: typ 1.4 max 1.7 mohm; 4.5V: typ 1.9 max 2.4 mohm, both at ID=20A. Rg typ 0.7 ohm (0.3-1.1). Qg(10V) typ 53nC max 64nC at VDS=15V ID=20A, Qgd 10.3nC. VSD at IS=1A (0.7 typ / 1 max) used; table also gives IS=85A 0.87/1.3 V. trr 22ns, Qrr 58nC at IF=20A. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

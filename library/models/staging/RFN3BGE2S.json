@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN3BGE2S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFN3BGE2S Super Fast Recovery Diode datasheet, 2020/03/10 Rev.001 (TO-252GE)",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 3 A); Electrical characteristics table (VF 0.90 typ / 0.98 max V at IF=3 A, IR max 10 uA at 200 V, trr 12 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/3 A (0.647/0.787/0.890 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (22 pF)",
+  "vf": [
+   [
+    0.1,
+    0.647
+   ],
+   [
+    1.0,
+    0.787
+   ],
+   [
+    3.0,
+    0.89
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.98
+  ],
+  "ct": [
+   2.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.2e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 3,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN3BGE2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn3bge2s-e.pdf",
+  "datasheet_rev": "2020/03/10_Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery rectifier (one anode pin, the other lead pin open; tab is cathode). VF points digitized (pixel-calibrated against grid lines) from the 25 C VF-IF curve; the 3 A reading 0.890 V agrees with the table's 0.90 V typical. Other 25 C curve readings: 0.01 A -> 0.545 V, 10 A -> 1.08 V. Ct curve: ~90 pF at 0 V, 30 pF at 5 V, 22 pF at 10 V, 16 pF at 20 V, 14 pF at 30 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

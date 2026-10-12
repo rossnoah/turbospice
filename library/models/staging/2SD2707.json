@@ -1,0 +1,136 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2707",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2707 General Purpose Transistor (50V, 150mA), SOT-723/VMT3 (20151209 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 150 mA; hFE 820-2700 at 1 mA, 5 V (V 820-1800 / W 1200-2700 ranks); VCE(sat) max 300 mV at 50 mA/5 mA; fT 250 MHz typ at IE = -10 mA, VCE = 5 V; Cob 3.5 pF typ at VCB = 5 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 5 V: VBE 0.515 V at 0.2 mA, 0.56 V at 1 mA, 0.63 V at 10 mA, 0.72 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope: IB = 50 uA 58.3 -> 69.3 mA from 4 to 20 V, VA ~81 V; IB = 100 uA 99.7 -> 114.3 mA from 8 to 20 V, VA ~74 V; IB = 150 uA 127.5 -> 147.3 mA, VA ~69 V; median 74 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 5 V: 1000 at 0.2 mA, 1130 at 1 mA, 1230 at 5 mA, 1220 at 10 mA, 1160 at 20 mA, 850 at 50 mA, 450 at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 27 mV at 10 mA, 70 mV at 50 mA, 108 mV at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.72 V at 10 mA, 0.81 V at 50 mA, 0.84 V at 100 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (about 257 MHz at -10 mA, agrees with the table; peak ~280 MHz near -20 mA); Fig.9 'Collector Output Capacitance vs. Collector-Base Voltage' (Cib 14.6 pF at VEB = 0.5 V; Cob 3.3 pF at 5 V, agrees with the table)",
+  "hfe": [
+   [
+    0.001,
+    5,
+    1130,
+    820,
+    2700
+   ],
+   [
+    0.0002,
+    5,
+    1000,
+    null,
+    null
+   ],
+   [
+    0.005,
+    5,
+    1230,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    1220,
+    null,
+    null
+   ],
+   [
+    0.02,
+    5,
+    1160,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    850,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    450,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   5,
+   0.63,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.07,
+    0.3
+   ],
+   [
+    0.01,
+    0.001,
+    0.027,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.108,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.72,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.81,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.84,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.01,
+   5
+  ],
+  "cobo": [
+   3.5e-12,
+   5
+  ],
+  "cibo": [
+   1.46e-11,
+   0.5
+  ],
+  "vaf": 74,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SD2707"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2707t2lv-e.pdf",
+  "datasheet_rev": "20151209 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "High-gain NPN (hFE 820-2700). hFE anchor typ 1130 at 1 mA, 5 V read off Fig.4 (table gives only limits). VBE(on) typ read off Fig.1 at 10 mA. VCE(sat)/VBE(sat) typicals from Fig.6/Fig.7 at IC/IB = 10 (the table condition 50/5 mA); VBE(sat) curve typicals placed in the min slot as in other ROHM entries. Cib from Fig.9 curve (no table value). vaf read from Fig.2 output curves (not a default). No switching-time data, so no sw block.",
+  "minutes": 14,
+  "verified": true
+ }
+}

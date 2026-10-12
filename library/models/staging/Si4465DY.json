@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4465DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4465DY P-Channel 1.8-V (G-S) MOSFET (Document Number 70830, S-51472 Rev. C, 01-Aug-05)",
+  "fig": "Absolute Maximum Ratings (VDS, ID at TA=25C); Specifications table (VGS(th), rDS(on), gfs, VSD, Qg/Qgd, RG); 'Capacitance' typical figure (Ciss/Coss/Crss read at VDS=-4 V)",
+  "vds": 8,
+  "id": 14,
+  "vth": [
+   0.45,
+   null,
+   1.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    14,
+    0.007,
+    0.009
+   ],
+   [
+    2.5,
+    12,
+    0.009,
+    0.011
+   ],
+   [
+    1.8,
+    10,
+    0.012,
+    0.016
+   ]
+  ],
+  "gfs": [
+   60,
+   null,
+   10,
+   14
+  ],
+  "caps": {
+   "vds": 4,
+   "ciss": [
+    1.05e-08,
+    null
+   ],
+   "coss": [
+    2.7e-09,
+    null
+   ],
+   "crss": [
+    1.4e-09,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8e-08,
+   "max": 1.2e-07,
+   "vgs": 4.5,
+   "vds": 4,
+   "id": 14,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   2.1,
+   0.7,
+   1.2
+  ],
+  "rg": 3.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4465DY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/70830/si4465dy.pdf",
+  "datasheet_rev": "Document Number 70830, S-51472 Rev. C, 01-Aug-05",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Magnitudes for a P-channel part, TJ=25C. VGS(th) -0.45 min / -1.0 max at ID=-250uA (no typ in the table; the Threshold Voltage figure only gives variance vs temperature, so typ left null). rDS(on) typ/max 7/9 mOhm @ -4.5V,-14A; 9/11 @ -2.5V,-12A; 12/16 @ -1.8V,-10A. gfs 60 S typ at VDS=-10V, ID=-14A. No capacitance table: Ciss ~10500 pF, Coss ~2700 pF, Crss ~1400 pF read off the 'Capacitance' figure at VDS=-4 V (the Qg test voltage). Qg 80 typ/120 max nC, Qgd 9 nC at VDS=-4V, VGS=-4.5V, ID=-14A. RG 3.3 ohm typ from the table. VSD 0.7 typ / 1.2 max at IS=-2.1A. trr 80 ns typ at IF=-2.1A but no Qrr given, so trr omitted. Datasheet found by probing Vishay's docs/<number>/si4465dy.pdf URL pattern (web search budget exhausted).",
+  "minutes": 6,
+  "verified": true
+ }
+}

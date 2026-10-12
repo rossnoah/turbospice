@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SI3445DV",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si3445DV P-Channel 1.8-V (G-S) MOSFET, TSOP-6 (Document Number 70820, S09-0766-Rev. C, 04-May-09); datasheet spells the name Si3445DV",
+  "fig": "Absolute Maximum Ratings (ID 5.6 A at TA=25C); Specifications table (VGS(th), RDS(on) at -4.5/-2.5/-1.8 V, gfs, VSD, Qg/Qgd); 'Capacitance' figure (Ciss/Coss/Crss read at VDS=4 V)",
+  "vds": 8,
+  "id": 5.6,
+  "vth": [
+   0.45,
+   null,
+   1.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    5.6,
+    0.034,
+    0.042
+   ],
+   [
+    2.5,
+    4.7,
+    0.048,
+    0.06
+   ],
+   [
+    1.8,
+    2.0,
+    0.062,
+    0.08
+   ]
+  ],
+  "gfs": [
+   15,
+   null,
+   10,
+   5.6
+  ],
+  "caps": {
+   "vds": 4,
+   "ciss": [
+    1.84e-09,
+    null
+   ],
+   "coss": [
+    4.9e-10,
+    null
+   ],
+   "crss": [
+    2.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": 2.5e-08,
+   "vgs": 4.5,
+   "vds": 4,
+   "id": 5.6,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   1.7,
+   0.7,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SI3445DV"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2010id_/http://www.vishay.com/docs/70820/si3445dv.pdf",
+  "datasheet_rev": "S09-0766-Rev. C, 04-May-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel TSOP-6, magnitudes (signs dropped for pchan). Archived copy of Vishay's own PDF (vishay.com direct link returned HTML). VGS(th) 0.45 min / 1.0 max at ID=-250uA; no typ (Threshold Voltage figure gives only variance vs TJ). RDS(on) typ/max: 34/42 mOhm at -4.5V/-5.6A, 48/60 at -2.5V/-4.7A, 62/80 at -1.8V/-2.0A. gfs 15 S typ at VDS=-10V, ID=-5.6A. No capacitance in the table: read from 'Capacitance' figure at VDS=4 V (same as gate-charge VDS): Ciss ~1840 pF, Coss ~490 pF, Crss ~280 pF. Qg 15 typ / 25 max nC at VDS=-4V, VGS=-4.5V, ID=-5.6A; Qgd 2 nC. VSD 0.7 typ / 1.2 max at IS=-1.7A. trr 60/100 ns at IF=-1.7A given but no Qrr, so trr omitted. No Rg in datasheet (fit default used). mfg kept as catalogue 'Siliconix' (earlier Si* entries use 'Vishay').",
+  "minutes": 6,
+  "verified": true
+ }
+}

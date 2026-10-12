@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si7852DP"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": ["datasheet"],
+  "defaults_used": [],
+  "notes": "Retry pass: still not located. The first pass's WebSearch budget was exhausted on its first query; on this retry the shared per-turn WebSearch budget (200 calls) was again already used up before the first query. Without a search result there is no known datasheet URL: the original Vishay URL embeds a document number (guessing it is forbidden), and distributor/archive sites (alldatasheet, datasheetarchive, Mouser, Digi-Key) would need a site search, which the harness forbids as a search workaround. Nothing downloaded or read. Retry when web search is available (try: Vishay Siliconix Si7852DP datasheet PDF; Wayback copy of the vishay.com/docs URL found by search; distributor copies).",
+  "minutes": 2
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4850EY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4850EY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 71146, S09-1341-Rev. F, 13-Jul-09)",
+  "fig": "Absolute Maximum Ratings (VDS, ID 10 s at TA=25C); Specifications table (VGS(th), RDS(on), gfs, VSD, Qg/Qgd, Rg); p.3 Capacitance figure read at VDS=30 V (Ciss ~895 pF, Coss ~155 pF, Crss ~85 pF)",
+  "vds": 60,
+  "id": 8.5,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6.0,
+    0.018,
+    0.022
+   ],
+   [
+    4.5,
+    5.1,
+    0.025,
+    0.031
+   ]
+  ],
+  "gfs": [
+   25,
+   null,
+   null,
+   6.0
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    8.95e-10,
+    null
+   ],
+   "coss": [
+    1.55e-10,
+    null
+   ],
+   "crss": [
+    8.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-08,
+   "max": 2.7e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 6.0,
+   "qgd": 5.3e-09
+  },
+  "vsd": [
+   1.7,
+   0.8,
+   1.2
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4850EY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/71146/71146.pdf",
+  "datasheet_rev": "S09-1341-Rev. F, 13-Jul-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel SO-8. Values from Specifications table at TJ=25C. ID=8.5 A is the 10 s rating at TA=25C (6.0 A steady state; surface mounted 1in^2 FR4). VGS(th) 1 min / 3 max at 250 uA, no typ. RDS(on) 18/22 mOhm at 10 V, 6.0 A; 25/31 mOhm at 4.5 V, 5.1 A. gfs 25 S typ at VDS=15 V, ID=6 A. No capacitance table: Ciss/Coss/Crss read off the p.3 Capacitance curve at VDS=30 V (same VDS as the Qg test) as ~895/155/85 pF. Qg 18 typ/27 max nC, Qgs 3.4, Qgd 5.3 nC at VDS=30 V, VGS=10 V, ID=6 A. Rg 0.5/1.4/2.4 ohm. VSD 0.8 typ/1.2 max at IS=1.7 A. trr 50 ns typ at IF=1.7 A but no Qrr given, so trr omitted.",
+  "minutes": 6,
+  "verified": true
+ }
+}

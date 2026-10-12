@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSQ025P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSQ025P03FRA Pch -30V -2.5A Small Signal MOSFET (20190527 - Rev.002), AEC-Q101 version of RSQ025P03 (TSMT6); identical tables in RSQ025P03HZG (20180921 - Rev.001)",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.82 V at 25 C, ID = -1 mA); Fig.20 Source Current vs. Source Drain Voltage (25 C: ~0.88 V at 0.9 A)",
+  "vds": 30,
+  "id": 2.5,
+  "vth": [
+   1.0,
+   1.82,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2.5,
+    0.08,
+    0.11
+   ],
+   [
+    4.5,
+    2.5,
+    0.12,
+    0.165
+   ],
+   [
+    4.0,
+    1.25,
+    0.145,
+    0.2
+   ]
+  ],
+  "gfs": [
+   null,
+   1.2,
+   10,
+   1.25
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.2e-10,
+    null
+   ],
+   "coss": [
+    8.5e-11,
+    null
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.4e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 2.5,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   0.9,
+   0.88,
+   1.2
+  ],
+  "rg": 11,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSQ025P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsq025p03fratr-e.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel TSMT6. No datasheet for the plain (non-automotive) RSQ025P03/RSQ025P03TR is hosted by ROHM any more (rsq025p03tr-e.pdf and variants 404, not archived); used the AEC-Q101 RSQ025P03FRA datasheet (HZG datasheet has identical tables). Magnitudes; signs dropped for pchan. VGS(th) min 1.0 / max 2.5 V at VDS=-10V, ID=-1mA; no table typ, typ 1.82 V read off Fig.9 at 25 C. RDS(on) typ/max: 80/110 mohm at -10V/-2.5A, 120/165 at -4.5V/-2.5A, 145/200 at -4.0V/-1.25A. |Yfs| min 1.2 S at VDS=-10V, ID=-1.25A (no typ). Caps typ at VGS=0, VDS=-10V, 1MHz (no max). Qg 4.4 nC typ at VGS=-5V, VDD=-15V, ID=-2.5A, Qgd 1.4 nC (no max). VSD max 1.2 V at IS=-0.9A; typ 0.88 V from Fig.20 25 C curve. RG 11 ohm typ from table. Built-in G-S protection diode not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPA030N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPA030N10N3 G OptiMOS 3 Power-Transistor, 100 V, PG-TO220-FP (Data Sheet Rev. 2.2, 2013-08-27); datasheet spells the part 'IPA030N10N3 G'",
+  "fig": "Static characteristics table (p.2); Dynamic characteristics, Gate charge characteristics and Reverse diode tables (p.3)",
+  "vds": 100,
+  "id": 79,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   0.00027
+  ],
+  "ron": [
+   [
+    10,
+    79,
+    0.0026,
+    0.003
+   ],
+   [
+    6,
+    40,
+    0.003,
+    0.0048
+   ]
+  ],
+  "gfs": [
+   171,
+   86,
+   0.474,
+   79
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.11e-08,
+    1.48e-08
+   ],
+   "coss": [
+    1.94e-09,
+    2.58e-09
+   ],
+   "crss": [
+    6.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-07,
+   "max": 2.06e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 79,
+   "qgd": 2.7e-08
+  },
+  "vsd": [
+   79,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   8e-08,
+   1.9e-07,
+   25
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPA030N10N3"
+  ],
+  "datasheet_url": "https://www.mouser.com/datasheet/2/196/IPA030N10N3%20G_Rev2.2-79998.pdf",
+  "datasheet_rev": "Rev. 2.2, 2013-08-27",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Infineon datasheet tables at Tj=25C (Infineon-authored PDF, Mouser-hosted copy; the infineon.com link returned HTML). VGS(th) 2/2.7/3.5 V at ID=270uA. RDS(on) 2.6/3.0 mOhm at VGS=10V, ID=79A and 3.0/4.8 mOhm at VGS=6V, ID=40A. gfs 86 min / 171 typ at ID=79A, |VDS|>2|ID|RDS(on)max = 0.474 V (same convention as sibling IPA entries). Caps at VDS=50V, f=1MHz. Qg 155 typ / 206 max nC, VDD=50V, ID=79A, VGS 0-10V; Qgd 27 nC. VSD 0.9 typ / 1.2 max at IF=79A. trr 80 ns, Qrr 190 nC at IF=25A, VR=50V, di/dt=100A/us. Rg 1.9 ohm typ given. lambda uses the library default for Infineon power MOSFETs (0.005). TO-220 FullPAK, ID 79 A.",
+  "minutes": 4,
+  "verified": true
+ }
+}

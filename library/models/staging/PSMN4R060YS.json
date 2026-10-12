@@ -1,0 +1,106 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN4R060YS",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN4R0-60YS N-channel LFPAK 60 V, 4.0 mOhm standard level FET (product data sheet, 14 May 2015; (c) Nexperia 2017 copy) (catalog name PSMN4R060YS, maker NXP -> Nexperia)",
+  "fig": "Table 6 Characteristics (static, dynamic, source-drain diode); Table 4 Limiting values (ID 100 A at Tmb=25 C, package limited); Fig. 9 'Transfer characteristics' (Tj = 25 C: ID 20 A at VGS ~4.19 V, 40 A at ~4.43 V, 60 A at ~4.62 V, 100 A at ~5.02 V); Fig. 5 'Forward transconductance' (VDS = 15 V, Tj = 25 C: gfs ~94 S at ID = 30 A); Fig. 6 'RDSon vs VGS' (ID = 25 A, Tj = 25 C: ~4.6 mOhm at VGS = 6 V)",
+  "vds": 60,
+  "id": 100,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0036,
+    0.004
+   ],
+   [
+    6,
+    25,
+    0.0046,
+    null
+   ]
+  ],
+  "gfs": [
+   94,
+   null,
+   15,
+   30
+  ],
+  "transfer": [
+   [
+    4.19,
+    20.0
+   ],
+   [
+    4.43,
+    40.0
+   ],
+   [
+    4.62,
+    60.0
+   ],
+   [
+    5.02,
+    100.0
+   ]
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    3.501e-09,
+    null
+   ],
+   "coss": [
+    4.57e-10,
+    null
+   ],
+   "crss": [
+    2.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.6e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 30,
+   "id": 75,
+   "qgd": 1.12e-08
+  },
+  "vsd": [
+   15,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   4.3e-08,
+   5.8e-08,
+   25
+  ],
+  "rg": 0.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN4R060YS"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN4R0-60YS.pdf",
+  "datasheet_rev": "Product data sheet, 14 May 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN4R0-60YS). LFPAK56, 60 V, standard level. Table gives only one 25 C RDS(on) point (VGS=10 V, ID=15 A, 3.6 typ / 4.0 max mOhm); second point (VGS=6 V, ID=25 A, ~4.6 mOhm typ, no max) read off Fig. 6. Fig. 9 transfer curve (25 C) supplies the saturation Kp; gfs read off Fig. 5 (~94 S at 30 A, VDS=15 V). ID is the 25 C package-limited rating (74 A at Tmb=100 C). Caps typ only at VDS=30 V. Rg typ 0.7 ohm from table. Qg 56 nC typ at ID=75 A, VDS=30 V. trr/Qr at IS=25 A, dIS/dt=-100 A/us, VDS=30 V.",
+  "minutes": 5,
+  "verified": true
+ }
+}

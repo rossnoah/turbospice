@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4920DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4920DY Dual N-Channel 30-V (D-S) MOSFET (Document Number 70667, S09-0767-Rev. E, 04-May-09); dual part, one device modelled",
+  "fig": "Absolute Maximum Ratings (VDS 30 V, ID 6.9 A); Specifications table (VGS(th) 1 V min at 250 uA, no typ/max; RDS(on) 0.020/0.025 ohm at 10 V, 6.9 A and 0.026/0.035 ohm at 4.5 V, 5.8 A; gfs 25 S at 15 V, 6.9 A; VSD 1.2 V max at 1.7 A; Qgt 30/50 nC at VGS 10 V, VDS 15 V, ID 6.9 A; Qgd 3.5 nC; Rg 2 ohm typ); page 3 'Capacitance' curve read at VDS = 15 V (Ciss ~2100 pF, Coss ~390 pF, Crss ~135 pF); page 4 'Source-Drain Diode Forward Voltage' TJ = 25 C curve read at 1.7 A (~0.76 V)",
+  "vds": 30,
+  "id": 6.9,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [[10, 6.9, 0.020, 0.025], [4.5, 5.8, 0.026, 0.035]],
+  "gfs": [25, null, 15, 6.9],
+  "caps": {"vds": 15, "ciss": [2.1e-9, null], "coss": [3.9e-10, null], "crss": [1.35e-10, null]},
+  "qg": {"typ": 3.0e-8, "max": 5.0e-8, "vgs": 10, "vds": 15, "id": 6.9, "qgd": 3.5e-9},
+  "vsd": [1.7, 0.76, 1.2],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": ["Si4920DY"],
+  "datasheet_url": "https://datasheet.octopart.com/SI4920DY-T1-E3-Vishay-datasheet-9816057.pdf",
+  "datasheet_rev": "Document Number 70667, S09-0767-Rev. E, 04-May-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda"],
+  "notes": "Retry found the Vishay Siliconix datasheet (Rev. E) as an Octopart-hosted copy via web search; verified as the manufacturer datasheet for this exact part (5 pages). Dual N-channel SO-8: one device modelled. The datasheet gives only VGS(th) min = 1 V (no typ or max); the Threshold Voltage figure is variance vs temperature (relative), and the transfer curve cannot be read at 250 uA, so vth typ/max are missing and fit_models.py cannot compute vth_typ -> partial. Fairchild also sold a different part named SI4920DY; this entry is the Vishay one. Vishay SPICE document 71008 appeared in search results and was not opened.",
+  "minutes": 6
+ }
+}

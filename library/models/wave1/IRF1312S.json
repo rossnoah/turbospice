@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IRF1312S",
+    "mfg": "International_Rectifier",
+    "pol": "N",
+    "ds": "International Rectifier IRF1312/IRF1312S/IRF1312L HEXFET Power MOSFET (PD-94504, 7/01/02)",
+    "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.93 V at 57 A)",
+    "vds": 80,
+    "id": 95,
+    "vth": [3.5, null, 5.5, 0.00025],
+    "ron": [[10, 57, 0.0066, 0.010]],
+    "gfs": [null, 92, 25, 57],
+    "caps": {"vds": 25, "ciss": [5.45e-09, null], "coss": [5.5e-10, null], "crss": [3.4e-10, null]},
+    "qg": {"typ": 9.3e-08, "max": 1.4e-07, "vgs": 10, "vds": 40, "id": 57, "qgd": 3.4e-08},
+    "vsd": [57, 0.93, 1.3],
+    "trr": [6.4e-08, 1.5e-07, 57],
+    "rg": 2,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://web.archive.org/web/20120508162546/http://www.irf.com/product-info/datasheets/data/irf1312.pdf",
+    "datasheet_rev": "PD-94504, 7/01/02",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["rg=2 (no Rg in datasheet)", "lambda=0.005 (power MOSFET library default)"],
+    "notes": "Archived IR datasheet (irf.com via Wayback); one document covers IRF1312 (TO-220), IRF1312S (D2Pak), IRF1312L (TO-262), same electrical tables. VGS(th) has only min/max (3.5/5.5 V at 250 uA), typ left null. One RDS(on) point (6.6 typ / 10 max mOhm at 10 V, 57 A), so the fit uses gfs min 92 S at VDS=25 V, ID=57 A. VSD typ 0.93 V read from Fig 7 (25 C curve at 57 A); max 1.3 V from table. Caps at VDS=25 V, 1 MHz. trr 64 ns, Qrr 150 nC at IF=57 A, di/dt=100 A/us. mfg written as International_Rectifier per catalogue (other IR entries use Infineon).",
+    "minutes": 8
+  }
+}

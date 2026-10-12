@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PRLL5817",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "NXP PRLL5817; PRLL5818; PRLL5819 Schottky barrier diodes, Product data sheet 1999 Apr 22 (supersedes 1996 May 03), Nexperia-hosted copy",
+  "fig": "Limiting values (VRRM 20 V, IF(AV) 1 A); Electrical characteristics (VF max 320/450/750 mV at 0.1/1/3 A, IR max 1 mA at VRRM, Cd typ 70 pF at 4 V 1 MHz); Fig.2 'Typical forward voltage' Tj=25 C (linear axes, shared by the PRLL5817-5819 series), read at 0.1 A -> 0.282 V, 1 A -> 0.425 V, 3 A -> 0.657 V",
+  "vf": [
+   [
+    0.1,
+    0.282
+   ],
+   [
+    1.0,
+    0.425
+   ],
+   [
+    3.0,
+    0.657
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.45
+  ],
+  "ct": [
+   7e-11,
+   4
+  ],
+  "vrrm": 20,
+  "iave": 1,
+  "ir_max": [
+   20,
+   0.001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PRLL5817"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PRLL5817_18_19.pdf",
+  "datasheet_rev": "Product data sheet 1999 Apr 22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Fig.2 typical forward curve is a single curve for the whole PRLL5817/5818/5819 series on linear axes; points read by pixel scan of a 500 dpi render (0.1 A point is ~22 px above the axis, so less precise). Typical readings sit under the table maxima at every current. No trr given (Schottky). Mouser mirror returned HTML; used Nexperia asset URL.",
+  "minutes": 8,
+  "verified": true
+ }
+}

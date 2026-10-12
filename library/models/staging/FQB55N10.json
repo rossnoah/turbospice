@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FQB55N10",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild (onsemi) FQB55N10 N-Channel QFET MOSFET 100 V, 55 A, 26 mOhm (FQB55N10 Rev. C1, November 2013); orderable part FQB55N10TM",
+  "fig": "Electrical Characteristics table (VGS(th), RDS(on), gFS, Ciss/Coss/Crss, Qg/Qgd, VSD, trr/Qrr); Figures 3, 5 and 6 checked for consistency",
+  "vds": 100,
+  "id": 55,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    27.5,
+    0.021,
+    0.026
+   ]
+  ],
+  "gfs": [
+   38,
+   null,
+   40,
+   27.5
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.1e-09,
+    2.73e-09
+   ],
+   "coss": [
+    6.4e-10,
+    8.3e-10
+   ],
+   "crss": [
+    1.3e-10,
+    1.7e-10
+   ]
+  },
+  "qg": {
+   "typ": 7.5e-08,
+   "max": 9.8e-08,
+   "vgs": 10,
+   "vds": 80,
+   "id": 55,
+   "qgd": 3.6e-08
+  },
+  "vsd": [
+   55,
+   null,
+   1.5
+  ],
+  "trr": [
+   1e-07,
+   3.8e-07,
+   55
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FQB55N10"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fqb55n10-d.pdf",
+  "datasheet_rev": "FQB55N10 Rev. C1, November 2013 (Fairchild, onsemi cover page)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Official datasheet PDF (onsemi.com returned an HTML block page; same document fetched from onsemi.cn). All values at TC=25C from the Electrical Characteristics table. VGS(th) only min 2 / max 4 V at 250 uA (typ null). Only one RDS(on) point in the table (10 V, 27.5 A: 21 mOhm typ / 26 max), so gfs (38 S typ at VDS=40 V, ID=27.5 A) drives the Kp fit. Figure 3 shows the VGS=20 V curve nearly on top of the 10 V curve (~0.02 Ohm at low ID), too close to read a usable second point, so it was not entered. Caps at VDS=25 V, f=1 MHz (typ/max); Figure 5 agrees. Qg 75 nC typ / 98 max at VDS=80 V, ID=55 A, VGS=10 V; Qgd 36 nC. VSD max 1.5 V at IS=55 A, no typ (Figure 4 is too coarse to read reliably, so typ null). trr 100 ns / Qrr 380 nC typ at IS=55 A, dIF/dt=100 A/us. id=55 A continuous at TC=25C. No gate resistance given: library default rg=2; lambda default 0.01.",
+  "minutes": 4,
+  "verified": true
+ }
+}

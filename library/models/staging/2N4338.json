@@ -1,0 +1,16 @@
+{
+ "family": "jfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "2N4338"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue maker is Linear Systems, but Linear Integrated Systems publishes no 2N4338 datasheet: its JFET singles listing (linearsystems.com/jfetamplifierssingles) has no 2N4338/4339 series, /jfetamplifierssingles/2n4338 returns 404, and web searches find only distributor listings. Other makers' datasheets for the same part number exist (Vishay Siliconix 2N4338/4339/4340/4341, Document 70240, S-04028 Rev. E 04-Jun-01, archived at https://loel.ucolick.org/manual/DMS/documents/2N4338.pdf; InterFET IF35007). They were not used because they are not the catalogue maker's. Note for the coordinator: even the Vishay table gives only min/max for the 2N4338 column (VGS(off) -0.3..-1 V at VDS 15 V, ID 0.1 mA; IDSS 0.2-0.6 mA; gfs 0.6-1.8 mS; gos <= 5 uS; Ciss typ 5 pF, Crss typ 1.5 pF), with no typical IDSS or gfs, so it would only give a partial entry. RETRY PASS: still no Linear Systems datasheet. Tried: linearsystems.com site search for 2N4338 ('No results found'); linearsystems.com/lsdata/datasheets/2N4338.pdf (404); Wayback CDX queries for linearsystems.com and linearintegratedsystems.com URLs containing 4338/4339 (no captures); web searches for 'Linear Integrated Systems 2N4338 datasheet', '\"Linear Systems\" 2N4338', '2N4338 linearsystems.com datasheet' (only Vishay/InterFET/Central/Calogic/Intersil/NJSEMI copies on alldatasheet, Digi-Key, Farnell, Mouser); NAC Semiconductor lists LINEAR SYSTEMS 2N4338-SOT-23 (stock LIS000000000264) but its datasheet link is LS840_841_842.pdf, a different part. Other makers' datasheets not used (not the catalogue maker's).",
+  "minutes": 11
+ }
+}

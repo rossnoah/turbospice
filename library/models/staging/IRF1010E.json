@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF1010E",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "Infineon (International Rectifier) IRF1010EPbF HEXFET Power MOSFET, Rev. 2.1, 2026-06-30; datasheet spells the part IRF1010EPbF",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 6 Typical Gate Charge (VDS=48V, ID=50A: ~88 nC at VGS=10V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~1.05 V at 50 A)",
+  "vds": 60,
+  "id": 84,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    null,
+    0.012
+   ]
+  ],
+  "gfs": [
+   null,
+   69,
+   25,
+   50
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.21e-09,
+    null
+   ],
+   "coss": [
+    6.9e-10,
+    null
+   ],
+   "crss": [
+    1.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.8e-08,
+   "max": 1.3e-07,
+   "vgs": 10,
+   "vds": 48,
+   "id": 50,
+   "qgd": 4.4e-08
+  },
+  "vsd": [
+   50,
+   1.05,
+   1.3
+  ],
+  "trr": [
+   7.3e-08,
+   2.2e-07,
+   50
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF1010E"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf1010epbf.pdf?fileId=5546d462533600a4015355d9cd56196b",
+  "datasheet_rev": "Rev. 2.1, 2026-06-30",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 60 V TO-220 HEXFET. Table gives RDS(on) max only (12 mOhm at VGS=10V, ID=50A), VGS(th) min/max only (2.0-4.0 V at 250 uA), gfs min 69 S only (VDS=25V, ID=50A). Qg table gives max only (130 nC, Qgd max 44 nC); qg.typ 88 nC read from Fig 6 (VDS=48V curve at VGS=10V); qgd recorded is the table max. VSD typ 1.05 V at 50 A read from Fig 7 (25 C curve). trr/Qrr typ 73 ns / 220 nC at IF=50A, di/dt=100A/us. Package current limit 75 A (silicon-limited ID 84 A recorded).",
+  "minutes": 6,
+  "verified": true
+ }
+}

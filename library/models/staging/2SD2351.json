@@ -1,0 +1,137 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2351",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2351 General Purpose Transistor (50V, 150mA) (20151209 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 150 mA; hFE 820-2700 at 1 mA, 5 V (ranks V 820-1800, W 1200-2700); VCE(sat) max 300 mV at 50 mA/5 mA; fT 250 MHz typ at IE -10 mA, VCB 5 V; Cob 3.5 pF typ at VCB 5 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 5 V: VBE 0.558 V at 1 mA, 0.631 V at 10 mA, 0.691 V at 50 mA, 0.736 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope between VCE 8 and 16 V: IB = 50 uA 60.7->66.4 mA gives 77 V, 100 uA 99.1->109.6 mA gives 68 V, 150 uA 125.6->141.6 mA gives 55 V; median 68 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 5 V: 1090 at 0.5 mA, 1160 at 1 mA, 1210 at 2 mA, 1240 at 5 mA, 1190 at 10 mA, 1130 at 20 mA, 860 at 50 mA, 420 at 100 mA; Fig.3 25 C curve agrees: 1130 at 1 mA, 1110 at 20 mA, 840 at 50 mA, 440 at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 28 mV at 10 mA, 65 mV at 50 mA, 104 mV at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.71 V at 10 mA, 0.79 V at 50 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 5 V: 241 MHz at -10 mA, peak about 270 MHz at -20 to -30 mA); Fig.9 'Collector Output Capacitance / Emitter Input Capacitance' (Cib 14.7 pF at VEB 0.5 V; Cob 3.3 pF at 5 V agrees with the table)",
+  "hfe": [
+   [
+    0.001,
+    5,
+    1160,
+    820,
+    2700
+   ],
+   [
+    0.0005,
+    5,
+    1090,
+    null,
+    null
+   ],
+   [
+    0.002,
+    5,
+    1210,
+    null,
+    null
+   ],
+   [
+    0.005,
+    5,
+    1240,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    1190,
+    null,
+    null
+   ],
+   [
+    0.02,
+    5,
+    1130,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    860,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    420,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   5,
+   0.631,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.065,
+    0.3
+   ],
+   [
+    0.01,
+    0.001,
+    0.028,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.104,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.05,
+    0.005,
+    0.79,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.71,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.01,
+   5
+  ],
+  "cobo": [
+   3.5e-12,
+   5
+  ],
+  "cibo": [
+   1.47e-11,
+   0.5
+  ],
+  "vaf": 68,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SD2351"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2351t106v-e.pdf",
+  "datasheet_rev": "20151209 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN high-hFE transistor (SOT-323/UMT3). hFE anchor typ (1160 at 1 mA, 5 V) read off Fig.4; table gives only 820-2700 limits. VBE(sat) curve typicals placed in the min slot as in the other ROHM entries. fT uses the table typical (250 MHz at IE 10 mA, VCB 5 V; Fig.8 reads about 241 MHz there). No switching-time data, so no sw block. vaf read from Fig.2 output curves (not a default). The 2SD2351U3 datasheet (20220906 Rev.001) has the same tables and curves; the 2SD2351 one was used. Curve values read by pixel tracing of 300 dpi renders.",
+  "minutes": 15,
+  "verified": true
+ }
+}

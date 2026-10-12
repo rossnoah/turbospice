@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si7224DN_1"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: datasheet still not located. Run 1: WebSearch budget exhausted before the first query. Run 2 (retry): WebSearch again refused the first query (per-turn search budget of 200 calls shared by all agents was used up), and the tool forbids working around it via curl'd search engines, archive/distributor search pages or proxies. Without a search result there is no known datasheet URL: Vishay's URLs (vishay.com/docs/<number>/si7224dn.pdf, Wayback copies of them, distributor links) all need the document number, which the brief forbids guessing. Nothing was downloaded or opened. Si7224DN is a Vishay Siliconix dual N-channel PowerPAK 1212-8 MOSFET; the _1 entry should model channel 1 only. Retry in a turn with search budget.",
+  "minutes": 3
+ }
+}

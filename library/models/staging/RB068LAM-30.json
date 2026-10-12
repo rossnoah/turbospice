@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB068LAM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB068LAM-30 Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-128 / PMDTM)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 2 A, IFSM 50 A, Tj 175 C); Characteristics table (VF max 0.70 V at IF=2 A, IR max 0.8 uA at VR=30 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/0.1 A/2 A (361/488/620 mV); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=1 V (224 pF)",
+  "vf": [
+   [
+    0.001,
+    0.361
+   ],
+   [
+    0.1,
+    0.488
+   ],
+   [
+    2,
+    0.62
+   ]
+  ],
+  "vf_max": [
+   2,
+   0.7
+  ],
+  "ct": [
+   2.24e-10,
+   1
+  ],
+  "vrrm": 30,
+  "iave": 2,
+  "ir_max": [
+   30,
+   8e-07
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10): average 21.8 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB068LAM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb068lam-30tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky rectifier. Curves read by pixel measurement of page 2 rendered at 400 dpi (25 C curve is the 4th from left, per the arrow label). Other 25 C VF-IF readings: 0.3 mA 328 mV, 3 mA 393 mV, 10 mA 423 mV, 30 mA 455 mV, 0.3 A 523 mV, 1 A 575 mV, 10 A ~831 mV. Ct curve: 287 pF at 0.5 V, 224 pF at 1 V, 172 pF at 2 V, 128 pF at 4 V, 83 pF at 10 V, 61 pF at 20 V, 51 pF at 29.5 V. Datasheet URL from Rohm's fscdn datasheet part-name pattern; verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

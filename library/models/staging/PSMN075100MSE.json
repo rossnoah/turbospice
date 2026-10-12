@@ -1,0 +1,98 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN075100MSE",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN075-100MSE N-channel 100 V 71 mOhm standard level MOSFET in LFPAK33 designed specifically for PoE applications (product data sheet, 26 March 2013; (c) Nexperia 2017 copy) (catalog name PSMN075100MSE, maker NXP -> Nexperia)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 9 'Transfer characteristics' (VDS = 10 V, Tj = 25 C: ID 2.5 A at VGS ~4.36 V, 7.5 A at ~5.0 V, 10 A at ~5.24 V, 17.5 A at ~5.96 V, 25 A at ~6.6 V)",
+  "vds": 100,
+  "id": 18,
+  "vth": [
+   2.3,
+   3.3,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.057,
+    0.071
+   ]
+  ],
+  "transfer": [
+   [
+    4.36,
+    2.5
+   ],
+   [
+    5.0,
+    7.5
+   ],
+   [
+    5.24,
+    10.0
+   ],
+   [
+    5.96,
+    17.5
+   ],
+   [
+    6.6,
+    25.0
+   ]
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    7.73e-10,
+    null
+   ],
+   "coss": [
+    6.6e-11,
+    null
+   ],
+   "crss": [
+    4.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.64e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 5,
+   "qgd": 5.3e-09
+  },
+  "vsd": [
+   15,
+   0.89,
+   1.2
+  ],
+  "trr": [
+   3.58e-08,
+   5.07e-08,
+   5
+  ],
+  "rg": 1.55,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN075100MSE"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN075-100MSE.pdf",
+  "datasheet_rev": "Product data sheet, 26 March 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN075-100MSE). LFPAK33 (SOT1210), 100 V. Only one RDS(on) table point (VGS=10 V, ID=5 A); no gfs in the table (Fig. 8 curve shows ~7.5 S at 5 A, ~9.3 S at 10 A, not entered), so the Fig. 9 transfer curve (25 C, the steeper curve above the ~5.5 V/12 A crossover) supplies the saturation Kp. Fig. 6 (VDS=3 V) is consistent: ~6.7 A at 5 V, ~11.4 A at 5.5 V, ~16.5 A at 6 V. Caps typ only at VDS=50 V. RG=1.55 ohm typ (f=10 MHz). trr/Qr at IS=5 A, dIS/dt=-100 A/us, VDS=50 V. VSD at IS=15 A.",
+  "minutes": 8,
+  "verified": true
+ }
+}

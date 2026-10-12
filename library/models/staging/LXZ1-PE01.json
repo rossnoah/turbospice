@@ -1,0 +1,19 @@
+{"family": "diodes",
+ "entry": {
+  "name": "LXZ1-PE01",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS105 LUXEON Z Color Line Product Datasheet 20231110 (LXZ1-PE01, Cyan, InGaN)",
+  "fig": "Table 3 (VF 2.50 min / 3.27 typ / 3.50 max at 500 mA, Tj=25C); Table 4a (DC forward current 1000 mA max); Fig. 4a 'Typical forward current vs. forward voltage' Cyan curve read at 100 mA -> 2.62 V, 400 mA -> 2.90 V, 1000 mA -> 3.15 V",
+  "vf": [[0.1, 2.62], [0.4, 2.90], [1.0, 3.15]],
+  "vf_max": [0.5, 3.5],
+  "iave": 1.0
+ },
+ "meta": {"parts": ["LXZ1-PE01"],
+          "datasheet_url": "https://luxeonstar.com/wp-content/uploads/documentation/ds105.pdf",
+          "datasheet_rev": "DS105 20231110",
+          "status": "partial",
+          "missing": ["ct", "vrrm"],
+          "defaults_used": [],
+          "notes": "Retry found the manufacturer datasheet (Lumileds DS105, distributor/LUXEON Star-hosted copy, also on Mouser as DS105-542323.pdf). Forward curve and limits extracted. The datasheet gives no junction capacitance, and for reverse voltage says only 'LUXEON LEDs are not designed to be driven in reverse bias' (no VR rating), so ct and vrrm (both required by fit_models.diode) are missing -> partial. Note: Fig. 4a cyan curve reads about 3.02 V at 500 mA while Table 3 gives 3.27 V typ (older 2014/2015 DS105 revisions gave 2.95 V typ), so the figure and the table of this revision disagree; vf points come from the figure.",
+          "minutes": 6}}

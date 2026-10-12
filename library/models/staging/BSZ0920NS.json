@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "BSZ0920NS"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No manufacturer datasheet found for BSZ0920NS (two attempts). Infineon asset URL patterns infineon-bsz0920ns/-bsz0920nd/-bsz0920nsi-datasheet-en/cn.pdf all return an HTML 404 page (the same pattern returns a real PDF for bsz0901ns). Infineon product page 404; doc.7-el.ru mirror 404; DigiKey has no results; two web searches ('BSZ0920NS datasheet pdf', '\"BSZ0920NS\" Infineon') return only relatives (BSZ0901NS/NSI, BSZ0909NS, BSZ0994NS). The part may be obsolete or not a real Infineon catalogue number. No values were taken from any other part. Retry pass: two more web searches ('BSZ0920NS OptiMOS datasheet', '\"BSZ0920NS\" alldatasheet OR mouser OR datasheet4u') found only BSZ0902NS (Infineon/Mouser/DigiKey/alldatasheet) and BSZ0901NS; datasheetcatalog.net has only partial-string matches; the name appears only in a ResearchGate paper's parts list (likely a transposition of BSZ0902NS). Wayback snapshot of infineon.com product page bsz0920ns: 404; Wayback CDX query for infineon.com/dgdl/*bsz0920*: no captures; alldatasheet search blocked by Cloudflare challenge. BSZ0902NS data was NOT used since it is a different part.",
+  "minutes": 14
+ }
+}

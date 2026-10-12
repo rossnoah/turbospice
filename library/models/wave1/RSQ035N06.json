@@ -1,0 +1,29 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "RSQ035N06",
+    "mfg": "Rohm",
+    "pol": "N",
+    "ds": "ROHM RSQ035N06HZG Nch 60V 3.5A Small Signal MOSFET (20180528 - Rev.001); identical tables in RSQ035N06FRA (20180528 - Rev.002)",
+    "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~2.0 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~6 S at 3.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.84 V at 3.5 A)",
+    "vds": 60,
+    "id": 3.5,
+    "vth": [1.0, 2.0, 3.0, 0.001],
+    "ron": [[10, 3.5, 0.05, 0.07], [4.5, 3.5, 0.058, 0.082], [4.0, 3.5, 0.062, 0.087]],
+    "gfs": [6.0, 3.0, 10, 3.5],
+    "caps": {"vds": 10, "ciss": [4.3e-10, null], "coss": [1.2e-10, null], "crss": [5.5e-11, null]},
+    "qg": {"typ": 6.5e-09, "max": null, "vgs": 5, "vds": 30, "id": 3.5, "qgd": 2.5e-09},
+    "vsd": [3.5, 0.84, 1.2],
+    "rg": 8.1,
+    "lambda": 0.01
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsq035n06hzgtr-e.pdf",
+    "datasheet_rev": "20180528 - Rev.001 (RSQ035N06HZG); RSQ035N06FRA datasheet 20180528 - Rev.002 has identical tables",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda = 0.01 (library default, as other Rohm MOSFETs e.g. RSS095N05)"],
+    "notes": "Rohm no longer hosts a plain RSQ035N06(TR) datasheet; used the current HZG (automotive) datasheet of the same die/package (TSMT6), as done for RSS095N05. VGS(th) min/max 1.0/3.0 V at VDS=10 V, ID=1 mA; typ 2.0 V read off Fig.9 at 25 C. RDS(on) typ/max at 10/4.5/4.0 V, ID=3.5 A from table. |Yfs| min 3.0 S (table) at VDS=10 V, ID=3.5 A; typ ~6 S read off Fig.10. Caps typ only, VDS=10 V. Qg 6.5 nC typ at VGS=5 V, VDD~30 V, ID=3.5 A (Qgd 2.5 nC). VSD max 1.2 V at IS=3.5 A (table), typ ~0.84 V from Fig.21. RG 8.1 Ohm typ. No trr/Qrr in datasheet (trr omitted). Built-in G-S protection diode not modelled.",
+    "minutes": 8
+  }
+}

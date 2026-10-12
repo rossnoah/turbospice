@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4426DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4426DY N-Channel 20-V (D-S) MOSFET (Document Number 71107, S09-0767-Rev. D, 04-May-09)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2; Capacitance figure (page 3) read at VDS = 10 V",
+  "vds": 20,
+  "id": 8.5,
+  "vth": [
+   0.6,
+   null,
+   1.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    8.5,
+    0.019,
+    0.025
+   ],
+   [
+    2.5,
+    7.1,
+    0.025,
+    0.035
+   ]
+  ],
+  "gfs": [
+   27,
+   null,
+   10,
+   8.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.58e-09,
+    null
+   ],
+   "coss": [
+    6e-10,
+    null
+   ],
+   "crss": [
+    3.45e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": 5e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 8.5,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   2.1,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4426DY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/71107/si4426dy.pdf",
+  "datasheet_rev": "S09-0767-Rev. D, 04-May-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; fit default 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Vishay Siliconix datasheet Document 71107 (found via vishay.com part search, link text 'Si4426DY'). Specifications table TJ=25C: VGS(th) 0.6 min / 1.4 max at ID=250uA (no typ). RDS(on) 19/25 mohm at 4.5V/8.5A, 25/35 mohm at 2.5V/7.1A. gfs 27 S typ at VDS=10V ID=8.5A. VSD 0.8 typ/1.2 max at IS=2.1A. Qg 25 typ/50 max nC, Qgs 6.5, Qgd 4 nC typ at VDS=10V VGS=4.5V ID=8.5A. ID=8.5 A is the TA=25C 10 s rating (steady state 6.5 A). No capacitance table: Ciss/Coss/Crss read off the page-3 Capacitance figure at VDS=10 V (about 2580, 600, 345 pF; curve readings, ~+/-5%). trr 40 ns typ at IF=2.1A but no Qrr, so trr omitted. No Rg given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

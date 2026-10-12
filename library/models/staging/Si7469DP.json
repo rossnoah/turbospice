@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7469DP",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si7469DP P-Channel 80-V (D-S) MOSFET (Document Number 73438, S09-0271-Rev. C, 16-Feb-09)",
+  "fig": "Specifications table (Static, Dynamic, Drain-Source Body Diode Characteristics); Absolute Maximum Ratings (ID)",
+  "vds": 80,
+  "id": 28,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10.2,
+    0.021,
+    0.025
+   ],
+   [
+    4.5,
+    8.1,
+    0.024,
+    0.029
+   ]
+  ],
+  "gfs": [
+   52,
+   null,
+   15,
+   10.2
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    4.7e-09,
+    null
+   ],
+   "coss": [
+    3.2e-10,
+    null
+   ],
+   "crss": [
+    2.35e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.05e-07,
+   "max": 1.6e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 10.2,
+   "qgd": 2.6e-08
+  },
+  "vsd": [
+   8.1,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   5.5e-08,
+   1.1e-07,
+   8.1
+  ],
+  "rg": 4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "Si7469DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/73438/si7469dp.pdf",
+  "datasheet_rev": "Document Number 73438, S09-0271-Rev. C, 16-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: datasheet URL found via web search (vishay.com/docs/73438, the document number printed on the datasheet and product page 73438); not guessed. The SPICE model document (73470) was not fetched. P-channel values recorded as magnitudes. VGS(th) gives only min/max (-1/-3 V at -250 uA), typ left null. ID 28 A is the package-limited TC=25C rating. Qg at VGS=-10 V (105 typ/160 max nC, VDS=-40 V, ID=-10.2 A); Qg(4.5 V)=55 nC typ also given; Qgd 26 nC is printed for the -4.5 V test condition. Rg 4 ohm typ from the table. trr/Qrr 55 ns/110 nC typ at IF=-8.1 A, dI/dt=100 A/us. Typical-characteristic curves not used.",
+  "minutes": 4,
+  "verified": true
+ }
+}

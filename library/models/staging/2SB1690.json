@@ -1,0 +1,126 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1690",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1690 General purpose amplification (-12V, -2A), TSMT3 (20190527 - Rev.C)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 2 A; hFE 270-680 at 200 mA, 2 V; VCE(sat) typ 120 / max 180 mV at 1 A/50 mA; fT 360 MHz typ at IE = 200 mA, VCE = 2 V; Cob 15 pF typ at VCB = 10 V); Fig.1 'DC current gain vs. collector current' (VCE = -2 V, 25 C curve: 588 @1 mA, 577 @3 mA, 564 @10 mA, 501 @0.1 A, 475 @0.2 A, 429 @0.5 A, 364 @1 A, 306 @1.5 A, 276 @1.85 A); Fig.4 'Grounded emitter propagation characteristics' (VCE = -2 V, 25 C: VBE 0.595 V at 10 mA, 0.69 V at 0.2 A); Fig.2 'Collector-emitter / base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: VBE(sat) ~0.88 V at 1 A; VCE(sat) ~0.10 V at 1 A, table typ used); Fig.7 'Emitter input capacitance vs. emitter-base voltage' (Cib ~132 pF at VEB = 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    475,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    588,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    564,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    501,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    429,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    364,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    306,
+    null,
+    null
+   ],
+   [
+    1.85,
+    2,
+    276,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.69,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.595
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.12,
+    0.18
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.32e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 12,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SB1690"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1690-e.pdf",
+  "datasheet_rev": "20190527-Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf (no output-characteristics figure in datasheet; library default 100 V)"
+  ],
+  "notes": "PNP, magnitudes used. Curves read from 250 dpi render by pixel measurement against the labelled decade axes (ROHM grid lines are slightly misplaced, ~3-5%). hFE anchor typ 475 at 0.2 A read from Fig.1 25 C curve. Fig.6 switching-time curve (tstg ~200 ns at 0.2 A, IC/IB1 = 20 = -IC/IB2) states no VCC, so 'sw' omitted. Cob from table (curve gives ~16 pF at 10 V, consistent).",
+  "minutes": 15,
+  "verified": true
+ }
+}

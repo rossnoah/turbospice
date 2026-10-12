@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOB2144L",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOT2144L/AOB2144L 40V N-Channel MOSFET (Rev.1.1, May 2024)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C, package limited)",
+  "vds": 40,
+  "id": 120,
+  "vth": [
+   1.4,
+   1.9,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00185,
+    0.0023
+   ],
+   [
+    4.5,
+    20,
+    0.00245,
+    0.004
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    5.225e-09,
+    null
+   ],
+   "coss": [
+    8.95e-10,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.8e-08,
+   "max": 9.5e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 4.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   2e-08,
+   6e-08,
+   20
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOB2144L"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOB2144L.pdf",
+  "datasheet_rev": "Rev.1.1, May 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared AOT2144L/AOB2144L datasheet. VGS(th) test current printed as 'ID=250mA' is the usual symbol-font rendering of 250uA (same font issue turns ohm into 'W' and A/us into 'A/ms'); used 250uA. ID=120A is the package-limited TC=25C rating (silicon limit 205A). Rg = typ 2 ohm from table. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 4,
+  "verified": true
+ }
+}

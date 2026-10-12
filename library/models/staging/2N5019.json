@@ -1,0 +1,27 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "2N5019",
+    "mfg": "Linear_Systems",
+    "pol": "P",
+    "ds": "Linear Integrated Systems 2N5018 Series Single P-Channel JFET Switch (Doc 201153 07/24/2019 Rev#A5)",
+    "fig": "Static Electrical Characteristics table p.1, 2N5019 column (VGS(off) <= 5 V at VDS = -15 V, ID = -1 uA, no min given; IDSS >= -5 mA at VDS = -20 V; VDS(on) <= -0.5 V at ID = -3 mA; rDS(on) <= 150 ohm at ID = -1 mA, VGS = 0); Dynamic Electrical Characteristics table p.2 (rds(on) <= 150 ohm at ID = -100 uA, f = 1 kHz; Ciss <= 45 pF at VDS = -15 V, VGS = 0; Crss <= 10 pF at VDS = 0, VGS = 7 V). No typical values and no characteristic curves in the datasheet. cgs = Ciss max - Crss max, cgd = Crss max (maxima only).",
+    "vds": -15,
+    "idss_lim": [0.005, null],
+    "vgsoff_lim": [null, 5.0],
+    "rds_max": 150,
+    "cgs": 3.5E-11,
+    "cgd": 1E-11,
+    "lambda": 0.02
+  },
+  "meta": {
+    "parts": ["2N5019"],
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_d3ba6c02e495406887f9377cfd8b00c1.pdf",
+    "datasheet_rev": "Doc 201153 07/24/2019 Rev#A5",
+    "status": "partial",
+    "missing": ["vto", "rds"],
+    "defaults_used": ["lambda"],
+    "notes": "P-channel switch JFET; fit_models.py switch path needs vto and a typical rds. The 2-page datasheet gives only VGS(off) max 5 V (no min, no typ), rDS(on) max 150 ohm (no typ), IDSS min 5 mA (no typ/max), and no curves, so vto and rds cannot be taken from the datasheet without inventing values; gfs is not given either. Capacitances are table maxima (Ciss 45 pF, Crss 10 pF at VGS = 7 V).",
+    "minutes": 6
+  }
+}

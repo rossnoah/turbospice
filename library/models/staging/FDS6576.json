@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6576",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild/onsemi FDS6576 P-Channel 2.5V Specified PowerTrench MOSFET (FDS6576 Rev. 6, July 2025)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 20,
+  "id": 11,
+  "vth": [
+   0.6,
+   0.83,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    11,
+    0.0082,
+    0.014
+   ],
+   [
+    2.5,
+    8.8,
+    0.0115,
+    0.02
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   4.5,
+   11
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.044e-09,
+    null
+   ],
+   "coss": [
+    9.55e-10,
+    null
+   ],
+   "crss": [
+    5.04e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.3e-08,
+   "max": 6e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 11,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   2.1,
+   0.66,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6576"
+  ],
+  "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6576-d.pdf",
+  "datasheet_rev": "FDS6576 Rev. 6 (onsemi reissue July 2025, (c)2006 Fairchild)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel, SO-8; magnitudes stored (all datasheet values negative). Datasheet carries a 'not recommended for new design' watermark. VGS(th) 0.6/0.83/1.5 V at 250 uA. RDS(on) 8.2/14 mOhm at VGS=4.5V ID=11A, 11.5/20 mOhm at 2.5V 8.8A (11.1/23 mOhm at TJ=125C). gFS 50 S typ at VDS=4.5V ID=11A. Ciss/Coss/Crss 4044/955/504 pF at VDS=10V f=1MHz. Qg 43/60 nC, Qgs 7 nC, Qgd 12 nC at VDS=10V ID=11A VGS=4.5V. VSD 0.66/1.2 V at IS=2.1A. VGSS +-12 V, ID pulsed 50 A. No Rg and no trr/Qrr given. ID(on) >= 25 A at VGS=4.5V VDS=5V could serve as a test check.",
+  "minutes": 3,
+  "verified": true
+ }
+}

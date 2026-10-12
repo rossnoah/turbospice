@@ -1,0 +1,129 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BSS4130A",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM BSS4130A General purpose amplification (30V, 1A), SOT-23 (SST3) (20190410 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 1 A; hFE1 270-680 at 100 mA, 2 V; hFE2 90-680 at 1 A, 2 V; VCE(sat)1 90/200 mV typ/max at 100 mA/1 mA; VCE(sat)2 120/320 mV typ/max at 500 mA/50 mA; VBE(sat) 1.1 V max at 1 A/100 mA; VBE(on) 0.75 V max at 100 mA, 2 V; fT 400 MHz typ at VCE 2 V, IE 100 mA; Cob 5 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.58 V at 1 mA, 0.636 V at 10 mA, 0.695 V at 100 mA, 0.89 V at 1 A); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = 2 V: 388 at 1 mA, 388 at 10 mA, 379 at 100 mA, 360 at 300 mA, 333 at 500 mA, about 150 at 700 mA, about 79 at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.77 V at 100 mA, 0.87 V at 500 mA, 0.98 V at 1 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (about 400 MHz at 100 mA, consistent with table); Fig.9 capacitance (Cib about 66 pF at VEB 0.5 V; Cob about 4.3 pF at 10 V, table 5 pF used)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    379,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    388,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    388,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    360,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    333,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.695,
+   0.75
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.636
+  ],
+  "vcesat": [
+   [
+    0.1,
+    0.001,
+    0.09,
+    0.2
+   ],
+   [
+    0.5,
+    0.05,
+    0.12,
+    0.32
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.77,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.87,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.98,
+    null
+   ],
+   [
+    1.0,
+    0.1,
+    null,
+    1.1
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   5e-12,
+   10
+  ],
+  "cibo": [
+   6.6e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "BSS4130A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bss4130at116-e.pdf",
+  "datasheet_rev": "20190410 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves are in quasi-saturation up to 2 V and Fig.4 VCE curves too close to read an Early voltage)"
+  ],
+  "notes": "Single NPN, SOT-23 (complement BSS5130A); datasheet file is the BSS4130AT116 ordering code. hFE points read off Fig.3 25 C curve (VCE = 2 V, the table condition); anchor is hFE1 at 100 mA with the Fig.3 typical 379. Points above 500 mA left out: the 25 C curve falls to about 79 at 1 A, below the table hFE2 minimum of 90, so the steep roll-off reading is unreliable. VBE(on) typical at 100 mA and vbe_low at 10 mA read from Fig.1 25 C curve. VBE(sat) typicals from Fig.7 (IC/IB = 20) placed in the min slot as in other ROHM entries, plus the table 1.1 V max at 1 A/100 mA. Cib read off Fig.9 at 0.5 V. No switching-time data in the datasheet, so no sw block.",
+  "minutes": 10,
+  "verified": true
+ }
+}

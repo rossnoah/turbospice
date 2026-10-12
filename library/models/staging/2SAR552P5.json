@@ -1,0 +1,130 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR552P5",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR552P5 Middle Power Transistor (-30V/-3A), SOT-89/MPT3 (20150730 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -3 A; hFE 200-500 at IC -500 mA, VCE -2 V; VCE(sat) -200/-400 mV typ/max at IC -1 A, IB -50 mA; fT 330 MHz typ at VCE -10 V, IE 100 mA; Cob 25 pF typ at VCB -10 V; ton/tstg/tf 35/210/15 ns typ at IC -1.5 A, IB1 -150 mA, IB2 150 mA, VCC -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.555 V at 1 mA, 0.616 V at 10 mA, 0.680 V at 100 mA, 0.741 V at 500 mA, 0.785 V at 1 A); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = -2 V: 311 at 1 mA, 310 at 10 mA, 296 at 100 mA, 277 at 300 mA, 263 at 500 mA, 232 at 1 A, 180 at 2 A; Fig.3 25 C curve agrees, about 315 at 1 mA; VCE -5 V vs -2 V gain ratio about 1.10 from 1 mA to 100 mA: VA about 24-29 V); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.815 V at 500 mA, 0.866 V at 1 A); Fig.9 capacitance curves (Cib about 198 pF at VEB 0.5 V; Cob 25 pF at VCB 10 V per table)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    263,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    311,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    310,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    296,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    277,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    232,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    180,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.741,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.616
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.4
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.815,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.866,
+    null
+   ]
+  ],
+  "ft": [
+   330000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   2.5e-11,
+   10
+  ],
+  "cibo": [
+   1.98e-10,
+   0.5
+  ],
+  "vaf": 28,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.5,
+   "ib1": 0.15,
+   "ib2": 0.15,
+   "ts_typ": 2.1e-07
+  },
+  "vceo": 30,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR552P5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar552p5t100-e.pdf",
+  "datasheet_rev": "20150730 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP middle-power transistor. hFE points read (pixel-measured on log axes) off the Fig.4 VCE = -2 V curve at 25 C, which is the table test condition; the anchor is the table point at 500 mA with the curve typical 263. The curve ends near 2.8 A, so the last point used is 2 A. VBE(on) at 500 mA and vbe_low at 10 mA come from the Fig.1 25 C curve. vaf comes from the Fig.4 -5 V/-2 V gain spacing (about 24-29 V), so it is not a default. VBE(sat) points from Fig.7 25 C curve; Cib read off Fig.9 at 0.5 V. Magnitudes are positive, as in other PNP entries. The datasheet was fetched via ROHM's part-name datasheet URL pattern (same as sibling 2SAR512P5) and verified as the ROHM datasheet PDF.",
+  "minutes": 12,
+  "verified": true
+ }
+}

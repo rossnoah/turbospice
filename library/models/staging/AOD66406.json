@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOD66406",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOD66406/AOI66406 40V N-Channel AlphaSGT (Rev.1.2, August 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 40,
+  "id": 60,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.005,
+    0.0061
+   ],
+   [
+    4.5,
+    20,
+    0.0074,
+    0.0094
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.48e-09,
+    null
+   ],
+   "coss": [
+    2.45e-10,
+    null
+   ],
+   "crss": [
+    1.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.1e-08,
+   2.1e-08,
+   20
+  ],
+  "rg": 1.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOD66406"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOD66406.pdf",
+  "datasheet_rev": "Rev.1.2, August 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (TJ=25C). VGS(th) test current printed as 250mA in extracted text (micro glyph); 250uA used as in other AOS entries. RDS(on) at VGS=10V and 4.5V, ID=20A. Caps at VDS=20V. Qg(10V) 20/30nC, Qgd 3nC at VDS=20V ID=20A. Rg typ 1.8 ohm. trr 11ns, Qrr 21nC at IF=20A. ID 60A is package limited (TC=25C).",
+  "minutes": 2,
+  "verified": true
+ }
+}

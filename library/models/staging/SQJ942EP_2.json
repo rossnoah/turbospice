@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQJ942EP_2",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix SQJ942EP Automotive Dual N-Channel 40 V (D-S) 175 C MOSFETs, PowerPAK SO-8L Dual Asymmetric (Document Number 62669, S13-0708-Rev. B, 01-Apr-13), N-Channel 2 device (the larger 45 A channel); datasheet names the part SQJ942EP, channel 'N-Ch 2'",
+  "fig": "Absolute Maximum Ratings p.1 (N-Channel 2 column); Specifications table pp.2-3 (N-Ch 2 rows: VGS(th), RDS(on) at 10 V and 4.5 V, gfs, Ciss/Coss/Crss at VDS=20 V, Qg/Qgd at VGS=10 V, Rg, VSD)",
+  "vds": 40,
+  "id": 45,
+  "vth": [
+   1.3,
+   1.8,
+   2.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10.1,
+    0.009,
+    0.011
+   ],
+   [
+    4.5,
+    9.3,
+    0.011,
+    0.013
+   ]
+  ],
+  "gfs": [
+   73,
+   null,
+   15,
+   10.1
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.161e-09,
+    1.451e-09
+   ],
+   "coss": [
+    1.78e-10,
+    2.22e-10
+   ],
+   "crss": [
+    6.8e-11,
+    8.5e-11
+   ]
+  },
+  "qg": {
+   "typ": 2.25e-08,
+   "max": 3.38e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 6,
+   "qgd": 3.14e-09
+  },
+  "vsd": [
+   6.8,
+   0.8,
+   1.2
+  ],
+  "rg": 4.11,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQJ942EP_2"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/62669/sqj942ep.pdf",
+  "datasheet_rev": "S13-0708-Rev. B, 01-Apr-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "SQJ942EP is an asymmetric dual N-channel MOSFET (N-Ch 1: 15 A / 22 mohm; N-Ch 2: 45 A / 11 mohm). This _2 entry models N-Channel 2 only. All values TC=25C from the specifications table. VGS(th) 1.3/1.8/2.3 V at ID=250uA. RDS(on) 9/11 mohm at 10V,10.1A; 11/13 mohm at 4.5V,9.3A. gfs 73 S typ at VDS=15V, ID=10.1A. Ciss/Coss/Crss 1161/178/68 pF typ (1451/222/85 max) at VDS=20V, f=1MHz. Qg 22.5 typ/33.8 max nC at VGS=10V, VDS=20V, ID=6A; Qgs 3.35, Qgd 3.14 nC. Rg 2.05/4.11/7 ohm (typ used). VSD 0.8 typ/1.2 max at IS=6.8A. ID 45 A at TC=25C (package limited). No trr/Qrr in datasheet. Only the datasheet PDF was fetched (a first guessed URL returned an HTML page, discarded).",
+  "minutes": 4,
+  "verified": true
+ }
+}

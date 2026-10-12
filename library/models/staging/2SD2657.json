@@ -1,0 +1,137 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2657",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2657K Transistors, Low frequency amplifier (2-page datasheet, no revision printed; datasheet spells the part 2SD2657K)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 1.5 A DC / 3 A pulsed; hFE 270-680 at 100 mA, 2 V; VCE(sat) typ 160 mV / max 350 mV at 1 A/50 mA; fT 330 MHz typ at IE -100 mA, VCE 2 V; Cob 11 pF typ at VCB 10 V); Fig.1 'DC current gain vs. collector current' (VCE = 2 V, 25 C curve: 385 at 1 mA, 375 at 10 mA, 364 at 100 mA, 355 at 300 mA, 347 at 500 mA, 327 at 800 mA, about 280 at 1 A, about 147 at 1.4 A); Fig.2 'Collector-emitter / base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: VCE(sat) 31 mV at 100 mA, 84 mV at 500 mA, about 155 mV at 1 A; VBE(sat) about 0.77 V at 100 mA, 0.93 V at 1 A); Fig.4 'Grounded emitter propagation characteristics' (VCE = 2 V, 25 C: VBE 0.568 V at 1 mA, 0.628 V at 10 mA, 0.695 V at 100 mA, 0.751 V at 500 mA); Fig.7 'Collector output capacitance / Emitter input capacitance' (Cib 141 pF at VEB 0.5 V; Cob curve 11 pF at 10 V agrees with the table)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    364,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    385,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    375,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    355,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    347,
+    null,
+    null
+   ],
+   [
+    0.8,
+    2,
+    327,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    280,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.751,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.628
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.16,
+    0.35
+   ],
+   [
+    0.5,
+    0.025,
+    0.084,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.031,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.77,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   330000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   1.1e-11,
+   10
+  ],
+  "cibo": [
+   1.41e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SD2657"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2657k.pdf",
+  "datasheet_rev": "undated legacy ROHM datasheet (2 pages, no revision code)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output characteristics or Early-voltage data in the datasheet)"
+  ],
+  "notes": "Single NPN in SMT3 (SOT-346/SC-59), marking FZ; the datasheet names it 2SD2657K (catalogue name 2SD2657 kept). hFE anchor typ 364 at 100 mA, 2 V read off Fig.1 25 C curve (table gives only 270-680 limits); Fig.1 curves read at 400 dpi with pixel tracing. VBE(on)/vbe_low from Fig.4 (25 C, VCE = 2 V). VBE(sat) read off Fig.2 25 C curve (IC/IB = 20) and placed in the min slot as the typical, as other ROHM entries do. VCE(sat) first point is the table typ/max; the 500 mA and 100 mA points are from Fig.2. fT uses the table typical 330 MHz; the Fig.5 curve reads lower (about 200 MHz at 100 mA, peak about 280 MHz near 400 mA). Fig.6 switching-time curves give no IB1/IB2 drive conditions (only VCE = 5 V), so no sw block. icmax is the DC rating 1.5 A.",
+  "minutes": 15,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQJ951EP_Q2",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQJ951EP Automotive Dual P-Channel 30 V (D-S) 175 C MOSFET, PowerPAK SO-8L Dual (Document Number 63658, S21-0678-Rev. B, 21-Jun-2021); Q2 (second of two identical P-channel devices) modelled, the datasheet names the part SQJ951EP",
+  "fig": "Absolute Maximum Ratings (VDS, ID at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at -10 V and -4.5 V, gfs, Ciss/Coss/Crss at VDS=-10 V, Qg/Qgd at VGS=-10 V, Rg, VSD)",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.5,
+    0.014,
+    0.017
+   ],
+   [
+    4.5,
+    5,
+    0.03,
+    0.036
+   ]
+  ],
+  "gfs": [
+   18,
+   null,
+   15,
+   7.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.345e-09,
+    1.68e-09
+   ],
+   "coss": [
+    3.3e-10,
+    4.15e-10
+   ],
+   "crss": [
+    2.45e-10,
+    3.05e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.3e-08,
+   "max": 5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 9,
+   "qgd": 9.4e-09
+  },
+  "vsd": [
+   4.5,
+   0.8,
+   1.2
+  ],
+  "rg": 6.31,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQJ951EP_Q2"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/63658/sqj951ep.pdf",
+  "datasheet_rev": "S21-0678-Rev. B, 21-Jun-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual P-channel PowerPAK SO-8L with two identical devices sharing one specification table; this entry models one device (Q2; Q1 is identical). Values stored as magnitudes, TC=25C. ID=30 A (package limited) at TC=25C. VGS(th) 1.5/2.0/2.5 V at ID=-250uA. RDS(on) typ/max 14/17 mOhm at -10V,-7.5A; 30/36 mOhm at -4.5V,-5A. gfs 18 S typ at VDS=-15V, ID=-7.5A. Caps typ/max at VGS=0, VDS=-10V, 1MHz: Ciss 1345/1680, Coss 330/415, Crss 245/305 pF. Qg 33 typ/50 max nC at VGS=-10V, VDS=-15V, ID=-9A; Qgs 5.5, Qgd 9.4 nC. Rg 3/6.31/10.5 ohm (typ used). VSD 0.8 typ/1.2 max at IF=-4.5A. No trr/Qrr given (trr omitted).",
+  "minutes": 3,
+  "verified": true
+ }
+}

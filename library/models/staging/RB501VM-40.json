@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB501VM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB501VM-40 Schottky Barrier Diode datasheet (2019/02/04 Rev.005), SOD-323FL (UMD2)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 100 mA, IFSM 1 A); Characteristics table (VF max 0.55 V at IF 100 mA, 0.34 V at IF 10 mA; IR max 30 uA at VR 10 V; Ct typ 6 pF at VR 10 V, f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.3 mA/1 mA/3 mA/10 mA/17 mA/31 mA/73 mA/85 mA/100 mA = 0.148/0.182/0.215/0.255/0.277/0.306/0.373/0.388/0.407 V",
+  "vf": [
+   [
+    0.001,
+    0.182
+   ],
+   [
+    0.01,
+    0.255
+   ],
+   [
+    0.1,
+    0.407
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.55
+  ],
+  "ct": [
+   6e-12,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB501VM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb501vm-40te-17-e.pdf",
+  "datasheet_rev": "2019/02/04 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 100 mA Schottky. Capacitance from the table typ (6 pF at 10 V; no Ct curve in the datasheet). Forward points read by pixel measurement of a 300 dpi render of the 25 C curve (third of four curves from the left, ordered 125/75/25/-25 C below the crossover); 1 mA and 10 mA interpolated from readings just off the decade gridlines (0.86 mA = 0.178 V, 9.6 mA = 0.2535 V); 100 mA interpolated between 85 mA and 96 mA readings just below the temperature crossover (~130 mA, 0.45 V). vrrm uses VRM 45 V (DC VR is 40 V), as in sibling Rohm entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

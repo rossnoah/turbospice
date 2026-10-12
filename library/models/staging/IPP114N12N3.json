@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP114N12N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP114N12N3 G OptiMOS 3 Power-Transistor, 120 V, PG-TO220-3, Data Sheet Rev. 2.4 (2011-11-25); datasheet names the part 'IPP114N12N3 G'",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3)",
+  "vds": 120,
+  "id": 75,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   8.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    75,
+    0.0098,
+    0.0114
+   ]
+  ],
+  "gfs": [
+   80,
+   40,
+   1.71,
+   75
+  ],
+  "caps": {
+   "vds": 60,
+   "ciss": [
+    3.24e-09,
+    4.31e-09
+   ],
+   "coss": [
+    4.08e-10,
+    5.43e-10
+   ],
+   "crss": [
+    2.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.9e-08,
+   "max": 6.5e-08,
+   "vgs": 10,
+   "vds": 60,
+   "id": 75,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   75,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.16e-07,
+   2.32e-07,
+   75
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP114N12N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp114n12n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2011-11-25",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables at Tj=25 C. VGS(th) 2/3/4 V at VDS=VGS, ID=83 uA. RDS(on) 9.8 typ / 11.4 max mOhm at VGS=10 V, ID=75 A (only one RDS(on) condition; fit uses gfs). gfs 40 min / 80 typ S at ID=75 A, |VDS|>2|ID|RDS(on)max, recorded VDS=1.71 V (2*75 A*11.4 mOhm). ID 75 A at TC=25 C (53 A at 100 C). Ciss 3240/4310, Coss 408/543, Crss 22 typ (no max) pF at VDS=60 V, VGS=0, f=1 MHz. Qg 49 typ / 65 max nC, VDD=60 V, ID=75 A, VGS 0-10 V; Qgd 12 nC, Qgs 18 nC, Vplateau 5.6 V. VSD 1.0 typ / 1.2 max V at IF=75 A. trr 116 ns, Qrr 232 nC at VR=60 V, IF=IS (75 A), 100 A/us. RG 1.5 ohm typ. lambda 0.005 as other Infineon OptiMOS 3 entries.",
+  "minutes": 2,
+  "verified": true
+ }
+}

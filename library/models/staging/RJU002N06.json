@@ -1,0 +1,81 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RJU002N06",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RJU002N06 / RJU002N06FRA 2.5V Drive Nch MOSFET Data Sheet (2016.05 - Rev.B)",
+  "fig": "Electrical characteristics and Body diode tables; Fig.2 Typical Transfer Characteristics (VDS = 10 V, Ta = 25 C curve reaches ID = 1 mA at VGS ~1.1 V, used as VGS(th) typ); Fig.7 Reverse Drain Current vs. Source-Drain Voltage (Ta = 25 C: VSD ~0.81 V at IS = 0.16 A)",
+  "vds": 60,
+  "id": 0.2,
+  "vth": [
+   0.5,
+   1.1,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    0.2,
+    1.6,
+    2.3
+   ],
+   [
+    4.0,
+    0.2,
+    1.7,
+    2.4
+   ],
+   [
+    2.5,
+    0.2,
+    2.2,
+    3.1
+   ]
+  ],
+  "gfs": [
+   null,
+   0.1,
+   10,
+   0.2
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.8e-11,
+    null
+   ],
+   "coss": [
+    7e-12,
+    null
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "vsd": [
+   0.16,
+   0.81,
+   1.2
+  ],
+  "lambda": 0.02
+ },
+ "meta": {
+  "parts": [
+   "RJU002N06"
+  ],
+  "datasheet_url": "https://www.farnell.com/datasheets/2297192.pdf",
+  "datasheet_rev": "2016.05 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.02, as other small-signal MOSFETs)",
+   "rg (no Rg given; fit default 2 ohm)"
+  ],
+  "notes": "Farnell-hosted copy of the ROHM datasheet (rohm.com URL patterns returned 404). Datasheet covers RJU002N06 and RJU002N06FRA (AEC-Q101) with identical tables. Gate has an ESD protection diode (not modelled). Yfs only has a 0.1 S min (typ null). No Qg given. VGS(th) typ read from Fig.2 at the 1 mA test current; VSD typ read from Fig.7.",
+  "minutes": 6,
+  "verified": true
+ }
+}

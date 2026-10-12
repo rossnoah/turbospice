@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SI7454DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7454DP N-Channel 100 V (D-S) MOSFET, PowerPAK SO-8 (Document Number 71618, S09-0227-Rev. D, 09-Feb-09); datasheet spells the part Si7454DP",
+  "fig": "Specifications table (VGS(th), RDS(on), gfs, VSD, Qg, Qgd, Rg); Capacitance figure (page 3) read at VDS = 50 V: Ciss ~1700 pF, Coss ~145 pF, Crss ~50 pF",
+  "vds": 100,
+  "id": 7.8,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.8,
+    0.028,
+    0.034
+   ],
+   [
+    6,
+    7.2,
+    0.032,
+    0.04
+   ]
+  ],
+  "gfs": [
+   25,
+   null,
+   15,
+   7.8
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.7e-09,
+    null
+   ],
+   "coss": [
+    1.45e-10,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.4e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 7.8,
+   "qgd": 5.4e-09
+  },
+  "vsd": [
+   4,
+   0.8,
+   1.2
+  ],
+  "rg": 1.25,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SI7454DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/71618/71618.pdf",
+  "datasheet_rev": "S09-0227-Rev. D, 09-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Vishay datasheet. No capacitance table: Ciss/Coss/Crss read off the typical Capacitance curve (page 3) at VDS = 50 V (same VDS as the Qg test). VGS(th) has only min 2 V / max 4 V at 250 uA (no typ). ID 7.8 A is the TA = 25 C, 10 s rating (steady state 5 A). Rg typ 1.25 ohm (0.5-2.2). Qg 24 typ / 30 max nC at VDS = 50 V, VGS = 10 V, ID = 7.8 A; Qgs 7.6 nC. trr 50 ns typ at IF = 4 A but no Qrr given, so no trr entry.",
+  "minutes": 8,
+  "verified": true
+ }
+}

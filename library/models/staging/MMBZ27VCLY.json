@@ -1,0 +1,32 @@
+{
+ "family": "tvs",
+ "entry": {
+  "name": "MMBZ27VCLY",
+  "mfg": "Rohm",
+  "ds": "Rohm MMBZ27VCLY Transient Voltage Suppressor data sheet (2020/06/02 Rev.001); orderable MMBZ27VCLYT116",
+  "fig": "Characteristics table (VRWM 22 V, VBR 25.65-28.35 V at IT = 1 mA, IR max 50 nA at VR = 22 V, VCL max 38 V at Ipp = 1 A 10/1000 us, VF max 1.1 V at 200 mA); Absolute maximum ratings (Ppp 40 W 10/1000 us, PD 225 mW glass-epoxy); cj from 'VR-Ct characteristics' (f = 1 MHz) read at VR = 0 V: ~63 pF (~19 pF at 22 V)",
+  "vrwm": 22,
+  "vbr": [
+   25.65,
+   28.35
+  ],
+  "it": 0.001,
+  "ir": 5e-08,
+  "ipp": 1.0,
+  "vc": 38,
+  "cj": 6.3e-11
+ },
+ "meta": {
+  "parts": [
+   "MMBZ27VCLY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz27vclyt116-e.pdf",
+  "datasheet_rev": "2020/06/02 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Batch listed family 'zener_families' (kind Zener), but Rohm sells this as a TVS (dual, common cathode, SOT-23). The datasheet gives none of the zener fields (no ZZT, IZK/ZZK, no VZ-IZ curve), but it gives all the TVS fields, so it is written to the 'tvs' list, like SMCJ33A. One of the two diodes is modelled. cj is a curve reading (log axis) at VR = 0 V, about +/-10%. The VF-IF curve (25 C: ~0.65 V at 0.1 mA, ~0.71 V at 1 mA, ~0.77 V at 10 mA, ~0.83 V at 100 mA) is not used by fit_models.tvs(). Datasheet URL follows Rohm's part-name scheme (the product page returned 403 to curl).",
+  "minutes": 6,
+  "verified": true
+ }
+}

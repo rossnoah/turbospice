@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "HAT1072H",
+  "mfg": "Renesas",
+  "pol": "P",
+  "ds": "Renesas HAT1072H Silicon P Channel Power MOS FET, Power Switching (REJ03G1155-0700, Rev.7.00, Sep 07, 2005)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (VGS(off), RDS(on), |yfs|, Ciss/Coss/Crss, Qg/Qgd, VDF)",
+  "vds": 30,
+  "id": 40,
+  "vth": [
+   0.5,
+   null,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0036,
+    0.0045
+   ],
+   [
+    4.5,
+    20,
+    0.0053,
+    0.0077
+   ]
+  ],
+  "gfs": [
+   60,
+   36,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    9.5e-09,
+    null
+   ],
+   "coss": [
+    1.3e-09,
+    null
+   ],
+   "crss": [
+    7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 10,
+   "id": 40,
+   "qgd": 2.6e-08
+  },
+  "vsd": [
+   40,
+   0.87,
+   1.14
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "HAT1072H"
+  ],
+  "datasheet_url": "https://www.renesas.com/en/document/dst/hat1072h-datasheet?r=1340216",
+  "datasheet_rev": "REJ03G1155-0700 Rev.7.00, Sep 07, 2005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "P-channel LFPAK, -30 V / -40 A. Magnitudes stored (pol P). Threshold is the datasheet's VGS(off): -0.5 min / -2.0 max at VDS=-10 V, ID=-1 mA, no typ given. RDS(on) both rows at ID=-20 A. |yfs| 36 min / 60 typ at ID=-20 A, VDS=-10 V. Capacitances typ at VDS=-10 V, f=1 MHz. Qg 155 nC typ (Qgs 28, Qgd 26 nC) at VDD=-10 V, VGS=-10 V, ID=-40 A; no max. Body diode VDF 0.87 typ / 1.14 max at IF=-40 A. trr 110 ns typ given but no Qrr, so no trr field. Ordering code HAT1072H-EL-E is obsolete; datasheet still hosted by Renesas.",
+  "minutes": 5,
+  "verified": true
+ }
+}

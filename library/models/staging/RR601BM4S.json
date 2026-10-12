@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR601BM4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR601BM4S Rectifier Diode (Standard Rectifier, TO-252/SC-63) datasheet, 2018.12 Rev.E",
+  "fig": "Absolute Maximum Ratings (VRM 400 V, Io 6 A); Electrical Characteristics table (VF 0.98 typ / 1.1 max V at IF=6 A, IR 0.05 typ / 10 max uA at VR=400 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 100 mA / 1 A / 6 A (0.731 / 0.833 / 0.985 V; 6 A point taken as table typ 0.98 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (35.6 pF; 81.7 pF at 1 V, 26.5 pF at 20 V)",
+  "vf": [
+   [
+    0.1,
+    0.731
+   ],
+   [
+    1.0,
+    0.833
+   ],
+   [
+    6.0,
+    0.98
+   ]
+  ],
+  "vf_max": [
+   6.0,
+   1.1
+  ],
+  "ct": [
+   3.56e-11,
+   10
+  ],
+  "vrrm": 400,
+  "iave": 6,
+  "ir_max": [
+   400,
+   1e-05
+  ],
+  "trr_note": "datasheet gives no reverse-recovery time (standard rectifier), so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RR601BM4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr601bm4s-e.pdf",
+  "datasheet_rev": "2018.12 Rev.E",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode (TO-252, pin 1 open). Curve readings by pixel digitisation of the 200 dpi page-2 render; VF-IF Tj=25 C curve at 6 A reads 0.985 V vs table typ 0.98 V. No trr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

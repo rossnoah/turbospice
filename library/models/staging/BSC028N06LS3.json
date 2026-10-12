@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC028N06LS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC028N06LS3 G OptiMOS 3 Power-Transistor, 60 V, PG-TDSON-8 (Final Data Sheet Rev. 2.3, 2020-09-14); datasheet spells the part 'BSC028N06LS3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 60,
+  "id": 174,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   9.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0023,
+    0.0028
+   ],
+   [
+    4.5,
+    25,
+    0.0032,
+    0.0048
+   ]
+  ],
+  "gfs": [
+   120,
+   60,
+   0.28,
+   50
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1e-08,
+    1.3e-08
+   ],
+   "coss": [
+    1.7e-09,
+    2.3e-09
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.32e-07,
+   "max": 1.75e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 50,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   50,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   4.7e-08,
+   5.8e-08,
+   30
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC028N06LS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc028n06ls3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2020-09-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 1.2/1.7/2.2 V at ID=93 uA. RDS(on) 2.3/2.8 mOhm at VGS=10 V, ID=50 A; 3.2/4.8 mOhm at VGS=4.5 V, ID=25 A. gfs 60 min / 120 typ S at ID=50 A, |VDS|>2*ID*RDS(on)max = 0.28 V. Ciss/Coss/Crss at VDS=30 V (Crss typ only). Qg 132 typ / 175 max nC at VGS=0..10 V, VDD=30 V, ID=50 A; Qgd 10 nC is given under the 0..4.5 V condition (same Miller charge). VSD 0.8/1.2 V at IF=50 A. trr 47 ns, Qrr 58 nC at IF=30 A. Rg 1.3 ohm typ. ID 174 A is the VGS=10 V, TC=25 C rating. lambda 0.005 is the library default for 60 V parts.",
+  "minutes": 4,
+  "verified": true
+ }
+}

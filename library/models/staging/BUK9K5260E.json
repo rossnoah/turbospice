@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK9K5260E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia BUK9K52-60E Dual N-channel 60 V, 55 mOhm logic level MOSFET (product data sheet, 24 February 2015) (catalog name BUK9K5260E; one FET of the dual modelled)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 6 forward transconductance vs ID (gfs ~20 S read at ID = 5 A, VDS = 15 V)",
+  "vds": 60,
+  "id": 16,
+  "vth": [
+   1.4,
+   1.7,
+   2.1,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.0414,
+    0.049
+   ],
+   [
+    5,
+    5,
+    0.0473,
+    0.055
+   ]
+  ],
+  "gfs": [
+   20,
+   null,
+   15,
+   5
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    5.44e-10,
+    7.25e-10
+   ],
+   "coss": [
+    7.4e-11,
+    8.9e-11
+   ],
+   "crss": [
+    4e-11,
+    5.5e-11
+   ]
+  },
+  "qg": {
+   "typ": 5.6e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 48,
+   "id": 5,
+   "qgd": 2.3e-09
+  },
+  "vsd": [
+   5,
+   0.78,
+   1.2
+  ],
+  "trr": [
+   1.77e-08,
+   1.16e-08,
+   5
+  ],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BUK9K5260E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK9K52-60E.pdf",
+  "datasheet_rev": "Product data sheet, 24 February 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005, library default for power MOSFETs)",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet now published by Nexperia as BUK9K52-60E. Dual N-channel MOSFET (LFPAK56D); one FET modelled, FET1 and FET2 share the same specs. ID 16 A is the per-FET VGS = 5 V, Tmb = 25 C rating. gfs not in the table; read from Fig. 6 (~20 S at 5 A). Qr 11.6 nC, trr 17.7 ns at IS = 5 A.",
+  "minutes": 6,
+  "verified": true
+ }
+}

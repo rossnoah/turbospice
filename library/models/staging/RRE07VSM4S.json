@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RRE07VSM4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RRE07VSM4S Rectifier Diode (Standard Rectifier) datasheet, TUMD2SM, 2015.04 Rev.B (file rre07vsm4s.pdf)",
+  "fig": "Absolute maximum ratings (VRM 400 V duty<=0.5, VR 400 V, Io 0.7 A, IFSM 2 A); Electrical characteristics table (VF 0.97 typ / 1.1 max V at IF = 0.7 A, IR 0.01 typ / 1 max uA at VR = 400 V); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read at 10 mA / 100 mA / 0.7 A (0.716 / 0.828 / 0.953 V; also ~0.63 V at 2 mA); Fig. 'VR-Ct CHARACTERISTICS' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (3.8 pF)",
+  "vf": [
+   [
+    0.01,
+    0.716
+   ],
+   [
+    0.1,
+    0.828
+   ],
+   [
+    0.7,
+    0.953
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   1.1
+  ],
+  "ct": [
+   3.8e-12,
+   10
+  ],
+  "vrrm": 400,
+  "iave": 0.7,
+  "ir_max": [
+   400,
+   1e-06
+  ],
+  "trr_note": "standard rectifier: datasheet gives no trr, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RRE07VSM4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rre07vsm4s.pdf",
+  "datasheet_rev": "2015.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 0.7 A / 400 V standard rectifier in TUMD2SM. Curves read by pixel measurement of page 2 rendered at 300 dpi (VF-IF: rightmost of four curves is Tj = 25 C; log axis 1 A..1 mA, linear 0..1200 mV; the 0.953 V reading at 0.7 A agrees with the table typ 0.97 V). Ct read from VR-Ct curve at 10 V. IR unit confirmed as uA from the rendered table (pdftotext drops the mu). VR-IR curve gives typ ~2.8 nA at 400 V, 25 C (not used). No trr in the datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

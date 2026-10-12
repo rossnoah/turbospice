@@ -1,0 +1,142 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2671",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2671 General purpose amplification (30V, 2A) (20190527 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 2 A; hFE 270-680 at VCE 2 V, IC 200 mA; VCE(sat) 180 mV typ / 370 mV max at 1.5 A/75 mA; fT 280 MHz typ at VCE 2 V, IE -200 mA; Cob 20 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.54 V at 1 mA, 0.60 V at 10 mA, 0.665 V at 100 mA, 0.69 V at 200 mA, 0.79 V at 1 A, 0.87 V at 2 A); Fig.2 'Typical Output Characteristics' (Early slope between VCE 2 and 4 V on the IB = 1/2/3 mA curves: about 70/52/45 V, median 52 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 2 V: 445 at 1 mA, 445 at 10 mA, 440 at 100 mA, 435 at 200 mA, 420 at 500 mA, 395 at 1 A, 300 at 2 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.021 V at 100 mA, 0.061 V at 500 mA, 0.105 V at 1 A, 0.158 V at 1.5 A, 0.20 V at 2 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.78 V at 200 mA, 0.84 V at 500 mA, 0.91 V at 1 A, 1.0 V at 2 A); Fig.9 'Emitter Input Capacitance / Collector Output Capacitance' (upper curve, which runs to ~5 V i.e. within VEBO: 282 pF at 0.5 V, taken as Cib; lower curve 19 pF at 10 V, matching the table Cob)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    435,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    445,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    445,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    440,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    420,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    395,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    300,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    1.5,
+    0.075,
+    0.18,
+    0.37
+   ],
+   [
+    0.1,
+    0.005,
+    0.021,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.061,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.105,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.91,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.84,
+    null
+   ],
+   [
+    0.2,
+    0.01,
+    0.78,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   2e-11,
+   10
+  ],
+  "cibo": [
+   2.82e-10,
+   0.5
+  ],
+  "vaf": 52,
+  "vceo": 30,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SD2671"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2671tl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NPN, TSMT3 (SOT-346T); complementary PNP 2SB1706. Datasheet URL is the TL taping variant document (plain 2sd2671-e.pdf 404s); it covers 2SD2671. hFE anchor typ (435 at 200 mA, 2 V) read off Fig.4; the table gives only 270-680 limits. Fig.4 VCE=1/2/5 V curves overlap below ~0.5 A, so low-current readings are the bundle centre. Curve values read by pixel scan of 300 dpi renders. VCE(sat) at 1.5 A uses the table typ (180 mV; Fig.6 reads 158 mV there). VBE(sat) curve typicals placed in the min slot as in other ROHM entries. Fig.9 labels look swapped: the curve labelled 'Cob' sits at ~330 pF and stops near 5 V (VEBO 6 V), while the curve labelled 'Cib' runs to 30 V (VCBO) and reads 19 pF at 10 V, matching the table Cob 20 pF; so cobo uses the table and cibo the upper curve (282 pF at 0.5 V). fT table is at VCE 2 V (Fig.8 is at VCE 10 V, peak ~350 MHz, not used). No switching-time data, so no sw block. vaf read from Fig.2 output curves (not a default).",
+  "minutes": 20,
+  "verified": true
+ }
+}

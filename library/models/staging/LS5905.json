@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "LS5905",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS5905 LS5906 LS5907 LS5908 LS5909 Low Leakage Low Drift Monolithic Dual N-Channel JFET Amplifier (Doc 201131 07/24/2019 Rev#A10 ECN# LS5905 LS5906 LS5907 LS5908 LS5909)",
+  "fig": "Electrical Characteristics table p.1 (series-wide, VDG = 10 V: IDSS 60 / 400 typ / 1000 uA at VGS = 0; Gfss 70 / 300 typ / 500 uS at VGS = 0, f = 1 kHz; Gfs 50 / 100 typ / 200 uS at ID = 30 uA; VGS(off) -0.6 / -2 typ / -4.5 V at VDS = 10 V, ID = 1 nA); LS5905 column: offset 15 mV max, drift 40 uV/C max, IG 3 pA max, IGSS 5 pA max at VGS = -20 V; BVGSS -40 V min. Table p.2: gos 0.1 uS typ at VDG = 10 V, ID = 30 uA (goss <= 5 uS at VGS = 0); Ciss <= 3 pF and Crss <= 1.5 pF at VDS = 10 V, VGS = 0 (maxima only, no typicals). idss and gfs are the table typicals at VGS = 0; lambda = gos/ID = 0.1 uS / 30 uA. No typical-characteristics figures in the datasheet",
+  "vds": 10,
+  "idss": 0.0004,
+  "gfs": 0.0003,
+  "idss_lim": [0.00006, 0.001],
+  "vgsoff_lim": [-4.5, -0.6],
+  "gfs_lim": [0.00007, 0.0005],
+  "lambda": 0.00333
+ },
+ "meta": {"parts": ["LS5905"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_6a0f8ff307e24a46b69dd02ea4a0d47e.pdf",
+  "datasheet_rev": "Doc 201131 07/24/2019 Rev#A10",
+  "status": "partial",
+  "missing": ["cgs", "cgd"],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET (TO-71/TO-78/PDIP/SOIC); one device modelled. LS5905 is the loosest-matching grade of the LS5905-LS5909 series; all non-matching parameters are series-wide. The idss/gfs fit path is fully covered by table typicals (IDSS 400 uA, Gfss 300 uS at VGS = 0, giving Vto ~ -2.67 V vs VGS(off) -2 V typ). Capacitances are given only as maxima (Ciss <= 3 pF, Crss <= 1.5 pF) with no curves, so cgs/cgd are left out rather than invented (same treatment as the 2N4117 entry, whose datasheet gives identical maxima); if maxima were accepted, cgs = 1.5 pF, cgd = 1.5 pF. lambda from table typicals gos/ID (not a default). Datasheet found via web search (linearsystems.com hosted PDF); a 2024 Data Book PDF also returned by search was deleted unread beyond its cover page.",
+  "minutes": 5}}

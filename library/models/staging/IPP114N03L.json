@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP114N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP114N03L G / IPB114N03L G OptiMOS 3 Power-Transistor, 30 V, PG-TO220-3 (Rev. 1.02, 2007-08-29); datasheet spells the part IPP114N03L G",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3); Fig. 10 Typ. gate threshold voltage (25 C: ~1.75 V at 250 uA)",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.0,
+   1.75,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0095,
+    0.0114
+   ],
+   [
+    4.5,
+    25,
+    0.0131,
+    0.0164
+   ]
+  ],
+  "gfs": [
+   49,
+   24,
+   0.984,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "coss": [
+    4.6e-10,
+    6.1e-10
+   ],
+   "crss": [
+    2.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   30,
+   0.97,
+   1.2
+  ],
+  "rg": 1.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPP114N03L"
+  ],
+  "datasheet_url": "https://eu.mouser.com/datasheet/2/196/IPP114N03L_rev1.02-68948.pdf",
+  "datasheet_rev": "Rev. 1.02, 2007-08-29",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon combined IPP114N03L G (TO-220) / IPB114N03L G (D2PAK) datasheet, Mouser mirror (part obsolete, Infineon no longer hosts it). Mouser now blocks curl, so the identical PDF already downloaded for the IPB114N03L sibling (/tmp/ds/IPB114N03L/ds.pdf, verified PDF, title IPP114N03L_rev1.02) was used; web search budget exhausted. Same table as IPB114N03L (one RDS(on) row for both packages, drain tab to source pin). VGS(th) 1/2.2 V at 250 uA; typ ~1.75 V read from Fig. 10 at 25 C. RDS(on) 9.5/11.4 mOhm at 10 V, 30 A; 13.1/16.4 mOhm at 4.5 V, 25 A. gfs 24 min / 49 typ S at ID=30 A, VDS = 2*30*0.0164 = 0.984 V. Ciss 1100/1500, Coss 460/610, Crss 22 typ pF at VDS=15 V. Qg 14 nC typ (0-10 V, VDD=15 V, ID=30 A); Qgd 1.6 nC from the 0-4.5 V block. VSD 0.97/1.2 V at IF=30 A. Only Qrr max 10 nC given, no trr, so trr omitted. RG 1.2 ohm typ. ID 30 A at TC=25 C.",
+  "minutes": 6,
+  "verified": true
+ }
+}

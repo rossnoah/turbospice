@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PMEG2010BEA",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "Nexperia (formerly NXP) PMEG2010BEA 1 A very low VF MEGA Schottky barrier rectifier, Product data sheet (15 July 2020)",
+  "fig": "Table 5 Limiting values (VR 20 V, IF 1 A at Tsp <= 55 C); Table 7 Characteristics at 25 C (VF typ 150 mV at 1 mA, 210 mV at 10 mA, 280 mV at 100 mA, 355 mV at 500 mA, 420 mV at 1 A; VF max 500 mV at 1 A; IR max 200 uA at 20 V; Cd typ 66 pF at VR 1 V, 1 MHz)",
+  "vf": [
+   [
+    0.001,
+    0.15
+   ],
+   [
+    0.1,
+    0.28
+   ],
+   [
+    1.0,
+    0.42
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.5
+  ],
+  "ct": [
+   6.6e-11,
+   1
+  ],
+  "vrrm": 20,
+  "iave": 1,
+  "ir_max": [
+   20,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PMEG2010BEA"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PMEG2010BEA.pdf",
+  "datasheet_rev": "15 July 2020",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet now issued by Nexperia (ex-NXP); catalogue mfg NXP kept. All values from Table 7 typical/max columns (pulsed, Tamb 25 C); vf uses three spanning typ points (1 mA, 100 mA, 1 A) as fit_models.py requires; other typ VF points: 90 mV at 0.1 mA, 210 mV at 10 mA, 355 mV at 500 mA; IR typ 15 uA at 10 V, 40 uA at 20 V. Single diode, SOD323, no trr given (Schottky).",
+  "minutes": 4,
+  "verified": true
+ }
+}

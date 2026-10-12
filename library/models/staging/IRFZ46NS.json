@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFZ46NS",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFZ46NSPbF/IRFZ46NLPbF HEXFET Power MOSFET, 55 V (PD-95158, 04/22/04); datasheet spells the part IRFZ46NSPbF (D2Pak)",
+  "fig": "Absolute Maximum Ratings, Electrical Characteristics and Source-Drain Ratings tables (pp. 1-2); Fig 6 Typical Gate Charge (VDS=44V: ~39 nC at VGS=10V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~1.0 V at 28 A)",
+  "vds": 55,
+  "id": 53,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    28,
+    null,
+    0.0165
+   ]
+  ],
+  "gfs": [
+   null,
+   19,
+   25,
+   28
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.696e-09,
+    null
+   ],
+   "coss": [
+    4.07e-10,
+    null
+   ],
+   "crss": [
+    1.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-08,
+   "max": 7.2e-08,
+   "vgs": 10,
+   "vds": 44,
+   "id": 28,
+   "qgd": 2.6e-08
+  },
+  "vsd": [
+   28,
+   1.0,
+   1.3
+  ],
+  "trr": [
+   6.7e-08,
+   2.08e-07,
+   28
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRFZ46NS"
+  ],
+  "datasheet_url": "https://cdn.eicom.ru/media/PDF/8074914.pdf",
+  "datasheet_rev": "PD-95158, 04/22/04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Archived copy of the IR IRFZ46NS/LPbF datasheet (Infineon no longer hosts it at the usual URL). RDS(on) max only: 16.5 mOhm at VGS=10V, ID=28A (typ null). VGS(th) 2.0/4.0 V at 250 uA, typ null. gfs min 19 S at VDS=25V, ID=28A. Caps at VDS=25V, 1 MHz: Ciss 1696, Coss 407, Crss 110 pF typ. Table gives Qg max 72 nC (Qgs max 11, Qgd max 26 nC) at ID=28A, VDS=44V, VGS=10V, no typ; Qg typ ~39 nC read off Fig 6 (VDS=44V curve: plateau ~5.6 V ends near 24 nC, 15 V near 56 nC, so 10 V near 39 nC). qgd field is the table max (26 nC), close to the Fig 6 plateau width (~15 nC typ). VSD max 1.3 V at 28 A; typ ~1.0 V read off Fig 7 25C curve. trr 67 ns, Qrr 208 nC typ at IF=28A, 100 A/us. No Rg in datasheet: library default rg=2. ID 53 A is the silicon-limited rating (package limit 39 A). Lambda library default 0.01.",
+  "minutes": 5,
+  "verified": true
+ }
+}

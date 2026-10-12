@@ -1,0 +1,20 @@
+{"family": "bjts",
+ "entry": {
+  "name": "LS3250A", "mfg": "Linear_Systems", "pol": "NPN",
+  "ds": "Linear Integrated Systems LS3250A/B/C Monolithic Dual Matched NPN Transistor (Linear Systems Data Book, Rev no. A01, 01012024, pp. 122-126)",
+  "fig": "Absolute Maximum Ratings (IC 50 mA, 45 V supply, 400 mW); Electrical Characteristics table, LS3250A column (hFE 150-650 at IC 1 mA and 10 mA VCE 5 V, min 125 at 35 mA; VCE(sat) max 0.35 V at IC 10 mA IB 1 mA; Cobo max 2 pF at VCB 10 V; fT 600 MHz (printed in the MAX column) at IC 1 mA VCE 5 V; BVCEO min 45 V); Figure-5 'Collector current vs. current gain' (VCB 5 V: about 150 at 1 mA, 148 at 10 mA, 144 at 20 mA, 132 at 35 mA); Figure-7 'Collector current vs. VCE(sat)' (IC/IB = 10: about 0.08 V at 1 mA, 0.15 V at 10 mA, 0.27 V at 20 mA); Figure-10 'VBE vs. collector current' (VCB 5 V: about 0.69 V at 1 mA)",
+  "hfe": [[0.001, 5, 150, 150, null], [0.01, 5, 148, 150, 650], [0.02, 5, 144, null, null], [0.035, 5, 132, 125, null]],
+  "vbe_on": [0.001, 5, 0.69, null],
+  "vcesat": [[0.001, 0.0001, 0.08, null], [0.01, 0.001, 0.15, 0.35], [0.02, 0.002, 0.27, null]],
+  "ft": [600000000.0, 0.001, 5],
+  "cobo": [2e-12, 10],
+  "vceo": 45, "icmax": 0.05
+ },
+ "meta": {"parts": ["LS3250A"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/4be30b_607189520e6a46f6a40c6d98393625e8.pdf",
+  "datasheet_rev": "Rev no. A01, 01012024 (Linear Systems Data Book, pp. 122-126)",
+  "status": "partial",
+  "missing": ["cibo (no emitter input capacitance in table or figures)", "vaf (no output characteristics; library default not applied since the part is partial)"],
+  "defaults_used": [],
+  "notes": "Monolithic dual matched NPN; one device modelled. Only source found is the manufacturer's data book (product page links only to it). The typical hFE curves (Fig.5/6, VCB=5V) sit at or slightly below the LS3250A 150 minimum (they look like a generic series sample); values recorded as read. Fig.6 at 25 C gives about 145-150 for IE 0.1-20 mA, 132 at 35 mA, consistent with Fig.5; the 0.1 mA point was not added because Fig.5's left edge (about 143) and Fig.6 (about 148) disagree. fT 600 MHz is printed in the MAX column (description says 'up to 600MHz'); used as the fT value. Cobo 2 pF is a max limit. No VBE(sat) and no switching data. VBE from Fig.10 (VCB=5V); VCE given as 5 for vbe_on/hFE though the figures are at VCB=5V.",
+  "minutes": 8}}

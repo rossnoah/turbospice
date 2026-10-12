@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF101LAM2S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF101LAM2S Super Fast Recovery Diode datasheet (2017.04 - Rev.D), PMDTM / SOD-128",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 1 A); Electrical Characteristics table (VF 0.7 min / 0.8 typ / 0.87 max at 1 A, IR max 10 uA at 200 V, trr 14 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25*IR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA / 1 A (0.571 / 0.672 / 0.803 V; 1 A point uses the table typ 0.80 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (18.5 pF)",
+  "vf": [
+   [
+    0.01,
+    0.571
+   ],
+   [
+    0.1,
+    0.672
+   ],
+   [
+    1.0,
+    0.8
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.87
+  ],
+  "ct": [
+   1.85e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.4e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 1,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF101LAM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf101lam2s-e.pdf",
+  "datasheet_rev": "2017.04 - Rev.D",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery (silicon epitaxial planar) diode. Curves digitized by pixel scan of 440/220 dpi renders of page 2 (VF axis 0-1400 mV linear, IF log 0.01-100 A; Ct axis log 1-100 pF). VF-IF 25 C curve also reads 1.03 V at 10 A. Ct also read at 5 V (24.5 pF). The IR limit prints as '10 A' in the text layer (mu glyph lost); the VR-IR curve axis (nA, up to 10000) confirms 10 uA.",
+  "minutes": 9,
+  "verified": true
+ }
+}

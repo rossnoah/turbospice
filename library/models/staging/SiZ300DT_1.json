@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiZ300DT_1",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiZ300DT Dual N-Channel 30 V (D-S) MOSFETs, PowerPAIR 3 x 3 (Document Number 67715, S12-1361-Rev. D, 11-Jun-12); this entry is Channel-1 (the smaller high-side die)",
+  "fig": "Absolute Maximum Ratings p.1 (ID 11 A at TC = 25 C, package limited); Specifications table pp.2-3, Ch-1 rows: VGS(th) 1/2.4 V at 250 uA (no typ), RDS(on) 0.0200/0.0240 ohm at 10 V 9.8 A and 0.0265/0.0320 ohm at 4.5 V 8.5 A, gfs 30 S at 15 V 9.8 A, Ciss/Coss/Crss 400/125/25 pF at VDS = 15 V, Qg 7.4/12 nC at VGS = 10 V VDS = 15 V ID = 9.8 A, Qgd 1.1 nC (VGS = 4.5 V), Rg 2.6 ohm, VSD 0.84/1.2 V at 8 A, trr 17 ns Qrr 9 nC at IF = 8 A",
+  "vds": 30,
+  "id": 11,
+  "vth": [
+   1.0,
+   null,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    9.8,
+    0.02,
+    0.024
+   ],
+   [
+    4.5,
+    8.5,
+    0.0265,
+    0.032
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   15,
+   9.8
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4e-10,
+    null
+   ],
+   "coss": [
+    1.25e-10,
+    null
+   ],
+   "crss": [
+    2.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.4e-09,
+   "max": 1.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 9.8,
+   "qgd": 1.1e-09
+  },
+  "trr": [
+   1.7e-08,
+   9e-09,
+   8
+  ],
+  "vsd": [
+   8,
+   0.84,
+   1.2
+  ],
+  "rg": 2.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SiZ300DT_1"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67715/siz300dt.pdf",
+  "datasheet_rev": "S12-1361-Rev. D, 11-Jun-12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: a web search returned the Vishay datasheet URL directly (not guessed); downloaded PDF verified as Vishay Siliconix SiZ300DT datasheet. Dual part: models Channel-1 only (catalogue suffix _1, matching the SQJ942EP_1 convention). VGS(th) typ not given (min/max only), left null. Qgd is the VGS = 4.5 V test value (no 10 V Qgd given). Ciss/Coss/Crss have typ only. All values from the tables; no curves used.",
+  "minutes": 5,
+  "verified": true
+ }
+}

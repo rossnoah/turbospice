@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5PH7506",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5PH7506L-N3 Hyperfast Rectifier, 75 A FRED Pt G5 (Document Number 96756, Revision 29-Oct-2024); datasheet part number is VS-E5PH7506L-N3",
+  "fig": "Absolute Maximum Ratings (VRRM 600 V, IF(AV) 75 A at TC = 113 C); Electrical Specifications table (VF 1.3 V typ / 1.7 V max at 75 A, 25 C; CT 96 pF typ at VR = 200 V; IR max 25 uA at rated VR, 25 C); Fig. 1 'Forward Voltage Drop Characteristics, Per Leg' TJ = 25 C curve read at 1 A = 0.70 V, 10 A = 0.95 V, 75 A = 1.30 V (agrees with the 1.3 V table typ)",
+  "vf": [
+   [
+    1.0,
+    0.7
+   ],
+   [
+    10.0,
+    0.95
+   ],
+   [
+    75.0,
+    1.3
+   ]
+  ],
+  "vf_max": [
+   75.0,
+   1.7
+  ],
+  "ct": [
+   9.6e-11,
+   200
+  ],
+  "vrrm": 600,
+  "iave": 75,
+  "ir_max": [
+   600,
+   2.5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "VS-E5PH7506"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96756/vs-e5ph7506l-n3.pdf",
+  "datasheet_rev": "Document Number 96756, Revision 29-Oct-2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-247AD 2L. Datasheet URL taken from the product page's Datasheet link (vishay.com/en/product/96756). trr left out, as in the sibling VS-E5PX entries: the datasheet gives trr only under dIF/dt test conditions with no reverse-current value (32 ns typ at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; 52 ns at IF = 50 A and 57 ns at IF = 75 A, dIF/dt = 1000 A/us, VR = 400 V, IRRM 24 A / 28 A, Qrr 805 / 969 nC at 25 C). The fitter treats trr as optional. Curve readings are approximate (log grid, 400 dpi render).",
+  "minutes": 8,
+  "verified": true
+ }
+}

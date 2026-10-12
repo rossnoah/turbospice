@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN10TF6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFN10TF6S Super Fast Recovery Diode data sheet (Standard Fast Recovery series, TO220NFM), 2012.06 Rev.A",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 600 V, Io 10 A at Tc=82 C, IFSM 100 A); Electrical Characteristics table (VF 1.25 typ / 1.55 max V at IF=10 A, IR 0.05 typ / 10 max uA at VR=600 V, trr 30 typ / 50 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1 A (0.671/0.888 V; 10 A reads 1.263 V, consistent with table typ 1.25 V and 'VF dispersion map' AVE 1261 mV); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (42.5 pF; 'Ct dispersion map' AVE 169 pF at 0 V)",
+  "vf": [
+   [
+    0.1,
+    0.671
+   ],
+   [
+    1.0,
+    0.888
+   ],
+   [
+    10.0,
+    1.25
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   1.55
+  ],
+  "ct": [
+   4.25e-11,
+   10
+  ],
+  "trr": {
+   "typ": 3e-08,
+   "max": 5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 10,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN10TF6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn10tf6s.pdf",
+  "datasheet_rev": "2012.06 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in TO220NFM. Forward points 0.1 A and 1 A pixel-traced from the Tj=25 C VF-IF curve; 10 A point is the table typ (curve 1.263 V, dispersion avg 1261 mV). Other 25 C curve readings: 0.2 A 0.727 V, 0.5 A 0.812 V, 2 A 0.972 V, 5 A 1.114 V, 20 A 1.476 V. Ct curve readings: 147 pF at 0 V, 57 pF at 5 V, 31 pF at 20 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

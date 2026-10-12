@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI320N20N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB320N20N3 G / IPP320N20N3 G / IPI320N20N3 G OptiMOS 3 Power-Transistor, 200 V, Data Sheet Rev. 2.3 (2011-05-20); datasheet spells the part 'IPI320N20N3 G' (PG-TO262-3)",
+  "fig": "Maximum ratings (p.1, ID 34 A at TC=25 C); Static characteristics (p.2, VGS(th) 2/3/4 V at 90 uA, RDS(on), RG, gfs); Dynamic characteristics (p.3, Ciss/Coss/Crss at VDS=100 V); Gate charge characteristics (p.3, Qg 0-10 V, Qgd); Reverse diode (p.3, VSD, trr, Qrr)",
+  "vds": 200,
+  "id": 34,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    34,
+    0.028,
+    0.032
+   ]
+  ],
+  "gfs": [
+   54,
+   27,
+   2.176,
+   34
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    1.77e-09,
+    2.35e-09
+   ],
+   "coss": [
+    1.35e-10,
+    1.8e-10
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 2.9e-08,
+   "vgs": 10,
+   "vds": 100,
+   "id": 17,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   34,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   1.1e-07,
+   5e-07,
+   17
+  ],
+  "rg": 2.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPI320N20N3"
+  ],
+  "datasheet_url": "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/IPB320N20N3G-MOSFET-Infineon.pdf",
+  "datasheet_rev": "Rev. 2.3, 2011-05-20",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy (CERN) of the unmodified Infineon datasheet Rev. 2.3, 2011-05-20, shared by IPB/IPP/IPI320N20N3 G with identical electrical tables; IPI is the PG-TO262-3 (I2PAK) variant. All values Tj=25 C, tables only. VGS(th) 2/3/4 V at VDS=VGS, ID=90 uA. Single RDS(on) row: 28 typ / 32 max mOhm at VGS=10 V, ID=34 A. gfs 27 min / 54 typ S at |VDS|>2|ID|RDS(on)max, ID=34 A, recorded as VDS=2.176 V (2*34 A*32 mOhm). Ciss 1770/2350, Coss 135/180, Crss 4 pF typ at VDS=100 V, 1 MHz. Qg 22/29 nC VGS 0-10 V, VDD=100 V, ID=17 A; Qgd 3 nC, Qgs 8 nC, Vplateau 4.4 V. VSD 0.9/1.2 V at IF=34 A. trr 110 ns, Qrr 500 nC at VR=100 V, IF=17 A, 100 A/us. RG 2.5 ohm typ.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB225T-40NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB225T-40 Schottky Barrier Diode data sheet, 2011.04 Rev.A (TO-220FN, cathode common; Not Recommended for New Designs). The datasheet is titled RB225T-40; catalogue name RB225T-40NZ (orderable RB225T-40NZC9) is the same part",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 30 A total with Io/2 = 15 A per chip, IFSM 100 A); Electrical characteristics table (VF max 0.63 V at IF 15 A, IR max 500 uA at VR 40 V); Fig. 'VF-IF characteristics' Ta=25 C curve read at 0.1 A / 1 A / 10 A (0.265 / 0.334 / 0.475 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (425 pF)",
+  "vf": [
+   [
+    0.1,
+    0.265
+   ],
+   [
+    1.0,
+    0.334
+   ],
+   [
+    10.0,
+    0.475
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.63
+  ],
+  "ct": [
+   4.25e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 15,
+  "ir_max": [
+   40,
+   0.0005
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Ta=25 C, IF=0.5 A, IR=1 A, Irr=0.25*IR, n=10): average 27.4 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB225T-40NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet-nrnd/discrete/diode/schottky_barrier/rb225t-40.pdf",
+  "datasheet_rev": "2011.04 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 40 V / 30 A Schottky in TO-220FN; one chip modelled (iave = Io/2 = 15 A per chip per the datasheet footnote; VF table and VF-IF curves are per chip, at up to 15 A). Curves read by pixel measurement of page 2 rendered at 400 dpi: VF-IF 25 C curve is the 4th of five from the left (also 0.222 V at 20 mA, 0.363 V at 2 A, ~0.528 V at 15 A vs VF dispersion-map average 534.5 mV at 15 A, consistent). VR-Ct curve also reads ~1220 pF at 1 V, 304 pF at 20 V, ~2470 pF at 0 V (Ct dispersion map average 2515.6 pF at 0 V); the datasheet does not state whether Ct is per chip or both chips, used as printed. Datasheet URL found by web search (Rohm NRND datasheet path), verified as PDF datasheet.",
+  "minutes": 10,
+  "verified": true
+ }
+}

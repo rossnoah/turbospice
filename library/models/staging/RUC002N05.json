@@ -1,0 +1,93 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RUC002N05",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RUC002N05 Nch 50V 200mA Small Signal MOSFET, SOT-23/SST3 (Datasheet 20240905 - Rev.004)",
+  "fig": "Absolute maximum ratings (VDSS 50 V, ID 200 mA); Electrical characteristics table (VGS(th) 0.3/1.0 V at VDS=10 V, ID=1 mA; RDS(on) typ/max 1.6/2.2 ohm at VGS=4.5 V ID=200 mA, 1.7/2.4 at 2.5 V 200 mA, 1.9/2.7 at 1.8 V 100 mA, 2.0/4.0 at 1.5 V 40 mA, 2.4/7.2 at 1.2 V 20 mA; |Yfs| min 0.4 S at VDS=10 V, ID=200 mA; Ciss/Coss/Crss 25/6/3 pF typ at VDS=10 V, 1 MHz); Body diode table (VSD max 1.2 V at IS=200 mA); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~0.85 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (Ta=25 C curve: ~0.73 S at 0.2 A); Fig.22 Source Current vs. Source Drain Voltage (Ta=25 C curve: ~0.83 V at 0.2 A)",
+  "vds": 50,
+  "id": 0.2,
+  "vth": [
+   0.3,
+   0.85,
+   1.0,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    0.2,
+    1.6,
+    2.2
+   ],
+   [
+    2.5,
+    0.2,
+    1.7,
+    2.4
+   ],
+   [
+    1.8,
+    0.1,
+    1.9,
+    2.7
+   ],
+   [
+    1.5,
+    0.04,
+    2.0,
+    4.0
+   ],
+   [
+    1.2,
+    0.02,
+    2.4,
+    7.2
+   ]
+  ],
+  "gfs": [
+   0.73,
+   0.4,
+   10,
+   0.2
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.5e-11,
+    null
+   ],
+   "coss": [
+    6e-12,
+    null
+   ],
+   "crss": [
+    3e-12,
+    null
+   ]
+  },
+  "vsd": [
+   0.2,
+   0.83,
+   1.2
+  ],
+  "lambda": 0.02
+ },
+ "meta": {
+  "parts": [
+   "RUC002N05"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/ruc002n05t116-e.pdf",
+  "datasheet_rev": "20240905 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.02, as other small-signal MOSFETs)",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Single N-channel small-signal MOSFET, 1.2 V drive, SOT-23 (SST3). Datasheet URL is the T116 taping-code filename; title is RUC002N05. VGS(th) typ (Fig.9 at 25 C, ~0.85 V between 0.88 V at 0 C and 0.80 V at 50 C), gfs typ (Fig.10, Ta=25 C curve, second from top, at 0.2 A) and VSD typ (Fig.22, Ta=25 C curve at 0.2 A) are curve readings; all other values are table figures. No gate charge table in the datasheet (qg omitted). Capacitances typ only.",
+  "minutes": 5,
+  "verified": true
+ }
+}

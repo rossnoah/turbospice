@@ -1,0 +1,28 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "U401",
+    "mfg": "Linear_Systems",
+    "pol": "N",
+    "ds": "Linear Integrated Systems SST/U401 - SST/U406 Low Noise Low Drift Monolithic Dual N-Channel JFET Amplifier (Doc 201123, 07/24/2019, Rev A9); one device of the dual modelled",
+    "fig": "Electrical Characteristics table p.1-2 (common to SST/U401-406: IDSS 0.5-10 mA at VDG = 10 V, VGS = 0; Gfss 2-7 mS at VDG = 10 V, VGS = 0; Gfs 1-2 mS at VDG = 15 V, ID = 200 uA; VGS(off) -0.5..-2.5 V at VDS = 15 V, ID = 1 nA; GOS 2 uS typ / 2.7 max at VDS = 15 V, ID = 200 uA; Ciss 4 pF typ, Crss 1.5 pF typ at VDS = 15 V, ID = 200 uA). Matching table p.1: U401 offset 5 mV max, drift 10 uV/C max. No typical-characteristic figures in this datasheet.",
+    "vds": 10,
+    "idss_lim": [0.0005, 0.01],
+    "vgsoff_lim": [-2.5, -0.5],
+    "gfs_lim": [0.002, 0.007],
+    "gfs_min": [0.001, 0.0002],
+    "cgs": 2.5e-12,
+    "cgd": 1.5e-12,
+    "lambda": 0.01
+  },
+  "meta": {
+    "parts": ["U401"],
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_308e63da37984f968ba300664e2937fd.pdf",
+    "datasheet_rev": "Doc 201123 07/24/2019 Rev A9",
+    "status": "partial",
+    "missing": ["idss", "gfs", "vto"],
+    "defaults_used": [],
+    "notes": "Monolithic dual (TO-71/TO-78/PDIP U-version of SST401); one device modelled. Same 2-page datasheet as SST401/SST403 (covers SST/U401-406 with shared electrical specs; only matching specs differ, 401 is the tightest grade). IDSS (0.5-10 mA), Gfss (2-7 mS) and VGS(off) (-0.5..-2.5 V) are given only as min/max with no typicals and there are no typical-characteristic curves, so no fit path in fit_models.py (idss+gfs, vto+rds, vto+idss) can be filled without inventing values. cgs = Ciss - Crss = 4 - 1.5 = 2.5 pF typ; cgd = Crss 1.5 pF typ; lambda = GOS/ID = 2 uS / 200 uA = 0.01 /V (typ, VDS = 15 V), not a default. gfs_min = Gfs >= 1 mS at ID = 200 uA. URL from the SST401 staging entry; PDF re-downloaded and verified as the datasheet. No SPICE model opened.",
+    "minutes": 3
+  }
+}

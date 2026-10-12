@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD135N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD135N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO252-3 (Data Sheet Rev. 2.2, 2014-05-19); datasheet spells the part 'IPD135N08N3 G'",
+  "fig": "Static characteristics table (p.2); Dynamic characteristics, Gate charge characteristics, Reverse diode tables (p.3)",
+  "vds": 80,
+  "id": 45,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   3.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    45,
+    0.0114,
+    0.0135
+   ],
+   [
+    6,
+    22.5,
+    0.016,
+    0.026
+   ]
+  ],
+  "gfs": [
+   48,
+   24,
+   1.215,
+   45
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.3e-09,
+    1.73e-09
+   ],
+   "coss": [
+    3.53e-10,
+    4.69e-10
+   ],
+   "crss": [
+    1.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 45,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   45,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5e-08,
+   7.4e-08,
+   45
+  ],
+  "rg": 2.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD135N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IPD135N08N3-DS-v02_02-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2014-05-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Infineon datasheet tables at Tj=25C (pdftotext). VGS(th) 2/2.8/3.5 V at ID=33uA. RDS(on) 11.4 typ / 13.5 max mOhm at VGS=10V, ID=45A; 16.0/26 mOhm at VGS=6V, ID=22.5A. gfs 24 min / 48 typ at ID=45A, |VDS|>2|ID|RDS(on)max = 1.215 V (same convention as other OptiMOS entries). Caps at VDS=40V, f=1MHz: Ciss 1300/1730, Coss 353/469, Crss 15 typ pF (no max given). Qg 19 typ / 25 max nC, VDD=40V, ID=45A, VGS 0-10V; Qgd 4 nC typ. VSD 1.0 typ / 1.2 max at IF=45A. trr 50 ns, Qrr 74 nC at IF=IS=45A, VR=40V, di/dt=100A/us. Rg 2 ohm typ given. ID 45 A continuous (TC=25C). lambda uses the library default for Infineon power MOSFETs (0.005). DPAK, normal level.",
+  "minutes": 3,
+  "verified": true
+ }
+}

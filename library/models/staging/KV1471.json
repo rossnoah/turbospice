@@ -1,0 +1,42 @@
+{
+ "family": "varactors",
+ "entry": {
+  "name": "KV1471",
+  "mfg": "Toko",
+  "ds": "TOKO, Inc. KV1471E Variable Capacitance Diode datasheet, August 1999 (4 pages); datasheet spells the part KV1471E (URD SMD package, E suffix)",
+  "fig": "Electrical Characteristics table (p2): C1 = 35.60 pF typ (30.16 min, 40.99 max) at VREV = 1 V, 1 MHz; C4.5 = 7.70 pF typ (6.20-9.20) at 4.5 V, 1 MHz; A = C1/C5 5.00 min; RS 0.8 typ / 1.0 max ohm at 1.5 V, 100 MHz; VREV 16 V min at 10 uA; Absolute max reverse voltage 18 V. Fig. Capacitance vs. Reverse Voltage (p3, middle/typical curve): ~29.6 pF at 1 V, ~5.7 pF at 5 V -> typ C1/C5 ~5.2. Fig. Quality Factor vs. Reverse Voltage (p3, curve labelled f = 50 MHz): Q ~400 at 4 V",
+  "ct": [
+   3.56e-11,
+   1
+  ],
+  "ct_lim": [
+   3.016e-11,
+   4.099e-11
+  ],
+  "ratio": {
+   "v1": 1,
+   "v2": 5,
+   "typ": 5.2,
+   "min": 5.0
+  },
+  "q": [
+   400,
+   4,
+   50000000.0
+  ],
+  "vr": 18
+ },
+ "meta": {
+  "parts": [
+   "KV1471"
+  ],
+  "datasheet_url": "https://catedra.ing.unlp.edu.ar/electrotecnia/electronicos2/download/Hojas%20de%20datos/KV1471.pdf",
+  "datasheet_rev": "August 1999",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: found via web search; the PDF is Toko's own KV1471E datasheet (TOKO, Inc. footer, Aug 1999), hosted by a university course page (UNLP). Tuning-ratio typ is read off the typical C-V curve (no typ printed for C1/C5); only the 5.00 min is printed. The datasheet is a bit inconsistent: the C-V curve gives ~29.6 pF at 1 V, below the table typical of 35.60 pF, and the table typicals give C1/C4.5 = 4.62. With ratio 5.2 over 1-5 V and C1 = 35.6 pF, the fitted model gives C4.5 of about 8.2 pF, inside the 6.20-9.20 pF limits. Q was read from the curve labelled 50 MHz (the top curve); the 70/100 MHz labels on that figure are ambiguous. vr = 18 V absolute max rating (VREV min at 10 uA is 16 V). Unused: RS 0.8 ohm typ at 1.5 V, 100 MHz.",
+  "minutes": 8,
+  "verified": true
+ }
+}

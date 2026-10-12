@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4466DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4466DY N-Channel 2.5-V (G-S) MOSFET (Document Number 71820, S09-0767-Rev. F, 04-May-09)",
+  "fig": "Absolute Maximum Ratings and MOSFET Specifications table (Static, Dynamic), pages 1-2; Capacitance figure, page 3 (read at VDS = 10 V)",
+  "vds": 20,
+  "id": 13.5,
+  "vth": [
+   0.6,
+   1.0,
+   1.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    13.5,
+    0.0055,
+    0.009
+   ],
+   [
+    2.5,
+    11,
+    0.0078,
+    0.013
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   10,
+   13.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.23e-09,
+    null
+   ],
+   "coss": [
+    1.12e-09,
+    null
+   ],
+   "crss": [
+    6.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4e-08,
+   "max": 6e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 13.5,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   2.7,
+   0.7,
+   1.1
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4466DY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/71820/si4466dy.pdf",
+  "datasheet_rev": "S09-0767-Rev. F, 04-May-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Specifications table at TJ=25C: VGS(th) 0.6/1.0/1.4 V at ID=250uA; RDS(on) 5.5/9 mohm at 4.5V/13.5A and 7.8/13 mohm at 2.5V/11A; gfs 70 S typ at VDS=10V ID=13.5A; Qg 40 typ/60 max nC, Qgs 7, Qgd 12 nC at VDS=10V VGS=4.5V ID=13.5A; Rg 0.5/1.9/3.3 ohm; VSD 0.70/1.1 V at IS=2.7A. ID=13.5 A is the 10 s rating at TA=25C (9.5 A steady state). The datasheet has no capacitance table: Ciss/Coss/Crss read off the page-3 Capacitance figure at VDS=10 V as about 2230/1120/620 pF. trr 55 ns typ at IF=2.7A is given but no Qrr, so trr is omitted. Replaces an earlier no_datasheet stub.",
+  "minutes": 6,
+  "verified": true
+ }
+}

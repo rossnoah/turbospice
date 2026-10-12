@@ -1,0 +1,45 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SD2444K",
+    "mfg": "Rohm",
+    "pol": "NPN",
+    "ds": "ROHM 2SD2444K Power Transistor (15V, 1A) (20150730 - Rev.001)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 15 V, IC 1 A; hFE1 180-390 at 50 mA, 2 V; hFE2 min 80 at 800 mA, 2 V; VCE(sat) max 300 mV at 400 mA/20 mA; fT 200 MHz typ at IE -50 mA, VCE 2 V; Cob 15 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.585 V at 1 mA, 0.647 V at 10 mA, 0.69 V at 50 mA, 0.712 V at 100 mA, 0.796 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope between VCE 0.6 and 0.97 V: IB = 2/3/4/5 mA about 32/22/50/18 V, IB = 1 mA flat; median about 32 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 2 V: 215 at 1 mA, 225 at 10 mA, 227 at 50 mA, 227 at 100 mA, 225 at 300 mA, 222 at 500 mA, 220 at 800 mA, 216 at 1 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 20: 0.078 V at 400 mA, 0.027 V at 100 mA, about 0.17 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.83 V at 400 mA, 0.75 V at 100 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (about 232 MHz at 50 mA, peak about 315 MHz near 300 mA); Fig.9 Cob curve (about 14-15 pF at 10 V, agrees with the table)",
+    "hfe": [
+      [0.05, 2, 227, 180, 390],
+      [0.001, 2, 215, null, null],
+      [0.01, 2, 225, null, null],
+      [0.1, 2, 227, null, null],
+      [0.3, 2, 225, null, null],
+      [0.5, 2, 222, null, null],
+      [0.8, 2, 220, 80, null],
+      [1.0, 2, 216, null, null]
+    ],
+    "vbe_on": [0.05, 2, 0.69, null],
+    "vcesat": [
+      [0.4, 0.02, 0.078, 0.3],
+      [0.1, 0.005, 0.027, null],
+      [1.0, 0.05, 0.17, null]
+    ],
+    "vbesat": [
+      [0.4, 0.02, 0.83, null],
+      [0.1, 0.005, 0.75, null]
+    ],
+    "ft": [200000000.0, 0.05, 2],
+    "cobo": [1.5e-11, 10],
+    "vaf": 32,
+    "vceo": 15,
+    "icmax": 1.0
+  },
+  "meta": {
+    "parts": ["2SD2444K"],
+    "datasheet_url": "https://www.farnell.com/datasheets/2703299.pdf",
+    "datasheet_rev": "20150730 - Rev.001",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance Cib in table or figures; Fig.9 is titled for Cib and Cob but plots only Cob)"],
+    "defaults_used": [],
+    "notes": "ROHM-hosted PDF URL (fscdn.rohm.com .../2sd2444k-e.pdf) returned 404; used the Farnell-hosted copy of the same ROHM datasheet (Rev.001). hFE anchor typ (227 at 50 mA, 2 V) read off Fig.4; table only gives 180-390 (rank R) and min 80 at 800 mA. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. fT uses the table typical (200 MHz at 50 mA); Fig.8 reads about 232 MHz there. No switching-time data, so no sw block. vaf read from Fig.2 output curves (not a default), coarse because the curves are nearly flat over only 1 V. Complement of 2SB1590K.",
+    "minutes": 15
+  }
+}

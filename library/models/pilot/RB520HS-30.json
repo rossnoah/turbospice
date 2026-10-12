@@ -1,0 +1,21 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RB520HS-30", "mfg": "Rohm", "type": "schottky",
+    "ds": "Rohm RB520HS-30 Schottky Barrier Diode datasheet (2017/12/13 Rev.001)",
+    "fig": "Absolute Maximum Ratings (VRM 30 V, IO 200 mA); Characteristics table (VF max 0.43 V at 10 mA, IR max 0.3 uA at 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve) and Fig. 'VR-Ct characteristics' (25 C, 1 MHz)",
+    "vf": [[0.001, 0.31], [0.01, 0.38], [0.1, 0.57]],
+    "vf_max": [0.01, 0.43],
+    "ct": [6.4e-12, 10],
+    "vrrm": 30,
+    "iave": 0.2,
+    "ir_max": [10, 3e-7]
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb520hs-30-e.pdf",
+    "datasheet_rev": "2017/12/13 Rev.001",
+    "status": "ok",
+    "notes": "VF points read off the Tj=25 C curve of 'VF-IF characteristics' (log I axis, linear mV axis) at 600 dpi: ~308 mV at 1 mA, ~380 mV at 10 mA (consistent with the 0.43 V max), ~574 mV at 100 mA; curve ends at ~0.73 V / 200 mA. Ct read off 'VR-Ct characteristics': ~18 pF at 0 V, ~6.4 pF at 10 V, ~5 pF at 30 V; entry uses the 10 V point. No trr or Ct limit in the datasheet. The characteristics table mislabels VF1 as 'Reverse voltage'. Typical IR at 25 C from the VR-IR figure is ~0.03-0.05 uA at 10 V (well under the 0.3 uA limit).",
+    "minutes": 10
+  }
+}

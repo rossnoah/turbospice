@@ -1,0 +1,29 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "BSB015N04NX3",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon BSB015N04NX3 G OptiMOS Power-MOSFET, 40 V, MG-WDSON-2 (Final Data Sheet Rev. 2.4, 2011-05-24); datasheet spells the part BSB015N04NX3 G",
+    "fig": "Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode characteristics; Diagram 10 Typ. gate threshold voltage (25 C: ~3.1 V at 250 uA)",
+    "vds": 40,
+    "id": 180,
+    "vth": [2.0, 3.1, 4.0, 0.00025],
+    "ron": [[10, 30, 0.0013, 0.0015]],
+    "gfs": [110, 55, 0.09, 30],
+    "caps": {"vds": 20, "ciss": [9e-09, 1.2e-08], "coss": [2.3e-09, 3.1e-09], "crss": [9.1e-11, null]},
+    "qg": {"typ": 1.07e-07, "max": 1.42e-07, "vgs": 10, "vds": 20, "id": 30, "qgd": 1.3e-08},
+    "vsd": [30, 0.81, 1.1],
+    "rg": 0.5,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/90124ddecb9f5e72d3c297218b73006a.pdf",
+    "datasheet_rev": "Final Data Sheet Rev. 2.4, 2011-05-24",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.005 (library default for power MOSFETs)"],
+    "notes": "Distributor (LCSC) mirror of Infineon's own final datasheet (Infineon branding, Rev. 2.4); Infineon's direct links returned HTML. Part is obsolete. ID=180 A at VGS=10 V, TC=25 C. VGS(th) table gives min 2/max 4 V at ID=250 uA; typ 3.1 V read off Diagram 10 at Tj=25 C. Only one tabulated RDS(on) point: 1.3 typ/1.5 max mOhm at VGS=10 V, ID=30 A (no 4.5 V rating; normal-level part), so the fit uses the gfs path. gfs 55 min/110 typ at ID=30 A, |VDS|>2|ID|RDS(on)max = 0.09 V. Caps at VDS=20 V, 1 MHz: Ciss 9000/12000 pF, Coss 2300/3100 pF, Crss 91 pF typ. Qg(0-10 V) 107 typ/142 max nC at VDD=20 V, ID=30 A; Qgd 13 nC. RG 0.2/0.5/1.0 ohm (typ 0.5 used). VSD 0.81 typ/1.1 max at IF=30 A. Qrr max 50 nC given but no trr, so trr omitted (optional field). The datasheet's 'IFX OptiMOS spice models' link was not followed.",
+    "minutes": 6
+  }
+}

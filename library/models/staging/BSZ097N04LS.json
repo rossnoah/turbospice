@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ097N04LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ097N04LS G OptiMOS 3 Power-Transistor, 40 V, PG-TSDSON-8, Final Data Sheet Rev. 2.1, 2020-08-14 (datasheet name 'BSZ097N04LS G')",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode; Diagram 10 Typ. gate threshold voltage (25 C: ~1.62 V at 14 uA)",
+  "vds": 40,
+  "id": 47,
+  "vth": [
+   1.2,
+   1.62,
+   2.0,
+   1.4e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0081,
+    0.0097
+   ],
+   [
+    4.5,
+    20,
+    0.0114,
+    0.0142
+   ]
+  ],
+  "gfs": [
+   47,
+   24,
+   0.388,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "coss": [
+    3.4e-10,
+    4.5e-10
+   ],
+   "crss": [
+    1.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-08,
+   "max": 2.4e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 1.9e-09
+  },
+  "vsd": [
+   20,
+   0.85,
+   1.2
+  ],
+  "rg": 1.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ097N04LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz097n04ls-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2020-08-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values at Tj=25C from the datasheet tables. Datasheet part name is 'BSZ097N04LS G'. VGS(th) table gives only 1.2 min / 2.0 max at ID=14uA; typ ~1.62 V read off Diagram 10 at 25 C. RDS(on) 8.1/9.7 mOhm at VGS=10V and 11.4/14.2 mOhm at 4.5V, both ID=20A. gfs 47 typ / 24 min at ID=20A; vds = 2*ID*RDS(on)max = 2*20A*9.7mohm = 0.388 V (condition |VDS|>2|ID|RDS(on)max). id = 47 A (VGS=10V, TC=25C). Caps at VDS=20V, VGS=0, 1 MHz (Crss typ only). Qg 18 typ / 24 max nC at VGS=0-10V, VDD=20V, ID=20A; Qgd 1.9 nC same conditions (Qg 0-4.5V is 8.6 typ / 11.4 max nC). Rg typ 1 ohm. VSD 0.85 typ / 1.2 max at IF=20A. Qrr 15 nC at VR=20V, IF=IS, diF/dt=400A/us with no trr given, so trr left out.",
+  "minutes": 4,
+  "verified": true
+ }
+}

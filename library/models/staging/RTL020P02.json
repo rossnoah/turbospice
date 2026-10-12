@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTL020P02",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RTL020P02FRA / RTL020P02 2.5V Drive Pch MOSFET, TUMT6 (20190527-Rev.C)",
+  "fig": "Absolute maximum ratings, Electrical characteristics and Body diode tables; Fig.1 Typical Transfer Characteristics (VDS = -10 V, 25 C: -VGS ~1.45 V at -ID = 1 mA, used as VGS(th) typ); Fig.6 Reverse Drain Current vs. Source-Drain Voltage (25 C curve, third from left; 125 C leftmost, -25 C rightmost: VSD ~0.93 V at 0.8 A)",
+  "vds": 20,
+  "id": 2.0,
+  "vth": [
+   0.7,
+   1.45,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    2,
+    0.1,
+    0.135
+   ],
+   [
+    4.0,
+    2,
+    0.11,
+    0.15
+   ],
+   [
+    2.5,
+    1,
+    0.18,
+    0.25
+   ]
+  ],
+  "gfs": [
+   null,
+   1.2,
+   10,
+   1
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.3e-10,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.9e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 2,
+   "qgd": 1.3e-09
+  },
+  "vsd": [
+   0.8,
+   0.93,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTL020P02"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rtl020p02fra-e.pdf",
+  "datasheet_rev": "20190527-Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no RG in datasheet, library default 2 ohm)",
+   "lambda 0.01"
+  ],
+  "notes": "ROHM datasheet covering RTL020P02FRA and RTL020P02 (same tables). Single P-channel, TUMT6; magnitudes stored positive. VGS(th) 0.7-2.0 V at VDS=-10V, ID=-1mA, no typ in table: typ read from Fig.1 25 C curve at 1 mA (~1.45 V). RDS(on) typ/max 100/135 mOhm @-4.5V,-2A; 110/150 @-4V,-2A; 180/250 @-2.5V,-1A. Yfs min 1.2 S at VDS=-10V, ID=-1A (no typ). Caps typ at VDS=-10V, VGS=0, 1MHz. Qg 4.9 nC typ (Qgs 1.2, Qgd 1.3) at VDD=-15V, VGS=-4.5V, ID=-2A; no max. VSD max 1.2 V at IS=-0.8A; typ ~0.93 V read from Fig.6 25 C curve (third from left; curves at 0.8 A read ~0.73/0.84/0.93/1.03 V for 125/75/25/-25 C). No trr given. Gate ESD protection diode not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

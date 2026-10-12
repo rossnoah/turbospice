@@ -1,0 +1,114 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1695",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1695 General purpose amplification (-30V, -1.5A), TSMT3 / SOT-346T (Datasheet 20190527 Rev.003; PDF title '2SB1695TL')",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -1.5 A DC; hFE 270-680 at VCE -2 V, IC -100 mA; VCE(sat) typ -200 / max -370 mV at IC -1 A, IB -50 mA; fT 280 MHz typ at VCE -2 V, IE 100 mA; Cob 13 pF typ at VCB -10 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (VCE = -2 V, 25 C curve: 452 at 1 mA, 449 at 10 mA, 419 at 100 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = -2 V curve: 390 at 200 mA, 328 at 500 mA, 209 at 1 A, 81 at 1.45 A); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = -2 V, 25 C: VBE 0.677 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: VBE(sat) 0.88 V at 1 A); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 140 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    419,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    452,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    449,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    390,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    328,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    209,
+    null,
+    null
+   ],
+   [
+    1.45,
+    2,
+    81,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.677,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.37
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   1.3e-11,
+   10
+  ],
+  "cibo": [
+   1.4e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SB1695"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1695tl-e.pdf",
+  "datasheet_rev": "20190527 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output characteristics exist but the library default is used, as for 2SB1690K)"
+  ],
+  "notes": "Single PNP in TSMT3 (SOT-346T / SC-96). Table values plus 25 C curves digitised from a 400 dpi render (log-axis pixel calibration). High-current hFE taken from Fig.4 (single 25 C VCE=-2 V curve) because the Fig.3 temperature curves cross above 0.7 A; Fig.3 and Fig.4 agree within 1% at 0.2 A. The 1 A hFE is interpolated between readings at 0.96 A (224) and 1.06 A (190). Cob uses the table typ (Fig.9 reads ~15 pF at 10 V). sw omitted: the datasheet has no switching-time data. icmax uses the DC rating 1.5 A (3 A pulsed). Rohm's 2SB1695K (SMT3) is a different datasheet and was not used.",
+  "minutes": 12,
+  "verified": true
+ }
+}

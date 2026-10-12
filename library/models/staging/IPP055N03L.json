@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP055N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon OptiMOS 3 Power-Transistor IPP055N03L G / IPB055N03L G (Rev. 1.03, 2009-09-22); datasheet spells the part 'IPP055N03L G'",
+  "fig": "Electrical characteristics tables (pages 2-3: VGS(th), RDS(on), RG, gfs, Ciss/Coss/Crss, Qg/Qgd, VSD); Fig. 10 typ. gate threshold voltage vs Tj (VGS(th) typ read 1.7 V at 25 C)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0046,
+    0.0055
+   ],
+   [
+    4.5,
+    30,
+    0.0062,
+    0.0078
+   ]
+  ],
+  "gfs": [
+   75,
+   38,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.4e-09,
+    3.2e-09
+   ],
+   "coss": [
+    9.2e-10,
+    1.2e-09
+   ],
+   "crss": [
+    4.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   30,
+   0.88,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPP055N03L"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IPP055N03L-DS-v01_03-en.pdf",
+  "datasheet_rev": "Rev. 1.03, 2009-09-22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values at Tj=25 C from the Infineon datasheet tables. VGS(th) table gives only min 1 V / max 2.2 V at ID=250 uA; typ 1.7 V read from Fig. 10 (typ. VGS(th) vs Tj) at 25 C. gfs min 38 / typ 75 S at ID=30 A. Qg 15 nC typ at VGS=0..4.5 V, VDD=15 V, ID=30 A (Qgd 3.5 nC at same conditions); datasheet also gives Qg 31 nC at VGS=0..10 V. RG typ 1.5 ohm given. Body diode: VSD 0.88 typ / 1.1 max at IF=30 A. trr is not specified and Qrr only as max 20 nC (VR=15 V, IF=IS, di/dt=400 A/us), so the optional trr field is omitted. ID 50 A is the package-limited continuous rating at TC=25 C.",
+  "minutes": 6,
+  "verified": true
+ }
+}

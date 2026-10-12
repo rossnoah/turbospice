@@ -1,0 +1,146 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR375P",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR375P Middle Power Transistor (120V/1.5A), SOT-89/MPT3 (20160526 - Rev.003; marked Not Recommended for New Designs)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 120 V, IC 1.5 A; hFE 120-390 at IC 200 mA, VCE 5 V; VCE(sat) 100/300 mV typ/max at IC 800 mA, IB 80 mA; fT 200 MHz typ at VCE 10 V, IE -400 mA; Cob 12 pF typ at VCB 10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 5 V: 253 at 1 mA, 264 at 10 mA, 270 at 100 mA, 268 at 200 mA, 263 at 300 mA, 256 at 500 mA, 213 at 700 mA, 178 at 800 mA, 118 at 1 A, 63 at 1.5 A); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 5 V: VBE 0.535 V at 1 mA, 0.596 V at 10 mA, 0.658 V at 100 mA, 0.711 V at 500 mA, 0.763 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.835 V at 500 mA, 0.89 V at 1 A); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib about 400 pF at 0.5 V; Cob about 14 pF at 10 V, table 12 pF used)",
+  "hfe": [
+   [
+    0.2,
+    5,
+    268,
+    120,
+    390
+   ],
+   [
+    0.001,
+    5,
+    253,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    264,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    270,
+    null,
+    null
+   ],
+   [
+    0.3,
+    5,
+    263,
+    null,
+    null
+   ],
+   [
+    0.5,
+    5,
+    256,
+    null,
+    null
+   ],
+   [
+    0.7,
+    5,
+    213,
+    null,
+    null
+   ],
+   [
+    0.8,
+    5,
+    178,
+    null,
+    null
+   ],
+   [
+    1.0,
+    5,
+    118,
+    null,
+    null
+   ],
+   [
+    1.5,
+    5,
+    63,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   5,
+   0.711,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   5,
+   0.596
+  ],
+  "vcesat": [
+   [
+    0.8,
+    0.08,
+    0.1,
+    0.3
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.05,
+    0.835,
+    null
+   ],
+   [
+    1.0,
+    0.1,
+    0.89,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.4,
+   10
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   4e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 120,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SCR375P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr375pt100q-e.pdf",
+  "datasheet_rev": "20160526 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.4 VCE 5 V and 10 V gain curves coincide below ~300 mA and Fig.2 output curves only reach 1.2 V (quasi-saturation), so no finite Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN middle-power transistor (Q/R hFE ranks 120-270/180-390; table limits used). hFE points from the Fig.4 25 C VCE = 5 V curve (table test condition), read at 600 dpi; Fig.3 25 C curve agrees (~255-265 flat region). VBE(on) at 500 mA plus vbe_low at 10 mA from Fig.1 25 C curve. VBE(sat) from Fig.7 25 C curve (IC/IB = 10), typical put in the min slot as in other entries. Cib read off Fig.9 at 0.5 V. No switching-time data in the datasheet, so no sw block.",
+  "minutes": 14,
+  "verified": true
+ }
+}

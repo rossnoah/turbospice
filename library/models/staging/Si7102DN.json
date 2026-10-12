@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si7102DN"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet not obtained (third attempt, retry pass): the shared per-turn WebSearch budget (200 calls) was already exhausted, so the first search ('Si7102DN Vishay datasheet pdf') returned nothing. Following the search-tool limit, I did not search through curl, archives or datasheet-site search pages, and following the brief, I did not guess Vishay document numbers. No model files were opened. Earlier attempts: the search budget ran out twice, and guessed URLs returned 404. Retry when search is available; candidates are Vishay's datasheet PDF via search, Wayback copies of that URL, and distributor copies (Mouser, Digi-Key, Arrow).",
+  "minutes": 1
+ }
+}

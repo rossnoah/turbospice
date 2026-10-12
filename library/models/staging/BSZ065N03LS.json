@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ065N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ065N03LS OptiMOS Power-MOSFET, 30 V, Final Data Sheet Rev. 2.4, 2020-12-21",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.62 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 49,
+  "vth": [
+   1.2,
+   1.62,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0054,
+    0.0065
+   ],
+   [
+    4.5,
+    20,
+    0.0069,
+    0.0086
+   ]
+  ],
+  "gfs": [
+   67,
+   34,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6.7e-10,
+    8.91e-10
+   ],
+   "coss": [
+    2.7e-10,
+    3.59e-10
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1e-08,
+   "max": 1.3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   20,
+   0.89,
+   1.0
+  ],
+  "rg": 1.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ065N03LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSZ065N03LS-DS-v02_02-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2020-12-21",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own Final Data Sheet (PG-TSDSON-8 FL). VGS(th) table gives only min 1.2 / max 2.0 V at 250 uA; typ ~1.62 V read from Diagram 10 at 25 C. RDS(on) 5.4/6.5 mOhm at VGS=10 V and 6.9/8.6 mOhm at 4.5 V, both ID=20 A. gfs min 34 / typ 67 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ only). Qg 10 typ / 13 max nC at VGS=0..10 V, VDD=15 V, ID=30 A; qgd 1.7 nC typ comes from the VGS=0..4.5 V rows (same VDD/ID); Qg at 4.5 V is 5.2 nC typ. Rg 0.5/1.0/2.0 ohm (typ used). VSD 0.89 typ / 1.0 max at IF=20 A. Qrr is given only as 10 nC typ with no trr and IF=IS, so trr is left out. ID 49 A is the TC=25 C, VGS=10 V rating (older Rev. 2.2 said 40 A).",
+  "minutes": 4,
+  "verified": true
+ }
+}

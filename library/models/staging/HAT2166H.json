@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "HAT2166H",
+  "mfg": "Renesas",
+  "pol": "N",
+  "ds": "Renesas HAT2166H Silicon N Channel Power MOS FET, Power Switching (REJ03G0005-0600, Rev.6.00, Sep 20, 2005)",
+  "fig": "Electrical Characteristics table (VGS(off), RDS(on), |yfs|, Ciss/Coss/Crss, Rg, Qg/Qgd, VDF)",
+  "vds": 30,
+  "id": 45,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    22.5,
+    0.0029,
+    0.0038
+   ],
+   [
+    4.5,
+    22.5,
+    0.004,
+    0.0061
+   ]
+  ],
+  "gfs": [
+   87,
+   52,
+   10,
+   22.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.4e-09,
+    null
+   ],
+   "coss": [
+    1e-09,
+    null
+   ],
+   "crss": [
+    3.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.7e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 45,
+   "qgd": 5.9e-09
+  },
+  "vsd": [
+   45,
+   0.83,
+   1.08
+  ],
+  "rg": 0.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "HAT2166H"
+  ],
+  "datasheet_url": "https://www.renesas.com/en/document/dst/hat2166h-datasheet?r=1340676",
+  "datasheet_rev": "REJ03G0005-0600 Rev.6.00, Sep 20, 2005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Renesas datasheet (linked from the renesas.com HAT2166H product page). All values from the Electrical Characteristics table at Ta=25C. Threshold is specified as VGS(off) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ). gfs is |yfs| 52 min / 87 typ at ID=22.5 A, VDS=10 V. Capacitances at VDS=10 V, f=1 MHz (typ only). Rg 0.5 ohm typ given. Qg 27 nC typ (no max) at VDD=10 V, VGS=4.5 V, ID=45 A; Qgd 5.9 nC. Body diode VDF 0.83 typ / 1.08 max at IF=45 A. trr 37 ns given but no Qrr, so trr field omitted. LFPAK package.",
+  "minutes": 5,
+  "verified": true
+ }
+}

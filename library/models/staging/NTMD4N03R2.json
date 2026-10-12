@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "NTMD4N03R2",
+  "mfg": "Onsemi",
+  "pol": "N",
+  "ds": "onsemi NTMD4N03, NVMD4N03 MOSFET - Power, Dual, N-Channel, SO-8, 4 A, 30 V (NTMD4N03R2/D, Rev. 4, May 2019); datasheet names the part NTMD4N03 (orderable NTMD4N03R2G)",
+  "fig": "Electrical Characteristics table (VGS(th), RDS(on), gFS, Ciss/Coss/Crss, gate charge QT/Q2, VSD, trr/QRR)",
+  "vds": 30,
+  "id": 4.0,
+  "vth": [
+   1.0,
+   1.9,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    4,
+    0.048,
+    0.06
+   ],
+   [
+    4.5,
+    2,
+    0.065,
+    0.08
+   ]
+  ],
+  "gfs": [
+   6.0,
+   null,
+   3,
+   2
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2.85e-10,
+    4e-10
+   ],
+   "coss": [
+    9.5e-11,
+    1.35e-10
+   ],
+   "crss": [
+    3.5e-11,
+    7e-11
+   ]
+  },
+  "qg": {
+   "typ": 8e-09,
+   "max": 1.6e-08,
+   "vgs": 10,
+   "vds": 10,
+   "id": 3.5,
+   "qgd": 1.9e-09
+  },
+  "vsd": [
+   2,
+   0.82,
+   1.0
+  ],
+  "trr": [
+   1.4e-08,
+   8e-09,
+   2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "NTMD4N03R2"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20250619214324id_/https://www.onsemi.com/download/data-sheet/pdf/ntmd4n03r2-d.pdf",
+  "datasheet_rev": "Rev. 4, May 2019",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Dual N-channel SO-8; one device modelled. onsemi.com returned Access Denied, so the identical onsemi PDF was taken from the Wayback Machine snapshot of the onsemi datasheet URL. All values from the Electrical Characteristics table at 25C: VGS(th) 1.0/1.9/3.0 V at 250 uA; RDS(on) 48/60 mohm at VGS=10 V, ID=4 A and 65/80 mohm at VGS=4.5 V, ID=2 A; gFS 6.0 S typ at VDS=3 V, ID=2 A; Ciss/Coss/Crss 285/95/35 pF typ (max 400/135/70) at VDS=20 V; QT 8.0 nC typ (16 max) at VDS=10 V, VGS=10 V, ID=3.5 A, Q2 (Qgd) 1.9 nC; VSD 0.82/1.0 V at IS=2 A; trr 14 ns, QRR 0.008 uC at IS=2 A, 100 A/us.",
+  "minutes": 5,
+  "verified": true
+ }
+}

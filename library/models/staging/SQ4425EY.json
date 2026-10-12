@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4425EY",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ4425EY Automotive P-Channel 30 V (D-S) 175 C MOSFET, SO-8 (Document Number 72179, S21-0678-Rev. C, 21-Jun-2021)",
+  "fig": "Absolute maximum ratings and Specifications tables (Static, Dynamic incl. gate charge and Rg, Source-Drain Diode)",
+  "vds": 30,
+  "id": 18,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    13,
+    0.009,
+    0.012
+   ],
+   [
+    4.5,
+    10,
+    0.015,
+    0.019
+   ]
+  ],
+  "gfs": [
+   35,
+   null,
+   15,
+   13
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.9e-09,
+    3.63e-09
+   ],
+   "coss": [
+    5.27e-10,
+    6.6e-10
+   ],
+   "crss": [
+    4.18e-10,
+    5.25e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.36e-08,
+   "max": 5e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 11,
+   "qgd": 1.52e-08
+  },
+  "vsd": [
+   10,
+   0.82,
+   1.2
+  ],
+  "rg": 2.04,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4425EY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/72179/sq4425ey.pdf",
+  "datasheet_rev": "S21-0678-Rev. C, 21-Jun-2021 (Document Number 72179)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single P-channel SO-8, AEC-Q101; magnitudes (signs dropped for pchan). All values from the Specifications table at TC=25C. VGS(th) 1.5/2.0/2.5 V at VDS=VGS, ID=-250uA. RDS(on) typ/max 9/12 mohm at -10V/-13A, 15/19 mohm at -4.5V/-10A. gfs 35 S typ at VDS=-15V, ID=-13A (no min). Caps at VGS=0, VDS=-25V, 1MHz: Ciss 2900/3630, Coss 527/660, Crss 418/525 pF typ/max. Qg 33.6 typ / 50 max nC (Qgs 8.6, Qgd 15.2) at VGS=-4.5V, VDS=-15V, ID=-11A. Rg 2.04 ohm typ (1-4) at 1 MHz, used as rg. VSD 0.82 typ / 1.2 max V at IF=-10A. ID 18 A continuous at TC=25C. No trr/Qrr in datasheet. Typical-characteristic curves not needed.",
+  "minutes": 4,
+  "verified": true
+ }
+}

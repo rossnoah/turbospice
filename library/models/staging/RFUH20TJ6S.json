@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFUH20TJ6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RFUH20TJ6S Super Fast Recovery Diode datasheet (2015.05 - Rev.A), TO220ACFP",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 600 V, Io 20 A at Tc = 30 C, IFSM 120 A); Electrical Characteristics table (VF min/typ/max 1.4/1.9/2.8 V at 20 A; IR typ/max 0.1/10 uA at 600 V; trr typ/max 18/35 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1 A (0.64 V) and 1 A (0.95 V), 20 A point from the table typ (curve reads ~1.96 V there); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (82 pF)",
+  "vf": [
+   [
+    0.1,
+    0.64
+   ],
+   [
+    1.0,
+    0.95
+   ],
+   [
+    20.0,
+    1.9
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   2.8
+  ],
+  "ct": [
+   8.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 3.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 20,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFUH20TJ6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfuh20tj6s.pdf",
+  "datasheet_rev": "2015.05 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast / soft recovery diode in TO220ACFP. Forward points read off the 25 C (rightmost) VF-IF curve by pixel measurement of page 2 at 300 dpi (log IF, linear VF in mV): 0.1 A -> ~0.64 V, 1 A -> ~0.95 V; at 20 A the curve reads ~1.96 V vs table typ 1.9 V, so the table typ is used (same convention as RFN20TJ6S). Ct read off the VR-Ct curve: 108 pF at 5 V, 82 pF at 10 V, 61 pF at 20 V. Table also gives trr typ/max 40/80 ns at IF = 20 A, VR = 400 V, dIF/dt = -200 A/us, IRp 5.7 A and Qrr 340 nC at Tj = 125 C (not used; the 0.5 A/1 A condition is the series convention). Text-extracted IR unit garbled as 'mA'; the VR-IR curve (nA scale, ~100 nA at 600 V, 25 C) confirms uA. Datasheet fetched from the fscdn.rohm.com name-based datasheet path (same as sibling entries); verified PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

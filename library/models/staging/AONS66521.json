@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS66521",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS66521 150V N-Channel MOSFET, DFN 5x6 (Rev.2.1, November 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 150,
+  "id": 100,
+  "vth": [
+   3.5,
+   4.0,
+   4.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0082,
+    0.0098
+   ],
+   [
+    8,
+    20,
+    0.0089,
+    0.0115
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    2.6e-09,
+    null
+   ],
+   "coss": [
+    3.4e-10,
+    null
+   ],
+   "crss": [
+    3.2e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.2e-08,
+   "max": 4.5e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 20,
+   "qgd": 6.2e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   6.8e-08,
+   6.4e-07,
+   20
+  ],
+  "rg": 1.45,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS66521"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS66521.pdf",
+  "datasheet_rev": "Rev.2.1, November 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel, 150V. All values from the Electrical Characteristics table (TJ=25C). VGS(th) 3.5/4/4.5V; the PDF text prints the test current as 'ID=250mA' but the same font renders mu as 'm' elsewhere (di/dt=500A/ms, RL in W), so it is 250uA as on all AOS sheets. RDS(on) 8.2/9.8 mohm at VGS=10V ID=20A, 8.9/11.5 mohm at VGS=8V ID=20A. gFS 50S at VDS=5V ID=20A. Caps at VDS=75V (Ciss 2600p, Coss 340p, Crss 3.2p). Qg(10V) 32/45nC, Qgd 6.2nC at VDS=75V ID=20A. VSD 0.7/1.0V at IS=1A. Rg 0.7/1.45/2.2 ohm. trr 68ns, Qrr 640nC at IF=20A. ID 100A at TC=25C. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 2,
+  "verified": true
+ }
+}

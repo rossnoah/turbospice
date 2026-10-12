@@ -1,0 +1,126 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2N5089",
+  "mfg": "Fairchild",
+  "pol": "NPN",
+  "ds": "Fairchild 2N5088 / MMBT5088 / 2N5089 / MMBT5089 NPN General Purpose Amplifier (2N5088/2N5089/MMBT5088/MMBT5089, Rev A, 2001)",
+  "fig": "Absolute Maximum Ratings and Electrical Characteristics table, 2N5089 rows (VCEO 25 V, IC 100 mA; hFE 400-1200 at 100 uA, min 450 at 1 mA, min 400 at 10 mA, VCE = 5 V; VCE(sat) max 0.5 V at 10/1 mA; VBE(on) max 0.8 V at 10 mA, 5 V; fT min 50 MHz at 0.5 mA, 5 V; Ccb max 4.0 pF at 5 V; Ceb max 10 pF at 0.5 V); 'Typical Pulsed Current Gain vs Collector Current' (VCE = 5 V, 25 C, shared by 2N5088/2N5089: 485 at 10 uA, 550 at 100 uA, 598 at 1 mA, 545 at 10 mA, 480 at 20 mA, 415 at 30 mA, ~260 at 50 mA); 'Collector-Emitter Saturation Voltage vs Collector Current' (beta = 10, 25 C: 0.065 V at 10 mA, 0.13 V at 50 mA); 'Base-Emitter Saturation Voltage vs Collector Current' (beta = 10, 25 C: 0.765 V at 10 mA, 0.875 V at 50 mA); 'Base-Emitter ON Voltage vs Collector Current' (VCE = 5 V, 25 C: 0.70 V at 10 mA); 'Contours of Constant Gain Bandwidth Product' (175 MHz contour crosses VCE = 5 V at ~5 mA); 'Input and Output Capacitance vs Reverse Bias Voltage' (f = 1 MHz: Cob ~2.15 pF at 5 V; Cte ~3.15 pF at 1 V, the lowest bias plotted)",
+  "hfe": [
+   [
+    0.001,
+    5,
+    598,
+    450,
+    null
+   ],
+   [
+    0.0001,
+    5,
+    550,
+    400,
+    1200
+   ],
+   [
+    0.01,
+    5,
+    545,
+    400,
+    null
+   ],
+   [
+    1e-05,
+    5,
+    485,
+    null,
+    null
+   ],
+   [
+    0.02,
+    5,
+    480,
+    null,
+    null
+   ],
+   [
+    0.03,
+    5,
+    415,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    260,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   5,
+   0.7,
+   0.8
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.065,
+    0.5
+   ],
+   [
+    0.05,
+    0.005,
+    0.13,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.765,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.875,
+    null
+   ]
+  ],
+  "ft": [
+   175000000.0,
+   0.005,
+   5
+  ],
+  "cobo": [
+   2.15e-12,
+   5
+  ],
+  "cibo": [
+   3.15e-12,
+   1
+  ],
+  "vaf": 100,
+  "vceo": 25,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "2N5089"
+  ],
+  "datasheet_url": "http://web.archive.org/web/2010id_/http://www.fairchildsemi.com/ds/2N/2N5089.pdf",
+  "datasheet_rev": "2N5088/2N5089/MMBT5088/MMBT5089, Rev A (2001)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Archived Fairchild datasheet (fairchildsemi.com /ds/2N/ pattern; web search budget was exhausted so the archived manufacturer URL was used directly). Typical curves are shared by 2N5088 and 2N5089; the 25 C hFE curve is above all 2N5089 minimums. hFE 50 mA point interpolated on the straight 30-100 mA segment of the curve. No switching-time data in the datasheet, so 'sw' is omitted. No Early-voltage/output data, so vaf = 100 library default. The datasheet page 2 prints a vendor 'Spice Model' line; it was not used for any value.",
+  "minutes": 10,
+  "verified": true
+ }
+}

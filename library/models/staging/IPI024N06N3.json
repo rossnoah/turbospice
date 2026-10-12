@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI024N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB021N06N3 G / IPI024N06N3 G / IPP024N06N3 G OptiMOS 3 Power-Transistor, 60 V, IPI024N06N3 G in PG-TO262-3, Rev. 2.2 (2009-12-11); datasheet spells the part 'IPI024N06N3 G'",
+  "fig": "Maximum ratings (ID 120 A at TC=25 C, bondwire limited); Static characteristics (VGS(th) 2/3/4 V at 196 uA, RDS(on) leaded-package row at VGS=10 V ID=100 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=30 V, 1 MHz); Gate Charge Characteristics (Qg 0-10 V, Qgd); Reverse Diode (VSD, trr, Qrr)",
+  "vds": 60,
+  "id": 120,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.000196
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0021,
+    0.0024
+   ]
+  ],
+  "gfs": [
+   184,
+   92,
+   0.48,
+   100
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1.7e-08,
+    2.3e-08
+   ],
+   "coss": [
+    3.7e-09,
+    4.9e-09
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.06e-07,
+   "max": 2.75e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 100,
+   "qgd": 1.7e-08
+  },
+  "vsd": [
+   100,
+   0.94,
+   1.2
+  ],
+  "trr": [
+   6.7e-08,
+   8.3e-08,
+   100
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI024N06N3"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/IPB021N06N3G-Infineon-datasheet-13719281.pdf",
+  "datasheet_rev": "Rev. 2.2, 2009-12-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete part; archived Infineon Rev. 2.2 PDF (11 pages, shared by IPB021N06N3 G / IPI024N06N3 G / IPP024N06N3 G) served by Octopart. Values read from rendered pages 1-3, all Tj=25 C tables, no curves needed. RDS(on) uses the non-SMD (leaded TO262/TO220) row: 2.1 typ / 2.4 max mOhm at VGS=10 V, ID=100 A (SMD row 1.8/2.1 applies to IPB021N06N3); only one RDS(on) condition given. gfs 184 typ / 92 min S at ID=100 A, |VDS|>2|ID|RDS(on)max recorded as 0.48 V (2*100 A*2.4 mOhm). Ciss 17000/23000, Coss 3700/4900, Crss 120 typ (no max) pF at VDS=30 V. Qg 206 typ / 275 max nC VGS 0-10 V, VDD=30 V, ID=100 A; Qgd 17 nC. VSD 0.94/1.2 V at IF=100 A. trr 67 ns, Qrr 83 nC at VR=30 V, IF=100 A, 100 A/us. ID 120 A bondwire limited (chip 256 A). RG 1.3 ohm typ. lambda 0.005 is the library default used for other Infineon OptiMOS entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

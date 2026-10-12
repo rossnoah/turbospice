@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "QS8J4",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM QS8J4 -30V Pch + Pch Small Signal MOSFET datasheet (20180921 - Rev.003), one channel (Tr1)",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.75 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~7.4 S at -4 A, VDS = -10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.88 V at -4 A)",
+  "vds": 30,
+  "id": 4.0,
+  "vth": [
+   1.0,
+   1.75,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.0,
+    0.04,
+    0.056
+   ],
+   [
+    4.5,
+    2.0,
+    0.055,
+    0.077
+   ],
+   [
+    4.0,
+    2.0,
+    0.06,
+    0.084
+   ]
+  ],
+  "gfs": [
+   7.4,
+   3,
+   10,
+   4.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    8e-10,
+    null
+   ],
+   "coss": [
+    1.2e-10,
+    null
+   ],
+   "crss": [
+    1.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.4e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 4.0,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   4.0,
+   0.88,
+   1.2
+  ],
+  "rg": 19,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "QS8J4"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/qs8j4-e.pdf",
+  "datasheet_rev": "20180921 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "QS8J4 is a dual P-channel MOSFET (Tr1 and Tr2 identical, TSMT8); this entry models one device. Datasheet values are negative; stored as magnitudes as in other P entries. VGS(th) typ, gfs typ and VSD typ read off Figs. 9, 10 and 21 (table gives only min/max). Rg typ 19 ohm from table. Qg 8.4 nC typ at VGS=-5V, VDD=-15V, ID=-4A. No trr/Qrr given. Built-in G-S protection diode not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

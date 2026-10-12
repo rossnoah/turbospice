@@ -1,0 +1,83 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "MAT-02",
+  "mfg": "Analog_Devices",
+  "pol": "NPN",
+  "ds": "Analog Devices MAT02 Low Noise, Matched Dual Monolithic Transistor datasheet, REV. E (obsolete-data-sheets/MAT02.pdf, (c) 2002); datasheet spells the part 'MAT02'; MAT02E grade limits used",
+  "fig": "Electrical Characteristics table @ VCB = 15 V, TA = 25 C (MAT02E: hFE min/typ 500/605 at 1 mA, 500/590 at 100 uA, 400/550 at 10 uA, 300/485 at 1 uA; VCE(sat) typ 0.05 V / max 0.1 V at IC 1 mA, IB 100 uA; fT 200 MHz typ at IC 10 mA, VCE 10 V; COB 23 pF typ at VCB 15 V, IE 0; BVCEO 40 V min); Absolute Maximum Ratings (BVCEO 40 V, IC 20 mA); TPC 4 'Base-Emitter-On Voltage vs. Collector Current' (25 C, VCE 5 V: VBE 0.575 V at 1 mA, straight line 0.39 V at 1 uA to 0.635 V at 10 mA); TPC 6 'Small-Signal Output Conductance vs. Collector Current' (VCE 5 V: hoe about 15 umho at 1 mA, giving VA = IC/hoe - VCE about 62 V); TPC 17 'Emitter-Base Capacitance vs. Reverse Bias Voltage' (CEB about 69 pF at 0.5 V); TPC 15 Collector-Base capacitance (about 12 pF at 15 V, table COB 23 pF used)",
+  "hfe": [
+   [
+    1e-06,
+    15.6,
+    485,
+    300,
+    null
+   ],
+   [
+    1e-05,
+    15.6,
+    550,
+    400,
+    null
+   ],
+   [
+    0.0001,
+    15.6,
+    590,
+    500,
+    null
+   ],
+   [
+    0.001,
+    15.6,
+    605,
+    500,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.001,
+   5,
+   0.575,
+   null
+  ],
+  "vcesat": [
+   [
+    0.001,
+    0.0001,
+    0.05,
+    0.1
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.01,
+   10
+  ],
+  "cobo": [
+   2.3e-11,
+   15
+  ],
+  "cibo": [
+   6.9e-11,
+   0.5
+  ],
+  "vaf": 62,
+  "vceo": 40,
+  "icmax": 0.02
+ },
+ "meta": {
+  "parts": [
+   "MAT-02"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20241108124622id_/https://www.analog.com/media/en/technical-documentation/obsolete-data-sheets/MAT02.pdf",
+  "datasheet_rev": "REV. E",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Matched dual monolithic NPN (two transistors in a TO-78); one device modelled. Part is obsolete; the ADI-hosted obsolete datasheet (analog.com, blocked to curl) was fetched from the Wayback Machine archive of the same URL. The space-grade MAT02S sheet was also checked but has only min/max limits. hFE conditions are VCB = 15 V, entered as VCE = 15.6 V (VCB + VBE). hFE typicals are table values (E and F grades share them); mins are MAT02E. vbe_on, cibo and vaf are curve readings (TPC 4, TPC 17, TPC 6). No VBE(sat) and no switching-time data, so no vbesat and no sw block. Table COB (23 pF at 15 V) is about twice the TPC 15 CCB curve (about 12 pF at 15 V), possibly including substrate/header capacitance; table value used. Typical bulk emitter resistance rBE 0.3 ohm (0.5 max) is given but not consumed by fit_models.py. icmax is the 20 mA absolute maximum.",
+  "minutes": 12,
+  "verified": true
+ }
+}

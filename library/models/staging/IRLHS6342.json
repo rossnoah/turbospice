@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLHS6342",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLHS6342PbF HEXFET Power MOSFET, 2mm x 2mm PQFN (December 17, 2013; datasheet spells the part IRLHS6342PbF)",
+  "fig": "Absolute Maximum Ratings, Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.70 V at 8.5 A)",
+  "vds": 30,
+  "id": 12,
+  "vth": [
+   0.5,
+   null,
+   1.1,
+   1e-05
+  ],
+  "ron": [
+   [
+    4.5,
+    8.5,
+    0.012,
+    0.0155
+   ],
+   [
+    2.5,
+    8.5,
+    0.015,
+    0.0195
+   ]
+  ],
+  "gfs": [
+   null,
+   39,
+   10,
+   8.5
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.019e-09,
+    null
+   ],
+   "coss": [
+    9.7e-11,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 8.5,
+   "qgd": 4.6e-09
+  },
+  "vsd": [
+   8.5,
+   0.7,
+   1.2
+  ],
+  "trr": [
+   1.1e-08,
+   1.3e-08,
+   8.5
+  ],
+  "rg": 2.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRLHS6342"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlhs6342pbf.pdf?fileId=5546d462533600a4015356247ad42644",
+  "datasheet_rev": "December 17, 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Static table at TJ=25C: BVDSS 30 V; RDS(on) 12.0 typ / 15.5 max mohm at VGS=4.5V, ID=8.5A and 15.0 typ / 19.5 max mohm at VGS=2.5V, ID=8.5A; VGS(th) 0.5-1.1 V at ID=10uA (no typical); gfs 39 S min at VDS=10V, ID=8.5A. ID=12 A wirebond/package limited at TC(bottom)=25C (19 A silicon limited). Ciss/Coss/Crss 1019/97/70 pF typ at VDS=25V, 1 MHz. Qg 11 nC typ, Qgd 4.6 nC typ at VDS=15V, VGS=4.5V, ID=8.5A. RG 2.1 ohm typ. VSD 1.2 V max at IS=8.5A; typical ~0.70 V read off Fig 7 (25C curve at 8.5 A). trr 11 ns / Qrr 13 nC typ at IF=8.5A, di/dt=300A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

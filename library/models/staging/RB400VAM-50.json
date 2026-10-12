@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB400VAM-50",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB400VAM-50 Schottky Barrier Diode datasheet (2017/05/16 Rev.001), SOD-323HE (TUMD2M)",
+  "fig": "Absolute Maximum Ratings (VRM 50 V, VR 40 V, Io 0.5 A, IFSM 3 A); Characteristics table (VF max 0.55 V at IF 0.5 A; IR max 30 uA at VR 10 V, 50 uA at VR 30 V; Ct typ 130 pF at 0 V, 25 pF at 10 V, f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 3 mA/10 mA/30 mA/100 mA/200 mA/300 mA/500 mA/700 mA = 0.248/0.280/0.313/0.356/0.388/0.414/0.456/0.494 V",
+  "vf": [
+   [
+    0.01,
+    0.28
+   ],
+   [
+    0.1,
+    0.356
+   ],
+   [
+    0.7,
+    0.494
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.55
+  ],
+  "ct": [
+   2.5e-11,
+   10
+  ],
+  "vrrm": 50,
+  "iave": 0.5,
+  "ir_max": [
+   30,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB400VAM-50"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb400vam-50tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 0.5 A Schottky. Capacitance from the table typ (25 pF at 10 V; the VR-Ct curve agrees). Forward points read by pixel measurement of a 400 dpi render of the 25 C curve (fourth of five curves, ordered 150/125/75/25/-25 C at low current); 10 mA and 100 mA by reading just above/below the gridlines. Highest fit point is 0.7 A because the temperature curves cross and merge around 0.9-1.1 A, making the 25 C trace ambiguous there. vrrm uses VRM 50 V (DC VR is 40 V), as in the sibling RB160MM-50 entry. Datasheet also gives a trr dispersion map (avg 7.35 ns at IF=IR=0.1 A, Irr=0.01 A); omitted, consistent with the other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

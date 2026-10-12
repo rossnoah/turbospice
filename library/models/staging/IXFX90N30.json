@@ -1,0 +1,101 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IXFX90N30",
+  "mfg": "IXYS",
+  "pol": "N",
+  "ds": "IXYS HiPerFET Power MOSFETs IXFX 90N30 / IXFK 90N30 (98537A, 12/01; Littelfuse-hosted copy)",
+  "fig": "Characteristic Values tables (VGS(th), RDS(on), gfs, Ciss/Coss/Crss, Qg/Qgd, Source-Drain Diode VSD/trr/QRM); Fig.6 'Drain Current vs Gate Source Voltage' at TJ = 25 C (~20 A at VGS = 4.5 V, ~45 A at 5.0 V, ~80 A at 5.5 V, ~120 A at 6.0 V)",
+  "vds": 300,
+  "id": 90,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.008
+  ],
+  "ron": [
+   [
+    10,
+    45,
+    null,
+    0.033
+   ]
+  ],
+  "gfs": [
+   70,
+   40,
+   10,
+   45
+  ],
+  "transfer": [
+   [
+    4.5,
+    20
+   ],
+   [
+    5.0,
+    45
+   ],
+   [
+    5.5,
+    80
+   ],
+   [
+    6.0,
+    120
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1e-08,
+    null
+   ],
+   "coss": [
+    1.8e-09,
+    null
+   ],
+   "crss": [
+    7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.6e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 150,
+   "id": 45,
+   "qgd": 1.8e-07
+  },
+  "vsd": [
+   90,
+   null,
+   1.5
+  ],
+  "trr": [
+   2.5e-07,
+   1.4e-06,
+   50
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IXFX90N30"
+  ],
+  "datasheet_url": "https://www.littelfuse.com/~/media/electronics/datasheets/discrete_mosfets/littelfuse_discrete_mosfets_n-channel_hiperfets_ixf_90n30_datasheet.pdf.pdf",
+  "datasheet_rev": "98537A (12/01)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Littelfuse blocks curl (Access Denied), so the identical PDF was fetched from the Wayback Machine snapshot 20200823212757 of the Littelfuse URL. Datasheet covers IXFX 90N30 (PLUS247) and IXFK 90N30 (TO-264); same die. VGS(th) gives only min 2.0 / max 4.0 at ID = 8 mA (no typ, left null). RDS(on) only max 33 mOhm at VGS = 10 V, ID = 0.5 ID25 = 45 A (typ null). gfs 40 min / 70 typ at VDS = 10 V, ID = 45 A. Qg(on) 360 nC typ, Qgd 180 nC, at VGS = 10 V, VDS = 0.5 VDSS = 150 V, ID = 45 A; no max given. VSD max 1.5 V at IF = IS = 90 A. trr is a max (250 ns), QRM 1.4 uC typ at IF = 50 A, -di/dt = 100 A/us. Transfer points read off Fig.6 25 C curve (VDS not stated on the figure). No Rg in the datasheet, so the library default rg = 2 is used.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR30T30ANZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR30T30ANZ Schottky Barrier Diode datasheet, TO-220FN cathode-common dual (2017.07 - Rev.B; file rbr30t30anz-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 30 V, Io 30 A total = 15 A per diode, IFSM 100 A per diode); Electrical and Thermal Characteristics table (VF max 0.55 V at IF=15 A, IR max 300 uA at VR=30 V); VF-IF Characteristics Tj=25 C curve (~0.206 V at 12 mA, ~0.262 V at 0.1 A, ~0.294 V at 0.3 A, ~0.329 V at 1 A, ~0.372 V at 3 A, ~0.448 V at 10 A, ~0.490 V at 15 A); VF dispersion map (IF=15 A, avg 489 mV); VR-Ct Characteristics (Tj=25 C, f=1 MHz: ~0.99 nF at 1 V, ~0.56 nF at 4 V, ~0.365 nF at 10 V, ~0.26 nF at 20 V, ~0.22 nF at 30 V; Ct dispersion map avg 1.7 nF at 0 V); trr dispersion map avg 23.4 ns (IF=0.5 A, IR=1 A, Irr=0.25 IR, not used); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.012,
+    0.206
+   ],
+   [
+    0.3,
+    0.294
+   ],
+   [
+    15.0,
+    0.49
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.55
+  ],
+  "ct": [
+   3.65e-10,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 15,
+  "ir_max": [
+   30,
+   0.0003
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR30T30ANZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr30t30anz-e.pdf",
+  "datasheet_rev": "2017.07 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 30 V Schottky in TO-220FN; one diode modelled (iave = Io/2 = 15 A, as for RBR20T30ANZ). Table gives no typical VF, so the three VF points are read off the Tj=25 C curve (second from right; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 200 dpi render (log axis 0.01..100 A, linear 0..800 mV); the 15 A reading 0.490 V agrees with the VF dispersion-map average 489 mV and is under the 0.55 V max. Ct read from the VR-Ct figure (axis in nF, log 0.1..10) at 10 V = 0.365 nF; consistent with the Ct dispersion map 1.7 nF at 0 V. pdftotext drops the micro sign: IR max is 300 uA (IR dispersion avg 89.0 uA).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRQ030P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRQ030P03 Pch -30V -3A Power MOSFET Data Sheet (2012.09 - Rev.B)",
+  "fig": "Absolute maximum ratings; Electrical characteristics, capacitance, gate charge and body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.75 V at 25 C, ID = -1 mA); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.87 V at -3 A)",
+  "vds": 30,
+  "id": 3,
+  "vth": [
+   1.0,
+   1.75,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3,
+    0.055,
+    0.075
+   ],
+   [
+    4.5,
+    1.5,
+    0.085,
+    0.115
+   ],
+   [
+    4.0,
+    1.5,
+    0.095,
+    0.125
+   ]
+  ],
+  "gfs": [
+   5.0,
+   2.4,
+   10,
+   3
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.8e-10,
+    null
+   ],
+   "coss": [
+    7e-11,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.2e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 3,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   3,
+   0.87,
+   1.2
+  ],
+  "rg": 24,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRQ030P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrq030p03.pdf",
+  "datasheet_rev": "2012.09 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel device (TSMT6); values as magnitudes per library convention (the table's '<same for Tr1 and Tr2>' line is template boilerplate). VGS(th) min/max 1.0/2.5 V at VDS=-10V, ID=-1mA (table); typ ~1.75 V read off Fig.9 at 25 C. RDS(on) typ/max 55/75 mOhm @ -10V/-3A, 85/115 @ -4.5V/-1.5A, 95/125 @ -4.0V/-1.5A. gfs min 2.4, typ 5.0 S at VDS=-10V, ID=-3A. Caps at VDS=-10V: Ciss 480, Coss 70, Crss 70 pF (typ only). Qg 12 nC typ at VGS=-10V, VDD=-15V, ID=-3A (also 5.2 nC at -5V); Qgs 1.6, Qgd 1.6 nC (Qgd listed at VGS=-5V). Body diode VSD max 1.2 V at IS=-3A; typ ~0.87 V read off Fig.21 25 C curve at 3 A. RG 24 Ohm typ. No trr/Qrr given. Built-in G-S ESD protection diode not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

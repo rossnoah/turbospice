@@ -1,0 +1,43 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SC4083",
+    "mfg": "Rohm",
+    "pol": "NPN",
+    "ds": "ROHM 2SC4083 High-Frequency Amplifier Transistor (11V, 50mA, 3.2GHz), UMT3/SOT-323 (20150909 - Rev.002); file name 2sc4083t106n-e.pdf",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 11 V, IC 50 mA; hFE 56-270 at 5 mA, 10 V (N 56-120 / P 82-180 / Q 120-270); VCE(sat) max 500 mV at 10 mA / 5 mA; fT 3.2 GHz typ (1.4 min) at IE = -10 mA, VCE = 10 V; Cob 0.8 pF typ (1.5 max) at VCB = 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = 2 V, 25 C: VBE ~0.68 V at 0.1 mA, ~0.73 V at 1 mA, ~0.78 V at 10 mA, ~0.81 V at 50 mA); Fig.2 'Typical Output Characteristics' (IB = 100 uA: 8.5 -> 8.9 mA from 1 to 5 V, VA ~84 V; IB = 200 uA: 16.4 -> 16.9 mA from 2 to 5 V, VA ~90 V; higher-IB curves still in quasi-saturation); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 10 V: 95 at 0.1 mA, 94 at 1 mA, 91 at 5 mA, 92 at 10 mA, 87 at 20 mA, 77 at 30 mA, 63 at 50 mA); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 2, 25 C: ~0.055 V at 10 mA, ~0.16 V at 50 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 2, 25 C: ~0.90 V at 10 mA, ~0.99 V at 50 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE = 10 V: ~3.2 GHz at 10 mA, peak ~3.3 GHz near 15 mA); Fig.9 'Capacitance vs. Reverse Bias Voltage' (Cob and Cre only)",
+    "hfe": [
+      [0.005, 10, 91, 56, 270],
+      [0.0001, 10, 95, null, null],
+      [0.001, 10, 94, null, null],
+      [0.01, 10, 92, null, null],
+      [0.02, 10, 87, null, null],
+      [0.03, 10, 77, null, null],
+      [0.05, 10, 63, null, null]
+    ],
+    "vbe_on": [0.01, 2, 0.78, null],
+    "vcesat": [
+      [0.01, 0.005, 0.055, 0.5],
+      [0.05, 0.025, 0.16, null]
+    ],
+    "vbesat": [
+      [0.01, 0.005, 0.9, null],
+      [0.05, 0.025, 0.99, null]
+    ],
+    "ft": [3200000000.0, 0.01, 10],
+    "cobo": [8e-13, 10],
+    "vaf": 85,
+    "vceo": 11,
+    "icmax": 0.05
+  },
+  "meta": {
+    "parts": ["2SC4083"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4083t106n-e.pdf",
+    "datasheet_rev": "20150909 - Rev.002",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance Cib/Cie in the table or figures; Fig.9 gives only Cob and Cre)"],
+    "defaults_used": [],
+    "notes": "UHF/VHF RF NPN (same datasheet family as 2SC3838K, also partial for the same reason). hFE anchor typ 91 at 5 mA, 10 V read off Fig.4 (sample curve sits in the N/P rank; table gives only 56-270 limits). VCE(sat)/VBE(sat) curves are at forced IC/IB = 2 (the table condition); curve typicals put in the typ slot for VCE(sat) and the min slot for VBE(sat) as in other ROHM entries. vaf read from Fig.2 low-IB curves (not a default). fT from the table typical, confirmed by Fig.8. No switching-time data, so no sw block. Datasheet available on fscdn.rohm.com under the taping-code file name 2sc4083t106n-e.pdf (plain 2sc4083-e.pdf 404s). Part is Last Time Buy per ROHM.",
+    "minutes": 15
+  }
+}

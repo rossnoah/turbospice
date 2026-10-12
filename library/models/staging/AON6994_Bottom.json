@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6994_Bottom",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6994 30V Dual Asymmetric N-Channel MOSFET (Rev.1.0, October 2014); this entry is Q2, the low-side (bottom) SRFET",
+  "fig": "Q2 Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (Max Q2, ID at TC=25C)",
+  "vds": 30,
+  "id": 82,
+  "vth": [
+   1.1,
+   1.5,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0023,
+    0.0028
+   ],
+   [
+    4.5,
+    20,
+    0.0028,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   167,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.15e-09,
+    null
+   ],
+   "coss": [
+    7.1e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.75e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   1.0,
+   0.5,
+   0.7
+  ],
+  "trr": [
+   1.55e-08,
+   3.3e-08,
+   20
+  ],
+  "rg": 1.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6994_Bottom"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6994.pdf",
+  "datasheet_rev": "Rev.1.0, October 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual asymmetric N-channel in DFN5x6D (Q1 high side, Q2 low side, PHASE = S1/D2). Modelled one device: Q2, the low-side/bottom FET (SRFET with integrated Schottky, hence the low VSD 0.5 typ / 0.7 max at IS=1A). Q2 values: VGS(th) 1.1/1.5/1.9 V at 250uA; RDS(on) 10V 2.3 typ/2.8 max mohm, 4.5V 2.8/3.5 mohm, both ID=20A; gFS 167 S at VDS=5V ID=20A; Ciss 2150, Coss 710, Crss 70 pF at VDS=15V; Rg 0.9/1.8/2.7 ohm; Qg(10V) 37.5 nC typ (no max printed), Qgd 5 nC at VDS=15V ID=20A; trr 15.5 ns, Qrr 33 nC at IF=20A. ID=82A is TC=25C rating; VGS max +-12V. BVDSS spec at ID=10mA; IDSS max 0.5 mA (Schottky leakage). lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

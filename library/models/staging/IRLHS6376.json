@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLHS6376",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLHS6376PbF HEXFET Power MOSFET, dual N-channel 2mm x 2mm PQFN (January 21, 2014; Infineon-hosted copy); datasheet spells the part IRLHS6376PbF",
+  "fig": "Absolute Maximum Ratings (p. 1); Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 3.4 A)",
+  "vds": 30,
+  "id": 7.6,
+  "vth": [
+   0.5,
+   0.8,
+   1.1,
+   1e-05
+  ],
+  "ron": [
+   [
+    4.5,
+    3.4,
+    0.048,
+    0.063
+   ],
+   [
+    2.5,
+    3.4,
+    0.061,
+    0.082
+   ]
+  ],
+  "gfs": [
+   null,
+   8.8,
+   10,
+   3.4
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.7e-10,
+    null
+   ],
+   "coss": [
+    3.2e-11,
+    null
+   ],
+   "crss": [
+    2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.8e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 3.4,
+   "qgd": 1.1e-09
+  },
+  "vsd": [
+   3.4,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   8e-09,
+   5.9e-09,
+   3.4
+  ],
+  "rg": 4.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRLHS6376"
+  ],
+  "datasheet_url": "https://www.infineon.com/row/public/documents/24/49/infineon-irlhs6376-datasheet-en.pdf",
+  "datasheet_rev": "January 21, 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Dual N-channel 30 V logic-level HEXFET in 2x2 dual PQFN; one device modelled (both channels identical). Table: RDS(on) typ/max 48/63 mOhm at VGS=4.5V and 61/82 mOhm at VGS=2.5V (ID=3.4A); VGS(th) 0.5/0.8/1.1 V at 10 uA; gfs min 8.8 S (VDS=10V, ID=3.4A); Qg typ 2.8 nC, Qgd typ 1.1 nC (VDS=15V, VGS=4.5V, ID=3.4A); RG typ 4.6 ohm (used as rg); Ciss/Coss/Crss 270/32/20 pF at VDS=25V; VSD max 1.2 V at 3.4 A, typ 0.82 V read from Fig 7 (25 C curve); trr 8.0 ns, Qrr 5.9 nC typ at IF=3.4A, di/dt=260A/us. id = 7.6 A silicon-limited at TC(bottom)=25C (package limit 3.4 A, 3.6 A at TA=25C).",
+  "minutes": 5,
+  "verified": true
+ }
+}

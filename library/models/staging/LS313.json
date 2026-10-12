@@ -1,0 +1,29 @@
+{"family": "bjts",
+ "entry": {
+  "name": "LS313",
+  "mfg": "Linear_Systems",
+  "pol": "NPN",
+  "ds": "Linear Integrated Systems LS310/311/312/313 Monolithic Dual Matched NPN Transistor, LS310 Series datasheet (Rev A01, 01012024), pp. 127-132 of the Linear Systems Data Book",
+  "fig": "Absolute Maximum Ratings (IC 40 mA, 400 mW); Electrical Characteristics table, LS313 column (BVCEO 45 V min; hFE 400 min / 1000 max at IC 10 uA, VCE 5 V; hFE 400 min at 100 uA and 1 mA, VCE 5 V; VCE(sat) 0.25 V max at IC 1 mA, IB 0.1 mA; Cobo 2 pF max at VCB 5 V; fT 200 MHz min at IC 1 mA, VCE 5 V). Series-generic Typical Characteristics: Fig.7 VCEsat vs IC (25 C, ~80 mV at 1 mA); Fig.9 VBE vs IC (25 C, VCB 5 V: ~0.575 V at 10 uA, ~0.635 V at 100 uA, ~0.695 V at 1 mA). Fig.5 hFE vs IC (~280 at 10 uA, ~295 at 100 uA-1 mA) is not used: it is a series curve that lies below the LS313 400 minimum.",
+  "hfe": [
+   [1e-05, 5, null, 400, 1000],
+   [0.0001, 5, null, 400, null],
+   [0.001, 5, null, 400, null]
+  ],
+  "vbe_on": [0.001, 5, 0.695, null],
+  "vcesat": [[0.001, 0.0001, 0.08, 0.25]],
+  "vbesat": [],
+  "ft": [200000000.0, 0.001, 5],
+  "cobo": [2e-12, 5],
+  "vaf": 100,
+  "vceo": 45,
+  "icmax": 0.04
+ },
+ "meta": {"parts": ["LS313"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/4be30b_607189520e6a46f6a40c6d98393625e8.pdf",
+  "datasheet_rev": "LS310 Series Rev A01, 01012024 (Linear Systems Data Book, modified 2026-02-02, pages 127-132)",
+  "status": "partial",
+  "missing": ["hfe typical (no LS313 typical hFE; the series Fig.5 curve, ~295, is below the LS313 400 min)", "cibo (no input/emitter capacitance in table or curves)"],
+  "defaults_used": ["vaf=100 (no output characteristics / Early-voltage data)"],
+  "notes": "Monolithic dual matched NPN; one device modelled. Catalogue lists mfg 'Linear Systems'; written Linear_Systems. Only source found on the maker's site is the full Data Book PDF (product page 404s); the LS310 Series datasheet pages were used. The typical-characteristic figures are labelled for the whole LS310 series without saying which grade; VBE (Fig.9) and VCEsat (Fig.7) readings were used, but the hFE curve was not because it contradicts the LS313 hFE spec. fT is the 200 MHz table minimum (no typical given); cobo is the 2 pF table maximum. Partial: fit_models.py needs a typical hFE anchor and Cibo.",
+  "minutes": 12}}

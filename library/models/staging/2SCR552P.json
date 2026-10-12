@@ -1,0 +1,148 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR552P",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR552P Middle Power Transistor (30V / 3A), SOT-89 (MPT3) datasheet (20190527 - Rev.004); the 2SCR552P5 datasheet (20150730 - Rev.001) carries identical table values",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 3 A (ICP 6 A); hFE 200-500 at IC 500 mA, VCE 2 V; VCE(sat) 200/400 mV typ/max at 1 A/50 mA; fT 280 MHz typ at VCE 10 V, IE -100 mA; Cob 15 pF typ at VCB 10 V; tstg 300 ns typ at IC 1.5 A, IB1 = -IB2 = 150 mA, VCC ~10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 2 V: ~313 at 1 mA, ~318 at 10 mA, ~320 at 100 mA, ~305 at 500 mA, ~284 at 1 A, ~238 at 2 A, ~180 at 3 A); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE ~0.63 V at 10 mA, ~0.70 V at 100 mA, ~0.79 V at 1 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20, 25 C: ~0.0104 V at 10 mA, ~0.021 V at 100 mA, ~0.14 V at 1 A, where the IC/IB = 20 and 10 curves merge; the table typ 0.2 V at 1 A/50 mA is the value used); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.68 V at 10 mA, ~0.77 V at 100 mA, ~0.93 V at 1 A); Fig.2 'Typical Output Characteristics' (slope between VCE 0.5 V and 2 V: IB 0.5 mA ~120 mA +1.7 mA/V, IB 1 mA ~235 mA +4.3 mA/V, IB 2 mA ~460 mA +5.2 mA/V, giving VA ~54-88 V, ~70 V used); Fig.8 fT vs IE (~300 MHz near 100-500 mA, table 280 MHz used); Fig.9 capacitance (Cib ~220 pF at VEB 0.5 V; Cob table value 15 pF used)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    305,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    313,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    318,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    320,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    284,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    238,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    180,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   1.0,
+   2,
+   0.79,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.63
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.4
+   ],
+   [
+    0.01,
+    0.0005,
+    0.0104,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.021,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.68,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.77,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   2.2e-10,
+   0.5
+  ],
+  "vaf": 70,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.5,
+   "ib1": 0.15,
+   "ib2": 0.15,
+   "ts_typ": 3e-07
+  },
+  "vceo": 30,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR552P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr552pt100-e.pdf",
+  "datasheet_rev": "20190527 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN, SOT-89, marking NF. Table gives hFE limits at 500 mA (no typ; typ 305 read from Fig.4), VCE(sat) at 1 A/50 mA, fT, Cob, tstg; other hFE points, VBE (vbe_low at 10 mA, vbe_on at 1 A from Fig.1), extra VCE(sat)/VBE(sat) points and Cib are curve readings. vcesat lists the table point first. vaf read from the Fig.2 output-curve slopes (pulsed), not a library default. sw uses the table typical storage time (ts_typ).",
+  "minutes": 12,
+  "verified": true
+ }
+}

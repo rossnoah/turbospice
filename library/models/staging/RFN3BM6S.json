@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN3BM6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RFN3BM6SFH Super Fast Recovery Diode datasheet (2018.12 - Rev.D), TO-252 (SC-63); AEC-Q101 grade of the RFN3BM6S, used because ROHM no longer hosts the standard-grade RFN3BM6S sheet",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 3 A at Tc = 112 C, IFSM 20 A); Electrical Characteristics table (VF typ/max 1.35/1.55 V at 3 A; IR typ/max 0.05/10 uA at 600 V; trr typ/max 18/30 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1 A (0.81 V) and 1 A (1.12 V), 3 A point from the table typ (curve reads ~1.37 V there); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (23.5 pF)",
+  "vf": [
+   [
+    0.1,
+    0.81
+   ],
+   [
+    1.0,
+    1.12
+   ],
+   [
+    3.0,
+    1.35
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   1.55
+  ],
+  "ct": [
+   2.35e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 3,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN3BM6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn3bm6sfh-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.D",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in TO-252, pins 1 open, anode/cathode per datasheet structure. ROHM's standard-grade rfn3bm6s-e.pdf returns 404 (fscdn, aliyuncs mirror, rohm.com datasheet redirect); datasheet4u's 'RFN3BM6S' file is actually the RFN3BGE6S sheet and was discarded. Used ROHM's own datasheet for the AEC-Q101 grade RFN3BM6SFH (same precedent as 2SCR586J); its ratings and table (600 V, 3 A, VF max 1.55 V at 3 A, IR max 10 uA at 600 V, trr max 30 ns) match the RFN3BM6S line in ROHM's 2023 short-form catalogue and distributor listings. Forward points read by pixel measurement (200 dpi) off the 25 C VF-IF curve (log IF, linear VF in mV) at 0.1 A and 1 A; at 3 A the table typ is used. Ct read off the VR-Ct curve at 10 V (other readings: 57 pF at 1 V, 32 pF at 5 V, 16.7 pF at 20 V).",
+  "minutes": 12,
+  "verified": true
+ }
+}

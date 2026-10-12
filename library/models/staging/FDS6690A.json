@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6690A",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild/onsemi FDS6690A Single N-Channel, Logic-Level, PowerTrench MOSFET (FDS6690A/D, October-2017, Rev. 5)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 30,
+  "id": 11,
+  "vth": [
+   1.0,
+   1.9,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11,
+    0.0098,
+    0.0125
+   ],
+   [
+    4.5,
+    10,
+    0.012,
+    0.017
+   ]
+  ],
+  "gfs": [
+   48,
+   null,
+   5,
+   11
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.205e-09,
+    null
+   ],
+   "coss": [
+    2.9e-10,
+    null
+   ],
+   "crss": [
+    1.15e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.2e-08,
+   "max": 1.6e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 11,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   2.1,
+   0.74,
+   1.2
+  ],
+  "trr": [
+   2.4e-08,
+   2.7e-08,
+   11
+  ],
+  "rg": 2.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6690A"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fds6690a-d.pdf",
+  "datasheet_rev": "October-2017, Rev. 5 (FDS6690A/D)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel SO-8. onsemi.com download URL returned HTML; same datasheet fetched from onsemi.cn. VGS(th) 1/1.9/3 V at 250 uA. RDS(on) 9.8/12.5 mOhm at VGS=10V ID=11A, 12.0/17.0 mOhm at VGS=4.5V ID=10A (13.7/22 mOhm at TJ=125C). gFS 48 S typ at VDS=5V ID=11A. Ciss/Coss/Crss 1205/290/115 pF at VDS=15V f=1MHz. RG 2.4 ohm typ. Qg 12/16 nC at VDS=15V ID=11A VGS=5V (Qgs 3.4 nC, Qgd 4.0 nC). VSD 0.74/1.2 V at IS=2.1A. trr 24 ns, Qrr 27 nC at IF=11A di/dt=100A/us. ID(on) >= 50 A at VGS=10V VDS=5V could serve as a test check.",
+  "minutes": 3,
+  "verified": true
+ }
+}

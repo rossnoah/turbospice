@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB162MM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB162MM-60 Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 1 A); Characteristics table (VF max 0.65 V at 1 A, IR max 100 uA at 60 V); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 10 mA = 0.270 V, 100 mA = 0.345 V, 1 A = 0.515 V; Fig. 'VR-Ct characteristics' (1 MHz, 25 C) read 32.4 pF at 10 V",
+  "vf": [
+   [
+    0.01,
+    0.27
+   ],
+   [
+    0.1,
+    0.345
+   ],
+   [
+    1.0,
+    0.515
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.65
+  ],
+  "ct": [
+   3.24e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 1,
+  "ir_max": [
+   60,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB162MM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb162mm-60tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, SOD-123FL (PMDU); datasheet URL uses the TR taping-code suffix. Datasheet gives only max VF/IR (no typ). VF points pixel-traced off the 25 C VF-IF curve at 400 dpi (+/- ~10 mV); other 25 C readings: 3 mA ~0.237 V, 30 mA ~0.303 V, 0.3 A ~0.399 V, 0.5 A ~0.439 V. Near 1 A the five temperature curves cross and overlap, so the 1 A reading (0.515 V) is extrapolated along the 25 C trace from 0.85 A (0.497 V) and ~0.93 A (~0.505 V); uncertainty there ~ +/-15 mV. Ct readings: ~92 pF at 1 V, ~50 pF at 4 V, 32.4 pF at 10 V, 23.6 pF at 20 V, 19.9 pF at 30 V, 17.7 pF at 40 V. trr dispersion map gives avg 8.30 ns (IF=IR=0.1 A, Irr=0.01 A); not entered as trr, matching the other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

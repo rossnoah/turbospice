@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRS075P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRS075P03FRA Pch -30V -7.5A Power MOSFET Datasheet (20161202 - Rev.001); marking RRS075P03, datasheet titles the part RRS075P03FRA",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.65 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~18 S at 7.5 A, VDS = -10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.83 V at 7.5 A)",
+  "vds": 30,
+  "id": 7.5,
+  "vth": [
+   1.0,
+   1.65,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7.5,
+    0.015,
+    0.021
+   ],
+   [
+    4.5,
+    4.0,
+    0.022,
+    0.031
+   ],
+   [
+    4.0,
+    4.0,
+    0.025,
+    0.035
+   ]
+  ],
+  "gfs": [
+   18.0,
+   9.0,
+   10,
+   7.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.9e-09,
+    null
+   ],
+   "coss": [
+    2.5e-10,
+    null
+   ],
+   "crss": [
+    2.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.1e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 7.5,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   7.5,
+   0.83,
+   1.2
+  ],
+  "rg": 4.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRS075P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrs075p03fra-e.pdf",
+  "datasheet_rev": "20161202 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel, SOP8, AEC-Q101, marked Not Recommended for New Designs. Catalogue name RRS075P03 is the device marking; datasheet is RRS075P03FRA. Magnitudes (signs dropped for pchan). VGS(th) min/max 1.0/2.5 V at VDS=-10V, ID=-1mA (table); typ ~1.65 V read from Fig.9 at 25 C (line 1.82 V at -25 C to 1.32 V at 125 C). RDS(on) typ/max from table: 15/21 mohm at -10V/-7.5A, 22/31 at -4.5V/-4A, 25/35 at -4.0V/-4A. |Yfs| min 9 S at VDS=-10V, ID=-7.5A (table); typ ~18 S read from Fig.10 25 C curve at 7.5 A. Caps typ only at VDS=-10V, VGS=0, 1MHz (Coss = Crss = 250 pF as printed). Qg 21 nC typ, Qgs 5 nC, Qgd 7 nC at VDD~-15V, ID=-7.5A, VGS=-5V (no max). RG 4.3 ohm typ from table. VSD max 1.2 V at IS=-7.5A (table); typ ~0.83 V read from Fig.21 25 C curve at top end (~7 A). No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

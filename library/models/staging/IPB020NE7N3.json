@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB020NE7N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB020NE7N3 G OptiMOS 3 Power-Transistor, 75 V, PG-TO263-3 (Data Sheet Rev. 2.2, 2009-11-16); datasheet name carries the ' G' suffix",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 75,
+  "id": 120,
+  "vth": [
+   2.3,
+   3.1,
+   3.8,
+   0.000273
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0018,
+    0.002
+   ]
+  ],
+  "gfs": [
+   196,
+   98,
+   0.4,
+   100
+  ],
+  "caps": {
+   "vds": 37.5,
+   "ciss": [
+    1.08e-08,
+    1.44e-08
+   ],
+   "coss": [
+    2.42e-09,
+    3.22e-09
+   ],
+   "crss": [
+    1.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-07,
+   "max": 2.06e-07,
+   "vgs": 10,
+   "vds": 37.5,
+   "id": 100,
+   "qgd": 3.1e-08
+  },
+  "vsd": [
+   100,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   7.2e-08,
+   1.29e-07,
+   120
+  ],
+  "rg": 2.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB020NE7N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb020ne7n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2009-11-16",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values are at Tj=25C, taken from the Infineon datasheet tables. The PDF text layer is font-scrambled, so values were read from rendered pages 1-3. VGS(th) 2.3/3.1/3.8 V at ID=273uA. RDS(on) 1.8 typ / 2.0 max mOhm at VGS=10V, ID=100A (the only RDS(on) condition given). gfs 196 typ / 98 min S at ID=100A, |VDS|>2|ID|RDS(on)max = 0.4 V. id = 120 A continuous (TC=25C). Caps at VDS=37.5V, VGS=0, 1 MHz: Ciss 10800/14400, Coss 2420/3220, Crss 110 pF typ. Qg 155 typ / 206 max nC, Qgd 31 nC, Qgs 54 nC, plateau 5.0 V, VDD=37.5V, ID=100A, VGS=0-10V. VSD 0.9 typ / 1.2 max V at IF=100A. trr 72 ns, Qrr 129 nC at VR=37.5V, IF=IS=120A, 100A/us. Rg typ 2.7 ohm given. lambda 0.005 is the library default used for other Infineon power MOSFETs.",
+  "minutes": 4,
+  "verified": true
+ }
+}

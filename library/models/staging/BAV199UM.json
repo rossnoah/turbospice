@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAV199UM",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM BAV199UM Switching Diode data sheet, 2019/07/25 Rev.003 (SOT-323FL/SC-85/UMD3F)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, VR 80 V, IF 215 mA per diode, IFM 500 mA, IFSM 4 A); Characteristics table per element (VF max 0.90/1.00/1.10/1.25 V at 1/10/50/150 mA, IR max 5.0 nA at 75 V, Ct max 4.0 pF at VR=0 V/1 MHz, trr max 3.0 us at IF=IR=10 mA, Irr=1 mA); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.726/0.826/0.959 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=1 V (1.57 pF)",
+  "vf": [
+   [
+    0.001,
+    0.726
+   ],
+   [
+    0.01,
+    0.826
+   ],
+   [
+    0.1,
+    0.959
+   ]
+  ],
+  "vf_max": [
+   0.15,
+   1.25
+  ],
+  "ct": [
+   1.57e-12,
+   1
+  ],
+  "ct_max": [
+   4e-12,
+   0
+  ],
+  "vrrm": 100,
+  "iave": 0.215,
+  "ir_max": [
+   75,
+   5e-09
+  ],
+  "trr_note": "datasheet gives only trr max 3.0 us (IF=IR=10 mA, RL=100 ohm, Irr=1 mA) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "BAV199UM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/bav199umtl-e.pdf",
+  "datasheet_rev": "2019/07/25 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual low-leakage switching diode (two diodes in one SOT-323FL package); one diode modelled, characteristics are per element. Curves read by pixel measurement of page 3 rendered at 400 dpi (VF-IF Ta=25 C curve, third of the 125/75/25/-25 C family; VR-Ct curve). Web search budget was exhausted; datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/switching/<part>tl-e.pdf, taping code TL per datasheet), verified as the PDF datasheet. No trr typical, so Tt not set (same treatment as 1SS355VM).",
+  "minutes": 9,
+  "verified": true
+ }
+}

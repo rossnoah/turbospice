@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB078BM30S",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB078BM30S Schottky Barrier Diode data sheet, TO-252 (power mold), taping code TL (2024/12/16 Rev.005; file rb078bm30stl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 35 V duty<=0.5, VR 30 V DC, Io 5 A at Tc=126 C, IFSM 50 A, Tj 150 C); Electrical Characteristics table (VF max 0.72 V at IF=5 A, IR max 5 uA at VR=30 V); VF-IF Characteristics Tj=25 C curve (~0.316 V at 1.3 mA, ~0.327 V at 2 mA, ~0.401 V at 30 mA, ~0.435 V at 0.1 A, ~0.467 V at 0.3 A, ~0.510 V at 1 A, ~0.574 V at 3 A, ~0.622 V at 5 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~484 pF at 1 V, ~377 pF at 2 V, ~281 pF at 4 V, ~184 pF at 10 V, ~136 pF at 20 V)",
+  "vf": [
+   [
+    0.002,
+    0.327
+   ],
+   [
+    0.1,
+    0.435
+   ],
+   [
+    5.0,
+    0.622
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.72
+  ],
+  "ct": [
+   1.84e-10,
+   10
+  ],
+  "vrrm": 35,
+  "iave": 5,
+  "ir_max": [
+   30,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB078BM30S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb078bm30stl-e.pdf",
+  "datasheet_rev": "2024/12/16 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 5 A / 30 V super-low-IR Schottky in TO-252. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left of it, -25 C right) of the VF-IF figure by pixel measurement of a 400 dpi render calibrated on the gridlines (log axis 100 A..1 mA, linear 0..1400 mV). Ct typical read from the VR-Ct figure at 10 V. vrrm uses VRM 35 V (repetitive peak, duty<=0.5) as in the sibling RB078BGE30S entry; DC VR rating is 30 V. trr dispersion map (avg 16.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used, as with the other Schottky entries. Datasheet URL from Rohm's fscdn part-name datasheet pattern (product page lists the TL orderable part); verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

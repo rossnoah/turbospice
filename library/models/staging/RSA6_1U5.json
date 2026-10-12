@@ -1,0 +1,21 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "RSA",
+  "mfg": "Rohm",
+  "ds": "Rohm RSA6.1U5 ESD Protection Diode Data Sheet (SMD6 / SOT-457, 2014.06 - Rev.C); datasheet spells the part RSA6.1U5",
+  "fig": "Electrical characteristics table (VZ 6.1 min / 7.2 max V at IZ = 1 mA; IR <= 1.0 uA at VR = 3.0 V; VF <= 1.25 V at IF = 200 mA; Ct typ 90 pF at VR = 0 V, f = 1 MHz); Absolute maximum ratings (P = 200 mW); VZ dispersion map (Ta = 25 C, IZ = 1 mA, n = 30: AVE 6.736 V, used as vz); Ct dispersion map (AVE 91.1 pF at VR = 0 V). tol = (7.2-6.1)/2/6.65. No VF-IF curve, no ZZ/ZZK limits or knee current in the datasheet.",
+  "tol": 0.083,
+  "vf_max": [0.2, 1.25],
+  "pd": 0.2,
+  "ct": [9.0E-11, 0],
+  "cols": ["suffix", "vz", "izt", "ir", "vr"],
+  "rows": [["6_1U5", 6.736, 0.001, 1.0E-6, 3.0]]
+ },
+ "meta": {"parts": ["RSA6_1U5"],
+  "datasheet_url": "https://datasheet.octopart.com/RSA6.1U5T108-Rohm-datasheet-103791031.pdf",
+  "datasheet_rev": "2014.06 - Rev.C",
+  "status": "partial",
+  "missing": ["vf", "zzt", "izk", "zzk"],
+  "defaults_used": [],
+  "notes": "ESD protection array: five unidirectional zener/TVS diodes with common anode in SMD6 (SOT-457); one device modelled. Archived copy of Rohm's own datasheet (rohm.com product page blocked by WAF). The datasheet gives only VF max at 200 mA (no forward curve), so fit_models.zener()'s three-point vf fit is impossible; it also gives no zener impedance (ZZT) or knee (IZK/ZZK) limits. The 25 C VZ-IZ curve is near vertical (~6.7 V from 0.001 to 10 mA) but gives no rated impedance. vz is the printed VZ dispersion average (6.736 V), IZT is the 1 mA test current of the VZ spec. Peak pulse power 30 W (10x1000 us) / 200 W (8x20 us) noted but not used.",
+  "minutes": 8}}

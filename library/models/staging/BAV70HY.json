@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAV70HY",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM BAV70HY Switching Diode (High speed switching) data sheet, 2020/05/27 Rev.001 (SOT-23 / SSD3, common-cathode dual; orderable BAV70HYT116)",
+  "fig": "Absolute Maximum Ratings (VRM 90 V, VR 80 V, IF 215 mA per diode, IFM 450 mA); Characteristics table, value per element (VF max 715 mV at 1 mA, 855 mV at 10 mA, 1.00 V at 50 mA, 1.25 V at 150 mA; IR max 0.5 uA at 80 V; Ct max 2.0 pF at 0 V 1 MHz; trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.619/0.744/0.950 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=0 V (0.56 pF); one diode of the common-cathode pair",
+  "vf": [
+   [
+    0.001,
+    0.619
+   ],
+   [
+    0.01,
+    0.744
+   ],
+   [
+    0.1,
+    0.95
+   ]
+  ],
+  "vf_max": [
+   0.15,
+   1.25
+  ],
+  "ct": [
+   5.6e-13,
+   0
+  ],
+  "ct_max": [
+   2e-12,
+   0
+  ],
+  "vrrm": 90,
+  "iave": 0.215,
+  "ir_max": [
+   80,
+   5e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (IF=IR=10 mA, RL=100 ohm, Irr=1 mA) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "BAV70HY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/bav70hyt116-e.pdf",
+  "datasheet_rev": "2020/05/27 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode switching diode; one diode modelled. Curve readings by pixel measurement of the 400 dpi render (25 C VF-IF curve; VR-Ct curve). No typical trr, so Tt omitted (as UMN10N/1SS400SM). Web search budget was exhausted; datasheet fetched directly from ROHM's fscdn datasheet path using the part's T116 taping code (verified PDF, BAV70HY data sheet).",
+  "minutes": 8,
+  "verified": true
+ }
+}

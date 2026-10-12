@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDMC8462",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (formerly Fairchild) FDMC8462 MOSFET N-Channel POWERTRENCH 40 V, 20 A, 5.8 mOhm (FDMC8462/D, Rev. 3, March 2023)",
+  "fig": "Electrical Characteristics table p.2 (Off, On, Dynamic, Switching, Drain-Source Diode); Absolute Maximum Ratings p.1 (ID continuous, Note 1a)",
+  "vds": 40,
+  "id": 14,
+  "vth": [
+   1.0,
+   2.0,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    13.5,
+    0.0047,
+    0.0058
+   ],
+   [
+    4.5,
+    11.8,
+    0.0064,
+    0.008
+   ]
+  ],
+  "gfs": [
+   60,
+   null,
+   5,
+   13.5
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2e-09,
+    2.66e-09
+   ],
+   "coss": [
+    5.45e-10,
+    7.25e-10
+   ],
+   "crss": [
+    8e-11,
+    1.2e-10
+   ]
+  },
+  "qg": {
+   "typ": 3e-08,
+   "max": 4.3e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 13.5,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   1.7,
+   0.7,
+   1.2
+  ],
+  "trr": [
+   3.5e-08,
+   2e-08,
+   13.5
+  ],
+  "rg": 2.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDMC8462"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/download/data-sheet/pdf/fdmc8462-d.pdf",
+  "datasheet_rev": "FDMC8462/D, Rev. 3, March 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel Power33 (PQFN8 3.3x3.3). All values from the Electrical Characteristics table: VGS(th) 1.0/2.0/3.0 V at 250 uA; RDS(on) 4.7/5.8 mOhm at 10 V, 13.5 A and 6.4/8.0 mOhm at 4.5 V, 11.8 A; gFS 60 S at VDD=5 V, ID=13.5 A; Ciss/Coss/Crss typ/max at VDS=20 V; Rg 2.7 ohm typ; Qg(0-10 V) 30/43 nC at VDD=20 V, ID=13.5 A, Qgd 5 nC; VSD 0.7/1.2 V at IS=1.7 A (also 0.8/1.3 V at 13.5 A); trr 35 ns, Qrr 20 nC at IF=13.5 A. ID = 14 A continuous at TA=25C (Note 1a); package-limited 20 A at TC=25C. onsemi.com URLs return Access Denied; the PDF came from onsemi's own China mirror (onsemi.cn). No curves needed.",
+  "minutes": 4,
+  "verified": true
+ }
+}

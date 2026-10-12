@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "HAT2168H",
+  "mfg": "Renesas",
+  "pol": "N",
+  "ds": "Renesas HAT2168H Silicon N Channel Power MOS FET, Power Switching (REJ03G0046-0700, Rev.7.00, Sep 20, 2005)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (VGS(off), RDS(on) at 10 V and 4.5 V, |yfs|, Ciss/Coss/Crss, Rg, Qg/Qgd, VDF)",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.006,
+    0.0079
+   ],
+   [
+    4.5,
+    15,
+    0.0088,
+    0.0135
+   ]
+  ],
+  "gfs": [
+   50,
+   30,
+   10,
+   15
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.73e-09,
+    null
+   ],
+   "coss": [
+    4e-10,
+    null
+   ],
+   "crss": [
+    1.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 30,
+   "qgd": 2.4e-09
+  },
+  "vsd": [
+   30,
+   0.85,
+   1.1
+  ],
+  "rg": 0.55,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "HAT2168H"
+  ],
+  "datasheet_url": "https://www.renesas.com/us/en/document/dst/hat2168h-datasheet",
+  "datasheet_rev": "REJ03G0046-0700 Rev.7.00 (Sep 20, 2005)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (Ta=25C). VGS(off) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ). RDS(on) 6.0/7.9 mOhm @10 V and 8.8/13.5 mOhm @4.5 V, ID=15 A. |yfs| 30 min / 50 typ S at ID=15 A, VDS=10 V. Caps at VDS=10 V, 1 MHz. Rg 0.55 Ohm typ from table. Qg 11 nC typ at VDD=10 V, VGS=4.5 V, ID=30 A; Qgd 2.4 nC. VDF 0.85/1.10 V at IF=30 A. trr 25 ns given but no Qrr, so trr omitted. ID rating 30 A (Tc=25C).",
+  "minutes": 4,
+  "verified": true
+ }
+}

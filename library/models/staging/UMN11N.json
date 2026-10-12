@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "UMN11N",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM UMN11N Switching Diode (High speed switching) data sheet, 2018/06/06 Rev.004 (SOT-363/SC-88/UMD6; four-element array, datasheet part UMN11NTN)",
+  "fig": "Absolute Maximum Ratings (VR 80 V, VRM 80 V, Io 100 mA, IFM 300 mA, IFSM 4 A t=1 us); Characteristics table per element (VF max 1.2 V at 100 mA, IR max 0.1 uA at 70 V, Ct max 3.5 pF at VR=6 V/1 MHz, trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.614/0.738/0.950 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=6 V (0.57 pF)",
+  "vf": [
+   [
+    0.001,
+    0.614
+   ],
+   [
+    0.01,
+    0.738
+   ],
+   [
+    0.1,
+    0.95
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.2
+  ],
+  "ct": [
+   5.7e-13,
+   6
+  ],
+  "ct_max": [
+   3.5e-12,
+   6
+  ],
+  "vrrm": 80,
+  "iave": 0.1,
+  "ir_max": [
+   70,
+   1e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "UMN11N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/umn11ntn-e.pdf",
+  "datasheet_rev": "2018/06/06 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Four-element switching diode array (UMD6; PD 200 mW is the 4-element total); one element modelled, table values are per element. Io 100 mA used as iave. VF and Ct points pixel-read from the page-2 curves rendered at 400 dpi (VF 25 C curve: 1 and 10 mA interpolated between rows either side of the gridline; 100 mA read at the plot's top edge, 0.949 V at 97.6 mA, 0.950 V at 100 mA). Ct curve is ~0.73 pF at 0 V, 0.57 pF at 6 V (table condition), 0.50 pF at 20 V. No typical trr, so Tt left unset. Datasheet found by web search (Mouser mirror umn11ntn-e-1870640.pdf); fetched from Rohm's own datasheet URL for the same document and verified as the PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

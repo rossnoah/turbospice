@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS66909",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS66909 100V N-Channel AlphaSGT (Rev.1.1, January 2024)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C; Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 100,
+  "id": 160,
+  "vth": [
+   2.5,
+   3.1,
+   3.7,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0034,
+    0.0042
+   ],
+   [
+    8,
+    20,
+    0.0037,
+    0.0048
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    4.1e-09,
+    null
+   ],
+   "coss": [
+    1.11e-09,
+    null
+   ],
+   "crss": [
+    1.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-08,
+   "max": 7.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 20,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3.8e-08,
+   2.6e-07,
+   20
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONS66909"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS66909.pdf",
+  "datasheet_rev": "Rev.1.1 January 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=160 A at TC=25C. VGS(th) 2.5/3.1/3.7 V; datasheet prints the condition as ID=250mA (text extraction of 250uA, standard AOS condition). RDS(on) 3.4/4.2 mohm at 10V/20A, 3.7/4.8 mohm at 8V/20A. gFS 100 S at VDS=5V ID=20A. Caps typ only at VDS=50V f=1MHz: Ciss 4100 pF, Coss 1110 pF, Crss 13 pF (as printed). Qg(10V) 52 typ/75 max at VDS=50V ID=20A; Qgd 8 nC typ. Rg 1.4 ohm typ (0.7-2.1). Body diode VSD 0.7 typ / 1 max at IS=1A; trr 38 ns, Qrr 260 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 2,
+  "verified": true
+ }
+}

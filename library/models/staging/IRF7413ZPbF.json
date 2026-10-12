@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF7413ZPbF",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF7413ZPbF HEXFET Power MOSFET (PD-95335D, 05/08/08)",
+  "fig": "Absolute Maximum Ratings (page 1); Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.80 V at 10 A)",
+  "vds": 30,
+  "id": 13,
+  "vth": [
+   1.35,
+   1.8,
+   2.25,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    13,
+    0.008,
+    0.01
+   ],
+   [
+    4.5,
+    10,
+    0.0105,
+    0.013
+   ]
+  ],
+  "gfs": [
+   null,
+   62,
+   15,
+   10
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.21e-09,
+    null
+   ],
+   "coss": [
+    2.7e-10,
+    null
+   ],
+   "crss": [
+    1.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.5e-09,
+   "max": 1.4e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 10,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   10,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   2.4e-08,
+   1.6e-08,
+   10
+  ],
+  "rg": 2.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF7413ZPbF"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf7413z-datasheet-en.pdf",
+  "datasheet_rev": "PD-95335D, 05/08/08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR/Infineon datasheet (SO-8, single N-channel, 30 V). id = 13 A at TA = 25 C (SO-8 board-mounted rating). VGS(th) 1.35/1.80/2.25 V at ID = 25 uA. RDS(on) 8.0 typ/10 max mOhm at VGS = 10 V, ID = 13 A and 10.5/13 mOhm at VGS = 4.5 V, ID = 10 A. gfs table minimum only (62 S at VDS = 15 V, ID = 10 A). Caps at VDS = 15 V, f = 1 MHz. Qg 9.5 typ/14 max nC at VDS = 15 V, VGS = 4.5 V, ID = 10 A; Qgd 3.0 nC. RG 2.3 ohm typ (4.5 max) from table, used as rg. VSD max 1.0 V at IS = 10 A; typ ~0.80 V read from Fig 7 at 25 C. trr 24 ns / Qrr 16 nC typ at IF = 10 A, di/dt = 100 A/us.",
+  "minutes": 5,
+  "verified": true
+ }
+}

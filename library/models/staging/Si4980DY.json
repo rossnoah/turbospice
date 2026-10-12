@@ -1,0 +1,9 @@
+{"family": "mosfets", "entry": {},
+ "meta": {"parts": ["Si4980DY"],
+          "datasheet_url": "",
+          "datasheet_rev": "",
+          "status": "contaminated",
+          "missing": [],
+          "defaults_used": [],
+          "notes": "Web search budget was exhausted, so the datasheet was looked for by probing the manufacturer URL pattern https://www.vishay.com/docs/<N>/si4980dy.pdf (N = 70000-73999). The only hit, docs/73965/si4980dy.pdf, turned out to be 'Si4980DY_RC R-C Thermal Model Parameters' (Doc 73965, 12-Jun-07), a SPICE thermal-model guideline, not the product datasheet. Its text was opened (only Foster/Cauer thermal R/C values; no electrical device parameters), then the file was deleted. Per brief this is marked contaminated with an empty entry. Nothing from it was used. The real Si4980DY datasheet (dual N-channel 80 V SO-8) has a different Vishay document number, outside 70000-73999 or no longer hosted.",
+          "minutes": 15}}

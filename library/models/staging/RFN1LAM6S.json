@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN1LAM6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFN1LAM6S Super Fast Recovery Diode data sheet, 2017.04 Rev.B (PMDTM / SOD-128)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 600 V, Io 0.8 A at Tl=115 C, IFSM 15 A); Electrical Characteristics table (VF 0.8 min / 1.15 typ / 1.45 max V at IF=0.8 A, IR max 1 uA at 600 V, trr typ 25 ns / max 35 ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA (0.645 / 0.852 V; curve reads 1.157 V at 0.8 A vs table typ 1.15 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (4.18 pF)",
+  "vf": [
+   [
+    0.01,
+    0.645
+   ],
+   [
+    0.1,
+    0.852
+   ],
+   [
+    0.8,
+    1.15
+   ]
+  ],
+  "vf_max": [
+   0.8,
+   1.45
+  ],
+  "ct": [
+   4.18e-12,
+   10
+  ],
+  "trr": {
+   "typ": 2.5e-08,
+   "max": 3.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 0.8,
+  "ir_max": [
+   600,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN1LAM6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn1lam6s-e.pdf",
+  "datasheet_rev": "2017.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery diode. Curves read by pixel measurement of page 2 rendered at 200 dpi (gridline-calibrated axes; VF-IF Tj=25 C curve is the 4th from the left; VR-Ct curve on a linear 0-30 V axis). The pdftotext layer shows the IR unit as 'mA'; the rendered table reads uA (1 uA max). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/fast_recovery/<part>-e.pdf); verified as a 7-page PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

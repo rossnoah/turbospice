@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN1R440YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN1R4-40YLD N-channel 40 V, 1.4 mOhm, 240 A logic level MOSFET in LFPAK56 using NextPower-S3 technology (product data sheet, 14 March 2019) (catalog name PSMN1R440YLD)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 40,
+  "id": 240,
+  "vth": [
+   1.05,
+   1.7,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00112,
+    0.0014
+   ],
+   [
+    4.5,
+    25,
+    0.00138,
+    0.00185
+   ]
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    6.661e-09,
+    1.0413e-08
+   ],
+   "coss": [
+    1.543e-09,
+    2.309e-09
+   ],
+   "crss": [
+    2.99e-10,
+    6.58e-10
+   ]
+  },
+  "qg": {
+   "typ": 9.6e-08,
+   "max": 1.43e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 25,
+   "qgd": 1.3e-08
+  },
+  "vsd": [
+   25,
+   0.78,
+   1.2
+  ],
+  "trr": [
+   4.7e-08,
+   6.1e-08,
+   25
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN1R440YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN1R4-40YLD.pdf",
+  "datasheet_rev": "Product data sheet, 14 March 2019",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet; catalogue mfg NXP kept. LFPAK56, 40 V, ID 240 A (VGS=10 V, Tmb=25 C). VGS(th) 1.05/1.7/2.2 V at ID=1 mA. RDS(on) at ID=25 A, Tj=25 C: 1.12 typ/1.4 max mOhm (VGS=10 V), 1.38/1.85 mOhm (VGS=4.5 V). RG 1.1 typ (3.43 max) ohm. Ciss/Coss/Crss 6661/1543/299 pF typ (10413/2309/658 max) at VDS=20 V. QG(tot) 96 typ/143 max nC at VGS=10 V, VDS=20 V, ID=25 A (45 nC at 4.5 V); QGD 13 nC typ (given under VGS=4.5 V conditions). VSD 0.78 typ/1.2 max at IS=25 A. trr 47 ns, Qr 61 nC at IS=25 A (Schottky-Plus body diode, Qr includes capacitive recovery). No gfs in table; two RDS(on) points set Kp. lambda library default 0.005 (as sibling NextPower entries).",
+  "minutes": 4,
+  "verified": true
+ }
+}

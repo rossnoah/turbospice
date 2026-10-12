@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI032N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB029N06N3 G / IPI032N06N3 G / IPP032N06N3 G OptiMOS 3 Power-Transistor, 60 V (Data Sheet Rev. 2.2, 2009-12-11); datasheet spells the part 'IPI032N06N3 G' (PG-TO262-3)",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 60,
+  "id": 120,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.000118
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0026,
+    0.0032
+   ]
+  ],
+  "gfs": [
+   149,
+   75,
+   0.64,
+   100
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1e-08,
+    1.3e-08
+   ],
+   "coss": [
+    2.2e-09,
+    2.9e-09
+   ],
+   "crss": [
+    7.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.24e-07,
+   "max": 1.65e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 100,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5.9e-08,
+   8.2e-08,
+   120
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI032N06N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp032n06n3-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2009-12-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared datasheet with IPB029N06N3 G / IPP032N06N3 G; PDF text layer is scrambled so values were read from rendered pages 1-3. Tj=25C. VGS(th) 2/3/4 V at ID=118uA. RDS(on) uses the through-hole (non-SMD) row 2.6 typ / 3.2 max mOhm at VGS=10V, ID=100A (the 2.3/2.9 SMD row applies to the IPB TO263). gfs 75 min / 149 typ at ID=100A, |VDS|>2|ID|RDS(on)max = 0.64 V. Caps at VDS=30V, 1 MHz: Ciss 10000/13000, Coss 2200/2900, Crss 73 pF. Qg 124 typ / 165 max nC, VDD=30V, ID=100A, VGS 0-10V; Qgd 11 nC. VSD 1.0 typ / 1.2 max at IF=100A. trr 59 ns, Qrr 82 nC at IF=120A, VR=30V, 100 A/us. Rg 1.3 ohm typ given. ID 120 A is bond-wire limited (chip 188 A). lambda uses the library default for Infineon power MOSFETs (0.005). TO-262 (I2PAK).",
+  "minutes": 4,
+  "verified": true
+ }
+}

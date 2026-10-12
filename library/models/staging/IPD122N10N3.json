@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD122N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD122N10N3 G OptiMOS 3 Power-Transistor, 100 V, PG-TO252-3 (Data Sheet Rev. 2.3, 2014-05-19); datasheet spells the part 'IPD122N10N3 G'",
+  "fig": "Static characteristics table (p.2); Dynamic characteristics, Gate charge characteristics, Reverse diode tables (p.3)",
+  "vds": 100,
+  "id": 59,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   4.6e-05
+  ],
+  "ron": [
+   [
+    10,
+    46,
+    0.0105,
+    0.0122
+   ],
+   [
+    6,
+    23,
+    0.0131,
+    0.0231
+   ]
+  ],
+  "gfs": [
+   57,
+   29,
+   1.1224,
+   46
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.88e-09,
+    2.5e-09
+   ],
+   "coss": [
+    3.3e-10,
+    4.39e-10
+   ],
+   "crss": [
+    1.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 46,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   46,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   6.1e-08,
+   1.03e-07,
+   46
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD122N10N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd122n10n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2014-05-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Infineon datasheet tables at Tj=25C (pdftotext). VGS(th) 2/2.7/3.5 V at ID=46uA. RDS(on) 10.5 typ / 12.2 max mOhm at VGS=10V, ID=46A; 13.1/23.1 mOhm at VGS=6V, ID=23A. gfs 29 min / 57 typ at ID=46A, |VDS|>2|ID|RDS(on)max = 1.122 V (same convention as other OptiMOS entries). Caps at VDS=50V, f=1MHz: Ciss 1880/2500, Coss 330/439, Crss 14 typ pF (no max given). Qg 26 typ / 35 max nC, VDD=50V, ID=46A, VGS 0-10V; Qgd 5 nC typ. VSD 1.0 typ / 1.2 max at IF=46A. trr 61 ns, Qrr 103 nC at IF=46A, VR=15V, di/dt=100A/us. Rg 1.1 ohm typ given. ID 59 A continuous (TC=25C). lambda uses the library default for Infineon power MOSFETs (0.005). DPAK, normal level.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD053N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD053N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO252-3 (Data Sheet Rev. 1.1, 2014-05-19); datasheet spells the part 'IPD053N08N3 G'",
+  "fig": "Static characteristics table (p.2); Dynamic characteristics, Gate charge characteristics, Reverse diode tables (p.3)",
+  "vds": 80,
+  "id": 90,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    90,
+    0.0044,
+    0.0053
+   ],
+   [
+    6,
+    45,
+    0.0058,
+    0.0095
+   ]
+  ],
+  "gfs": [
+   111,
+   56,
+   0.954,
+   90
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    3.57e-09,
+    4.75e-09
+   ],
+   "coss": [
+    9.63e-10,
+    1.28e-09
+   ],
+   "crss": [
+    3.6e-11,
+    5.4e-11
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-08,
+   "max": 6.9e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 90,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   90,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7.2e-08,
+   1.3e-07,
+   90
+  ],
+  "rg": 2.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD053N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd053n08n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.1, 2014-05-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Infineon datasheet tables at Tj=25C (pdftotext). VGS(th) 2/2.8/3.5 V at ID=90uA. RDS(on) 4.4 typ / 5.3 max mOhm at VGS=10V, ID=90A; 5.8/9.5 mOhm at VGS=6V, ID=45A. gfs 56 min / 111 typ at ID=90A, |VDS|>2|ID|RDS(on)max = 0.954 V (same convention as other OptiMOS entries). Caps at VDS=40V, f=1MHz: Ciss 3570/4750, Coss 963/1280, Crss 36/54 pF. Qg 52 typ / 69 max nC, VDD=40V, ID=90A, VGS 0-10V; Qgd 11 nC typ. VSD 1.0 typ / 1.2 max at IF=90A. trr 72 ns, Qrr 130 nC at IF=IS=90A, VR=40V, di/dt=100A/us. Rg 2.2 ohm typ given. ID 90 A continuous (TC=25C). lambda uses the library default for Infineon power MOSFETs (0.005). DPAK, normal level.",
+  "minutes": 3,
+  "verified": true
+ }
+}

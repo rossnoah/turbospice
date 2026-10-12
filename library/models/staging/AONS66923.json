@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS66923",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS66923 100V N-Channel AlphaSGT MOSFET (Rev 1.0, April 2018)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 100,
+  "id": 47,
+  "vth": [
+   1.6,
+   2.1,
+   2.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.009,
+    0.0108
+   ],
+   [
+    4.5,
+    20,
+    0.0115,
+    0.0148
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.725e-09,
+    null
+   ],
+   "coss": [
+    3.6e-10,
+    null
+   ],
+   "crss": [
+    7.5e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 20,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.72,
+   1.0
+  ],
+  "trr": [
+   4.1e-08,
+   1.56e-07,
+   20
+  ],
+  "rg": 0.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONS66923"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS66923.pdf",
+  "datasheet_rev": "Rev 1.0, April 2018",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel DFN 5x6, VGS max +-20V. All values from the Electrical Characteristics table. VGS(th) 1.6/2.1/2.6 V at ID=250uA (text extraction shows 'mA' for the micro glyph). RDS(on) typ/max 9.0/10.8 mOhm at VGS=10V, ID=20A; 11.5/14.8 mOhm at VGS=4.5V, ID=20A (TJ=125C: 15.8/19.3 mOhm at 10V, not used). gfs 50 S at VDS=5V, ID=20A. Caps typ only at VGS=0, VDS=50V, 1MHz: Ciss 1725, Coss 360, Crss 7.5 pF. Qg(10V) 25/35 nC at VGS=10V, VDS=50V, ID=20A (Qg(4.5V) 12.5/18 nC); Qgs 6 nC, Qgd 3.5 nC; Qoss 30 nC. VSD 0.72 typ / 1 max at IS=1A. trr 41 ns, Qrr 156 nC at IF=20A, 500A/us. Rg 0.8 ohm typ (0.3-1.3). ID = 47 A at TC=25C (IDSM 15 A at TA=25C).",
+  "minutes": 2,
+  "verified": true
+ }
+}

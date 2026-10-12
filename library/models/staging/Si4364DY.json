@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4364DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4364DY N-Channel 30-V (D-S) MOSFET (Document Number 70680, S09-0221-Rev. E, 09-Feb-09)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2; Capacitance figure p.3 (Ciss/Coss/Crss read at VDS = 15 V)",
+  "vds": 30,
+  "id": 20,
+  "vth": [
+   0.8,
+   null,
+   1.8,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0035,
+    0.0045
+   ],
+   [
+    4.5,
+    19,
+    0.0043,
+    0.0055
+   ]
+  ],
+  "gfs": [
+   90,
+   null,
+   15,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.19e-09,
+    null
+   ],
+   "coss": [
+    8.6e-10,
+    null
+   ],
+   "crss": [
+    4.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.8e-08,
+   "max": 7.5e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   2.9,
+   0.7,
+   1.1
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4364DY"
+  ],
+  "datasheet_url": "http://web.archive.org/web/20190417174755id_/http://www.vishay.com/docs/70680/si4364dy.pdf",
+  "datasheet_rev": "S09-0221-Rev. E, 09-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Vishay no longer hosts the datasheet (404); used the Wayback Machine archive of the same Vishay URL. Table values at TJ=25C. ID = 20 A is the TA=25C 10 s rating (product summary); no TC rating given (13 A steady state). VGS(th) 0.8 min / 1.8 max at 250 uA, no typ (Threshold Voltage figure only shows variance vs TJ). RDS(on) 3.5/4.5 mohm at 10V/20A, 4.3/5.5 mohm at 4.5V/19A. gfs 90 S typ at VDS=15V ID=20A. The table gives no capacitances: Ciss/Coss/Crss read off the p.3 Capacitance figure at VDS = 15 V (~7190, ~860, ~480 pF; pixel-measured on a 250 dpi render, axis 0-9000 pF). Qg 48 typ/75 max nC, Qgs 16, Qgd 11 nC at VDS=15V VGS=4.5V ID=20A. Rg 0.5/1.1/1.9 ohm. VSD 0.70 typ/1.1 max at IS=2.9A. trr 40 ns typ at IF=2.9A but no Qrr given, so trr left out.",
+  "minutes": 12,
+  "verified": true
+ }
+}

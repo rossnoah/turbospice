@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ100N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ100N03LS G OptiMOS 3 Power-MOSFET, 30 V, Final Data Sheet Rev. 2.2, 2022-01-28; datasheet spells the part 'BSZ100N03LS G'",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.74 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 44,
+  "vth": [
+   1.0,
+   1.74,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0083,
+    0.01
+   ],
+   [
+    4.5,
+    20,
+    0.012,
+    0.015
+   ]
+  ],
+  "gfs": [
+   53,
+   26,
+   0.6,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "coss": [
+    4.4e-10,
+    5.9e-10
+   ],
+   "crss": [
+    2.1e-11,
+    3.2e-11
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 1.7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   20,
+   0.87,
+   1.1
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ100N03LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz100n03ls-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2022-01-28",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own Final Data Sheet (PG-TSDSON-8 / S3O8); the PDF is image-only, so values were read from rendered pages. VGS(th) table gives only min 1.0 / max 2.2 V at 250 uA; typ ~1.74 V read from Diagram 10 at 25 C (curve ~1.75 V at 20 C). RDS(on) 8.3/10 mOhm at VGS=10 V and 12/15 mOhm at 4.5 V, both ID=20 A. gfs min 26 / typ 53 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz: Ciss 1100/1500, Coss 440/590, Crss 21/32 pF. Qg 13 typ / 17 max nC at VGS=0..10 V, VDD=15 V, ID=30 A; qgd 1.5 nC typ comes from the VGS=0..4.5 V rows (same VDD/ID); Qg at 4.5 V is 6.3 nC typ, Vplateau 3.5 V. Rg 0.4/0.9/1.6 ohm (typ used). VSD 0.87 typ / 1.1 max at IF=20 A. Qrr is given only as 10 nC max with no trr, so trr is left out. ID 44 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

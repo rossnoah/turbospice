@@ -1,0 +1,29 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "BC807-40",
+    "mfg": "NXP",
+    "pol": "PNP",
+    "ds": "Nexperia (ex-NXP) BC807 series, 45 V, 500 mA PNP general-purpose transistors, product data sheet BC807_SER Rev. 8 (1 July 2022)",
+    "fig": "Table 6 limiting values (VCEO -45 V, IC -500 mA); Table 8 characteristics (hFE BC807-40 250-600 at IC -100 mA, VCE -1 V; hFE min 40 at IC -500 mA, VCE -1 V; VCEsat max -700 mV at IC -500 mA, IB -50 mA; VBE max -1.2 V at IC -500 mA, VCE -1 V; fT min 80 MHz at VCE -5 V, IC -10 mA; Cc typ 5 pF at VCB -10 V); Fig.12 'BC807-40: DC current gain vs collector current' (VCE -1 V, 25 C curve: 325 at 0.1 mA, 337 at 1 mA, 328 at 10 mA, 296 at 50 mA, 265 at 100 mA, 214 at 200 mA, 166 at 300 mA, 74 at 500 mA); Fig.13 'BC807-40: VBEsat vs IC' (IC/IB = 10, 25 C: 0.706 V at 10 mA, 0.816 V at 100 mA, 0.948 V at 500 mA); Fig.14 'BC807-40: VCEsat vs IC' (IC/IB = 10, 25 C: 18 mV at 10 mA, 53 mV at 100 mA, 115 mV at 300 mA, 177 mV at 500 mA); Fig.15 'BC807-40: IC vs VCE' (curve (10) IB -1.2 mA: 0.255 A at 2 V, 0.281 A at 5 V, giving VA ~28 V)",
+    "hfe": [[0.1, 1, 265, 250, 600], [0.0001, 1, 325, null, null], [0.001, 1, 337, null, null], [0.01, 1, 328, null, null], [0.05, 1, 296, null, null], [0.2, 1, 214, null, null], [0.3, 1, 166, null, null], [0.5, 1, 74, 40, null]],
+    "vbe_on": [0.5, 1, null, 1.2],
+    "vcesat": [[0.5, 0.05, 0.177, 0.7], [0.1, 0.01, 0.053, null], [0.3, 0.03, 0.115, null]],
+    "vbesat": [[0.01, 0.001, 0.706, null], [0.1, 0.01, 0.816, null], [0.5, 0.05, 0.948, null]],
+    "ft": [80000000.0, 0.01, 5],
+    "cobo": [5e-12, 10],
+    "vaf": 28,
+    "vceo": 45,
+    "icmax": 0.5
+  },
+  "meta": {
+    "parts": ["BC807-40"],
+    "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BC807_SER.pdf",
+    "datasheet_rev": "Rev. 8, 1 July 2022",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance Cib/Ce in table or figures; only Cc = 5 pF is given)"],
+    "defaults_used": [],
+    "notes": "Single PNP in SOT23 (complement BC817-40). Catalogue mfg NXP; the current datasheet is Nexperia's (former NXP discretes). Curve readings by pixel measurement of 250 dpi renders of page 8 (Figs 12-15, 25 C curves). hFE at 100 mA uses the Fig.12 typical (265) with the table limits 250-600. fT is the table minimum (80 MHz, no typical given). VBE(on) only has the table max (1.2 V at 500 mA), no typical VBE curve, so vbe_on typ is null. vaf from the Fig.15 slope of the lowest-IB curve (may include self-heating). Datasheet has no input capacitance, so the part is partial.",
+    "minutes": 10
+  }
+}

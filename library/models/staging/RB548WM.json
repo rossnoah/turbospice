@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB548WM",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB548WM Schottky Barrier Diode data sheet, 2016.08 Rev.A (EMD3F / SOT-416FL / SC-89, two diodes in series)",
+  "fig": "Absolute Maximum Ratings (VR 30 V, Io 100 mA per diode, IFSM 0.5 A); Electrical Characteristics (VF max 0.45 V at IF=10 mA; IR max 0.5 uA at VR=10 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.290/0.359/0.483 V; also 0.225 V at 0.1 mA, not used); Fig. 'VR-Ct characteristics' (Tj=25 C, f=1 MHz) read at VR=10 V (4.1 pF)",
+  "vf": [
+   [
+    0.001,
+    0.29
+   ],
+   [
+    0.01,
+    0.359
+   ],
+   [
+    0.1,
+    0.483
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.45
+  ],
+  "ct": [
+   4.1e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB548WM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb548wm-e.pdf",
+  "datasheet_rev": "2016.08 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual Schottky in series (pin 1 anode, pin 2 cathode, pin 3 common cathode/anode); one diode modelled, ratings are per diode. VF-IF and Ct read by pixel measurement of a 300 dpi render (frame and gridlines located automatically). The Tj=25 C curve is the 4th of five from the left (150/125/75/25/-25 C), confirmed by its arrow label. The table prints the IR unit as 'mA', a glyph artefact: the VR-IR figure axis is in uA and its 25 C curve sits near 0.09 uA at 10 V, so ir_max = 0.5 uA. No VRRM row; vrrm uses VR = 30 V. No trr given; no trr/Tt set, as for other Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

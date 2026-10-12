@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR274EA-400",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR274EA-400 Rectifier diodes data sheet, 2011.06 (TSMD5, two independent diodes)",
+  "fig": "Absolute Maximum Ratings (VR 400 V repetitive peak, Io 0.5 A, IFSM 8 A); Electrical Characteristics table (VF max 1.1 V at IF=0.5 A, IR max 10 uA at VR=400 V); Fig. 'VF-IF characteristics' Ta=25 C curve (4th from left) read at 10 mA / 100 mA / 500 mA (0.732 / 0.829 / 0.923 V; 1 mA reads 0.638 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (4.11 pF); Fig. 'trr dispersion map' (IF=0.1 A, IR=0.1 A, Irr=0.1xIR, n=10) AVE 2.460 us",
+  "vf": [
+   [
+    0.01,
+    0.732
+   ],
+   [
+    0.1,
+    0.829
+   ],
+   [
+    0.5,
+    0.923
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   1.1
+  ],
+  "ct": [
+   4.11e-12,
+   10
+  ],
+  "trr": {
+   "typ": 2.46e-06,
+   "max": null,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 400,
+  "iave": 0.5,
+  "ir_max": [
+   400,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RR274EA-400"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr274ea-400.pdf",
+  "datasheet_rev": "2011.06",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual part: TSMD5 package holds two independent rectifier diodes (Structure drawing); one diode modelled. Io 0.5 A rating as printed (per the datasheet's single Io line). Curves read by pixel measurement of page 2 rendered at 400 dpi with gridline-calibrated axes (VF linear 0-1000 mV, IF log; Ct log vs linear 0-30 V). The VF-IF curves stop at 0.5 A. The VF dispersion map gives AVE 922.1 mV at IF=1 A (n=30), which is about what the typical curve shows at 0.5 A; the curve values were used. Ct dispersion map: AVE 13.65 pF at VR=0 (the curve reads ~12.5 pF at 0 V). trr typ taken from the dispersion-map average (2.460 us); no trr max is given. Datasheet fetched from Rohm's part-name datasheet URL (fscdn.rohm.com .../diode/rectifier/<part>.pdf); verified as a 3-page PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

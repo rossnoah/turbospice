@@ -1,0 +1,95 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "uPA1707",
+  "mfg": "NEC",
+  "pol": "N",
+  "ds": "NEC uPA1707 (datasheet spells it \u00b5PA1707) Switching N-Channel Power MOS FET, Power SOP8 (Data Sheet G13084EJ3V0DS00, 3rd edition, April 2001; Renesas-hosted copy)",
+  "fig": "Absolute Maximum Ratings (VDSS, ID(DC)); Electrical Characteristics table (VGS(off), |yfs|, RDS(on)1/2/3, Ciss/Coss/Crss at VDS=10 V, QG/QGD, VF(S-D), trr/Qrr)",
+  "vds": 30,
+  "id": 10,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.01,
+    0.0135
+   ],
+   [
+    4.5,
+    5,
+    0.0125,
+    0.018
+   ],
+   [
+    4.0,
+    5,
+    0.014,
+    0.021
+   ]
+  ],
+  "gfs": [
+   13,
+   5,
+   10,
+   5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.4e-09,
+    null
+   ],
+   "coss": [
+    4.5e-10,
+    null
+   ],
+   "crss": [
+    1.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 24,
+   "id": 10,
+   "qgd": 6.5e-09
+  },
+  "vsd": [
+   10,
+   0.8,
+   null
+  ],
+  "trr": [
+   3e-08,
+   2.5e-08,
+   10
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "uPA1707"
+  ],
+  "datasheet_url": "https://www.renesas.com/en/document/dst/upa1707-data-sheet",
+  "datasheet_rev": "G13084EJ3V0DS00 (3rd edition), April 2001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no gate resistance given)",
+   "lambda"
+  ],
+  "notes": "Single N-channel 30 V power MOSFET with built-in G-S protection diode. All values from the Electrical Characteristics table at TA=25 C. VF(S-D) has typ only (no max). Web search budget was exhausted; datasheet fetched from Renesas's datasheet URL for the product name (not a document-number guess), verified as the NEC datasheet PDF.",
+  "minutes": 5,
+  "verified": true
+ }
+}

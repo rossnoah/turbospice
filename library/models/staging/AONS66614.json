@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS66614",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS66614 60V N-Channel AlphaSGT, DFN 5x6 (Rev.1.0, March 2019)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 85,
+  "vth": [
+   1.2,
+   1.8,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0024,
+    0.0029
+   ],
+   [
+    4.5,
+    20,
+    0.0031,
+    0.0041
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    3.31e-09,
+    null
+   ],
+   "coss": [
+    7.45e-10,
+    null
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.1e-08,
+   "max": 7.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 8.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.69,
+   1.0
+  ],
+  "trr": [
+   2.2e-08,
+   7.3e-08,
+   20
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS66614"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS66614.pdf",
+  "datasheet_rev": "Rev.1.0, March 2019",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel. All values from the Electrical Characteristics table (TJ=25C). VGS(th) 1.2/1.8/2.4V at 250uA (datasheet text prints 250mA, the AOS standard 250uA test current). RDS(on) 2.4/2.9 mohm at VGS=10V ID=20A, 3.1/4.1 mohm at VGS=4.5V ID=20A. gFS 100S at VDS=5V ID=20A. Caps at VDS=30V (Ciss 3310p, Coss 745p, Crss 30p). Qg(10V) 51/75nC, Qgd 8.5nC at VDS=30V ID=20A. VSD 0.69/1.0V at IS=1A. Rg typ 1.1 ohm (0.5-1.7). trr 22ns, Qrr 73nC at IF=20A. ID 85A at TC=25C (package limited). lambda=0.005 library default as other AOS power parts.",
+  "minutes": 2,
+  "verified": true
+ }
+}

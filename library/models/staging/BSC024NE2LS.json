@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC024NE2LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC024NE2LS OptiMOS Power-MOSFET, 25 V, SuperSO8 (Final Data Sheet Rev. 2.4, 2020-08-18)",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 (Typ. gate threshold voltage vs Tj) for VGS(th) typ",
+  "vds": 25,
+  "id": 110,
+  "vth": [
+   1.2,
+   1.6,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.002,
+    0.0024
+   ],
+   [
+    4.5,
+    30,
+    0.0027,
+    0.0034
+   ]
+  ],
+  "gfs": [
+   110,
+   55,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    1.7e-09,
+    2.3e-09
+   ],
+   "coss": [
+    6.5e-10,
+    9e-10
+   ],
+   "crss": [
+    7.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.1e-08,
+   "vgs": 10,
+   "vds": 12,
+   "id": 30,
+   "qgd": 2.6e-09
+  },
+  "vsd": [
+   30,
+   0.85,
+   1.0
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC024NE2LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC024NE2LS-DataSheet-v02_04-EN.pdf",
+  "datasheet_rev": "Rev. 2.4, 2020-08-18",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values Tj=25C from the Infineon final datasheet. VGS(th) table gives only min 1.2 / max 2.0 V at ID=250uA; typ 1.6 V read off Diagram 10 at Tj=25C. id = 110 A continuous (VGS=10V, TC=25C; 25 A at TA=25C, RthJA=50K/W). RDS(on) 2.0/2.4 mohm at VGS=10V and 2.7/3.4 mohm at 4.5V, ID=30A. gfs typ 110 S / min 55 S at ID=30A. Capacitances at VDS=12V. Rg typ 0.9 ohm (0.5-1.8) given. Qg 23 nC typ / 31 max at VGS=0-10V, VDD=12V, ID=30A; Qgd 2.6 nC is listed under the VGS=0-4.5V condition (same VDD/ID). Datasheet gives Qrr 15 nC typ (VR=15V, IF=IS, 400A/us) but no trr, so trr is omitted. Qoss 13 nC typ not used by the fitter.",
+  "minutes": 3,
+  "verified": true
+ }
+}

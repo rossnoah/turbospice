@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB558VAM150",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB558VAM150 Schottky Barrier Diode Data sheet (2017/05/16_Rev.001), SOD-323HE / SC-108B / TUMD2M",
+  "fig": "Absolute Maximum Ratings (VRM 150 V, VR 150 V, Io 0.5 A, IFSM 3 A); Characteristics table (VF max 0.95 V at IF = 0.5 A; IR max 0.5 uA at VR = 150 V); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read 0.389 V at 1 mA, 0.477 V at 10 mA, 0.680 V at 0.1 A, 0.801 V at 0.5 A; Fig. 'VR-Ct CHARACTERISTICS' (f = 1 MHz, Tj = 25 C) read 6.7 pF at 10 V; 'trr DISPERSION MAP' (Ave 6.35 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.001,
+    0.389
+   ],
+   [
+    0.1,
+    0.68
+   ],
+   [
+    0.5,
+    0.801
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.95
+  ],
+  "ct": [
+   6.7e-12,
+   10
+  ],
+  "trr": {
+   "typ": 6.35e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 150,
+  "iave": 0.5,
+  "ir_max": [
+   150,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB558VAM150"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb558vam150tr-e.pdf",
+  "datasheet_rev": "2017/05/16_Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 150 V / 0.5 A super-low-IR Schottky. Datasheet fetched as rb558vam150tr-e.pdf (TR = taping code), verified as the PDF datasheet. Curves read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame and major gridlines. Extra 25 C forward readings: 0.477 V at 10 mA, 0.562 V at 30 mA, 0.731 V at 0.2 A, 0.760 V at 0.3 A, ~0.861 V at 1 A, ~0.946 V at 2 A (curve has a mild S-shaped kink between 30 mA and 0.2 A). Extra Ct readings: ~22 pF at 0.3 V, ~15.9 pF at 1 V, ~12.4 pF at 2 V, ~9.6 pF at 4 V, ~8.1 pF at 6 V, ~5.8 pF at 14.5 V, ~5.0 pF at 20 V, ~4.35 pF at 30 V, ~4.0 pF at 39 V. trr is the average (6.35 ns) of a 10-piece dispersion map, used as typical; no max given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

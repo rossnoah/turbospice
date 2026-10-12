@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7386DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7386DP N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 73108, S-80439-Rev. C, 03-Mar-08)",
+  "fig": "MOSFET Specifications table (Static, Dynamic); Absolute Maximum Ratings (ID 19 A, 10 s); Capacitance figure (page 3) read at VDS = 15 V: Ciss ~1730 pF, Coss ~330 pF, Crss ~155 pF",
+  "vds": 30,
+  "id": 19,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    19,
+    0.0058,
+    0.007
+   ],
+   [
+    4.5,
+    17,
+    0.0078,
+    0.0095
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   15,
+   19
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.73e-09,
+    null
+   ],
+   "coss": [
+    3.3e-10,
+    null
+   ],
+   "crss": [
+    1.55e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.15e-08,
+   "max": 1.8e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 19,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   4.1,
+   0.78,
+   1.1
+  ],
+  "rg": 1.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "Si7386DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/73108/si7386dp.pdf",
+  "datasheet_rev": "73108 S-80439-Rev. C, 03-Mar-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: datasheet URL found by web search (also mirrored at farnell.com/datasheets/1750651.pdf); downloaded directly from vishay.com, verified as the 10-page Si7386DP datasheet PDF. Capacitances are not tabulated; read off the Capacitance curve (pixel measurement of a 250 dpi render, grid 440 pF/div) at VDS = 15 V. trr (25 ns typ) given but no Qrr, so trr left out. Rg is the tabulated typical 1.7 ohm.",
+  "minutes": 6,
+  "verified": true
+ }
+}

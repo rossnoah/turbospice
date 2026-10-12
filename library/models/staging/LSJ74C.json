@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "LSJ74C",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems LSJ74, SST74 Ultra Low Noise Single P-Channel JFET (Doc 201175, 02/03/2021, Rev A9, ECN LSJ74); LSJ74C is the IDSS bin C of the LSJ74",
+  "fig": "Electrical Characteristics table p.1 (VDG = -10 V: IDSS(LSJ74C) -10..-20 mA; VGS(off) 0.15..2 V at VDS = -10 V, all bins; Gfss >= 8 mS / 22 typ at VGS = 0, all bins (typ not bin-specific); Ciss 105 pF typ, Crss 32 pF typ at VDS = -10 V, so Cgs = 105 - 32 = 73 pF); lambda from Fig. 'Output Characteristics' p.3 (IDSS = -8 mA sample, VGS = 0: ~7.8 mA at VDS = -5 V, ~8.45 mA at -25 V, gos ~33 uS, lambda ~0.004/V; no C-bin output curve). No C-bin typical IDSS: table gives only limits, typical curves cover IDSS -5.5 and -8 mA samples only; the gfs-vs-IDSS line (p.3, ~30 mS at -11 mA, ~34 mS at -15 mA) gives gfs only once a typical IDSS is chosen",
+  "vds": -10,
+  "idss_lim": [0.010, 0.020],
+  "vgsoff_lim": [0.15, 2.0],
+  "gfs_lim": [0.008, null],
+  "cgs": 7.3E-11,
+  "cgd": 3.2E-11,
+  "lambda": 0.004
+ },
+ "meta": {"parts": ["LSJ74C"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_4f1a11f0dfd24bf5b8efcff17e498b3b.pdf",
+  "datasheet_rev": "Doc 201175 02/03/2021 Rev# A9 ECN# LSJ74",
+  "status": "partial",
+  "missing": ["idss", "gfs"],
+  "defaults_used": [],
+  "notes": "Same datasheet as the existing LSJ74A entry and the LSJ74D staging entry (link labelled 'Datasheet', file LSJ74DSRevA9.pdf, on the linearsystems.com LSJ/SST74 Series product page). The datasheet gives no typical IDSS for the C bin (only -10..-20 mA limits) and no C-bin sample curve; the 22 mS typ Gfss is for the whole family. Picking a C typical IDSS (and hence gfs from the gfs-vs-IDSS line) would be inventing a value, so idss and gfs are left out, matching LSJ74D. Lambda and capacitances are the family values used for LSJ74A. P-channel magnitudes follow the LSJ74A convention.",
+  "minutes": 8}}

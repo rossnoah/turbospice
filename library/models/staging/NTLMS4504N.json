@@ -1,0 +1,16 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "NTLMS4504N"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "No NTLMS4504N datasheet found. onsemi URL patterns (pdf/datasheet/ntlms4504n-d.pdf, download/data-sheet/pdf/ntlms4504n-d.pdf, pub/Collateral/NTLMS4504N-D.PDF) return HTML/404; Wayback has no snapshot; web searches (NTLMS4504N, NTLMS4504NR2) only surface the sibling NTLMS4502N (SO-8 Leadless) datasheet; datasheetarchive/alldatasheet/datasheets360 mirrors returned no PDF (JS-only results, 403, or Cloudflare challenge). Sibling-part figures were not used. Retry pass: WebSearch budget for the run was exhausted (no new searches possible). Direct fetches of onsemi pub_link/Collateral/NTLMS4504N-D.PDF and Wayback id_ copies of pub_link, pub/Collateral and pdf/datasheet URLs all returned HTML (no PDF); Wayback availability API reports no snapshot; CDX query hit 429 rate limit. Still no datasheet; sibling NTLMS4502N figures not used.",
+    "minutes": 11
+  }
+}

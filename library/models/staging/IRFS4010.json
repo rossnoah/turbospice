@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFS4010",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFS4010PbF/IRFSL4010PbF HEXFET Power MOSFET (PD-96186A, 07/07/11); datasheet spells the part IRFS4010PbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 16 Threshold Voltage vs Temperature (VGS(th) ~3.2 V typ at 25 C, ID = 250 uA); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.84 V at 106 A)",
+  "vds": 100,
+  "id": 180,
+  "vth": [
+   2.0,
+   3.2,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    106,
+    0.0039,
+    0.0047
+   ]
+  ],
+  "gfs": [
+   null,
+   189,
+   25,
+   106
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    9.575e-09,
+    null
+   ],
+   "coss": [
+    6.6e-10,
+    null
+   ],
+   "crss": [
+    2.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.43e-07,
+   "max": 2.15e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 106,
+   "qgd": 5e-08
+  },
+  "vsd": [
+   106,
+   0.84,
+   1.3
+  ],
+  "trr": [
+   7.2e-08,
+   2.1e-07,
+   106
+  ],
+  "rg": 2.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFS4010"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfs4010pbf.pdf",
+  "datasheet_rev": "PD-96186A, 07/07/11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR/Infineon datasheet. id = 180 A continuous at TC = 25 C, VGS = 10 V. Table VGS(th) min 2.0 / max 4.0 V at ID = 250 uA, no typ; typ 3.2 V read from Fig 16 (ID = 250 uA, lowest curve, at 25 C). RDS(on) 3.9 typ / 4.7 max mOhm at VGS = 10 V, ID = 106 A. gfs is a table minimum only (189 S at VDS = 25 V, ID = 106 A). RG(int) = 2.0 ohm typ from the table. Qg 143 typ / 215 max nC at VDS = 50 V, ID = 106 A, VGS = 10 V; Qgd 50 nC. Caps Ciss 9575 / Coss 660 / Crss 270 pF at VDS = 50 V, f = 1 MHz. VSD max 1.3 V at 106 A; typ ~0.84 V read from Fig 7 (25 C). trr 72 ns / Qrr 210 nC typ at 25 C, IF = 106 A, VR = 85 V, di/dt = 100 A/us.",
+  "minutes": 5,
+  "verified": true
+ }
+}

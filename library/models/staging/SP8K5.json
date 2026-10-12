@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K5",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K5 Switching (30V, 3.5A) Nch+Nch MOSFET, SOP8 (3-page datasheet, undated legacy issue; copy hosted by Digi-Key); this entry models one of the two identical devices (Tr1/Tr2)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 3.5 A); Electrical characteristics and Body diode tables p.2; Fig.4 Typical Transfer Characteristics (VDS = 10 V, Ta = 25 C: VGS ~1.67 V at ID = 1 mA, read to give VGS(th) typ; also ~1.85 V at 10 mA, ~2.09 V at 0.1 A, ~2.5 V at 1 A, ~2.8 V at 2 A); Fig.1 Typical Capacitance (consistent with the table at VDS = 10 V)",
+  "vds": 30,
+  "id": 3.5,
+  "vth": [
+   1.0,
+   1.67,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.5,
+    0.059,
+    0.083
+   ],
+   [
+    4.5,
+    3.5,
+    0.093,
+    0.13
+   ],
+   [
+    4.0,
+    3.5,
+    0.107,
+    0.15
+   ]
+  ],
+  "gfs": [
+   null,
+   2.0,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.4e-10,
+    null
+   ],
+   "coss": [
+    4.5e-11,
+    null
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-09,
+   "max": 3.5e-09,
+   "vgs": 5,
+   "vds": 15,
+   "id": 3.5,
+   "qgd": 8e-10
+  },
+  "vsd": [
+   6.4,
+   null,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K5"
+  ],
+  "datasheet_url": "https://media.digikey.com/pdf/Data%20Sheets/Rohm%20PDFs/SP8K5.pdf",
+  "datasheet_rev": "legacy ROHM 'Transistors' format, no revision printed",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual N+N part (SP8K5, NRND at ROHM; rohm.com no longer hosts the datasheet, used the Digi-Key copy of ROHM's PDF). Modelled one device. VGS(th) typ not in table: read 1.67 V at 1 mA from Fig.4 (25 C curve, pixel-measured). Yfs only min 2.0 S given (typ null). VSD only max 1.2 V at IS = 6.4 A (typ null; Fig.6 curves stop near 3.5 A). No Rg in datasheet, so rg left to library default. Qg conditions from table (VDD 15 V, VGS 5 V, ID 3.5 A). G-S protection diode not modelled.",
+  "minutes": 8,
+  "verified": true
+ }
+}

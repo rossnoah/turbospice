@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4825DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4825DY P-Channel 30-V (D-S) MOSFET (Document Number 71291, S09-0868-Rev. D, 18-May-09)",
+  "fig": "Absolute Maximum Ratings (VDS, ID TA=25C 10 s); Specifications table (VGS(th) min/max, RDS(on), gfs, VSD, Qg/Qgd, Rg); Capacitance figure (page 3) read at VDS=15 V: Ciss ~3735 pF, Coss ~825 pF, Crss ~415 pF",
+  "vds": 30,
+  "id": 11.5,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11.5,
+    0.012,
+    0.014
+   ],
+   [
+    4.5,
+    9.2,
+    0.018,
+    0.022
+   ]
+  ],
+  "gfs": [
+   28,
+   null,
+   15,
+   11.5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.735e-09,
+    null
+   ],
+   "coss": [
+    8.25e-10,
+    null
+   ],
+   "crss": [
+    4.15e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.5e-08,
+   "max": 7.1e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 11.5,
+   "qgd": 7.5e-09
+  },
+  "vsd": [
+   2.5,
+   0.8,
+   1.2
+  ],
+  "rg": 3.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4825DY"
+  ],
+  "datasheet_url": "https://www.datasheet4u.com/pdf/272438/SI4825DY.pdf",
+  "datasheet_rev": "Document Number 71291, S09-0868-Rev. D, 18-May-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of the Vishay Siliconix datasheet (vishay.com no longer hosts it; part obsolete, replaced by Si4825DDY, a different device). Magnitudes given (P-channel). Specifications at TJ=25C: VGS(th) -1.0 min / -3.0 max at ID=-250uA (no typ); RDS(on) typ/max 12/14 mOhm at -10V,-11.5A and 18/22 mOhm at -4.5V,-9.2A; gfs 28 S at VDS=-15V, ID=-11.5A; VSD -0.8 typ / -1.2 max at IS=-2.5A; Qg 55 typ / 71 max nC, Qgs 15.5, Qgd 7.5 nC at VDS=-15V, VGS=-10V, ID=-11.5A; Rg 3.5 typ / 5.3 max ohm. trr 45/80 ns at IF=-2.5A, 100A/us but no Qrr, so trr omitted. id = 11.5 A (TA=25C, t<=10s; steady state 8.1 A). No capacitance table: Ciss/Coss/Crss read off the page-3 Capacitance figure at VDS=-15V by pixel measurement (200 dpi render; 5000 pF full scale). Earlier attempt's no_datasheet result superseded.",
+  "minutes": 10,
+  "verified": true
+ }
+}

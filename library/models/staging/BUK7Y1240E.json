@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK7Y1240E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia BUK7Y12-40E N-channel 40 V, 12 mOhm standard level MOSFET in LFPAK56 (product data sheet, 9 May 2013; (c) Nexperia 2017 copy) (catalog name BUK7Y1240E, maker NXP -> Nexperia)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 8 'Transfer characteristics' (VDS = 10 V, Tj = 25 C: ID 10 A at VGS ~5.03 V, 20 A at ~5.46 V, 30 A at ~5.78 V, 40 A at ~6.06 V)",
+  "vds": 40,
+  "id": 52,
+  "vth": [
+   2.4,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0093,
+    0.012
+   ]
+  ],
+  "transfer": [
+   [
+    5.03,
+    10.0
+   ],
+   [
+    5.46,
+    20.0
+   ],
+   [
+    5.78,
+    30.0
+   ],
+   [
+    6.06,
+    40.0
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    7.79e-10,
+    1.039e-09
+   ],
+   "coss": [
+    1.76e-10,
+    2.11e-10
+   ],
+   "crss": [
+    1.14e-10,
+    1.56e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 32,
+   "id": 15,
+   "qgd": 5.2e-09
+  },
+  "vsd": [
+   15,
+   0.86,
+   1.2
+  ],
+  "trr": [
+   1.53e-08,
+   7.4e-09,
+   15
+  ],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BUK7Y1240E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK7Y12-40E.pdf",
+  "datasheet_rev": "Product data sheet, 9 May 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it BUK7Y12-40E). LFPAK56, AEC-Q101, 40 V. No gfs in the datasheet, so the Fig. 8 transfer curve (25 C) supplies the saturation Kp; only one RDS(on) table point (VGS=10 V). Fig. 11 also shows ~10.9 mOhm at VGS=8 V, ID=15 A (typical), not entered. Caps given as [typ, max] at VDS=25 V. trr/Qr at IS=15 A, dIS/dt=-100 A/us.",
+  "minutes": 6,
+  "verified": true
+ }
+}

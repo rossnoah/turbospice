@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTR025N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTR025N03 Nch 30V 2.5A Small Signal MOSFET, TSMT3 (Datasheet 20211022 - Rev.002, marked Not Recommended for New Designs)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 2.5 A); Electrical characteristics table (VGS(th) 0.5/1.5 V at VDS=10 V, ID=1 mA; RDS(on) 66/92, 70/98, 95/133 mOhm at VGS=4.5 V, 4.0 V, 2.5 V, ID=2.5 A; RG 9 ohm typ; |Yfs| min 2.0 S at VDS=10 V, ID=2.5 A; Ciss/Coss/Crss 220/60/35 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 3.3/4.6 nC, Qgs 0.7 nC, Qgd 1.0 nC at VDD=15 V, ID=2.5 A, VGS=4.5 V); Body diode table (VSD max 1.2 V at IS=0.8 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~0.94 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (second curve from top: ~5.2 S at 2.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.735 V at 0.8 A)",
+  "vds": 30,
+  "id": 2.5,
+  "vth": [
+   0.5,
+   0.94,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    2.5,
+    0.066,
+    0.092
+   ],
+   [
+    4.0,
+    2.5,
+    0.07,
+    0.098
+   ],
+   [
+    2.5,
+    2.5,
+    0.095,
+    0.133
+   ]
+  ],
+  "gfs": [
+   5.2,
+   2.0,
+   10,
+   2.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.2e-10,
+    null
+   ],
+   "coss": [
+    6e-11,
+    null
+   ],
+   "crss": [
+    3.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.3e-09,
+   "max": 4.6e-09,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 2.5,
+   "qgd": 1e-09
+  },
+  "vsd": [
+   0.8,
+   0.735,
+   1.2
+  ],
+  "rg": 9.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTR025N03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rtr025n03tl-e.pdf",
+  "datasheet_rev": "20211022 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (TSMT3/SOT-346T). Datasheet URL is the TL (taping code) filename; document title is RTR025N03. VGS(th) typ (Fig.9, line from ~1.02 V at -25 C to ~0.78 V at 125 C, read at 25 C), gfs typ (Fig.10: four unlabelled temperature curves span ~4.2-5.7 S at 2.5 A; second from top taken as 25 C, same convention as RTF025N03) and VSD typ (Fig.21, 25 C curve end at 0.8 A) are curve readings; all other values are table figures. Capacitances typ only.",
+  "minutes": 6,
+  "verified": true
+ }
+}

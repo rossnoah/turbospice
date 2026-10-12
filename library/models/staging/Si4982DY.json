@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si4982DY"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Vishay Siliconix Si4982DY (dual N-channel 100 V SO-8, discontinued). Retry pass, still no datasheet PDF obtained. Tried: web searches (part, -T1-GE3, 'Document Number'), none returned a vishay.com/docs, Mouser, Farnell or Octopart PDF for this part; Vishay product page vishay.com/ppg?70748 (found by search) now 404; its Wayback snapshot 20190416132458 exists but web.archive.org returned 429 on every attempt (incl. after 20-150 s backoff); alldatasheet (403 via curl and WebFetch); datasheetspdf.com (DNS fails); Newark product page (403 Access Denied); datasheetarchive.com search (JS-rendered, no PDF link). A later retry could fetch the Wayback snapshot of vishay.com/ppg?70748 and follow its datasheet link. Clean-room note: /tmp/ds/Si4982DY/ already held files from an earlier run (list.html, scan1-3.txt) that enumerate vishay.com/doc?<number> URLs, i.e. brute-forced Vishay document numbers, which the brief forbids; I did not use them or any URL from them. Work done in /tmp/ds/Si4982DY/retry/. Nothing downloaded besides HTML pages.",
+  "minutes": 15
+ }
+}

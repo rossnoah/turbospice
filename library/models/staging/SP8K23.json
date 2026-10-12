@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K23",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K23FRA 45V Nch+Nch Power MOSFET Datasheet (20161130 - Rev.001), the AEC-Q101 variant of SP8K23 (marking SP8K23, taping code TB); no datasheet for plain SP8K23 found. Dual part: one device modelled (Tr1 = Tr2)",
+  "fig": "SP8K23FRA Electrical characteristics, Gate charge and Body diode tables <Tr1 and Tr2>; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~2.0 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (~9 S at 5 A, 25 C, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.82 V at 5 A)",
+  "vds": 45,
+  "id": 5.0,
+  "vth": [1.0, 2.0, 2.5, 0.001],
+  "ron": [[10, 5.0, 0.026, 0.036], [4.5, 5.0, 0.033, 0.046], [4.0, 5.0, 0.036, 0.05]],
+  "gfs": [9.0, 5.0, 10, 5.0],
+  "caps": {"vds": 10, "ciss": [7.0E-10, null], "coss": [1.7E-10, null], "crss": [9.0E-11, null]},
+  "qg": {"typ": 8.6E-9, "max": 1.2E-8, "vgs": 5, "vds": 25, "id": 5.0, "qgd": 3.7E-9},
+  "vsd": [5.0, 0.82, 1.2],
+  "rg": 3.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["SP8K23"],
+  "datasheet_url": "https://datasheet4u.com/pdf/1099022/SP8K23FRA.pdf",
+  "datasheet_rev": "SP8K23FRA 20161130 - Rev.001",
+  "status": "partial",
+  "missing": ["manufacturer datasheet for the exact part SP8K23 (only the SP8K23FRA automotive-variant datasheet was found)"],
+  "defaults_used": ["lambda"],
+  "notes": "Retry pass. Found only ROHM's SP8K23FRA datasheet (ROHM-authored PDF, 11 pp, hosted by datasheet4u; marking SP8K23, same 45V/5.0A SOP8 dual Nch). Entry is complete from that datasheet but marked partial because it is not the exact-part datasheet: ROHM's SP8K23 product page lists RDS(on) typ 46 mOhm at 4V / 33 mOhm at 4.5V, whereas the FRA table gives 36 mOhm typ (50 max) at 4V, so the non-FRA part may differ; coordinator may accept FRA as equivalent (as done for RJP020N06/RSS095N05 corroboration). Tried this pass: fscdn.rohm.com sp8k23-e.pdf and sp8k23fra-e.pdf (404), rohm.com/datasheet/SP8K23 and /SP8K23FRA (403), Wayback (no snapshot / 429), alldatasheet .com/.net (403 Cloudflare), datasheetarchive (no SP8K23 hit), datasheet4u (only SP8K23FRA). Curve readings: Vth 25C ~2.0 V (Fig.9), |Yfs| ~9 S at 5 A (Fig.10), VSD ~0.82 V at 5 A 25C (Fig.21).",
+  "minutes": 15
+ }
+}

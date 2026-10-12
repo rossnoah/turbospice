@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB530CM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB530CM-30 Schottky Barrier Diode datasheet (2019/07/16 Rev.006)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 100 mA, IFSM 0.5 A); Characteristics table (VF max 0.46 V at 10 mA; IR max 0.3 uA at 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.322 V at 1 mA, 0.405 V at 10 mA, 0.620 V at 100 mA); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~1.83 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.322
+   ],
+   [
+    0.01,
+    0.405
+   ],
+   [
+    0.1,
+    0.62
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.46
+  ],
+  "ct": [
+   1.83e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   3e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB530CM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb530cm-30t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 V / 100 mA low-leakage Schottky in SOD-923 (VMN2M), marking Y. Table gives no typical VF and no Ct, so forward points and Ct are curve readings by pixel measurement of pages 2-3 rendered at 400 dpi, calibrated on the chart frames and major gridlines (200 mV / decade). Below the ~70 mA temperature crossover the 25 C curve is 4th from the left (of 150/125/75/25/-25 C); above it the order inverts and 25 C is 2nd from the left. Additional 25 C forward readings: ~0.33 V at 1.17 mA, ~0.413 V at 11.7 mA, ~0.465 V at 25 mA, ~0.537 V at 50 mA, ~0.693 V at 160 mA, ~0.80 V at 323 mA. Ct curve readings: ~5.2 pF at 0.5 V, ~4.3 pF at 1 V, ~3.4 pF at 2 V, ~2.4 pF at 5 V, ~1.83 pF at 10 V, ~1.48 pF at 20 V, ~1.33 pF at 30 V. Typical IR curve (25 C): ~0.02 uA at 10 V. No trr given. Datasheet fetched from Rohm's part-name datasheet URL (<part>t2r-e.pdf, T2R is the taping code), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

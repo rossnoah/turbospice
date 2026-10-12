@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC320N20NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC320N20NS3 G OptiMOS 3 Power-Transistor, 200 V, PG-TDSON-8 (Final Data Sheet Rev. 2.4, 2022-11-09); datasheet spells the name 'BSC320N20NS3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode (pages 3-5)",
+  "vds": 200,
+  "id": 36,
+  "vth": [
+   2,
+   3,
+   4,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    36,
+    0.027,
+    0.032
+   ]
+  ],
+  "gfs": [
+   58,
+   29,
+   2.304,
+   36
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    1.77e-09,
+    2.35e-09
+   ],
+   "coss": [
+    1.35e-10,
+    1.8e-10
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 2.9e-08,
+   "vgs": 10,
+   "vds": 100,
+   "id": 18,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   36,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   1.05e-07,
+   4.29e-07,
+   18
+  ],
+  "rg": 2.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC320N20NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc320n20ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2022-11-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet; all values from tables. VGS(th) 2/3/4 V at ID=90 uA. RDS(on) 27 typ / 32 max mOhm at VGS=10 V, ID=36 A (only RDS(on) row). gfs 29 min / 58 typ S at ID=36 A, |VDS|>2|ID|RDS(on)max (= 2.304 V). Caps at VDS=100 V, f=1 MHz: Ciss 1770/2350, Coss 135/180, Crss 4 typ (no max) pF. Qg 22 typ / 29 max nC, VGS 0-10 V, VDD=100 V, ID=18 A; Qgs 8, Qgd 3 nC; plateau 4.4 V; Qoss 54/72 nC. RG 2.5 typ ohm. VSD 0.9 typ / 1.2 max at IF=36 A. trr 105 ns, Qrr 429 nC at IF=18 A, VR=100 V, 100 A/us. ID 36 A is the TC=25 C rating. lambda 0.005 is the library default used by other 100 V+ entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

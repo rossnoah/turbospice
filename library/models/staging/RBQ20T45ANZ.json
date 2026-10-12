@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ20T45ANZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ20T45ANZ Schottky Barrier Diode datasheet, TO-220FN cathode-common dual (2017.08 - Rev.B; file rbq20t45anz-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 45 V, Io 20 A total = 10 A per diode, IFSM 100 A per diode); Electrical and Thermal Characteristics table (VF 0.54 typ / 0.65 max at IF=10 A, IR1 15 typ / 80 max uA at 40 V, IR2 30 typ / 140 max uA at VR=45 V); VF-IF Characteristics Tj=25 C curve (~0.259 V at 10 mA, ~0.320 V at 0.1 A, ~0.391 V at 1 A, ~0.444 V at 3 A, ~0.535 V at 10 A); VR-Ct Characteristics (Tj=25 C, f=1 MHz: ~242 pF at 10 V, ~171 pF at 20 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.01,
+    0.259
+   ],
+   [
+    1.0,
+    0.391
+   ],
+   [
+    10.0,
+    0.54
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.65
+  ],
+  "ct": [
+   2.42e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 10,
+  "ir_max": [
+   45,
+   0.00014
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ20T45ANZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq20t45anz-e.pdf",
+  "datasheet_rev": "2017.08 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 45 V Schottky in TO-220FN; one diode modelled (iave = Io/2 = 10 A, as for RBQ10T45ANZ / RBQ30T65ANZ). VF points 10 mA and 1 A read off the Tj=25 C curve (fourth from left at low current; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 200 dpi render (log axis 0.01..100 A, linear 0..1200 mV); 10 A point is the table typical 0.54 V, agreeing with the curve reading (~0.535 V). The 0.1 A curve reading (~0.320 V) is listed in fig but left out of vf because diode_iv_fit takes exactly three points; 10 mA / 1 A / 10 A span the curve widest. Ct read from the VR-Ct figure at 10 V (log axis 100..10000 pF).",
+  "minutes": 6,
+  "verified": true
+ }
+}

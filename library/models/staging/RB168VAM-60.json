@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB168VAM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB168VAM-60 Schottky Barrier Diode data sheet, 2017/05/16 Rev.001",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, Io 1 A); Characteristics table (VF max 0.82 V at IF=1 A; IR max 1 uA at VR=60 V); Fig. 'VF-IF characteristics' Tj=25C curve read at 0.01 A -> 0.441 V, 0.1 A -> 0.527 V, 1 A -> 0.742 V (also 0.3 A -> 0.605 V, 2 A -> 0.827 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25C) read 18.9 pF at 10 V (29 pF at 4 V)",
+  "vf": [
+   [
+    0.01,
+    0.441
+   ],
+   [
+    0.1,
+    0.527
+   ],
+   [
+    1.0,
+    0.742
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.82
+  ],
+  "ct": [
+   1.89e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 1,
+  "ir_max": [
+   60,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB168VAM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb168vam-60tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single low-IR SBD, SOD-323HE (TUMD2M). Datasheet has no typical VF in the table, so all three vf points are curve readings, by pixel-scanning a 300 dpi render of page 2 (Tj=25C is the 4th curve from left; order 150/125/75/25/-25C confirmed at each current). The trr dispersion map (avg 6.15 ns at IF=IR=0.1 A, Irr=0.01 A) was not entered, consistent with other Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

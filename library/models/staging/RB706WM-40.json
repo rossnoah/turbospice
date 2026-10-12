@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB706WM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB706WM-40 Schottky Barrier Diode data sheet, 2019/07/17 Rev.002 (EMD3F / SOT-416FL / SC-89)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 30 mA, IFSM 0.2 A); Characteristics table (VF max 0.37 V at IF=1 mA; IR max 0.5 uA at VR=30 V; Ct typ 1.4 pF at VR=1 V, f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/10 mA (0.237/0.313/0.463 V)",
+  "vf": [
+   [
+    0.0001,
+    0.237
+   ],
+   [
+    0.001,
+    0.313
+   ],
+   [
+    0.01,
+    0.463
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   1.4e-12,
+   1
+  ],
+  "vrrm": 45,
+  "iave": 0.03,
+  "ir_max": [
+   30,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB706WM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb706wm-40-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "VF-IF read by pixel measurement of a 300 dpi render (frame and decade gridlines located automatically; values averaged over the pixel rows either side of each decade gridline). Below the ~15 mA crossover the curves run 125/75/25/-25 C left to right; the 25 C curve is the third, confirmed by its arrow label. Forward points taken at 0.1/1/10 mA because Io is only 30 mA and the 25 C curve leaves the plot near 100 mA. vrrm uses VRM = 45 V (VR = 40 V), as other Rohm entries with both ratings do. Ct from the table typ value (1.4 pF at 1 V). No trr given; no Tt set, as for other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

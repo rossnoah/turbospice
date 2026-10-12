@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB496KA",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB496KA Schottky Barrier Diode datasheet (2017/05/16 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VR 20 V, Io 1 A per diode, IFSM 5 A); Characteristics table, per diode (VF max 0.40 V at 0.7 A, 0.43 V at 1.0 A; IR max 800 uA at 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.161 V at 10 mA, 0.237 V at 0.1 A, 0.369 V at 1 A); Fig. 'VR-Ct characteristics' (25 C, 1 MHz: ~28.6 pF at 10 V); 'trr dispersion map' (Ave 7.60 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.161
+   ],
+   [
+    0.1,
+    0.237
+   ],
+   [
+    1.0,
+    0.369
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.43
+  ],
+  "ct": [
+   2.86e-11,
+   10
+  ],
+  "trr": {
+   "typ": 7.6e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 20,
+  "iave": 1.0,
+  "ir_max": [
+   10,
+   0.0008
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB496KA"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb496katr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual (two independent diodes) 1 A super-low-VF Schottky in TUMD5 (SOT-353T / SC-113CA); one diode modelled, all datasheet values are per diode. Forward curve read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the gridlines (88.7 px/100 mV, 141.7 px/decade); other 25 C readings: 0.098 V at 1 mA, 0.283 V at 0.3 A, 0.314 V at 0.5 A, 0.337 V at 0.7 A (under the 0.40 V table max). All readings under the table maxima. The datasheet gives no repetitive peak reverse voltage, so vrrm uses the DC reverse-voltage rating VR = 20 V (the VR-IR curve runs to 20 V). Ct read off the VR-Ct curve at 10 V (28.4-28.8 pF either side of the gridline; ~150 pF at 0 V, ~23 pF at 20 V); the table gives no Ct. trr is the average of a 10-piece dispersion map, used as typical. Part is marked Not Recommended for New Designs on Rohm's product page. Datasheet fetched from Rohm's part-name datasheet URL (taping code TR), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

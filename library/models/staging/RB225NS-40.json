@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB225NS-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB225NS-40 Schottky Barrier Diode datasheet (2019/05/27 Rev.003; TO-263S / SC-83, cathode common dual, taping code TL)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 30 A total with Io/2 per diode at Tc=70 C, IFSM 100 A per diode); Electrical Characteristics table, per diode (VF typ 0.53 V / max 0.63 V at 15 A; IR typ 0.08 mA / max 0.50 mA at 40 V); Fig. 'VF-IF characteristics' (per diode, Tj = 25 C curve: 0.200 V at 10 mA, 0.331 V at 1 A, 0.376 V at 3 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C, per diode: ~489 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.2
+   ],
+   [
+    1.0,
+    0.331
+   ],
+   [
+    15.0,
+    0.53
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.63
+  ],
+  "ct": [
+   4.89e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 15,
+  "ir_max": [
+   40,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB225NS-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb225ns-40tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode part: one diode modelled (all table values and curves are per diode; iave = Io/2 = 15 A). VF points at 10 mA and 1 A read off the 25 C VF-IF curve by pixel scan of a 440 dpi render (4th of 5 curves; 150/125/75/25/-25 C left to right); the 15 A point is the table typical VF 0.53 V (the curves bunch together above ~5 A and the 25 C curve cannot be separated reliably there). Also read 0.1 A: 0.262 V, 0.3 A: 0.294 V, 3 A: 0.376 V. Ct read from VR-Ct curve (1456 pF at 1 V, 789 pF at 4 V, 489 pF at 10 V, 313 pF at 20 V, 247 pF at 39 V). trr dispersion map gives only an average 31.7 ns (IF=0.5 A, IR=1 A, Irr=0.25 A, n=10), no typ/max spec; left out, as for the other Rohm Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}
