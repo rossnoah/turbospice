@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6994_Top",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6994 30V Dual Asymmetric N-Channel MOSFET (Rev.1.0, October 2014); this entry is Q1, the high-side (top) device (catalogue name AON6994_Top)",
+  "fig": "Q1 Electrical Characteristics table p.2 (Static, Dynamic, Switching parameters); Absolute Maximum Ratings p.1 (VDS 30 V, Q1 ID 50 A at TC=25C)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.4,
+   1.8,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0043,
+    0.0052
+   ],
+   [
+    4.5,
+    20,
+    0.0068,
+    0.0086
+   ]
+  ],
+  "gfs": [
+   67,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    8.2e-10,
+    null
+   ],
+   "coss": [
+    3.4e-10,
+    null
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2.4e-09
+  },
+  "vsd": [
+   1.0,
+   0.71,
+   1.0
+  ],
+  "trr": [
+   1.1e-08,
+   1.9e-08,
+   20
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6994_Top"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6994.pdf",
+  "datasheet_rev": "Rev.1.0, October 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual asymmetric N-channel (DFN5x6D half-bridge); modelled Q1 (high-side/top FET) only from the Q1 table. VGS(th) 1.4/1.8/2.2 V at 250uA. RDS(on) 10V typ 4.3 max 5.2 mohm, 4.5V typ 6.8 max 8.6 mohm, both ID=20A. gFS 67 S at VDS=5V ID=20A. Ciss 820, Coss 340, Crss 40 pF at VDS=15V (typ only). Rg 1.2 typ (0.6-1.8). Qg(10V) 13 nC typ (no max printed), Qgd 2.4 nC at VDS=15V ID=20A. VSD 0.71 typ / 1 max at IS=1A. trr 11 ns, Qrr 19 nC at IF=20A. lambda=0.005 library default as other AOS power parts. No curves needed.",
+  "minutes": 3,
+  "verified": true
+ }
+}

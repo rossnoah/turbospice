@@ -1,0 +1,116 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA1576U3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA2029 / 2SA1774EB / 2SA1774 / 2SA1576UB / 2SA1576U3 / 2SA1037AK General purpose Transistor (-50V, -150mA) datasheet (20200109 - Rev.004); 2SA1576U3 is the SOT-323 (UMT3) variant",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -50 V, IC -150 mA; hFE 120-390 at IC -1 mA, VCE -6 V (Q 120-270, R 180-390); VCE(sat) max -500 mV at IC/IB -50/-5 mA; fT 140 MHz typ at IE 2 mA, VCE -12 V; Cob 4.0 pF typ / 5.0 max at VCB -12 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -6 V, 25 C: VBE ~0.556 V at 0.1 mA, ~0.605 V at 1 mA, ~0.66 V at 10 mA, ~0.705 V at 25 mA, ~0.75 V at 100 mA); Fig.2 'Typical Output Characteristics' (IB -50 uA: 12.3 -> 12.8 mA from 1 to 5 V; IB -100 uA: 25.6 -> 26.4 mA from 2 to 5 V; VA ~90-100 V; higher-IB curves still rising, not used); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -6 V: ~231 at 1 mA, ~222 at 10 mA, ~199 at 50 mA, ~170 at 100 mA, ~137 at 150 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.056 V at 10 mA, ~0.105 V at 50 mA, ~0.158 V at 100 mA, ~0.23 V at 150 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.72 V at 10 mA, ~0.89 V at 100 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (~140 MHz at 2 mA, consistent with table; peak ~380 MHz at ~30 mA); Fig.9 'Emitter Input Capacitance / Collector Output Capacitance' (Cib ~15.6 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    231,
+    120,
+    390
+   ],
+   [
+    0.01,
+    6,
+    222,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    199,
+    null,
+    null
+   ],
+   [
+    0.1,
+    6,
+    170,
+    null,
+    null
+   ],
+   [
+    0.15,
+    6,
+    137,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.001,
+   6,
+   0.605,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.105,
+    0.5
+   ],
+   [
+    0.01,
+    0.001,
+    0.056,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.158,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.72,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.89,
+    null
+   ]
+  ],
+  "ft": [
+   140000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   4e-12,
+   12
+  ],
+  "cibo": [
+   1.56e-11,
+   0.5
+  ],
+  "vaf": 90,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SA1576U3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa1576u3t106r-e.pdf",
+  "datasheet_rev": "20200109 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP, shared multi-package datasheet (same die as 2SA1774/2SA1037AK etc.). Magnitudes stored positive as in other PNP entries. Table gives hFE limits at 1 mA (no typ), VCE(sat) max, fT, Cob; hFE typ points, VBE(on), VCE(sat)/VBE(sat) typicals, Cib and VA are curve readings (Fig.1/2/4/6/7/9). vcesat lists the table point first (curve typ 0.105 V with the 0.5 V table max). vaf=90 from the low-IB output curves of Fig.2 (coarse reading), not a default. No switching-time data in the datasheet, so no sw block. Datasheet URL taken from ROHM's part-name datasheet path (sibling 2SC4081U3 uses the same pattern); web search budget was exhausted. mfg written as catalogue 'Rohm'.",
+  "minutes": 15,
+  "verified": true
+ }
+}

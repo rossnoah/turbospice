@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RRU1LAM4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RRU1LAM4S Rectifying Diode (High-speed Rectifier) datasheet, 2017.04 Rev.B (PMDTM / SOD-128)",
+  "fig": "Absolute Maximum Ratings (VRM 500 V duty<=0.5, VR 400 V, Io 1 A, IFSM 20 A); Electrical Characteristics table (VF 0.8 min / 1.05 typ / 1.3 max V at IF = 0.8 A, IR max 10 uA at VR = 400 V, trr max 0.4 us at IF = IR = 10 mA, Irr = 0.1 IR); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read at 10 mA / 100 mA / 1 A (0.596 / 0.777 / 1.076 V); Fig. 'VR-Ct CHARACTERISTICS' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (6.4 pF)",
+  "vf": [
+   [
+    0.01,
+    0.596
+   ],
+   [
+    0.1,
+    0.777
+   ],
+   [
+    1.0,
+    1.076
+   ]
+  ],
+  "vf_max": [
+   0.8,
+   1.3
+  ],
+  "ct": [
+   6.4e-12,
+   10
+  ],
+  "vrrm": 500,
+  "iave": 1.0,
+  "ir_max": [
+   400,
+   1e-05
+  ],
+  "trr_note": "datasheet gives only trr max 0.4 us (IF = IR = 10 mA, Irr = 0.1 IR) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RRU1LAM4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rru1lam4s-e.pdf",
+  "datasheet_rev": "2017.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single high-speed rectifier diode. Curves read by pixel measurement of page 2 rendered at 300 dpi (VF-IF Tj=25 C curve, 4th of 5 from the left; 1.076 V at 1 A is consistent with the table typ 1.05 V at 0.8 A; VR-Ct curve at 10 V). IR and trr units confirmed as uA / us from the rendered table (pdftotext shows 'mA'/'ms'). Only trr max is printed, so Tt is left unset (same convention as other max-only entries). vrrm uses VRM = 500 V (repetitive peak); DC VR is 400 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

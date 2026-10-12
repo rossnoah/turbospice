@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN5TF8S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFN5TF8S Super Fast Recovery Diode data sheet (Standard Fast Recovery series, TO220NFM), 2012.06 Rev.A",
+  "fig": "Absolute Maximum Ratings (VRM 800 V, VR 800 V, Io 5 A at Tc=106 C, IFSM 60 A); Electrical Characteristics table (VF 1.6 typ / 2.1 max V at IF=5 A, IR 0.05 typ / 10 max uA at VR=800 V, trr 20 typ / 40 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1 A (0.746/1.104 V; 5 A point is the table typ 1.6 V, 'VF dispersion map' AVE 1593 mV); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (37.3 pF; 'Ct dispersion map' AVE 142 pF)",
+  "vf": [
+   [
+    0.1,
+    0.746
+   ],
+   [
+    1.0,
+    1.104
+   ],
+   [
+    5.0,
+    1.6
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   2.1
+  ],
+  "ct": [
+   3.73e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2e-08,
+   "max": 4e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 800,
+  "iave": 5,
+  "ir_max": [
+   800,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN5TF8S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn5tf8s.pdf",
+  "datasheet_rev": "2012.06 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in TO220NFM. Forward points 0.1 A and 1 A pixel-traced (200 dpi render) from the Tj=25 C VF-IF curve (rightmost curve); other 25 C readings: 0.2 A 0.829 V, 0.5 A 0.973 V, 2 A 1.274 V. 5 A point is the table typ (dispersion avg 1593 mV). Ct curve readings: ~124 pF near 0 V, 91 pF at 1 V, 51 pF at 5 V, 27 pF at 20 V, 22 pF at 30 V.",
+  "minutes": 7,
+  "verified": true
+ }
+}

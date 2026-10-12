@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDMC3612",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (formerly Fairchild) FDMC3612, FDMC3612-L701 MOSFET N-Channel POWERTRENCH 100 V, 12 A, 110 mOhm (FDMC3612/D, Rev. 6, November 2021)",
+  "fig": "Electrical Characteristics table p.3 (Off, On, Dynamic, Switching, Drain-Source Diode); Maximum Ratings p.2 (ID continuous, Note 1a)",
+  "vds": 100,
+  "id": 3.3,
+  "vth": [
+   2.0,
+   2.5,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    3.3,
+    0.092,
+    0.11
+   ],
+   [
+    6,
+    3.0,
+    0.098,
+    0.122
+   ]
+  ],
+  "gfs": [
+   13,
+   null,
+   10,
+   3.3
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    6.62e-10,
+    8.8e-10
+   ],
+   "coss": [
+    4e-11,
+    5.5e-11
+   ],
+   "crss": [
+    2.3e-11,
+    3.5e-11
+   ]
+  },
+  "qg": {
+   "typ": 1.44e-08,
+   "max": 2.1e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 3.3,
+   "qgd": 3.7e-09
+  },
+  "vsd": [
+   2,
+   0.77,
+   1.2
+  ],
+  "trr": [
+   3.4e-08,
+   3.7e-08,
+   3.3
+  ],
+  "rg": 1.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDMC3612"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/download/data-sheet/pdf/fdmc3612-d.pdf",
+  "datasheet_rev": "FDMC3612/D, Rev. 6, November 2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel Power33 (WDFN8 3.3x3.3). All values from the Electrical Characteristics table: VGS(th) 2.0/2.5/4.0 V at 250 uA; RDS(on) 92/110 mOhm at 10 V, 3.3 A and 98/122 mOhm at 6 V, 3.0 A; gFS 13 S at VDS=10 V, ID=3.3 A; Ciss/Coss/Crss typ/max at VDS=50 V; Rg 1.3 ohm typ; Qg(0-10 V) 14.4/21 nC at VDD=50 V, ID=3.3 A, Qgd 3.7 nC; VSD 0.77/1.2 V at IS=2 A (also 0.88/1.2 V at 3.3 A); trr 34 ns, Qrr 37 nC at IF=3.3 A. ID = 3.3 A continuous at TA=25C (Note 1a), as for FDMC8462; 12 A at TC=25C. PDF from onsemi's China mirror (onsemi.cn). No curves needed.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLML6346",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLML6346TRPbF HEXFET Power MOSFET (PD-97584A, 03/09/12; Infineon-hosted copy)",
+  "fig": "Electric Characteristics and Source-Drain tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.80 V at 3.4 A)",
+  "vds": 30,
+  "id": 3.4,
+  "vth": [
+   0.5,
+   0.8,
+   1.1,
+   1e-05
+  ],
+  "ron": [
+   [
+    4.5,
+    3.4,
+    0.046,
+    0.063
+   ],
+   [
+    2.5,
+    2.7,
+    0.059,
+    0.08
+   ]
+  ],
+  "gfs": [
+   null,
+   9.5,
+   10,
+   3.4
+  ],
+  "caps": {
+   "vds": 24,
+   "ciss": [
+    2.7e-10,
+    null
+   ],
+   "coss": [
+    3.2e-11,
+    null
+   ],
+   "crss": [
+    2.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.9e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 3.4,
+   "qgd": 1.1e-09
+  },
+  "vsd": [
+   3.4,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   8.8e-09,
+   2.7e-09,
+   1.3
+  ],
+  "rg": 3.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRLML6346"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IRLML6346-DataSheet-v01_01-EN.pdf?fileId=5546d462533600a4015356686fed261f",
+  "datasheet_rev": "PD-97584A, 03/09/12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Datasheet names the part IRLML6346TRPbF. All values from the Electric Characteristics table at TJ=25C except VSD typ, read off Fig 7 (25C curve, ~0.80 V at IS=3.4 A; table gives only max 1.2 V). VGS(th) at ID=10 uA. gfs min 9.5 S at VDS=10V, ID=3.4A (no typ). Caps at VDS=24V, Qg 2.9 nC typ at VGS=4.5V, VDS=15V, ID=3.4A. Rg typ 3.9 ohm given. trr 8.8 ns / Qrr 2.7 nC typ at IF=1.3A.",
+  "minutes": 5,
+  "verified": true
+ }
+}

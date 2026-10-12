@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5053",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH5053PbF HEXFET Power MOSFET, 100 V PQFN (PD-97359, 12/16/08); datasheet spells the part IRFH5053PbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.75 V at 7.4 A)",
+  "vds": 100,
+  "id": 46,
+  "vth": [
+   3.0,
+   3.7,
+   4.9,
+   0.0001
+  ],
+  "ron": [
+   [
+    10,
+    9.3,
+    0.0144,
+    0.018
+   ]
+  ],
+  "gfs": [
+   null,
+   19,
+   50,
+   7.4
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.51e-09,
+    null
+   ],
+   "coss": [
+    2.3e-10,
+    null
+   ],
+   "crss": [
+    5.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.4e-08,
+   "max": 3.6e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 7.4,
+   "qgd": 8.6e-09
+  },
+  "vsd": [
+   7.4,
+   0.75,
+   1.3
+  ],
+  "trr": [
+   3.1e-08,
+   2.1e-07,
+   7.4
+  ],
+  "rg": 0.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5053"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh5053pbf.pdf?fileId=5546d462533600a4015356261a0d1fa0",
+  "datasheet_rev": "PD-97359, 12/16/08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (PQFN 5x6, single N-channel). id = 46 A continuous at TC = 25 C, VGS = 10 V (9.3 A at TA = 25 C). VGS(th) 3.0/3.7/4.9 V at VDS = VGS, ID = 100 uA. Only one RDS(on) point: 14.4 typ / 18 max mOhm at VGS = 10 V, ID = 9.3 A. gfs is a table minimum only (19 S at VDS = 50 V, ID = 7.4 A). Qg 24 typ / 36 max nC at VDS = 50 V, VGS = 10 V, ID = 7.4 A; Qgd 8.6 nC. RG 0.8 ohm typ. Caps at VDS = 50 V, f = 1 MHz: Ciss 1510, Coss 230, Crss 59 pF. trr 31 ns / Qrr 210 nC typ at IF = 7.4 A, di/dt = 800 A/us. VSD max 1.3 V at 7.4 A (table); typ ~0.75 V read from Fig 7 at 25 C, 7.4 A.",
+  "minutes": 4,
+  "verified": true
+ }
+}

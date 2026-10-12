@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRS040P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRS040P03FRA Pch -30V -4A Power MOSFET Datasheet (20190527 - Rev.002); marking RRS040P03 (catalogue name RRS040P03 is the marking / base part of RRS040P03FRA)",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.87 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~6 S at 4 A, VDS = -10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.89 V at 4 A)",
+  "vds": 30,
+  "id": 4.0,
+  "vth": [
+   1.0,
+   1.87,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.0,
+    0.055,
+    0.075
+   ],
+   [
+    4.5,
+    2.0,
+    0.085,
+    0.115
+   ],
+   [
+    4.0,
+    2.0,
+    0.095,
+    0.125
+   ]
+  ],
+  "gfs": [
+   6.0,
+   3.0,
+   10,
+   4.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.8e-10,
+    null
+   ],
+   "coss": [
+    7e-11,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 4.0,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   4.0,
+   0.89,
+   1.2
+  ],
+  "rg": 25,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRS040P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrs040p03fratb-e.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel, SOP8. No standalone RRS040P03 datasheet found on rohm.com; the RRS040P03FRA (AEC-Q101) datasheet lists marking 'RRS040P03' and was used. Magnitudes (signs dropped for pchan). VGS(th) min/max -1.0/-2.5 V at VDS=-10V, ID=-1mA (table); typ 1.87 V read from Fig.9 at 25 C (line 2.02 V at -25 C to 1.53 V at 125 C). RDS(on) typ/max from table at -10V/-4A, -4.5V/-2A, -4.0V/-2A. |Yfs| min 3 S at VDS=-10V, ID=-4A (table); typ ~6 S read from Fig.10 25 C curve at 4 A. Rg 25 ohm typ (table, f=1MHz open drain). Caps typ only at VDS=-10V, VGS=0, 1MHz (Coss = Crss = 70 pF per table). Qg 5.2 nC typ (no max), Qgs 1.6 nC, Qgd 1.6 nC at VDD~-15V, ID=-4A, VGS=-5V. VSD max 1.2 V at IS=-4A (table); typ ~0.89 V read from Fig.21 25 C curve at 4 A. No trr/Qrr given.",
+  "minutes": 8,
+  "verified": true
+ }
+}

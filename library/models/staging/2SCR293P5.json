@@ -1,0 +1,137 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR293P5",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR293P5 Middle Power Transistors (30V / 1A) datasheet (20160119 - Rev.002), SOT-89 (MPT3)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 1 A DC / 2 A pulsed; hFE 270-680 at IC 100 mA, VCE 2 V; VCE(sat) 120 mV typ / 350 mV max at 500 mA/25 mA; fT 320 MHz typ at IE 100 mA, VCE 2 V; Cob 7 pF typ at VCB 10 V; tstg 300 ns typ at IC 500 mA, IB1 = -IB2 = 25 mA, VCC 5 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE 2 V: VBE 0.565 V at 1 mA, 0.61 V at 10 mA, 0.70 V at 100 mA, 0.79 V at 500 mA, 0.89 V at 1 A); Fig.2 'Typical Output Characteristics' (IB 0.5 mA: 0.261 A at VCE 1 V, 0.281 A at 5 V -> VA about 50 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE 2 V: 405 at 1 mA, 400 at 10-300 mA, 343 at 500 mA, 220 at 700 mA, 82 at 1 A; Fig.3 25 C curve agrees at about 415); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.037 V at 100 mA, 0.13 V at 500 mA, 0.29 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.79 V at 100 mA, 0.86 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 2 V: about 340 MHz at 100 mA, peak about 360 MHz near 150 mA; table 320 MHz used); Fig.9 capacitance curves (Cib about 78 pF at VEB 0.5 V; Cob about 8 pF at 10 V, table 7 pF used)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    400,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    405,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    400,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    400,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    343,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    220,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    82,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.7,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.12,
+    0.35
+   ],
+   [
+    0.1,
+    0.005,
+    0.037,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.29,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.79,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.86,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   7.8e-11,
+   0.5
+  ],
+  "vaf": 50,
+  "sw": {
+   "vcc": 5,
+   "ic": 0.5,
+   "ib1": 0.025,
+   "ib2": 0.025,
+   "ts_typ": 3e-07
+  },
+  "vceo": 30,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR293P5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr293p5t100-e.pdf",
+  "datasheet_rev": "20160119 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN, SOT-89. Table gives only hFE limits at 100 mA/2 V; anchor typical (400) and other hFE points are Fig.4 VCE=2V curve readings (300-600 dpi renders). vbe_on from Fig.1 25 C curve (no table value). VCE(sat) first point is the table typ/max; other points from Fig.6 IC/IB=20. VBE(sat) only from Fig.7 curve, typicals in the min slot as in other ROHM entries. Cib only from Fig.9 curve. vaf from Fig.2 IB=0.5 mA output-curve slope (not a default). sw uses table tstg typical 300 ns. icmax is the DC rating 1 A (ICP 2 A).",
+  "minutes": 9,
+  "verified": true
+ }
+}

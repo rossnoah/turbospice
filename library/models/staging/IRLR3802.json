@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLR3802",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLR3802PbF/IRLU3802PbF HEXFET Power MOSFET (PD-95089A, 12/7/04; Infineon-hosted copy); datasheet spells the part IRLR3802PbF",
+  "fig": "Absolute Maximum Ratings, Static, Dynamic and Diode Characteristics tables (p. 1-2); Fig 13 Threshold Voltage vs. Temperature (VGS(th) ~1.15 V at 25 C, ID=250uA)",
+  "vds": 12,
+  "id": 84,
+  "vth": [
+   0.6,
+   1.15,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    15,
+    0.0065,
+    0.0085
+   ],
+   [
+    2.8,
+    12,
+    null,
+    0.03
+   ]
+  ],
+  "gfs": [
+   null,
+   31,
+   6.0,
+   12
+  ],
+  "caps": {
+   "vds": 6.0,
+   "ciss": [
+    2.49e-09,
+    null
+   ],
+   "coss": [
+    2.15e-09,
+    null
+   ],
+   "crss": [
+    5.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.7e-08,
+   "max": 4.1e-08,
+   "vgs": 5.0,
+   "vds": 6.0,
+   "id": 6.0,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   12,
+   0.81,
+   1.2
+  ],
+  "trr": [
+   5.2e-08,
+   5.4e-08,
+   12
+  ],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRLR3802"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlr3802pbf.pdf",
+  "datasheet_rev": "PD-95089A, 12/7/04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Single N-channel 12 V logic-level MOSFET, D-Pak. VGS(th) 0.6 min / 1.9 max V at 250 uA (no typ in table; typ 1.15 V read from Fig 13 at 25 C). RDS(on) 6.5 typ / 8.5 max mOhm at VGS=4.5V, ID=15A; 30 mOhm max (no typ) at VGS=2.8V, ID=12A. gfs min 31 S at VDS=6V, ID=12A. Caps at VDS=6V, 1 MHz: Ciss 2490, Coss 2150, Crss 530 pF. Qg 27 typ / 41 max nC, Qgd 10 nC at VDS=6V, VGS=5V, ID=6A. VSD 0.81 typ / 1.2 max V at IS=12A. trr 52 ns, Qrr 54 nC typ at IF=12A, di/dt 100 A/us. ID 84 A at TC=25C, VGS=4.5V.",
+  "minutes": 4,
+  "verified": true
+ }
+}

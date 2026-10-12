@@ -1,0 +1,105 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR587D3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR587D3 PNP -3.0A -120V Power Transistor, TO-252/DPAK (20181213 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -120 V, IC -3 A; hFE 120-390 at -100 mA, -5 V; VCE(sat) -100/-200 mV typ/max at -1 A/-100 mA; fT 250 MHz typ at VCE -10 V, IE 1 A; Cob 65 pF typ at VCB -10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = -5 V: VBE 0.645 V at 100 mA, 0.53 V at 1 mA); Fig.2 'Typical Output Characteristics' (Early slope, IB = 1/2/3 mA between VCE 0.6-1.0 and 2.0 V: VA about 42-54 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = -5 V curve: 182 at 1-10 mA, 180 at 100 mA, 175 at 1 A, 160 at 2 A, 130 at 3 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.87 V at 1 A); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib about 1100 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    5,
+    180,
+    120,
+    390
+   ],
+   [
+    0.001,
+    5,
+    182,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    182,
+    null,
+    null
+   ],
+   [
+    1.0,
+    5,
+    175,
+    null,
+    null
+   ],
+   [
+    2.0,
+    5,
+    160,
+    null,
+    null
+   ],
+   [
+    3.0,
+    5,
+    130,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   5,
+   0.645,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.1,
+    0.1,
+    0.2
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.1,
+    0.87,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   1.0,
+   10
+  ],
+  "cobo": [
+   6.5e-11,
+   10
+  ],
+  "cibo": [
+   1.1e-09,
+   0.5
+  ],
+  "vaf": 50,
+  "vceo": 120,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR587D3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar587d3tl-e.pdf",
+  "datasheet_rev": "20181213 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "VBE(on), hFE curve points, VBE(sat), Cib and VAF read off the typical-characteristic figures (Fig.1/2/4/7/9). No switching times in the datasheet, so no sw block (fit uses its Tr default). vaf 50 V from Fig.2 output-curve slopes (readings 42-54 V), not the library default. Complement: 2SCR587D3.",
+  "minutes": 12,
+  "verified": true
+ }
+}

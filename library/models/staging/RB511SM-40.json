@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB511SM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB511SM-40 Schottky Barrier Diode datasheet (2019/07/16 Rev.002)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 40 V, Io 100 mA, IFSM 0.5 A); Characteristics table (VF max 0.41 V at 10 mA; IR1 max 4 uA at 10 V, IR2 max 25 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.250 V at 1 mA, 0.349 V at 10 mA, 0.714 V at 100 mA); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: 2.0 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.25
+   ],
+   [
+    0.01,
+    0.349
+   ],
+   [
+    0.1,
+    0.714
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.41
+  ],
+  "ct": [
+   2e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   40,
+   2.5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB511SM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb511sm-40t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 100 mA Schottky in SOD-523 (SC-79, EMD2), marking 44. Table gives no typical VF and no Ct, so forward points and Ct are curve readings (pixel measurement of pages 2-3 rendered at 400 dpi, calibrated on frame and decade gridlines). 25 C forward readings: 0.215 V at 0.3 mA, 0.250 V at 1 mA, 0.288 V at 3 mA, 0.349 V at 10 mA (under 0.41 V max), 0.714 V at 100 mA. The four temperature curves cross near 40 mA; above it the order reverses (-25 C leftmost, 125 C rightmost, traced visually), so the 25 C curve is the second from the left at 100 mA (curves at 0.657/0.714/0.753/0.792 V); the 100 mA point carries this identification uncertainty. Ct curve readings: 4.2 pF at 1 V, 3.4 pF at 2 V, 2.4 pF at 6 V, 2.0 pF at 10 V, 1.7 pF at 20 V, 1.57 pF at 30 V. No trr given, so no Tt. ir_max uses the 40 V limit (25 uA); 4 uA max at 10 V also given. Datasheet fetched from Rohm's part-name datasheet URL (<part>t2r-e.pdf, T2R taping code) and verified as the PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

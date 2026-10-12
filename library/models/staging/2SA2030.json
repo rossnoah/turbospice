@@ -1,0 +1,156 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA2030",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA2030 / 2SA2018 / 2SA2119K Low frequency transistor (-12V, -500mA), SOT-723 (VMT3) for 2SA2030 (20150910 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -500 mA; hFE 270-680 at IC -10 mA, VCE -2 V; VCE(sat) -100/-250 mV typ/max at IC -200 mA, IB -10 mA; fT 260 MHz typ at VCE -2 V, IE 10 mA; Cob 6.5 pF typ at VCB -10 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = -2 V: 377 at 1 mA, 377 at 2 mA, 372 at 5 mA, 366 at 10 mA, 354 at 20 mA, 326 at 50 mA, 301 at 100 mA, 266 at 200 mA, 234 at 300 mA, 177 at 500 mA); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.658 V at 10 mA, 0.742 V at 100 mA, 0.774 V at 200 mA, 0.833 V at 500 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -1/-2/-5 V curves nearly coincide below 20 mA: spread about 0.02-0.025 decade, i.e. hFE(-5V)/hFE(-1V) about 1.05, VA about 75 V); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 20, 25 C: 59 mV at 100 mA, 97 mV at 200 mA, 214 mV at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.797 V at 100 mA, 0.939 V at 500 mA); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 34 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.01,
+    2,
+    366,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    377,
+    null,
+    null
+   ],
+   [
+    0.002,
+    2,
+    377,
+    null,
+    null
+   ],
+   [
+    0.005,
+    2,
+    372,
+    null,
+    null
+   ],
+   [
+    0.02,
+    2,
+    354,
+    null,
+    null
+   ],
+   [
+    0.05,
+    2,
+    326,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    301,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    266,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    234,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    177,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.833,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.658
+  ],
+  "vcesat": [
+   [
+    0.2,
+    0.01,
+    0.1,
+    0.25
+   ],
+   [
+    0.1,
+    0.005,
+    0.059,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.214,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.797,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.939,
+    null
+   ]
+  ],
+  "ft": [
+   260000000.0,
+   0.01,
+   2
+  ],
+  "cobo": [
+   6.5e-12,
+   10
+  ],
+  "cibo": [
+   3.4e-11,
+   0.5
+  ],
+  "vaf": 75,
+  "vceo": 12,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SA2030"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa2030t2l-e.pdf",
+  "datasheet_rev": "20150910 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP small-signal transistor (shared datasheet with 2SA2018/2SA2119K, same die). Curves digitized from 400 dpi renders: hFE from Fig.3 25 C curve at VCE = -2 V (table condition); VBE(on) at 500 mA plus vbe_low at 10 mA from Fig.1; VBE(sat) typicals from Fig.7 placed in the min slot as in other Rohm entries. vaf from the small spread of the -1/-2/-5 V curves in Fig.4 (rough reading, about 70-85 V; Fig.2 output curves imply a much lower VA but disagree with Fig.3/Fig.4 gain, so not used). Cob from the table (6.5 pF at 10 V); Fig.9 reads lower (about 4.5 pF at 10 V). No switching times in the datasheet, so sw is omitted. All magnitudes given as positive values as in other PNP entries.",
+  "minutes": 12,
+  "verified": true
+ }
+}

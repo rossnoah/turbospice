@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB058LAM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB058LAM-40 Schottky Barrier Diode datasheet (2022/01/18 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 3 A); Characteristics table (VF max 0.69 V at 3 A, IR max 2.5 uA at 40 V); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 10 mA = 0.371 V, 100 mA = 0.434 V, 3 A = 0.58 V; Fig. 'VR-Ct characteristics' (1 MHz, 25 C) read 100 pF at 20 V",
+  "vf": [
+   [
+    0.01,
+    0.371
+   ],
+   [
+    0.1,
+    0.434
+   ],
+   [
+    3.0,
+    0.58
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.69
+  ],
+  "ct": [
+   1e-10,
+   20
+  ],
+  "vrrm": 40,
+  "iave": 3,
+  "ir_max": [
+   40,
+   2.5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB058LAM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb058lam-40tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, SOD-128 (PMDTM). VF points read off the 25 C VF-IF curve (log axis, +/- ~10 mV); other curve readings at 25 C: 1 mA ~0.307 V, 1 A ~0.515 V, 10 A ~0.75 V. Datasheet also gives a trr dispersion map (avg 33.7 ns at IF=IR=0.1 A, Irr=0.01 A); not entered as trr, matching the other Schottky entries (none carry trr, and fit_models would turn it into a p-n Tt).",
+  "minutes": 8,
+  "verified": true
+ }
+}

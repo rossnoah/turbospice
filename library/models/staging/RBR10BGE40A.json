@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR10BGE40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBR10BGE40A Schottky Barrier Diode datasheet (2026/04/21 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 10 A total = 5 A per diode); Electrical Characteristics table (VF max 0.62 V at 5 A, IR max 120 uA at 40 V, per diode); Fig. 'VF-IF characteristics' Tj = 25 C curve (read 0.259 V at 20 mA, 0.357 V at 0.5 A, 0.529 V at 5 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, 25 C, per diode; read 96.5 pF at 10 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.02,
+    0.259
+   ],
+   [
+    0.5,
+    0.357
+   ],
+   [
+    5.0,
+    0.529
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.62
+  ],
+  "ct": [
+   9.65e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 5,
+  "ir_max": [
+   40,
+   0.00012
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR10BGE40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr10bge40atl-e.pdf",
+  "datasheet_rev": "2026/04/21 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode TO-252 part; one diode modelled (iave = Io/2 = 5 A per diode as the datasheet rates it). Forward points and Ct digitised from the 25 C curves by pixel analysis of a 400 dpi render. trr dispersion map gives 10.7 ns average (IF 0.5 A, IR 1 A, Irr 0.25 A) but trr omitted, matching other Schottky entries (no Tt).",
+  "minutes": 8,
+  "verified": true
+ }
+}

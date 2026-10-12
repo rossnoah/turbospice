@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6144",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6144 40V N-Channel MOSFET (Rev.1.1, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C, package limited)",
+  "vds": 40,
+  "id": 100,
+  "vth": [
+   1.4,
+   1.85,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.002,
+    0.0024
+   ],
+   [
+    4.5,
+    20,
+    0.0027,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.78e-09,
+    null
+   ],
+   "coss": [
+    6.75e-10,
+    null
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5e-08,
+   "max": 7e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   1.0,
+   0.68,
+   1.0
+  ],
+  "trr": [
+   1.7e-08,
+   4.5e-08,
+   20
+  ],
+  "rg": 0.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6144"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6144.pdf",
+  "datasheet_rev": "Rev.1.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel. VGS(th) test current printed as 'ID=250mA' is the usual AOS symbol-font rendering of 250uA; used 250uA. ID=100A is the package-limited TC=25C rating. Rg = typ 0.7 ohm from table (0.3-1.1). Qg(10V) typ 50nC max 70nC at VDS=20V ID=20A. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

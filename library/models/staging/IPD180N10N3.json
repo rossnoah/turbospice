@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD180N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD180N10N3 G OptiMOS 3 Power-Transistor, 100 V, PG-TO252-3 (Rev. 2.3, 2014-05-19); datasheet spells the part 'IPD180N10N3 G'",
+  "fig": "Maximum ratings (ID 43 A at TC=25 C, p.1); Static characteristics table (p.2); Dynamic, Gate charge and Reverse diode tables (p.3)",
+  "vds": 100,
+  "id": 43,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   3.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    33,
+    0.0147,
+    0.018
+   ],
+   [
+    6,
+    16,
+    0.0184,
+    0.033
+   ]
+  ],
+  "gfs": [
+   40,
+   20,
+   1.188,
+   33
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.35e-09,
+    1.8e-09
+   ],
+   "coss": [
+    2.37e-10,
+    3.15e-10
+   ],
+   "crss": [
+    1.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 33,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   33,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5.5e-08,
+   9.2e-08,
+   33
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD180N10N3"
+  ],
+  "datasheet_url": "https://datasheet.lcsc.com/lcsc/C536740.pdf",
+  "datasheet_rev": "Rev. 2.3, 2014-05-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own datasheet PDF (Rev. 2.3) via LCSC mirror (C536740); infineon.com dgdl URLs returned HTTP 202 bot-wall. All values from tables at Tj=25 C, nothing read off curves. VGS(th) 2/2.7/3.5 V at ID=33 uA. RDS(on) 14.7/18 mOhm at VGS=10 V, ID=33 A; 18.4/33 mOhm at VGS=6 V, ID=16 A. gfs 20 min / 40 typ at ID=33 A, |VDS|>2|ID|RDS(on)max recorded as 1.188 V (2*33 A*18 mOhm). Caps at VDS=50 V, f=1 MHz; Crss has no max. Qg 19/25 nC at VDD=50 V, ID=33 A, VGS 0-10 V; Qgd 4 nC. VSD 1.0/1.2 V at IF=33 A. trr 55 ns, Qrr 92 nC at VR=15 V, IF=33 A, diF/dt=100 A/us. Also given: Qgs 7 nC, Qsw 6 nC, Vplateau 4.9 V, Qoss 25/33 nC. Product summary misprints 'RDS(on),max TO-263' for this DPAK part. lambda uses the library default for Infineon power MOSFETs (0.005).",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "notes": "Legacy Siemens SIPMOS small-signal N-channel (SOT-23; aggregator listings say 65 V / 0.22 A, ordering variant BSS145 E6327, lifecycle 'transferred'). No Infineon-hosted datasheet (infineon.com product URL 404, asset URL guesses 404). Not found in the 1985 and 1987 Siemens SIPMOS data books on bitsavers (text-searched). alldatasheet/datasheets360 blocked (403) or empty; datasheetarchive results are JS-only. No values recorded.",
+    "minutes": 10
+  }
+}

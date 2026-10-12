@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RSX071VAM30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RSX071VAM30 Schottky Barrier Diode datasheet (2017/05/16 Rev.001; file rsx071vam30tr-e.pdf), SOD-323HE (TUMD2M)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 0.7 A, IFSM 5 A); Characteristics table (VF 0.39 typ / 0.42 max V at 0.7 A, IR 40 typ / 200 max uA at 30 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.20 V at 10 mA, 0.30 V at 100 mA, 0.40 V at 1 A; high point taken as the table typical 0.39 V at 0.7 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~32 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.2
+   ],
+   [
+    0.1,
+    0.3
+   ],
+   [
+    0.7,
+    0.39
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   0.42
+  ],
+  "ct": [
+   3.2e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.7,
+  "ir_max": [
+   30,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RSX071VAM30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx071vam30tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet file named RSX071VAM30TR (TR = taping code). VF-IF points read off the 25 C curve (identified by its label arrow; curves left to right are 150/125/75/25/-25 C). trr dispersion map gives avg 9.6 ns (IF=IR=0.1 A, Irr=0.01 A) but it is not recorded, matching the other Rohm Schottky entries which omit trr.",
+  "minutes": 8,
+  "verified": true
+ }
+}

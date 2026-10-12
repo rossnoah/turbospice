@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP06CN10L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP06CN10L G OptiMOS 2 Power-Transistor, 100 V logic level (Rev. 1.01, 2007-10-01); datasheet spells the part 'IPP06CN10L G'",
+  "fig": "Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 2-3)",
+  "vds": 100,
+  "id": 100,
+  "vth": [
+   1.2,
+   1.85,
+   2.4,
+   0.00018
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0051,
+    0.0062
+   ],
+   [
+    4.5,
+    50,
+    0.0059,
+    0.0079
+   ]
+  ],
+  "gfs": [
+   192,
+   96,
+   1.24,
+   100
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    8.94e-09,
+    1.19e-08
+   ],
+   "coss": [
+    1.13e-09,
+    1.5e-09
+   ],
+   "crss": [
+    5.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.24e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 100,
+   "qgd": 2.1e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   9.8e-08,
+   3.07e-07,
+   100
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP06CN10L"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20080225161955id_/http://www.infineon.com/dgdl/IPP06CN10L_Rev1.01.pdf?folderId=db3a3043156fd5730115c7d50620107c&fileId=db3a3043163797a60116392ec38801fe",
+  "datasheet_rev": "Rev. 1.01, 2007-10-01",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: found the original Infineon datasheet PDF (9 pages, Rev. 1.01) through a Wayback Machine CDX query for archived infineon.com/dgdl URLs containing 06CN10L (one capture, 2008-02-25); alldatasheet was behind a Cloudflare challenge. All values come from the tables: VGS(th) 1.2/1.85/2.4 V at 180 uA; RDS(on) 5.1/6.2 mOhm at 10 V/100 A and 5.9/7.9 mOhm at 4.5 V/50 A; gfs 96 min/192 typ at ID=100 A, |VDS|>2 ID RDS(on)max (=1.24 V); Ciss/Coss/Crss 8940/1130/58 pF at VDS=50 V (max 11900/1500 pF); Qg 124 nC, Qgd 21 nC at VDD=50 V, ID=100 A, VGS 0-10 V; VSD 1.0/1.2 V at 100 A; trr 98 ns, Qrr 307 nC at IF=100 A; RG 1.5 Ohm typ. ID 100 A is the bondwire-limited rating. lambda is the library default for OptiMOS entries (0.005).",
+  "minutes": 6,
+  "verified": true
+ }
+}

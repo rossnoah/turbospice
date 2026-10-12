@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBE1VAM20A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBE1VAM20A Schottky Barrier Diode data sheet, SOD-323HE (TUMD2M), taping code TR (2017/05/16 Rev.001; file rbe1vam20atr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM 30 V duty<=0.5, VR 20 V, Io 1 A, IFSM 3 A, Tj 125 C); Characteristics table (VF max 0.53 V at IF=1 A, IR max 200 uA at VR=20 V); VF-IF Characteristics Tj=25 C curve (~0.062 V at 0.1 mA, ~0.124 V at 1 mA, ~0.264 V at 0.1 A, ~0.362 V at 0.5 A, ~0.442 V at 1 A where the temperature curves converge); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~19.6 pF at 4 V, ~13.2 pF at 10 V, ~9.9 pF at 20 V)",
+  "vf": [
+   [
+    0.001,
+    0.124
+   ],
+   [
+    0.1,
+    0.264
+   ],
+   [
+    1.0,
+    0.442
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.53
+  ],
+  "ct": [
+   1.32e-11,
+   10
+  ],
+  "vrrm": 20,
+  "iave": 1,
+  "ir_max": [
+   20,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBE1VAM20A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbe1vam20atr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A super-low-VF Schottky in SOD-323HE. vrrm set to the 20 V DC reverse-voltage rating (VR, also the IR test voltage); the 30 V VRM is a repetitive-peak rating at duty<=0.5. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (third from left; 125/75 C to the left, -25 C to the right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 10 A..0.1 mA at ~141.5 px/decade, linear 0..800 mV). Near 1 A all temperature curves merge, so the 1 A point is the centre of the merged band (+-5 mV). Ct read from the VR-Ct figure at 10 V. trr dispersion map (avg 5.1 ns at IF=IR=0.1 A) not used for Schottky entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI070N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP070N08N3 G / IPI070N08N3 G / IPB067N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO262-3 (Data Sheet Rev. 2.3, 2010-01-18); datasheet spells the part 'IPI070N08N3 G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables (pages 1-3)",
+  "vds": 80,
+  "id": 80,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   7.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    73,
+    0.0058,
+    0.007
+   ],
+   [
+    6,
+    36,
+    0.0074,
+    0.0123
+   ]
+  ],
+  "gfs": [
+   91,
+   46,
+   1.02,
+   73
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    2.89e-09,
+    3.84e-09
+   ],
+   "coss": [
+    7.8e-10,
+    1.04e-09
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-08,
+   "max": 5.6e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 80,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   73,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   6.6e-08,
+   1.35e-07,
+   80
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI070N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb067n08n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2010-01-18",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared datasheet with IPP070N08N3 G / IPB067N08N3 G; the non-SMD (TO220/TO262) RDS(on) rows are used for IPI070N08N3 (PG-TO262-3). All values Tj=25C from tables, read from rendered pages 1-3. VGS(th) 2/2.8/3.5 V at ID=73uA. RDS(on) 5.8 typ / 7.0 max mOhm at VGS=10V, ID=73A; 7.4 typ / 12.3 max mOhm at VGS=6V, ID=36A. gfs 46 min / 91 typ S at ID=73A, |VDS|>2|ID|RDS(on)max = 2*73*0.007 = 1.02 V. Ciss 2890/3840, Coss 780/1040, Crss 30 typ pF at VDS=40V, VGS=0, 1 MHz. Qg 42 typ / 56 max nC, Qgd 9 nC, Qgs 15 nC, plateau 5.3 V at VDD=40V, ID=80A, VGS 0-10V. VSD 1.0/1.2 V at IF=73A. trr 66 ns, Qrr 135 nC at VR=40V, IF=IS=80A, 100 A/us. Rg 1.9 ohm typ. ID 80 A is the TC=25C rating. lambda 0.005 as other Infineon OptiMOS 3 entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

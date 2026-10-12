@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDMS86500DC",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (formerly Fairchild) FDMS86500DC MOSFET POWERTRENCH N-Channel DUAL COOL 56 60 V, 108 A, 2.3 mOhm (FDMS86500DC/D, Rev. 2, February 2023)",
+  "fig": "Electrical Characteristics tables pp.2-3 (Off, On, Dynamic, Switching, Drain-Source Diode); Maximum Ratings p.1 (ID continuous TA=25C, Note 1a)",
+  "vds": 60,
+  "id": 29,
+  "vth": [
+   2.5,
+   3.7,
+   4.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    29,
+    0.0019,
+    0.0023
+   ],
+   [
+    8,
+    24,
+    0.0024,
+    0.0033
+   ]
+  ],
+  "gfs": [
+   98,
+   null,
+   10,
+   29
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    5.775e-09,
+    7.68e-09
+   ],
+   "coss": [
+    1.605e-09,
+    2.68e-09
+   ],
+   "crss": [
+    4.8e-11,
+    9.5e-11
+   ]
+  },
+  "qg": {
+   "typ": 7.6e-08,
+   "max": 1.07e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 29,
+   "qgd": 1.5e-08
+  },
+  "vsd": [
+   2.7,
+   0.71,
+   1.2
+  ],
+  "trr": [
+   5.9e-08,
+   4.6e-08,
+   29
+  ],
+  "rg": 1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDMS86500DC"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/download/data-sheet/pdf/fdms86500dc-d.pdf",
+  "datasheet_rev": "FDMS86500DC/D, Rev. 2, February 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel DFN8 DUAL COOL (Power56). All values from the Electrical Characteristics tables: VGS(th) 2.5/3.7/4.5 V at 250 uA; RDS(on) 1.9/2.3 mOhm at 10 V, 29 A and 2.4/3.3 mOhm at 8 V, 24 A (no 4.5 V rating); gFS 98 S at VDS=10 V, ID=29 A; Ciss/Coss/Crss typ/max 5775/7680, 1605/2680, 48/95 pF at VDS=30 V; Rg 0.1/1/3 ohm (typ used); Qg(0-10 V) 76/107 nC at VDD=30 V, ID=29 A, Qgd 15 nC; VSD 0.71/1.2 V at IS=2.7 A (also 0.79/1.3 V at 29 A); trr 59 ns, Qrr 46 nC at IF=29 A. ID = 29 A continuous at TA=25C (Note 1a); 108 A at TC=25C. PDF from onsemi's China mirror (onsemi.cn). No curves needed.",
+  "minutes": 3,
+  "verified": true
+ }
+}

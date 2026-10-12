@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB751VM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB751VM-40 Schottky Barrier Diode datasheet (2019/02/06 Rev.005)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 30 V DC, Io 30 mA, IFSM 0.2 A); Characteristics table (VF max 0.37 V at 1 mA; IR max 0.5 uA at 30 V; Ct typ 2 pF at 1 V, 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.238 V at 0.1 mA, 0.313 V at 1 mA, 0.678 V at 50 mA)",
+  "vf": [
+   [
+    0.0001,
+    0.238
+   ],
+   [
+    0.001,
+    0.313
+   ],
+   [
+    0.05,
+    0.678
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   30,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB751VM-40"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/RB751VM-40TE-17-Rohm-datasheet-137699820.pdf",
+  "datasheet_rev": "2019/02/06 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky in SOD-323FL (UMD2). Rohm's own fscdn URL for this part returned HTML, so the unmodified Rohm datasheet PDF was taken from Octopart's datasheet mirror. vrrm = VRM 40 V (repetitive, duty<=0.5), following other Rohm entries; DC VR is 30 V. Forward curve read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the frame and the 0/1000 mV and decade gridlines (about +/-5 mV). Below about 10 mA the curves run 150/125/75/25/-25 C from left to right; they cross near 10-20 mA and above that the order reverses (hotter is higher VF; the 150 C curve has a visible kink near 60 mA at the right), so at high current the 25 C curve is the second from the left. Additional 25 C readings: 0.369 V at 3.3 mA, 0.745 V at 90 mA. The 10-30 mA region is not used because the curves overlap there. Ct: the table gives 2 pF typ at 1 V (used); the VR-Ct curve reads about 1.5 pF at 1 V and 1.0 pF at 4 V. trr not specified.",
+  "minutes": 6,
+  "verified": true
+ }
+}

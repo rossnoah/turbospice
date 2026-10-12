@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB058LAM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB058LAM-60 Schottky Barrier Diode data sheet, 2022/01/18 Rev.004",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, Io 3 A); Characteristics table (VF max 0.64 V at IF=3 A, IR max 4 uA at VR=60 V); Fig. 'VF-IF characteristics' Tj=25C curve read at 0.01 A -> 0.371 V, 0.3 A -> 0.472 V, 3 A -> 0.606 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25C) read 224 pF at 4 V (143 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.371
+   ],
+   [
+    0.3,
+    0.472
+   ],
+   [
+    3.0,
+    0.606
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.64
+  ],
+  "ct": [
+   2.24e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 3,
+  "ir_max": [
+   60,
+   4e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB058LAM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb058lam-60tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single SBD, SOD-128 (PMDTM). Forward points and Ct read by pixel-scanning a 400 dpi render of the page-2 curves (Tj=25C curve is the 4th from left; 3 A reading 0.606 V is consistent with the 0.64 V max). The datasheet's trr dispersion map (avg 35.3 ns at IF=IR=0.1 A, Irr=0.01 A) was not entered: no existing Schottky entry carries trr and for an SBD it reflects junction capacitance rather than stored charge.",
+  "minutes": 8,
+  "verified": true
+ }
+}

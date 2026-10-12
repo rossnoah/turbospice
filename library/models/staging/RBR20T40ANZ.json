@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR20T40ANZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm Schottky Barrier Diode datasheet (2017.07 Rev.B), served by Rohm at the RBR20T40ANZ datasheet URL; the document is titled RBR20T40AHZ (AEC-Q101 variant, same TO-220FN package and ratings as the RBR20T40ANZ product page)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 20 A with IO/2 per diode, IFSM 100 A per diode); Electrical Characteristics table (VF max 0.62 V at IF = 10 A, IR max 240 uA at VR = 40 V, Tj = 25 C); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.215 V at 10 mA, 0.275 V at 0.1 A, 0.347 V at 1 A, 0.40 V at 3 A, ~0.52 V at 10 A; VF dispersion map average 517 mV at 10 A); Fig. 'VR-Ct characteristics' (Tj = 25 C, f = 1 MHz: ~0.215 nF at 10 V; Ct dispersion map 1.10 nF at 0 V)",
+  "vf": [
+   [
+    0.01,
+    0.215
+   ],
+   [
+    0.1,
+    0.275
+   ],
+   [
+    10.0,
+    0.52
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.62
+  ],
+  "ct": [
+   2.15e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 10,
+  "ir_max": [
+   40,
+   0.00024
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR20T40ANZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr20t40anz-e.pdf",
+  "datasheet_rev": "2017.07 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual (2 diodes, TO-220FN); one diode modelled, iave = Io/2 = 10 A per diode. The PDF at Rohm's own RBR20T40ANZ datasheet URL is headed RBR20T40AHZ (automotive grade); its ratings (40 V, 20 A, VF 0.62 V max at 10 A, IR 0.24 mA max at 40 V) match Rohm's RBR20T40ANZ product page. VF points read by pixel scan of a 200 dpi render of the 25 C curve (4th of 5 curves, 150/125/75/25/-25 C left to right); 1 A (0.347 V) and 3 A (0.40 V) readings are consistent with the chosen three points; 10 A reading agrees with the dispersion-map average 517 mV. Ct read off the VR-Ct log curve at 10 V. trr only as a dispersion-map average (15.7 ns at IF 0.5 A, IR 1 A, Irr/IR 0.25), no typ/max spec; left out as for other Rohm Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

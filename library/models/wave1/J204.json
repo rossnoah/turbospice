@@ -1,0 +1,25 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "J204",
+    "mfg": "Linear_Systems",
+    "pol": "N",
+    "ds": "Linear Integrated Systems J/SST201/2/4 High Gain, Single N-Channel JFET Amplifier (Doc 201112, Rev A14, 10/20/21)",
+    "fig": "Electrical Characteristics table p.1-2 (J/SST204: VGS(off) -0.2..-2.0 V at VDS = 15 V, ID = 10 nA; IDSS 0.2-3.0 mA at VDS = 15 V, VGS = 0; gfs >= 0.5 mS at VDS = 15 V, VGS = 0; Ciss 4.5 pF typ, Crss 1.3 pF typ at VDS = 15 V, VGS = 0, series-wide). No J204 typical IDSS/gfs/gos in table or curves (typ curves p.3-5 cover J201 and J202 only)",
+    "vds": 15,
+    "idss_lim": [0.0002, 0.003],
+    "vgsoff_lim": [-2.0, -0.2],
+    "gfs_lim": [0.0005, null],
+    "cgs": 3.2e-12,
+    "cgd": 1.3e-12
+  },
+  "meta": {
+    "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2310091136_Analog-Devices-SST204-SOT-23-3L_C3753065.pdf",
+    "datasheet_rev": "Doc 201112, Rev A14, 10/20/21",
+    "status": "partial",
+    "missing": ["idss", "gfs", "lambda"],
+    "defaults_used": [],
+    "notes": "Linear Systems' own J/SST201/2/4 datasheet (hosted copy on LCSC; linearsystems.com product page is JS-rendered and only links the Data Book). For J204 the datasheet gives only limits: IDSS 0.2-3.0 mA, VGS(off) -0.2..-2.0 V (printed as 2.0, absolute per note 3), gfs min 0.5 mS. No typical IDSS, gfs, VGS(off) or rDS(on) for J204, and every typical curve (output, transfer, gos, gfs vs ID, RDS vs ID) is labelled J201 or J202 only, so none of fit_models.py's paths (idss+gfs, vto+rds, vto+idss) can be fed without inventing a typical value. lambda also has no J204 source (gos curves are J201/J202 only). cgs = Ciss - Crss = 4.5 - 1.3 = 3.2 pF and cgd = Crss 1.3 pF, from series-wide typical values in the table (no per-device qualifier).",
+    "minutes": 8
+  }
+}

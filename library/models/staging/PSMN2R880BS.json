@@ -1,0 +1,100 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN2R880BS",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) PSMN2R8-80BS N-channel 80 V, 3 mOhm standard level FET in D2PAK, product data sheet Rev. 2, 29 February 2012 (catalog name PSMN2R880BS; datasheet spells PSMN2R8-80BS)",
+  "fig": "Table 4 Limiting values; Table 6 Characteristics (static, dynamic, source-drain diode); Fig 6 'Transfer characteristics' (Tj = 25 C, VDS > ID x RDSon: ID 10 A at VGS ~4.14 V, 20 A at ~4.25 V, 40 A at ~4.38 V, 60 A at ~4.50 V); Fig 5 'Forward transconductance' (Tj = 25 C, VDS = 25 V: gfs ~113 S at ID = 20 A)",
+  "vds": 80,
+  "id": 120,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00255,
+    0.003
+   ]
+  ],
+  "gfs": [
+   113,
+   null,
+   25,
+   20
+  ],
+  "transfer": [
+   [
+    4.14,
+    10.0
+   ],
+   [
+    4.25,
+    20.0
+   ],
+   [
+    4.38,
+    40.0
+   ],
+   [
+    4.5,
+    60.0
+   ]
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    9.961e-09,
+    null
+   ],
+   "coss": [
+    8.47e-10,
+    null
+   ],
+   "crss": [
+    4.01e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.39e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 40,
+   "id": 75,
+   "qgd": 2.7e-08
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   6.3e-08,
+   1.21e-07,
+   25
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN2R880BS"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN2R8-80BS.pdf",
+  "datasheet_rev": "Product data sheet Rev. 2, 29 February 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN2R8-80BS). D2PAK (SOT404), 80 V, standard level. Only one RDS(on) table point (VGS=10 V, ID=25 A, 25 C); the Fig 6 transfer curve (25 C, pixel-traced from a 500 dpi render) supplies the saturation Kp; gfs ~113 S at 20 A read off Fig 5 (VDS=25 V). ID 120 A is the package-limited rating (same at Tmb=25 and 100 C). Caps typ only, at VDS=40 V. Rg typ 0.9 ohm (f=1 MHz). Qg(tot) 139 nC / Qgd 27 nC at ID=75 A, VDS=40 V, VGS=10 V. trr 63 ns / Qr 121 nC at IS=25 A, dIS/dt=100 A/us, VDS=20 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

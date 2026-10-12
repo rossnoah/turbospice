@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si7866DP"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: still not extracted. The first WebSearch call ('Si7866DP datasheet Vishay Siliconix pdf') was refused because the shared per-turn web search budget (200 calls) was already used up, as in the first pass. Per the tool notice, searching was not worked around (no curl to search engines, archives or datasheet aggregators), and per the brief no Vishay document numbers were guessed. Retry again in a run with search budget available; candidate sources: the Vishay product page datasheet link, distributor copies (Mouser/Digi-Key), Wayback copy of the Vishay PDF.",
+  "minutes": 2
+ }
+}

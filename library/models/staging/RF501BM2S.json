@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF501BM2S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF501BM2S Super Fast Recovery Diode datasheet, 2018.12 - Rev.D (TO-252 / SC-63; file rf501bm2s-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, VR 200 V, Io 5 A, IFSM 40 A); Electrical Characteristics table (VF 0.85 typ / 0.92 max V at 5 A, IR max 1 uA at 200 V, trr 15 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/5 A (0.606/0.721/0.832 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (56 pF)",
+  "vf": [
+   [
+    0.1,
+    0.606
+   ],
+   [
+    1.0,
+    0.721
+   ],
+   [
+    5.0,
+    0.832
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.92
+  ],
+  "ct": [
+   5.6e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.5e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 5,
+  "ir_max": [
+   200,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF501BM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf501bm2s-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.D",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery rectifier (TO-252). Curves read by pixel measurement of page 2 rendered at 300 dpi (grid calibrated from axis gridlines). The 25 C VF-IF curve gives 0.832 V at 5 A against the table typical 0.85 V. Ct curve: ~82 pF at 4 V, 56 pF at 10 V, 42 pF at 20 V. IR max printed as '1' with the micro sign dropped in text extraction; Rohm's product page lists 0.001 mA at 200 V. Datasheet fetched from Rohm's part-name datasheet URL (product page is JS-rendered), verified as PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

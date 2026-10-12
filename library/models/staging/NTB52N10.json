@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "NTB52N10",
+  "mfg": "Onsemi",
+  "pol": "N",
+  "ds": "onsemi NTB52N10 Power MOSFET 52 A, 100 V, N-Channel D2PAK (NTB52N10/D, Rev. 4, March 2011)",
+  "fig": "Electrical Characteristics table (VGS(th), RDS(on), gFS, Ciss/Coss/Crss, Qtot/Qgd, VSD, trr/Qrr)",
+  "vds": 100,
+  "id": 52,
+  "vth": [
+   2.0,
+   2.92,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    26,
+    0.023,
+    0.03
+   ]
+  ],
+  "gfs": [
+   31,
+   null,
+   26,
+   10
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.25e-09,
+    3.15e-09
+   ],
+   "coss": [
+    6.2e-10,
+    8.6e-10
+   ],
+   "crss": [
+    1.35e-10,
+    2.65e-10
+   ]
+  },
+  "qg": {
+   "typ": 7.2e-08,
+   "max": 1.35e-07,
+   "vgs": 10,
+   "vds": 80,
+   "id": 52,
+   "qgd": 3.7e-08
+  },
+  "vsd": [
+   52,
+   1.06,
+   1.5
+  ],
+  "trr": [
+   1.48e-07,
+   6.6e-07,
+   52
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "NTB52N10"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/ntb52n10-d.pdf",
+  "datasheet_rev": "NTB52N10/D Rev. 4, March 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Official onsemi datasheet PDF (onsemi.com returned an HTML block page; same document from onsemi.cn). All values at TC=25C from the Electrical Characteristics table. VGS(th) 2.0/2.92/4.0 V at 250 uA. Only one RDS(on) point (VGS=10 V, ID=26 A: 23 mOhm typ / 30 max), so gfs (31 S typ at VDS=26 V, ID=10 A) drives the Kp fit; VDS(on) 1.25 V typ at 52 A, VGS=10 V (same VGS) not entered. Caps at VDS=25 V, f=1 MHz (typ/max). Qtot 72 nC typ / 135 max at VDS=80 V, ID=52 A, VGS=10 V; Qgd 37 nC. VSD 1.06 typ / 1.5 max at IS=52 A. trr 148 ns, QRR 0.66 uC typ at IS=52 A, dIS/dt=100 A/us. id=52 A continuous at TC=25C. No gate resistance given: library default rg=2; lambda default 0.01.",
+  "minutes": 3,
+  "verified": true
+ }
+}

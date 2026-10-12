@@ -1,0 +1,29 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "LSJ289B",
+    "mfg": "Linear_Systems",
+    "pol": "P",
+    "ds": "Linear Integrated Systems LSJ289 Low Noise, Low Capacitance Single P-Channel JFET (Doc 201185, 07/23/2019, Rev A6, ECN LSJ289); the datasheet defines no IDSS bins, so no 'B' grade appears in it - values below are for the ungraded LSJ289",
+    "fig": "Electrical Characteristics table p.1 (VDS = -15 V: IDSS -2.5..-30 mA at VGS = 0; VGS(off) 1.5..5.0 V; Gfs >= 1500 uS at VGS = 0, 1500 uS typ at ID = -200 uA; GOS 38 uS typ at VGS = 0; Ciss 8 pF typ, Crss 3 pF typ at VDS = -15 V, ID = -500 uA, so Cgs = 8 - 3 = 5 pF); IDSS typ and gfs typ from p.3 Fig. 'Drain Current and Transconductance vs Gate-Source Cutoff Voltage' at the curves' typical-sample VGS(off) = 3 V (IDSS ~ -12.5 mA, gfs ~ 7.0 mS at VDG = -10 V); lambda from p.4 Fig. 'On-Resistance and Output Conductance vs VGS(off)' (gos ~ 22 uS at VGS(off) = 3 V) / IDSS 12.5 mA ~ 0.0018/V",
+    "vds": -15,
+    "idss": 0.0125,
+    "gfs": 0.007,
+    "idss_lim": [0.0025, 0.03],
+    "vgsoff_lim": [1.5, 5.0],
+    "gfs_lim": [0.0015, null],
+    "cgs": 5E-12,
+    "cgd": 3E-12,
+    "lambda": 0.002
+  },
+  "meta": {
+    "parts": ["LSJ289B"],
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_71009012c6c342ba8a76eb0339ef2111.pdf",
+    "datasheet_rev": "Doc 201185 07/23/2019 Rev A6",
+    "status": "partial",
+    "missing": ["idss_lim for the 'B' grade (datasheet and product page define no IDSS bins for LSJ289)", "idss typ for the 'B' grade"],
+    "defaults_used": [],
+    "notes": "The only public LSJ289 datasheet (Rev A6, linked from linearsystems.com product page) has no A/B/C grades; the product page lists only TO-92, SOT-23 and die ordering options, and a search for 'LSJ289B' found nothing. The entry carries the ungraded LSJ289 values (full IDSS range -2.5..-30 mA, typicals read at the curves' VGS(off) = 3 V sample) so the coordinator can reuse them as plain LSJ289 if wanted, but the B-bin cannot be represented from the datasheet. Datasheet curves are mutually inconsistent: 'Output Characteristics' (VGS(off) = 3 V) shows IDSS ~ -16.5 mA while 'Transfer Characteristics' (same VGS(off)) shows ~ -6.7 mA at 25 C, and the capacitance curves (Ciss ~ 4 pF, Crss ~ 1.3 pF at VDS = -15 V, VGS = 0) are lower than the table typicals (8 pF / 3 pF); table values and the IDSS/gfs-vs-VGS(off) figure were used.",
+    "minutes": 6
+  }
+}

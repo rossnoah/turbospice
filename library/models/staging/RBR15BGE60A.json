@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR15BGE60A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR15BGE60A Schottky Barrier Diode data sheet, 2026/04/21 Rev.003 (TO-252GE, cathode common dual, low VF; marking BR15BM60A)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V duty<=0.5, VR 60 V, Io 15 A total with Io/2 per diode at Tc=137 C, IFSM 100 A per diode); Electrical Characteristics per diode (VF max 0.58 V at IF=7.5 A; IR max 400 uA at VR=60 V); Fig. 'VF-IF characteristics' per diode, Tj=25 C curve (fourth from left) read at 10 mA/30 mA/0.1 A/0.3 A/1 A/2 A/3 A/5 A/7.5 A (0.218/0.247/0.280/0.313/0.359/0.395/0.422/0.469/0.519 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at 5/10/20/30 V (~256/184/133/111 pF)",
+  "vf": [
+   [
+    0.01,
+    0.218
+   ],
+   [
+    0.3,
+    0.313
+   ],
+   [
+    7.5,
+    0.519
+   ]
+  ],
+  "vf_max": [
+   7.5,
+   0.58
+  ],
+  "ct": [
+   1.84e-10,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 7.5,
+  "ir_max": [
+   60,
+   0.0004
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR15BGE60A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr15bge60atl-e.pdf",
+  "datasheet_rev": "2026/04/21 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 7.5 A / 60 V) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 7.5 A). Datasheet fetched from ROHM's datasheet path (same pattern as the RBR10BGE30A entry) and verified as PDF datasheet with file/pdftotext. Datasheet gives max-only VF/IR (no typ). VF points read off the Tj=25 C curve by pixel measurement of page 3 rendered at 330 dpi (frame calibrated: log axis 100 A..1 mA at 154.6 px/decade, linear 0..1200 mV at 0.65 px/mV; readings ~+/-5 mV). Curve at 7.5 A (0.519 V) is below the table max 0.58 V, as expected for a typical curve. Ct read from the VR-Ct curve at 10 V (log axis calibrated). trr dispersion map (avg 16.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used, as for other Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5PX6012",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5PX6012L-N3 Hyperfast Rectifier, 60 A FRED Pt Gen 5 (Document Number 96479, Revision 13-May-2022); datasheet part number is VS-E5PX6012L-N3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 60 A); Electrical Specifications table (VF 2.6 V typ / 3.15 V max at 60 A, 25 C; CT 32 pF typ at VR = 200 V; IR max 50 uA at rated VR); Fig. 1 'Typical Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 0.99 V, 10 A = 1.65 V, 60 A = 2.61 V",
+  "vf": [
+   [
+    1.0,
+    0.99
+   ],
+   [
+    10.0,
+    1.65
+   ],
+   [
+    60.0,
+    2.61
+   ]
+  ],
+  "vf_max": [
+   60.0,
+   3.15
+  ],
+  "ct": [
+   3.2e-11,
+   200
+  ],
+  "vrrm": 1200,
+  "iave": 60,
+  "ir_max": [
+   1200,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "VS-E5PX6012"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96479/vs-e5px6012l-n3.pdf",
+  "datasheet_rev": "Document Number 96479, Revision 13-May-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-247AD 2L. Datasheet link taken from the Vishay product page (link text 'Datasheet'). Fig. 1 read digitally from a 600 dpi render (curve order left to right 175/125/25/-40 C; 125 C curve gives 2.09 V at 60 A vs table 2.1 V, 25 C curve 2.61 V vs table 2.6 V). trr omitted, as in the sibling VS-E5PX6006/7506 entries: the datasheet trr (30 ns typ at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; 90 ns at 40 A, 600 A/us) is specified by dIF/dt, not the IF/IR/Irr method diode_tt() uses. Qrr typ 970 nC (40 A, 600 A/us, 25 C) and 1570 nC (60 A, 1000 A/us, 25 C) available if a Qrr-based Tt is wanted.",
+  "minutes": 8,
+  "verified": true
+ }
+}

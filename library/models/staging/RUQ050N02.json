@@ -1,0 +1,95 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RUQ050N02",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RUQ050N02 1.5V Drive Nch MOSFET, TSMT6 (Data Sheet 2010.08 - Rev.A)",
+  "fig": "Absolute maximum ratings (VDSS 20 V, ID 5.0 A); Electrical characteristics table (VGS(th) 0.3/1.0 V at VDS=10 V, ID=1 mA; RDS(on) typ/max 22/30 mohm at VGS=4.5 V ID=5 A, 27/38 at 2.5 V ID=5 A, 32/45 at 1.8 V ID=2.5 A, 40/80 at 1.5 V ID=1 A; |Yfs| 6.5 S min at VDS=10 V, ID=5 A; Ciss/Coss/Crss 900/190/120 pF typ at VDS=10 V, 1 MHz; Qg 12 nC typ, Qgd 1.7 nC at VDD=10 V, ID=5 A, VGS=4.5 V); Body diode table (VSD max 1.2 V at IS=1 A); Fig.4 Typical Transfer Characteristics (25 C curve: ~0.66 V at ID=1 mA); Fig.6 Source Current vs. Source-Drain Voltage (25 C curve: ~0.75 V at 1 A); Fig.12 Forward Transfer Admittance vs. Drain Current (25 C curve: ~12 S at 5 A)",
+  "vds": 20,
+  "id": 5.0,
+  "vth": [
+   0.3,
+   0.66,
+   1.0,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    5.0,
+    0.022,
+    0.03
+   ],
+   [
+    2.5,
+    5.0,
+    0.027,
+    0.038
+   ],
+   [
+    1.8,
+    2.5,
+    0.032,
+    0.045
+   ],
+   [
+    1.5,
+    1.0,
+    0.04,
+    0.08
+   ]
+  ],
+  "gfs": [
+   12,
+   6.5,
+   10,
+   5.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    9e-10,
+    null
+   ],
+   "coss": [
+    1.9e-10,
+    null
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.2e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 5.0,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   1.0,
+   0.75,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RUQ050N02"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/ruq050n02.pdf",
+  "datasheet_rev": "2010.08 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Single N-channel 20 V / 5 A, 1.5 V drive MOSFET (TSMT6) with gate ESD protection diode. ROHM's own PDF (non-FRA variant; the ruq050n02tr-e.pdf URL returns HTML). Tables give only min/max VGS(th), min |Yfs| and max VSD, so the typicals are read from curves: VGS(th) ~0.66 V at 1 mA (Fig.4, 25 C curve, VDS=10 V); |Yfs| ~12 S at 5 A (Fig.12, 25 C curve, second from top); VSD ~0.75 V at 1 A (Fig.6, 25 C curve). Capacitances and Qg are typical only (no max). No Rg, trr or Qrr in the datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

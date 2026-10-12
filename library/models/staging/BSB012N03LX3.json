@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSB012N03LX3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSB012N03LX3 G OptiMOS 3 Power-MOSFET, 30 V, MG-WDSON-2 (CanPAK MX) (Rev. 2.1, 2009-11-17); datasheet spells the part 'BSB012N03LX3 G'",
+  "fig": "Maximum ratings (VDS 30 V, ID 180 A at TC=25C); Electrical characteristics p.2-3 (VGS(th), RDS(on), RG, gfs, Ciss/Coss/Crss at VDS=15 V, Qg 0-10 V, Qgd, VSD, Qrr); Diagram 10 Typ. gate threshold voltage (25 C: ~1.6 V at 250 uA)",
+  "vds": 30,
+  "id": 180,
+  "vth": [
+   1.0,
+   1.6,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.001,
+    0.0012
+   ],
+   [
+    4.5,
+    25,
+    0.0014,
+    0.0018
+   ]
+  ],
+  "gfs": [
+   140,
+   70,
+   0.072,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.27e-08,
+    1.69e-08
+   ],
+   "coss": [
+    3.3e-09,
+    4.4e-09
+   ],
+   "crss": [
+    2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.27e-07,
+   "max": 1.69e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.3e-08
+  },
+  "vsd": [
+   30,
+   0.77,
+   null
+  ],
+  "trr": [
+   null,
+   5e-08,
+   89
+  ],
+  "rg": 0.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSB012N03LX3"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/756934/BSB012N03LX3G.pdf",
+  "datasheet_rev": "Rev. 2.1, 2009-11-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete part, no longer hosted by infineon.com; the original Infineon datasheet PDF (10 pages, Rev. 2.1 2009-11-17) was taken from the datasheet4u.com archive. All values at Tj=25C from the tables. VGS(th) table gives min 1.0 / max 2.2 V only; typ 1.6 V read from Diagram 10 at 25 C. gfs min 70 S, typ 140 S at ID=30 A with |VDS|>2|ID|RDS(on)max, i.e. VDS=0.072 V (same convention as other Infineon entries). Ciss/Coss have typ and max; Crss typ only. Qg 127 nC typ / 169 nC max at VGS 0-10 V, VDD=15 V, ID=30 A; Qgd 13 nC typ (listed under the 4.5 V gate-charge block, same VDD/ID); the datasheet also gives Qg 61 nC typ at 0-4.5 V. VSD typ 0.77 V at IF=30 A, no max given (null). Qrr is a max (50 nC) at IF=IS=89 A, VR=15 V, diF/dt=400 A/us; no trr given (null), entered as in the sibling BSB012N03MX3 entry. RG 0.5 ohm typ (0.2-1.0). lambda=0.01 library default, matching the BSB012N03MX3 sibling.",
+  "minutes": 8,
+  "verified": true
+ }
+}

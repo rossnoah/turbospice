@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4482DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4482DY N-Channel 100-V (D-S) MOSFET, SO-8 (Document Number 70749, S09-0767-Rev. C, 04-May-09)",
+  "fig": "Absolute Maximum Ratings and Specifications tables (pages 1-2); page 3 'Capacitance' curve read at VDS = 50 V (Ciss ~1870 pF, Coss ~215 pF, Crss ~50 pF); page 3 'Transfer Characteristics' 25 C curve (~2 A at 4.0 V, ~9 A at 4.5 V, ~21 A at 5.0 V); page 4 'Source-Drain Diode Forward Voltage' 25 C curve (VSD ~0.75 V at 2.1 A)",
+  "vds": 100,
+  "id": 4.6,
+  "vth": [2.0, null, null, 0.00025],
+  "ron": [[10, 4.6, 0.045, 0.060], [6, 4.0, 0.050, 0.080]],
+  "gfs": [20, null, 15, 4.6],
+  "transfer": [[4.0, 2], [4.5, 9], [5.0, 21]],
+  "caps": {"vds": 50, "ciss": [1.87e-09, null], "coss": [2.15e-10, null], "crss": [5e-11, null]},
+  "qg": {"typ": 3e-08, "max": 5e-08, "vgs": 10, "vds": 50, "id": 4.6, "qgd": 7e-09},
+  "vsd": [2.1, 0.75, 1.2],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4482DY"],
+  "datasheet_url": "https://web.archive.org/web/2010id_/http://www.vishay.com/docs/70749/70749.pdf",
+  "datasheet_rev": "S09-0767-Rev. C, 04-May-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda", "rg"],
+  "notes": "Single N-channel 100 V SO-8. Archived copy of Vishay's own PDF (vishay.com direct link returns HTML). The Specifications table gives VGS(th) as 2 V min only (VDS=VGS, ID=250uA): no typ, no max; the Threshold Voltage figure gives only variance vs TJ, and the transfer curve cannot be read at 250 uA, so fit_models.py cannot get vth_typ -> partial. Rest: RDS(on) 45/60 mOhm typ/max at 10V/4.6A, 50/80 mOhm at 6V/4.0A; gfs 20 S typ at VDS=15V, ID=4.6A; Qg 30 typ/50 max nC, Qgs 7.5, Qgd 7 nC at VDS=50V, VGS=10V, ID=4.6A; Rg 1 min/4.4 max ohm, no typ (library default); VSD 1.2 V max at IS=2.1A, typ ~0.75 V read off page 4 curve; trr 50/80 ns at IF=2.1A but no Qrr, so trr omitted. No capacitance in the table: read from Capacitance figure at 50 V. Transfer points are rough curve readings (VDS not stated on the figure). ID 4.6 A at TA=25C (t<=10 s), IDM 40 A.",
+  "minutes": 7
+ }
+}

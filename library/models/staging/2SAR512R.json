@@ -1,0 +1,129 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR512R",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR512R PNP -2.0A -30V Middle Power Transistor, SOT-346T/TSMT3 (20160107 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -2 A; hFE 200-500 at -100 mA, -2 V; VCE(sat) -200/-400 mV typ/max at -700 mA/-35 mA; fT 430 MHz typ at VCE -10 V, IE 100 mA; Cob 15 pF typ at VCB -10 V; ton/tstg/tf 30/170/15 ns typ at IC -1 A, IB1 -100 mA, IB2 100 mA, VCC -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE ~0.63 V at 10 mA, ~0.69 V at 100 mA, ~0.78 V at 500 mA); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = -2 V: 316 at 1 mA, 312 at 10 mA, 297 at 100 mA, 261 at 300 mA, 235 at 500 mA, 180 at 1 A); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -5 V vs -2 V gain ratio 1.06-1.08 from 1 mA to 100 mA: VA about 36-48 V); Fig.2 'Typical Output Characteristics' (IB = -1 mA: 0.206 -> 0.223 A from 0.5 to 2 V, VA ~18 V, not used); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 20, 25 C: ~0.044 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.77 V at 100 mA, ~0.94 V at 700 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (peak ~450 MHz near 150 mA, consistent with table); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage / Collector Output Capacitance vs. Collector-Base Voltage' (Cib ~110 pF at 0.5 V; Cob ~14.7 pF at 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    297,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    316,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    312,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    261,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    235,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    180,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.78,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.63
+  ],
+  "vcesat": [
+   [
+    0.7,
+    0.035,
+    0.2,
+    0.4
+   ],
+   [
+    0.1,
+    0.005,
+    0.044,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.77,
+    null
+   ],
+   [
+    0.7,
+    0.035,
+    0.94,
+    null
+   ]
+  ],
+  "ft": [
+   430000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.1e-10,
+   0.5
+  ],
+  "vaf": 40,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.0,
+   "ib1": 0.1,
+   "ib2": 0.1,
+   "ts_typ": 1.7e-07
+  },
+  "vceo": 30,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR512R"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar512rtl-e.pdf",
+  "datasheet_rev": "20160107 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP middle-power transistor (complement 2SCR512R). hFE points from Fig.3 25 C curve at VCE = -2 V (table test condition); points above 1 A omitted because the temperature curves cross there. VBE(on) at 500 mA plus vbe_low at 10 mA from Fig.1 so the ohmic drop goes to Rb/Re rather than Is. vaf 40 V from the Fig.4 -5 V/-2 V gain spacing (not a default); Fig.2 output curves suggest a lower VA (~18 V), likely self-heating, so not used. Cib read off Fig.9 at 0.5 V. All magnitudes given as positive values as in other PNP entries.",
+  "minutes": 14,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFP250N",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "Infineon (International Rectifier) IRFP250NPbF HEXFET Power MOSFET, Rev. 2.1, 2024-10-08; datasheet spells the part IRFP250NPbF",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 6 Typical Gate Charge (ID=18A, VDS=160V: ~82 nC at VGS=10V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.86 V at 18 A)",
+  "vds": 200,
+  "id": 30,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    null,
+    0.075
+   ]
+  ],
+  "gfs": [
+   null,
+   17,
+   50,
+   18
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.159e-09,
+    null
+   ],
+   "coss": [
+    3.15e-10,
+    null
+   ],
+   "crss": [
+    8.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.2e-08,
+   "max": 1.23e-07,
+   "vgs": 10,
+   "vds": 160,
+   "id": 18,
+   "qgd": 5.7e-08
+  },
+  "vsd": [
+   18,
+   0.86,
+   1.3
+  ],
+  "trr": [
+   1.86e-07,
+   1.3e-06,
+   18
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFP250N"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfp250npbf.pdf",
+  "datasheet_rev": "Rev. 2.1, 2024-10-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 200 V TO-247AC HEXFET. Table gives RDS(on) max only (75 mOhm at VGS=10V, ID=18A), VGS(th) min/max only (2.0-4.0 V at 250 uA), gfs min 17 S only (VDS=50V, ID=18A). Qg table gives max only (123 nC, Qgd max 57 nC); qg.typ 82 nC read from Fig 6 (VDS=160V curve at VGS=10V; plateau ends ~52 nC, 12 V at ~94 nC); qgd recorded is the table max. VSD typ 0.86 V at 18 A read from Fig 7 (25 C curve). trr/Qrr typ 186 ns / 1.3 uC at IF=18A, di/dt=100A/us. Caps typ at VDS=25V, f=1MHz.",
+  "minutes": 5,
+  "verified": true
+ }
+}

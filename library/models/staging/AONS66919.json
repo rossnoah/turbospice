@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS66919",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS66919 100V N-Channel AlphaSGT MOSFET (Rev.1.2, January 2024)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C, package limited)",
+  "vds": 100,
+  "id": 85,
+  "vth": [
+   1.5,
+   2.0,
+   2.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0048,
+    0.0059
+   ],
+   [
+    4.5,
+    20,
+    0.0063,
+    0.0079
+   ]
+  ],
+  "gfs": [
+   80,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    3.42e-09,
+    null
+   ],
+   "coss": [
+    7.9e-10,
+    null
+   ],
+   "crss": [
+    1.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.7e-08,
+   "max": 6.6e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 20,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3.6e-08,
+   2.14e-07,
+   20
+  ],
+  "rg": 1.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS66919"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS66919.pdf",
+  "datasheet_rev": "Rev.1.2, January 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel. VGS(th) test current printed as 'ID=250mA' is the usual AOS symbol-font rendering of 250uA; used 250uA. ID=85A is the package-limited TC=25C rating. Rg typ 1.7 ohm from table (0.8-2.7). Qg(10V) typ 47nC max 66nC at VDS=50V ID=20A; Qgd 5nC. Crss 14pF at VDS=50V. trr 36ns, Qrr 214nC at IF=20A. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 2,
+  "verified": true
+ }
+}

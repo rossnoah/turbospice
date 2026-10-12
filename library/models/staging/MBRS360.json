@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MBRS360",
+  "mfg": "OnSemi",
+  "type": "schottky",
+  "ds": "onsemi MBRS360T3G, MBRS360BT3G, NRVBS360T3G, NRVBS360BT3G, NRVBS360BNT3 Surface Mount Schottky Power Rectifier (MBRS360T3/D, Rev. 15, June 2024); catalogue name MBRS360 = MBRS360T3G (SMC)",
+  "fig": "Maximum Ratings (VRRM 60 V, IF(AV) 3.0 A); Electrical Characteristics (VF max 0.63 V @ 3 A 25C; iR max 0.03 mA @ rated VR 25C); Figure 1 'Typical Forward Voltage' TJ=25C curve read at 0.1 A -> 0.333 V, 1 A -> 0.428 V, 3 A -> 0.525 V; Figure 7 'Typical Capacitance' read at VR=4 V -> 125 pF",
+  "vf": [
+   [
+    0.1,
+    0.333
+   ],
+   [
+    1.0,
+    0.428
+   ],
+   [
+    3.0,
+    0.525
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.63
+  ],
+  "ct": [
+   1.25e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 3,
+  "ir_max": [
+   60,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "MBRS360"
+  ],
+  "datasheet_url": "https://www.onsemi.com/pdf/datasheet/mbrs360t3-d.pdf",
+  "datasheet_rev": "MBRS360T3/D Rev. 15 (June 2024)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "onsemi direct URL returned Access Denied (Akamai); same datasheet fetched from the Wayback Machine archive (web.archive.org/web/2023id_/https://www.onsemi.com/pdf/datasheet/mbrs360t3-d.pdf). Forward points read by pixel scan of Fig. 1 (25C curve, second from right; x axis spans 0-0.9 V). Other Fig. 1 25C readings: 0.012 A -> 0.272 V, 2 A -> 0.485 V. Fig. 7: 87 pF at 10 V. No trr given (Schottky). mfg kept as catalogue spelling OnSemi; existing entries use onsemi (56) / Onsemi (3), coordinator may normalise. IF(AV) 3.0 A @ TL=137C (4.0 A @ 127C); IFSM 125 A.",
+  "minutes": 8,
+  "verified": true
+ }
+}

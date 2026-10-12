@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTQ045N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTQ045N03 Nch 30V 4.5A Small Signal MOSFET, TSMT6/SOT-457T (Datasheet 20161019 - Rev.002)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 4.5 A); Electrical characteristics table (VGS(th) 0.5/1.5 V at VDS=10 V, ID=1 mA; RDS(on) 30/43, 32/45, 42/60 mOhm at VGS=4.5 V, 4.0 V, 2.5 V, ID=4.5 A; RG 6.7 ohm typ; |Yfs| min 4.5 S at VDS=10 V, ID=4.5 A; Ciss/Coss/Crss 540/150/100 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 7.6/10.7 nC, Qgs 1.2 nC, Qgd 2.7 nC at VDD=15 V, ID=4.5 A, VGS=4.5 V); Body diode table (VSD max 1.2 V at IS=4 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~0.99 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve: ~10 S at 4.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.87 V at 4 A)",
+  "vds": 30,
+  "id": 4.5,
+  "vth": [
+   0.5,
+   0.99,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    4.5,
+    0.03,
+    0.043
+   ],
+   [
+    4.0,
+    4.5,
+    0.032,
+    0.045
+   ],
+   [
+    2.5,
+    4.5,
+    0.042,
+    0.06
+   ]
+  ],
+  "gfs": [
+   10.0,
+   4.5,
+   10,
+   4.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.4e-10,
+    null
+   ],
+   "coss": [
+    1.5e-10,
+    null
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.6e-09,
+   "max": 1.07e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 4.5,
+   "qgd": 2.7e-09
+  },
+  "vsd": [
+   4.0,
+   0.87,
+   1.2
+  ],
+  "rg": 6.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTQ045N03"
+  ],
+  "datasheet_url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7346/rtq045n03-e.pdf",
+  "datasheet_rev": "20161019 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (not modelled), TSMT6. ROHM's fscdn URL returned 404; the DigiKey-hosted copy is the ROHM datasheet itself (Rev.002). VGS(th) typ (Fig.9, line from ~1.07 V at -25 C to ~0.83 V at 125 C, ~0.99 V at 25 C), gfs typ (Fig.10, 25 C curve second from top, ~10 S at 4.5 A) and VSD typ (Fig.21, 25 C curve third from left, ~0.87 V at its 4 A end) are curve readings; all other values are table figures. Capacitances typ only (Fig.18 consistent). Fig.20 plateau ~1.7 V, Qg ~7.6 nC at 4.5 V. No trr/Qrr given.",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN10BM6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RFN10BM6S Super Fast Recovery Diode datasheet (2018.12 - Rev.D), TO-252",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 10 A at Tc = 28 C, IFSM 100 A); Electrical Characteristics table (VF typ/max 1.25/1.55 V at 10 A; IR typ/max 0.05/10 uA at 600 V; trr typ/max 30/50 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1 A (0.69 V) and 1 A (0.89 V), 10 A point from the table typ (curve reads ~1.13 V there); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (42 pF)",
+  "vf": [
+   [
+    0.1,
+    0.69
+   ],
+   [
+    1.0,
+    0.89
+   ],
+   [
+    10.0,
+    1.25
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   1.55
+  ],
+  "ct": [
+   4.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 3e-08,
+   "max": 5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 10,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN10BM6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn10bm6s-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.D",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in TO-252 (SC-63), pins 1 and 3 common anode (datasheet curves are '1-3pin common'). Forward points read off the 25 C VF-IF curve (log IF, linear VF in mV) at 0.1 A and 1 A; at 10 A the curve reads ~1.13 V vs table typ 1.25 V, so the table typ is used. Ct read off the VR-Ct curve at 10 V. Text-extracted IR unit garbled; page image/series convention gives uA.",
+  "minutes": 6,
+  "verified": true
+ }
+}

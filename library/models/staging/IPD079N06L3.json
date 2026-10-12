@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD079N06L3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD079N06L3 G OptiMOS(TM)3 Power-Transistor, 60 V, PG-TO-252-3 (Rev. 2.0, 2008-12-09); datasheet spells the part IPD079N06L3 G",
+  "fig": "Maximum ratings table; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode table (pages 1-3)",
+  "vds": 60,
+  "id": 50,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   3.4e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0063,
+    0.0079
+   ],
+   [
+    4.5,
+    25,
+    0.009,
+    0.0135
+   ]
+  ],
+  "gfs": [
+   71,
+   36,
+   0.79,
+   50
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    3.7e-09,
+    4.9e-09
+   ],
+   "coss": [
+    6.9e-10,
+    9.2e-10
+   ],
+   "crss": [
+    3.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 2.9e-08,
+   "vgs": 4.5,
+   "vds": 30,
+   "id": 50,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   50,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   4e-08,
+   3.9e-08,
+   20
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD079N06L3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd079n06l3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2008-12-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon-hosted datasheet (link taken from the official product page). PDF text layer is font-scrambled, so values were read from rendered pages 1-3. Single N-channel logic-level. VGS(th) 1.2/1.7/2.2 V at VDS=VGS, ID=34 uA. RDS(on) 6.3/7.9 mOhm at VGS=10V, ID=50A; 9.0/13.5 mOhm at VGS=4.5V, ID=25A. gfs 36 min / 71 typ at |VDS|>2|ID|RDS(on)max (=0.79 V), ID=50A. Caps at VGS=0, VDS=30V, 1MHz: Ciss 3700/4900, Coss 690/920, Crss 31 pF typ. Qg 22 typ / 29 max nC at VDD=30V, ID=50A, VGS=0..4.5V; Qgd 4 nC. Rg 0.9 ohm typ. VSD 0.9/1.2 V at IF=50A. trr 40 ns, Qrr 39 nC at VR=30V, IF=20A, di/dt=100A/us. ID 50 A at TC=25C (bondwire-limited; chip 74 A). lambda library default 0.005 as for sibling IPD031N06L3.",
+  "minutes": 5,
+  "verified": true
+ }
+}

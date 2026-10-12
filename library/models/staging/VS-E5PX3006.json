@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5PX3006",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5PX3006LHN3 Hyperfast Rectifier, 30 A FRED Pt G5 (Document Number 96810, Revision 07-Jun-2023); datasheet part number is VS-E5PX3006LHN3",
+  "fig": "Absolute Maximum Ratings (VRRM 600 V, IF(AV) 30 A at TC = 117 C); Electrical Specifications table (VF 1.6 V typ / 2.1 V max at 30 A, 25 C; IR max 20 uA at rated VR; CT 36 pF typ at VR = 200 V); Fig. 1 'Typical Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 0.85 V, 10 A = 1.28 V, 30 A = 1.57 V (table typ 1.6 V at 30 A)",
+  "vf": [
+   [
+    1.0,
+    0.85
+   ],
+   [
+    10.0,
+    1.28
+   ],
+   [
+    30.0,
+    1.57
+   ]
+  ],
+  "vf_max": [
+   30.0,
+   2.1
+  ],
+  "ct": [
+   3.6e-11,
+   200
+  ],
+  "vrrm": 600,
+  "iave": 30,
+  "ir_max": [
+   600,
+   2e-05
+  ],
+  "trr_note": "datasheet gives trr typ 22 ns only under dIF/dt-controlled conditions (IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; 39/50 ns at 25/125 C, IF = 20 A, 1000 A/us, VR = 400 V with Irrm 14 A / Qrr 253 nC at 25 C; 41 ns, Irrm 16 A, Qrr 306 nC at IF = 30 A, 25 C), not the IF/IR/Irr charge-control test, so no trr block / Tt is set (as for the sibling VS-E5 entries)"
+ },
+ "meta": {
+  "parts": [
+   "VS-E5PX3006"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96810/vs-e5px3006lhn3.pdf",
+  "datasheet_rev": "Revision 07-Jun-2023, Document Number 96810",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-247AD 2L (AEC-Q101 variant VS-E5PX3006LHN3). Datasheet URL taken from the 'Datasheet' link on the Vishay product page (vishay.com/en/product/96810); verified as the 7-page PDF datasheet. VF points pixel-traced from Fig. 1 (page 2 rendered at 300 dpi, axes calibrated on gridlines: 251.6 px/V, 185.5 px/decade); 25 C curve is the third from the left (175/125/25/-40 C): 1.04/1.12 A = 0.860/0.872 V extrapolated to 0.85 V at 1 A; 9.58/10.32 A = 1.268/1.284 V interpolated to 1.28 V at 10 A; 28.9/31.1 A = 1.560/1.584 V interpolated to 1.57 V at 30 A. Recovery data is dI/dt-based, recorded in trr_note only.",
+  "minutes": 7,
+  "verified": true
+ }
+}

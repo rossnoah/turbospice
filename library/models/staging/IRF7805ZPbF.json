@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF7805ZPbF",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF7805ZPbF HEXFET Power MOSFET (PD-96011A, 06/30/05)",
+  "fig": "Absolute Maximum Ratings (p. 1); Static, Dynamic, Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.80 V at 12 A)",
+  "vds": 30,
+  "id": 16,
+  "vth": [
+   1.35,
+   null,
+   2.25,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    16,
+    0.0055,
+    0.0068
+   ],
+   [
+    4.5,
+    13,
+    0.007,
+    0.0087
+   ]
+  ],
+  "gfs": [
+   null,
+   64,
+   15,
+   12
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.08e-09,
+    null
+   ],
+   "coss": [
+    4.8e-10,
+    null
+   ],
+   "crss": [
+    2.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-08,
+   "max": 2.7e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 12,
+   "qgd": 6.2e-09
+  },
+  "vsd": [
+   12,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   2.9e-08,
+   2e-08,
+   12
+  ],
+  "rg": 1.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF7805ZPbF"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf7805zpbf.pdf",
+  "datasheet_rev": "PD-96011A, 06/30/05",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Single N-channel 30 V SO-8 HEXFET. RDS(on) typ/max 5.5/6.8 mOhm at 10V/16A and 7.0/8.7 mOhm at 4.5V/13A; VGS(th) 1.35 min / 2.25 max at 250uA, no typical (left null); gfs 64 S min at VDS=15V, ID=12A; Ciss/Coss/Crss 2080/480/220 pF typ at VDS=15V; Qg 18 typ / 27 max nC at VGS=4.5V, VDS=15V, ID=12A, Qgd 6.2 nC typ; Rg 1.0 typ / 2.1 max ohm (typ used); VSD max 1.0 V at 12 A, typ ~0.80 V read from Fig 7 (25 C curve); trr 29/44 ns, Qrr 20/30 nC at IF=12A, di/dt=100A/us (typicals recorded). ID 16 A at TA=25 C (12 A at 70 C), IDM 120 A. Fig 3 transfer (VDS=15V, 25 C) readings if needed: ~1.3 A at 2.5 V, ~10 A at 2.9 V, ~30 A at 3.2 V, ~75 A at 3.6 V, ~120 A at 4.0 V; not included as a 'transfer' field.",
+  "minutes": 5,
+  "verified": true
+ }
+}

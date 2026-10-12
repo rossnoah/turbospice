@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB162MM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB162MM-40 Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 1 A, IFSM 30 A); Characteristics table (VF max 0.55 V at 1 A; IR max 100 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.268 V at 10 mA, 0.338 V at 0.1 A, 0.481 V at 1 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 39 pF at 10 V); 'trr dispersion map' (Ave 11.3 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.268
+   ],
+   [
+    0.1,
+    0.338
+   ],
+   [
+    1.0,
+    0.481
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.55
+  ],
+  "ct": [
+   3.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.13e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 1,
+  "ir_max": [
+   40,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB162MM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb162mm-40tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 1 A Schottky in SOD-123FL (PMDU). Table gives max values only (no typicals). Curves read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the frame and major gridlines (VF axis 0-1200 mV, IF axis 1e-4..100 A; Ct axis 10-1000 pF log, VR 0-40 V). Additional 25 C forward readings (not in vf, which takes exactly 3 points): 0.205 V at 1 mA, 0.385 V at 0.3 A, 0.417 V at 0.5 A. Additional Ct readings: ~115 pF at 1 V, ~61 pF at 4 V, ~21.5 pF at 40 V. 25 C reverse curve shows ~5 uA at 40 V (table max 100 uA). trr is the average (11.3 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern, verified as the PDF datasheet.",
+  "minutes": 5,
+  "verified": true
+ }
+}

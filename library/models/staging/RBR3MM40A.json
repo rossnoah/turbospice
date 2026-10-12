@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR3MM40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBR3MM40A Schottky Barrier Diode datasheet (2019/05/28 Rev.002)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 3 A); Characteristics table (VF max 0.62 V at 3 A, IR max 80 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.192 V at 1.1 mA, 0.318 V at 0.105 A, 0.477 V at 2.05 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 57 pF at 10 V); 'trr dispersion map' (Ave 11.8 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.0011,
+    0.192
+   ],
+   [
+    0.105,
+    0.318
+   ],
+   [
+    2.05,
+    0.477
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.62
+  ],
+  "ct": [
+   5.7e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.18e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 3,
+  "ir_max": [
+   40,
+   8e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR3MM40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr3mm40atr-e.pdf",
+  "datasheet_rev": "2019/05/28 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 3 A low-IR Schottky in SOD-123FL (PMDU). Curves read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame/major gridlines. Additional 25 C forward readings: 0.220 V at 3.1 mA, 0.255 V at 11 mA, 0.282 V at 31 mA, 0.356 V at 0.31 A, 0.418 V at 1.05 A. Above ~3 A the temperature curves cross and merge, so the top point is taken at 2.05 A where the 25 C curve is resolved. Additional Ct readings: ~159 pF at 1 V, ~88 pF at 4 V, ~42 pF at 20 V, ~36 pF at 39 V. trr is the 10-piece dispersion-map average (11.8 ns), used as typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern and verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

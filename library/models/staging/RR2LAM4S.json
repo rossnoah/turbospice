@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR2LAM4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR2LAM4S Rectifying Diode (Standard Rectifier) data sheet, 2017.04 Rev.B (PMDTM / SOD-128)",
+  "fig": "Absolute Maximum Ratings (VRM 400 V, VR 400 V, Io 2 A at Tl=90 C, IFSM 50 A); Electrical Characteristics table (VF 0.75 min / 0.9 typ / 1.1 max V at IF=2 A, IR max 10 uA at VR=400 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA (0.647 / 0.748 V; curve reads 0.86 V at 1 A and 0.91 V at 2 A vs table typ 0.9 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (16.0 pF)",
+  "vf": [
+   [
+    0.01,
+    0.647
+   ],
+   [
+    0.1,
+    0.748
+   ],
+   [
+    2.0,
+    0.9
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   1.1
+  ],
+  "ct": [
+   1.6e-11,
+   10
+  ],
+  "vrrm": 400,
+  "iave": 2,
+  "ir_max": [
+   400,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RR2LAM4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr2lam4s-e.pdf",
+  "datasheet_rev": "2017.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single standard (general-purpose) rectifier, silicon diffused junction. The datasheet gives no trr, so no trr/tt (as for other standard rectifiers). Curves read by pixel measurement of page 2 rendered at 300 dpi with gridline-calibrated axes; the VF-IF Tj=25 C curve is the 4th from the left (150/125/75/25/-40 C). Ct curve also reads 31 pF at 1 V, 21.8 pF at 4 V, 12.4 pF at 20 V, 10.6 pF at 30 V. The pdftotext layer shows the IR unit as 'mA'; the rendered table reads uA (10 uA max). Datasheet found via web search (Rohm fscdn direct PDF link), verified as a 6-page PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

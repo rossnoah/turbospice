@@ -1,0 +1,96 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF7811AV",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF7811AV N-Channel Application-Specific MOSFET (PD-94009B, 11/01/05)",
+  "fig": "Absolute Maximum Ratings; Electrical and Diode Characteristics tables (page 2); Fig 3 Typical RDS(on) vs VGS at ID=15 A (~9.5 mOhm at VGS=10 V); Fig 5 Typical Transfer Characteristics, 25 C, VDS=15 V (~11 A at 3.12 V, ~36 A at 3.5 V, ~68 A at 4.0 V); Fig 6 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 15 A)",
+  "vds": 30,
+  "id": 10.8,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    15,
+    0.011,
+    0.014
+   ],
+   [
+    10,
+    15,
+    0.0095,
+    null
+   ]
+  ],
+  "transfer": [
+   [
+    3.12,
+    11
+   ],
+   [
+    3.5,
+    36
+   ],
+   [
+    4.0,
+    68
+   ]
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.801e-09,
+    null
+   ],
+   "coss": [
+    7.23e-10,
+    null
+   ],
+   "crss": [
+    4.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": 2.6e-08,
+   "vgs": 5,
+   "vds": 24,
+   "id": 15,
+   "qgd": 5.1e-09
+  },
+  "vsd": [
+   15,
+   0.82,
+   1.3
+  ],
+  "trr": [
+   null,
+   5e-08,
+   15
+  ],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF7811AV"
+  ],
+  "datasheet_url": "https://pccomponents.com/datasheets/INTERNATIONAL%20RECTIFIER-IRF7811AV.PDF",
+  "datasheet_rev": "PD-94009B, 11/01/05",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Original International Rectifier datasheet (Infineon's dgdl URL redirects to a 404, so an archived copy of the same IR PDF from pccomponents.com was used; file carries a few junk bytes before the PDF header but pdfinfo/pdftotext read it as the IR PageMaker document). Single N-channel SO-8. ID 10.8 A at TA=25C, VGS>=4.5V. VGS(th) 1.0-3.0 V at 250 uA (no typ). RDS(on) 11 typ / 14 max mOhm at VGS=4.5 V, ID=15 A (only table point); second point 9.5 mOhm at VGS=10 V, ID=15 A read off Fig 3 (no max printed, null). No gfs in the datasheet; transfer points read off Fig 5 25 C curve at VDS=15 V (log axis, approximate); the 25 C curve also shows ~0.66 A at 2.7 V (not entered, subthreshold region). Caps typ at VDS=10 V: Ciss 1801, Coss 723, Crss 46 pF. Qg 17 typ / 26 max nC is the control-FET figure (VDS=24 V, ID=15 A, VGS=5 V); Qgd 5.1 nC is given at VDS=16 V, ID=15 A (Fig 2 also at VDS=16 V reaches 5 V at ~16 nC). Sync-FET Qg 14/21 nC (VDS<100 mV) and Qoss 8.1/12 nC not used. VSD max 1.3 V at IS=15 A; typ 0.82 V read off Fig 6. Qrr 50 nC typ at IF=15 A, di/dt=700 A/us, VDD=16 V; trr not printed (null). RG 0.5 min / 4.4 max ohm, no typ, so rg is left at the library default.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAV199HY",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM BAV199HY Switching Diode (Low leakage) data sheet, 2020/05/29 Rev.001 (SOT-23 SSD3, series pair)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, VR 80 V, IF 215 mA per diode / 125 mA per device, IFM 500 mA, PD 250 mW); Characteristics table per element (VF max 0.90/1.00/1.10/1.25 V at 1/10/50/150 mA, IR max 5.0 nA at 75 V, Ct max 4.0 pF at 0 V/1 MHz, trr max 3.0 us); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.726/0.827/0.960 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=1 V (1.57 pF; ~2.1 pF near 0 V, 0.99 pF at 5 V, 0.71 pF at 15 V)",
+  "vf": [
+   [
+    0.001,
+    0.726
+   ],
+   [
+    0.01,
+    0.827
+   ],
+   [
+    0.1,
+    0.96
+   ]
+  ],
+  "vf_max": [
+   0.15,
+   1.25
+  ],
+  "ct": [
+   1.57e-12,
+   1.0
+  ],
+  "ct_max": [
+   4e-12,
+   0
+  ],
+  "vrrm": 100,
+  "iave": 0.215,
+  "ir_max": [
+   75,
+   5e-09
+  ],
+  "trr_note": "datasheet gives only trr max 3.0 us (IF=IR=10 mA, RL=100 ohm, Irr=1 mA) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "BAV199HY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/bav199hyt116-e.pdf",
+  "datasheet_rev": "2020/05/29 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual low-leakage switching diode (series pair in SOT-23); one element modelled, values are per element. iave uses the per-diode IF 215 mA (per device 125 mA). Curves read by pixel measurement of page 3 rendered at 400 dpi. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/switching/<part>t116-e.pdf, taping code T116), verified as the PDF datasheet. No trr typical, so Tt not set (same treatment as 1SS355VM). Note ir_max cap 0.2*5 nA = 1 nA on Is may trigger the high-injection refit.",
+  "minutes": 9,
+  "verified": true
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "BSZ035N03MS", "mfg": "Infineon", "pol": "N",
+    "ds": "Infineon BSZ035N03MS G OptiMOS 3 M-Series Power-MOSFET, 30 V (Rev. 1.6, 2009-11-05); datasheet spells the part 'BSZ035N03MS G'",
+    "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables (pages 1-3); Fig 10 Typ. gate threshold voltage (VGS(th) ~1.48 V at 25 C)",
+    "vds": 30, "id": 40,
+    "vth": [1.0, 1.48, 2.0, 0.00025],
+    "ron": [[10, 20, 0.0029, 0.0035], [4.5, 20, 0.0034, 0.0043]],
+    "gfs": [94, 47, 0.21, 30],
+    "caps": {"vds": 15, "ciss": [4.3e-09, 5.7e-09], "coss": [1.2e-09, 1.6e-09], "crss": [8.9e-11, null]},
+    "qg": {"typ": 2.7e-08, "max": 3.5e-08, "vgs": 4.5, "vds": 15, "id": 30, "qgd": 5.9e-09},
+    "vsd": [20, 0.81, 1.1],
+    "rg": 1.8,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/BSZ035N03MS_G.pdf",
+    "datasheet_rev": "Rev. 1.6, 2009-11-05",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.005 (library-wide MOSFET default, as other Infineon entries)"],
+    "notes": "Archived copy of the Infineon datasheet (Infineon no longer hosts it at a findable URL); PDF text layer is font-scrambled, so all values were read from rendered pages. Table gives VGS(th) 1.0 min / 2.0 max with no typ; typ 1.48 V read off Fig 10 at Tj=25 C. id = 40 A (VGS=10 V, TC=25 C; package-limited). gfs VDS condition |VDS|>2|ID|RDS(on)max = 2*30 A*3.5 mOhm = 0.21 V (same convention as BSC009NE2LS5I). Qg uses the 0..4.5 V row (27 typ / 35 max nC, VDD=15 V, ID=30 A, Qgd 5.9 nC); the 0..10 V row is 56 typ / 74 max nC. Rg 1.8 ohm typ from table. Crss 89 pF typ (no max). Datasheet gives Qrr 20 nC max but no trr, so trr is omitted. Not used: Qoss 32 nC, Qg(sync) 23 nC, Vplateau 2.8 V, IDSS 1 uA max.",
+    "minutes": 6
+  }
+}

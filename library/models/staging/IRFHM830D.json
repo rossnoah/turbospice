@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFHM830D",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFHM830DPbF HEXFET Power MOSFET, 30 V, PQFN 3.3x3.3 mm (datasheet dated September 25, 2015); datasheet spells the part IRFHM830DPbF",
+  "fig": "Absolute Maximum Ratings (p. 1); Static, Dynamic, Avalanche and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.68 V at 20 A)",
+  "vds": 30,
+  "id": 40,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   5e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0034,
+    0.0043
+   ],
+   [
+    4.5,
+    20,
+    0.0057,
+    0.0071
+   ]
+  ],
+  "gfs": [
+   null,
+   69,
+   15,
+   20
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.797e-09,
+    null
+   ],
+   "coss": [
+    3.63e-10,
+    null
+   ],
+   "crss": [
+    1.48e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 2e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 20,
+   "qgd": 4.5e-09
+  },
+  "vsd": [
+   20,
+   0.68,
+   0.85
+  ],
+  "trr": [
+   1.6e-08,
+   1.7e-08,
+   20
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFHM830D"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfhm830dpbf.pdf?fileId=5546d462533600a4015356272f4b1f53",
+  "datasheet_rev": "September 25, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 30 V PQFN 3.3x3.3 mm HEXFET, sync-buck low-side FET with a 'Schottky intrinsic diode' (monolithic, low VF); the fitter models it as a silicon body diode (N=1.2) fitted to VSD typ/max, so its low-current knee may be too stiff. RDS(on) typ/max 3.4/4.3 mOhm at VGS=10V, ID=20A and 5.7/7.1 mOhm at VGS=4.5V, ID=20A; VGS(th) 1.35/1.8/2.35 V at 50 uA; gfs min 69 S only (VDS=15V, ID=20A). Caps typ at VDS=25V, 1 MHz. Qg typ 13 nC / max 20 nC at VGS=4.5V, VDS=15V, ID=20A (Qgd 4.5 nC typ); also Qg typ 27 nC at VGS=10V. RG typ 1.1 ohm from table. VSD max 0.85 V at 20 A; typ ~0.68 V read off Fig 7 (25 C curve). trr/Qrr typ 16 ns / 17 nC at IF=20A, di/dt=300A/us. id = 40 A at TC(bottom)=25C (package limited per Fig 9; 20 A at TA=25C).",
+  "minutes": 5,
+  "verified": true
+ }
+}

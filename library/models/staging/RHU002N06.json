@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RHU002N06",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RHU002N06 4V Drive Nch MOSFET Data Sheet (UMT3), 2012.05 - Rev.C",
+  "fig": "Absolute maximum ratings (VDSS 60 V, ID 200 mA); Electrical characteristics table (VGS(th) 1/2.5 V at 1 mA, RDS(on) at VGS=10 V and 4 V, |Yfs| min, Ciss/Coss/Crss at VDS=10 V 1 MHz, Qg/Qgs/Qgd); Body diode VSD max; Fig.3 VGS(th) vs Tch (typ 2.0 V at 25 C); Fig.10 |Yfs| vs ID (0.20 S at 0.2 A, 25 C); Fig.8 IDR vs VSD (0.81 V at 0.2 A, 25 C)",
+  "vds": 60,
+  "id": 0.2,
+  "vth": [
+   1.0,
+   2.0,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    0.2,
+    1.7,
+    2.4
+   ],
+   [
+    4,
+    0.2,
+    2.8,
+    4.0
+   ]
+  ],
+  "gfs": [
+   0.2,
+   0.1,
+   10,
+   0.2
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.5e-11,
+    null
+   ],
+   "coss": [
+    8e-12,
+    null
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-09,
+   "max": 4.4e-09,
+   "vgs": 10,
+   "vds": 30,
+   "id": 0.2,
+   "qgd": 3e-10
+  },
+  "vsd": [
+   0.2,
+   0.81,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RHU002N06"
+  ],
+  "datasheet_url": "https://atta.szlcsc.com/upload/public/pdf/source/20180719/C253521_CBD568DC7F94FA74FB1D4A1041C9F2BF.pdf",
+  "datasheet_rev": "2012.05 - Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg",
+   "lambda"
+  ],
+  "notes": "fscdn.rohm.com no longer serves the datasheet (datasheet and datasheet-nrnd paths return HTML), so the original ROHM PDF (2012 ROHM Co., Ltd., Rev.C) was taken from the LCSC archive copy. Table values at Ta=25C. VGS(th) typ not tabulated: 2.0 V read from Fig.3 at 25 C. gfs typ not tabulated (table gives only |Yfs| min 0.1 S at VDS=10 V, ID=200 mA): 0.20 S read from Fig.10 (VGS=10 V) 25 C curve at 0.2 A. VSD typ not tabulated: 0.81 V read from Fig.8 25 C curve at 0.2 A (table max 1.2 V). No Rg, trr or Qrr given. Gate has a built-in ESD protection diode (not modelled).",
+  "minutes": 8,
+  "verified": true
+ }
+}

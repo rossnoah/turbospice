@@ -1,0 +1,29 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "RJP020N06",
+    "mfg": "Rohm",
+    "pol": "N",
+    "ds": "ROHM RJP020N06 2.5V Drive Nch MOS FET (2-page datasheet, Notice-PGA-E Rev.003 (c)2015); identical tables and curves in RJP020N06FRA Nch 60V 2A Middle Power MOSFET (20160713 - Rev.001)",
+    "fig": "RJP020N06 Electrical characteristics and Body diode tables; RJP020N06FRA RG table entry (3.0 ohm typ), Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.06 V at 25 C, ID = 1 mA), Fig.10 Forward Transfer Admittance vs. Drain Current (~4.5 S at 2 A, 25 C), Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.85 V at 2 A)",
+    "vds": 60,
+    "id": 2.0,
+    "vth": [0.8, 1.06, 1.5, 0.001],
+    "ron": [[4.5, 2, 0.165, 0.24], [4.0, 2, 0.17, 0.25], [2.5, 2, 0.21, 0.3]],
+    "gfs": [4.5, 1.5, 10, 2],
+    "caps": {"vds": 10, "ciss": [1.6e-10, null], "coss": [5e-11, null], "crss": [4.5e-11, null]},
+    "qg": {"typ": 5e-09, "max": 1e-08, "vgs": 4, "vds": 30, "id": 2, "qgd": 2.5e-09},
+    "vsd": [2, 0.85, 1.2],
+    "rg": 3.0,
+    "lambda": 0.01
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rjp020n06.pdf",
+    "datasheet_rev": "RJP020N06 legacy 2-page datasheet (notice pages Rev.003, 2015); curves/RG from RJP020N06FRA 20160713 - Rev.001 (https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rjp020n06fra-e.pdf)",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.01 (library-wide MOSFET default)"],
+    "notes": "Base RJP020N06 datasheet has tables only (no curves, no RG). The AEC-Q101 RJP020N06FRA datasheet from ROHM has identical ratings and every table value identical (VGS(th), RDS(on) at 4.5/4/2.5 V, Yfs min, Ciss/Coss/Crss, Qg/Qgs/Qgd, VSD max), so typical VGS(th), Yfs, VSD and RG come from its tables/curves, following the RSS095N05 precedent. Curve readings approximate: Fig.9 VGS(th)=1.06 V at 25 C; Fig.10 Yfs ~4.5 S at ID=2 A, 25 C (second curve from the top, -25 C on top); Fig.21 VSD ~0.85 V at IS=2 A, 25 C. Caps are at VDS=10 V, VGS=0, 1 MHz. Device has a gate ESD protection diode (not modelled).",
+    "minutes": 8
+  }
+}

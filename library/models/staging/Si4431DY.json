@@ -1,0 +1,95 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "Si4431DY",
+    "mfg": "Siliconix",
+    "pol": "P",
+    "ds": "Vishay Siliconix Si4431DY P-Channel 30-V (D-S) MOSFET, Document Number 70151, S-51455 Rev. D, 01-Aug-05",
+    "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (pages 1-2); page 3 'Capacitance' curve read at VDS = -15 V (Ciss ~1340 pF, Coss ~420 pF, Crss ~150 pF); page 3 'Transfer Characteristics' 25C curve (ID ~2 A at VGS 3.0 V, ~13 A at 4.0 V)",
+    "vds": 30,
+    "id": 5.8,
+    "vth": [
+      1.0,
+      null,
+      null,
+      0.00025
+    ],
+    "ron": [
+      [
+        10,
+        5.3,
+        0.029,
+        0.040
+      ],
+      [
+        4.5,
+        2.0,
+        0.047,
+        0.070
+      ]
+    ],
+    "gfs": [
+      9.3,
+      null,
+      15,
+      5.3
+    ],
+    "caps": {
+      "vds": 15,
+      "ciss": [
+        1.34E-9,
+        null
+      ],
+      "coss": [
+        4.2E-10,
+        null
+      ],
+      "crss": [
+        1.5E-10,
+        null
+      ]
+    },
+    "transfer": [
+      [
+        3.0,
+        2.0
+      ],
+      [
+        4.0,
+        13.0
+      ]
+    ],
+    "qg": {
+      "typ": 2.2E-8,
+      "max": 3.5E-8,
+      "vgs": 10,
+      "vds": 15,
+      "id": 5.3,
+      "qgd": 3.5E-9
+    },
+    "vsd": [
+      2.3,
+      0.78,
+      1.2
+    ],
+    "rg": 4.5,
+    "lambda": 0.01
+  },
+  "meta": {
+    "parts": [
+      "Si4431DY"
+    ],
+    "datasheet_url": "https://web.archive.org/web/2008id_/http://www.vishay.com/docs/70151/70151.pdf",
+    "datasheet_rev": "S-51455 Rev. D, 01-Aug-05",
+    "status": "partial",
+    "missing": [
+      "vth typ",
+      "vth max"
+    ],
+    "defaults_used": [
+      "lambda"
+    ],
+    "notes": "Single P-channel SO-8 (original Si4431DY, not the B/C/ADY versions). Archived copy of Vishay doc 70151. Magnitudes, signs dropped for pchan. VGS(th) gives only min -1.0 V at ID=-250uA (no typ, no max), so fit_models cannot form vth_typ: partial, as with the IRF72xx precedent. RDS(on) typ/max 0.029/0.040 at -10V/-5.3A and 0.047/0.070 at -4.5V/-2.0A. gfs 9.3 S typ at VDS=-15V, ID=-5.3A. VSD 0.78 typ / 1.2 max at IS=-2.3A. Qg 22 typ / 35 max nC at VDS=-15V, VGS=-10V, ID=-5.3A; Qgs 3.95, Qgd 3.5 nC. Rg 4.5 typ / 6.1 max ohm. trr 50 typ / 80 max ns at IF=-2.3A but no Qrr, so trr omitted. Capacitances not tabulated: read from page 3 curve at 15 V. Transfer points read off page 3 25C curve (approximate). ID 5.8 A at TA=25C, t<=10 s.",
+    "minutes": 6
+  }
+}

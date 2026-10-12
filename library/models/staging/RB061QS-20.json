@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB061QS-20",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB061QS-20 Schottky Barrier Diode datasheet (2019/7/24 Rev.005)",
+  "fig": "Absolute Maximum Ratings (VRM 20 V, Io 2 A); Characteristics table (VF max 470 mV at 2 A; IR max 200 uA at 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.180 V at 10 mA, 0.247 V at 0.1 A, 0.361 V at 1 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 42.7 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.18
+   ],
+   [
+    0.1,
+    0.247
+   ],
+   [
+    1.0,
+    0.361
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.47
+  ],
+  "ct": [
+   4.27e-11,
+   10
+  ],
+  "vrrm": 20,
+  "iave": 2,
+  "ir_max": [
+   10,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB061QS-20"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb061qs-20-e.pdf",
+  "datasheet_rev": "2019/7/24 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 20 V / 2 A low-VF Schottky in DSN1006-2 (SOD882 / SMD1006). Curves read by pixel measurement of pages 2-3 rendered at 300 dpi, calibrated on the gridlines (Tj = 25 C is the third of four forward curves, per its label arrow). Additional 25 C forward readings: 0.087 V at 0.3 mA, 0.150 V at 3.3 mA, 0.210 V at 30 mA, 0.278 V at 0.23 A, 0.309 V at 0.46 A, 0.404 V at 1.53 A, ~0.437 V at 2.05 A (curve end; under the 470 mV table max). Additional Ct readings: ~51 pF at 5 V, ~36.5 pF at 20 V. The datasheet gives no reverse-recovery data, so trr is omitted (optional field). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>-e.pdf), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

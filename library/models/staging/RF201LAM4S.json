@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF201LAM4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF201LAM4S Super Fast Recovery Diode data sheet (2017.02 - Rev.A), PMDTM / SOD-128",
+  "fig": "Absolute Maximum Ratings (VRM 400 V, Io 1.5 A); Electrical Characteristics table (VF 0.93 typ / 1.2 max at 1.5 A, IR max 1 uA at 400 V, trr 20 typ / 30 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA / 10 mA / 100 mA / 1 A (0.44 / 0.526 / 0.655 / 0.852 V; 1.5 A reads 0.90 V, table typ 0.93 V used); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at 10 V (31 pF)",
+  "vf": [
+   [
+    0.001,
+    0.44
+   ],
+   [
+    0.1,
+    0.655
+   ],
+   [
+    1.5,
+    0.93
+   ]
+  ],
+  "vf_max": [
+   1.5,
+   1.2
+  ],
+  "ct": [
+   3.1e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 400,
+  "iave": 1.5,
+  "ir_max": [
+   400,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF201LAM4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf201lam4s-e.pdf",
+  "datasheet_rev": "2017.02 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery rectifier (silicon epitaxial planar). VF points: 1 mA and 100 mA from the 25 C VF-IF curve (pixel-read on a 300 dpi render, axis calibrated on gridlines), 1.5 A from the table typical. Other curve readings: Ct 75 pF at 1 V, 47 pF at 4 V, 22 pF at 20 V, 19 pF at 30 V; IR at 400 V/25 C about 10 nA (VR-IR curve). pdftotext renders the IR unit as 'mA'; the rendered table shows uA (product page agrees: 0.001 mA).",
+  "minutes": 8,
+  "verified": true
+ }
+}

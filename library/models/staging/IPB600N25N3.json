@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB600N25N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB600N25N3 G / IPP600N25N3 G / IPI600N25N3 G OptiMOS 3 Power-Transistor, 250 V (Rev. 2.3, 2011-07-14); datasheet spells the part 'IPB600N25N3 G' (PG-TO263-3)",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3)",
+  "vds": 250,
+  "id": 25,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.051,
+    0.06
+   ]
+  ],
+  "gfs": [
+   47,
+   24,
+   3.0,
+   25
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    1.77e-09,
+    2.35e-09
+   ],
+   "coss": [
+    1.12e-10,
+    1.49e-10
+   ],
+   "crss": [
+    3e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 2.9e-08,
+   "vgs": 10,
+   "vds": 100,
+   "id": 12,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   25,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.27e-07,
+   6.04e-07,
+   12
+  ],
+  "rg": 2.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB600N25N3"
+  ],
+  "datasheet_url": "https://storage.googleapis.com/graviton-electric-symbols/document_assets/lcsc/2304140030_Infineon-Technologies-IPB600N25N3-G_C536594.pdf",
+  "datasheet_rev": "Rev. 2.3, 2011-07-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon datasheet (distributor-hosted copy of the manufacturer PDF, LCSC C536594). All values from tables at Tj=25 C. VGS(th) 2/3/4 V at VDS=VGS, ID=90 uA. RDS(on) 51 typ / 60 max mOhm at VGS=10 V, ID=25 A (single condition, shared by all three packages; fit uses gfs). gfs 24 min / 47 typ S at |VDS|>2|ID|RDS(on)max, ID=25 A; recorded VDS=3.0 V (2*25 A*60 mOhm). ID 25 A at TC=25 C (18 A at 100 C). Caps at VDS=100 V, VGS=0, 1 MHz: Ciss 1770/2350, Coss 112/149, Crss 3 typ (no max) pF. Qg 22/29 nC VGS 0-10 V, VDD=100 V, ID=12 A; Qgd 2 nC, Qgs 8 nC, Vplateau 4.3 V. VSD 1.0/1.2 V at IF=25 A. trr 127 ns, Qrr 604 nC at VR=100 V, IF=12 A, 100 A/us. RG 2.5 ohm typ. lambda 0.005 as other Infineon OptiMOS 3 entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

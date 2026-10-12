@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSJ400N06",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSJ400N06 / RSJ400N06FRA 10V Drive Nch MOSFET, LPTS (Data Sheet 2024.09 - Rev.B); one datasheet covers both the plain RSJ400N06 and the AEC-Q101 RSJ400N06FRA",
+  "fig": "Absolute maximum ratings (VDSS 60 V, ID 40 A); Electrical characteristics table (VGS(th) 1.0/3.0 V at VDS=10 V, ID=1 mA; RDS(on) typ 11 / max 16 mOhm at VGS=10 V, ID=40 A; |Yfs| min 14 S at ID=20 A, VDS=10 V; Ciss/Coss/Crss 2400/490/250 pF at VDS=10 V; Qg/Qgs/Qgd 52/8/15 nC at VDD=30 V, ID=40 A, VGS=10 V); Body diode table (VSD max 1.2 V at Is=40 A); Fig.3 RDS(on) vs ID at VGS=4.5 V (25 C: ~12.0 mOhm at 40 A); Fig.4 RDS(on) vs ID at VGS=4 V (25 C: ~13.1 mOhm at 40 A); Fig.5 Forward Transfer Admittance vs ID (25 C: ~36 S at 20 A); Fig.6 Typical Transfer Characteristics (25 C curve crosses ID = 1 mA at VGS ~1.9 V); Fig.7 Source Current vs VSD (25 C: ~0.92 V at 40 A)",
+  "vds": 60,
+  "id": 40,
+  "vth": [
+   1.0,
+   1.9,
+   3.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    40,
+    0.011,
+    0.016
+   ],
+   [
+    4.5,
+    40,
+    0.012,
+    null
+   ],
+   [
+    4.0,
+    40,
+    0.0131,
+    null
+   ]
+  ],
+  "gfs": [
+   36,
+   14,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.4e-09,
+    null
+   ],
+   "coss": [
+    4.9e-10,
+    null
+   ],
+   "crss": [
+    2.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 30,
+   "id": 40,
+   "qgd": 1.5e-08
+  },
+  "vsd": [
+   40,
+   0.92,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSJ400N06"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsj400n06fra.pdf",
+  "datasheet_rev": "2024.09 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with gate ESD protection diode. ROHM hosts the combined RSJ400N06/RSJ400N06FRA datasheet only (rsj400n06-e.pdf and rsj400n06.pdf return 404). VGS(th) typ, gfs typ, VSD typ and the 4.5 V / 4 V RDS(on) points are 25 C curve readings (Fig.6, Fig.5, Fig.7, Fig.3, Fig.4); the 10 V RDS(on) uses the table typ 11 mOhm, although Fig.1 and Fig.8 read ~10 mOhm at 10 V (Fig.8 also gives ~12 mOhm at 4.5 V and ~13 at 4 V, consistent with Fig.3/4). Fig.5 temperature order taken as -25 C top (curves do not cross); 25 C is the second curve.",
+  "minutes": 12,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB085BGE-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB085BGE-30 Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/16 Rev.004; file rb085bge-30tl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 35 V duty<=0.5, VR 30 V DC, Io 10 A total (Io/2 per diode) at Tc=138 C, IFSM 50 A per diode, Tj 150 C); Electrical Characteristics table, per diode (VF max 0.48 V at IF=4 A, IR max 0.3 mA at VR=30 V); VF-IF Characteristics, per diode, Tj=25 C curve (~0.161 V at 1.2 mA, ~0.174 V at 2 mA, ~0.217 V at 10 mA, ~0.246 V at 30 mA, ~0.279 V at 0.1 A, ~0.311 V at 0.3 A, ~0.341 V at 0.8 A, ~0.378 V at 2 A, ~0.397 V at 3 A, ~0.416 V at 4 A); VR-Ct Characteristics, per diode (f=1 MHz, Tj=25 C: ~922 pF at 1 V, ~699 pF at 2 V, ~505 pF at 4 V, ~315 pF at 10 V, ~221 pF at 20 V, ~180 pF at 30 V)",
+  "vf": [
+   [
+    0.002,
+    0.174
+   ],
+   [
+    0.1,
+    0.279
+   ],
+   [
+    4.0,
+    0.416
+   ]
+  ],
+  "vf_max": [
+   4.0,
+   0.48
+  ],
+  "ct": [
+   3.15e-10,
+   10
+  ],
+  "vrrm": 35,
+  "iave": 5,
+  "ir_max": [
+   30,
+   0.0003
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB085BGE-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb085bge-30tl-e.pdf",
+  "datasheet_rev": "2026/04/16 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 5 A / 30 V) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 5 A). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left, -25 C right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..1000 mV). Ct typical read from the VR-Ct figure near 10 V (9.6-10.4 V average). vrrm uses VRM 35 V (repetitive peak, duty<=0.5) following existing entries; DC VR rating is 30 V. trr dispersion map (avg 28.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

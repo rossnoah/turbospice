@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6574A",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (Fairchild) FDS6574A MOSFET - N-Channel, POWERTRENCH, 20 V (FDS6574A/D, April 2021 - Rev. 2)",
+  "fig": "Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode)",
+  "vds": 20,
+  "id": 16,
+  "vth": [
+   0.4,
+   0.6,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    16,
+    0.004,
+    0.006
+   ],
+   [
+    2.5,
+    15,
+    0.0044,
+    0.007
+   ],
+   [
+    1.8,
+    13,
+    0.005,
+    0.009
+   ]
+  ],
+  "gfs": [
+   115,
+   null,
+   5,
+   16
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    7.657e-09,
+    null
+   ],
+   "coss": [
+    1.432e-09,
+    null
+   ],
+   "crss": [
+    7.75e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.5e-08,
+   "max": 1.05e-07,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 16,
+   "qgd": 1.7e-08
+  },
+  "vsd": [
+   2.1,
+   0.56,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6574A"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fds6574a-d.pdf",
+  "datasheet_rev": "FDS6574A/D, April 2021 - Rev. 2",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel 20 V SO-8. onsemi.com direct link blocked (Akamai Access Denied); used onsemi.cn copy of the same onsemi-branded Fairchild datasheet (PDF verified). All values from the Electrical Characteristics table at TA=25C: VGS(th) 0.4/0.6/1.5 V at 250 uA; RDS(on) 4/6 mOhm at 4.5 V 16 A, 4.4/7 at 2.5 V 15 A, 5/9 at 1.8 V 13 A; gFS 115 S typ at VDS 5 V, ID 16 A; Ciss 7657, Coss 1432, Crss 775 pF typ at VDS 10 V, 1 MHz (no max given); Qg 75 typ/105 max nC at VDS 10 V, ID 16 A, VGS 4.5 V, Qgd 17 nC; VSD 0.56 typ/1.2 max V at IS 2.1 A. No Rg and no trr/Qrr in the datasheet (fit default rg 2 ohm). ID 16 A is the TA=25C continuous rating (Note 1a). Catalogue mfg Fairchild kept.",
+  "minutes": 4,
+  "verified": true
+ }
+}

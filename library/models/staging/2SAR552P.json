@@ -1,0 +1,119 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR552P",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR552P PNP -3.0A -30V Middle Power Transistor, MPT3 (SOT-89) (2013.04 - Rev.B; marked 'Not Recommended for New Designs')",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -3.0 A; hFE 200-500 at IC -500 mA, VCE -2 V; VCE(sat) typ -0.20 V / max -0.40 V at IC -1 A, IB -50 mA; fT 330 MHz typ at IE 100 mA, VCE -10 V; Cob 25 pF typ at VCB -10 V; ton 35 ns, tstg 210 ns, tf 15 ns typ at IC -1.5 A, IB1 -150 mA, IB2 150 mA, VCC -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -2 V, 25 C: VBE ~0.55 V at 1 mA, ~0.61 V at 10 mA, ~0.67 V at 100 mA, ~0.73 V at 500 mA, ~0.77 V at 1 A); Fig.2 'Typical Output Characteristics' (IB -0.5 mA: 0.132 -> 0.142 A from VCE 0.5 to 2 V, VA ~19 V; IB -1.0 mA: 0.254 -> 0.274 A, VA ~18 V; 19 V used); Fig.4 'DC current gain vs. output current (II)' (25 C, VCE -2 V curve: ~309 at 1 mA, ~307 at 10 mA, ~295 at 100 mA, ~277 at 500 mA, ~243 at 1 A, ~178 at 2 A, ~118 at 3 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.89 V at 1 A); Fig.9 'Emitter input capacitance' (Cib ~200 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    277,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    309,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    307,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    295,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    243,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    178,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    118,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.73,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.4
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.89,
+    null
+   ]
+  ],
+  "ft": [
+   330000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   2.5e-11,
+   10
+  ],
+  "cibo": [
+   2e-10,
+   0.5
+  ],
+  "vaf": 19,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.5,
+   "ib1": 0.15,
+   "ib2": 0.15,
+   "ts_typ": 2.1e-07
+  },
+  "vceo": 30,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR552P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar552p.pdf",
+  "datasheet_rev": "2013.04 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet is watermarked Not Recommended for New Designs (successor 2SAR552P5 has its own datasheet, not used). Curve values read from 400 dpi renders of Figs 1, 2, 4, 7, 9. vaf comes from the Fig.2 output-characteristic slopes (~19 V), not a default. Web search budget was exhausted; datasheet located via ROHM's part-name URL pattern (fscdn.rohm.com .../bipolar/<part>.pdf), no document-number guessing.",
+  "minutes": 12,
+  "verified": true
+ }
+}

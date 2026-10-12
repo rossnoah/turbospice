@@ -1,0 +1,116 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA1036K",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA1036K PNP -500mA -32V Medium Power Transistor, SOT-346 (SMT3) (20250729 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -32 V, IC -500 mA; hFE 82-390 at -100 mA, -3 V; VCE(sat) max -600 mV at -300 mA/-30 mA; fT 200 MHz typ at IE 20 mA, VCE -5 V; Cob 7.0 pF typ at VCB -10 V); Fig.1 'Grounded emitter propagation' (25 C, VCE = -3 V: VBE 0.54 V at 0.1 mA, 0.68 V at 10 mA, 0.76 V at 100 mA); Fig.2 'Grounded emitter output characteristics (I)' (Early slope between VCE 1 V and 5 V: about 50 V at IB = -0.1 mA, about 66 V at IB = -0.2 mA; higher IB curves bend with self-heating, so 60 V used); Fig.4 'DC current gain vs. collector current (I)' (VCE = -3 V, 25 C: 149 at 1 mA, 165 at 10 mA, 184 at 100 mA, 175 at 200 mA, 155 at 300 mA, 106 at 500 mA, 70 at 700 mA; the 100 mA reading is used as the typical with the table limits); Fig.6 'Collector-emitter saturation voltage vs. collector current (I)' (IC/IB = 10, 25 C: 0.092 V at 100 mA, 0.20 V at 300 mA, 0.31 V at 500 mA); Fig.9 'Emitter input capacitance vs. emitter-base voltage' (Cib 44 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    184,
+    82,
+    390
+   ],
+   [
+    0.001,
+    3,
+    149,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    165,
+    null,
+    null
+   ],
+   [
+    0.2,
+    3,
+    175,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    155,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    106,
+    null,
+    null
+   ],
+   [
+    0.7,
+    3,
+    70,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   3,
+   0.68,
+   null
+  ],
+  "vcesat": [
+   [
+    0.3,
+    0.03,
+    0.2,
+    0.6
+   ],
+   [
+    0.1,
+    0.01,
+    0.092,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.31,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   4.4e-11,
+   0.5
+  ],
+  "vaf": 60,
+  "vceo": 32,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SA1036K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa1036kt146q-e.pdf",
+  "datasheet_rev": "20250729 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "All values from the ROHM datasheet table and Figs.1, 2, 4, 6, 9 (curve readings at 25 C). No VBE(sat) curve in the datasheet, so vbesat is omitted (optional). hFE typical at the 100 mA table point is read from Fig.4 (the table gives only 82-390 limits). Vaf read from Fig.2 low-IB output curves.",
+  "minutes": 15,
+  "verified": true
+ }
+}

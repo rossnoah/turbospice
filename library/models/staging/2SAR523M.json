@@ -1,0 +1,122 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR523M",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR523M / 2SAR523EB / 2SAR523UB PNP -100mA -50V General Purpose Transistor datasheet (20151204 - Rev.002); 2SAR523M is the SOT-723 (VMT3) version",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -50 V, IC -100 mA; hFE 120-560 at IC -1 mA, VCE -6 V; VCE(sat) typ -150 mV / max -400 mV at IC/IB -50/-5 mA; fT 300 MHz typ at IE 10 mA, VCE -10 V; Cob 2.0 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -2 V, 25 C: VBE ~0.51 V at 10 uA, ~0.57 V at 100 uA, ~0.63 V at 1 mA, ~0.70 V at 10 mA); Fig.2 'Typical Output Characteristics' (IB -50 uA 10.7 -> 11.4 mA, IB -100 uA 19.4 -> 21.4 mA from 1 to 5 V, IB -150 uA 28.4 -> 30.5 mA from 1.5 to 5 V; VA ~38-58 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -5 V: ~252 at 0.1 mA, ~247 at 1 mA, ~236 at 10 mA, ~210 at 30 mA, ~195 at 50 mA, ~129 at 100 mA (last point not used, sharp knee); Fig.3 25 C curve agrees, ~243); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.054 V at 1 mA, ~0.067 V at 10 mA, ~0.13 V at 50 mA, ~0.25 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.64 V at 1 mA, ~0.75 V at 10 mA, ~0.87 V at 100 mA); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib ~11 pF at 0.1 V, ~8.6 pF at 1 V; Cob ~2.3 pF at 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    247,
+    120,
+    560
+   ],
+   [
+    0.0001,
+    5,
+    252,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    236,
+    null,
+    null
+   ],
+   [
+    0.03,
+    5,
+    210,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    195,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.001,
+   2,
+   0.63,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.15,
+    0.4
+   ],
+   [
+    0.001,
+    0.0001,
+    0.054,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.067,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.25,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.75,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.87,
+    null
+   ]
+  ],
+  "ft": [
+   300000000.0,
+   0.01,
+   10
+  ],
+  "cobo": [
+   2e-12,
+   10
+  ],
+  "cibo": [
+   8.6e-12,
+   1
+  ],
+  "vaf": 45,
+  "vceo": 50,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "2SAR523M"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar523mt2l-e.pdf",
+  "datasheet_rev": "20151204 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP; magnitudes stored positive as in other PNP entries. Datasheet covers 2SAR523M/EB/UB (same die, packages differ). Table gives only hFE limits at 1 mA/6 V (no typ), so the anchor typ 247 is the Fig.4 reading at 1 mA, VCE 5 V; other hFE points, VBE(on), VBE(sat), Cib and VA are curve readings (Fig.1/2/4/6/7/9). vcesat lists the table point first. vaf=45 is from Fig.2 output-curve slopes, not a default. No switching/storage time given, so sw omitted. hFE 100 mA point omitted (sharp drop at ICmax). Web search budget was exhausted; datasheet found via ROHM's fscdn pattern with the orderable name from the packaging table (T2L taping code).",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC2412K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC5658 / 2SC4617EB / 2SC4617 / 2SC4081UB / 2SC4081 / 2SC2412K General purpose small signal amplifier (50V, 150mA) datasheet (20150824 - Rev.003); 2SC2412K is the SOT-346 (SMT3) member of this shared datasheet",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 150 mA; hFE 120-560 at IC 1 mA, VCE 6 V (Q 120-270 / R 180-390 / S 270-560); VCE(sat) max 400 mV at 50 mA/5 mA; fT 180 MHz typ at IE -2 mA, VCB 12 V; Cob 2.0 pF typ / 3.5 pF max at VCB 12 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 6 V: VBE 0.63 V at 1 mA, 0.69 V at 10 mA, 0.78 V at 100 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 6 V: 260 at 1 mA, 243 at 10 mA, 232 at 50 mA, 220 at 100 mA, 152 at 150 mA; Fig.3 25 C curve agrees); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: 0.038 V at 10 mA, 0.087 V at 50 mA, 0.131 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: 0.73 V at 10 mA, 0.86 V at 50 mA, 0.91 V at 100 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 12 V: about 200 MHz at 2 mA, peak about 460 MHz near 30 mA); Fig.9 capacitance curves (Cib 8.9 pF at VEB 0.5 V; Cob about 1.8 pF at 12 V, table 2.0 pF used)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    260,
+    120,
+    560
+   ],
+   [
+    0.01,
+    6,
+    243,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    232,
+    null,
+    null
+   ],
+   [
+    0.1,
+    6,
+    220,
+    null,
+    null
+   ],
+   [
+    0.15,
+    6,
+    152,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   6,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.087,
+    0.4
+   ],
+   [
+    0.01,
+    0.001,
+    0.038,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.131,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.05,
+    0.005,
+    0.86,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.91,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.73,
+    null
+   ]
+  ],
+  "ft": [
+   180000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   2e-12,
+   12
+  ],
+  "cibo": [
+   8.9e-12,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SC2412K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4081t106q-e.pdf",
+  "datasheet_rev": "20150824 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves for IB <= 0.25 mA are flat from 0.4 to 2 V and Fig.4 6 V/2 V gain curves coincide below ~30 mA, so no finite Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN. The per-part URL 2sc2412k-e.pdf 404s; ROHM's shared datasheet for the 2SC4081 group (which lists 2SC2412K, SOT-346, PD 200 mW) was used. Table gives only hFE limits at 1 mA/6 V, VCE(sat) max, fT, Cob; the hFE anchor typical (260) and the other hFE points, VBE(on), VCE(sat)/VBE(sat) typicals and Cib are curve readings from 400 dpi renders. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. fT uses the table typical (180 MHz at IE 2 mA, VCE 12 V); the Fig.8 curve reads ~200 MHz there. No switching-time data, so no sw block. icmax is the DC rating 150 mA (ICP 200 mA pulsed).",
+  "minutes": 12,
+  "verified": true
+ }
+}

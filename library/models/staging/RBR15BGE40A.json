@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR15BGE40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR15BGE40A Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/21 Rev.003; file rbr15bge40atl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 40 V DC, Io 15 A total (Io/2 per diode) at Tc=138 C, IFSM 100 A per diode, Tj 150 C); Electrical Characteristics table, per diode (VF max 0.55 V at IF=7.5 A; IR max 240 uA at VR=40 V); VF-IF Characteristics, per diode, Tj=25 C curve (~0.161 V at 1.25 mA, ~0.173 V at 2 mA, ~0.184 V at 3 mA, ~0.246 V at 30 mA, ~0.272 V at 80 mA, ~0.283 V at 120 mA, ~0.310 V at 0.3 A, ~0.358 V at 1.2 A, ~0.402 V at 3 A, ~0.439 V at 5 A, ~0.478 V at 7.5 A); VR-Ct Characteristics, per diode (f=1 MHz, Tj=25 C: ~330 pF at 4 V, ~208 pF at 10 V, ~150 pF at 20 V)",
+  "vf": [
+   [
+    0.002,
+    0.173
+   ],
+   [
+    0.1,
+    0.278
+   ],
+   [
+    7.5,
+    0.478
+   ]
+  ],
+  "vf_max": [
+   7.5,
+   0.55
+  ],
+  "ct": [
+   2.08e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 7.5,
+  "ir_max": [
+   40,
+   0.00024
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR15BGE40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr15bge40atl-e.pdf",
+  "datasheet_rev": "2026/04/21 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 7.5 A / 40 V) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 7.5 A). Table gives only max VF and IR. Typical VF points read off the Tj=25 C curve (fourth from left at low current; 150/125/75 C lie left, -25 C right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..1200 mV); the 0.1 A point (0.278 V) is interpolated between the 80 mA and 120 mA readings because a label obscures the 0.1 A row. 7.5 A reading 0.478 V is under the table max 0.55 V. Ct typical read from the VR-Ct figure at 9.8-10.2 V (214/206 pF). trr dispersion map (avg 17.7 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

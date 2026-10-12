@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN1R640YLC",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) PSMN1R6-40YLC N-channel 40 V 1.55 mOhm logic level MOSFET in LFPAK using NextPower technology (product data sheet, 22 August 2012) (catalog name PSMN1R640YLC)",
+  "fig": "Table 6 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 40,
+  "id": 100,
+  "vth": [
+   1.05,
+   1.46,
+   1.95,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00125,
+    0.00155
+   ],
+   [
+    4.5,
+    25,
+    0.00145,
+    0.0018
+   ]
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    7.79e-09,
+    null
+   ],
+   "coss": [
+    1.063e-09,
+    null
+   ],
+   "crss": [
+    4.09e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.26e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 20,
+   "id": 25,
+   "qgd": 1.53e-08
+  },
+  "vsd": [
+   25,
+   0.77,
+   1.1
+  ],
+  "trr": [
+   4.4e-08,
+   6.2e-08,
+   25
+  ],
+  "rg": 1.17,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN1R640YLC"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN1R6-40YLC.pdf",
+  "datasheet_rev": "Product data sheet, 22 August 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet is Nexperia (spelled PSMN1R6-40YLC). All values from Table 6 at Tj=25 C. VGS(th) 1.05/1.46/1.95 V at ID=1 mA. RDS(on) 1.25/1.55 mOhm at VGS=10 V and 1.45/1.8 mOhm at 4.5 V, ID=25 A. RG 1.17 ohm typ (2.34 max, f=1 MHz). Qg(tot) 126 nC typ at VGS=10 V, VDS=20 V, ID=25 A (59 nC at 4.5 V); QGD 15.3 nC (at VGS=4.5 V). Capacitances at VDS=20 V typ only. VSD 0.77/1.1 V at IS=25 A. trr 44 ns / Qr 62 nC at IS=25 A, dIS/dt=-100 A/us. No tabulated gfs. ID 100 A at Tmb=25 C.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "BSC009NE2LS5I", "mfg": "Infineon", "pol": "N",
+    "ds": "Infineon BSC009NE2LS5I OptiMOS 5 Power-MOSFET, 25 V (Final Data Sheet Rev. 2.1, 2020-06-17)",
+    "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+    "vds": 25, "id": 217,
+    "vth": [1.2, 1.6, 2.0, 0.00025],
+    "ron": [[10, 30, 0.0008, 0.00095], [4.5, 30, 0.00105, 0.00135]],
+    "gfs": [150, 75, 0.057, 30],
+    "caps": {"vds": 12, "ciss": [2.4e-09, 3.2e-09], "coss": [1.4e-09, 1.9e-09], "crss": [1.3e-10, null]},
+    "qg": {"typ": 1.7e-08, "max": 2.3e-08, "vgs": 4.5, "vds": 12, "id": 30, "qgd": 4.3e-09},
+    "vsd": [11, 0.48, 0.62],
+    "rg": 1.1,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC009NE2LS5I-DataSheet-v02_01-EN.pdf?fileId=5546d4624bcaebcf014c09a38586234e",
+    "datasheet_rev": "Rev. 2.1, 2020-06-17",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.005 (library-wide MOSFET default, as other Infineon entries)"],
+    "notes": "All values from datasheet tables. id = 217 A (VGS=10 V, TC=25 C). gfs VDS condition is |VDS|>2|ID|RDS(on)max = 2*30 A*0.95 mOhm = 0.057 V (same convention as BSC031N06NS3). Qg uses the 0..4.5 V row (17 typ / 23 max nC at VDD=12 V, ID=30 A); the 0..10 V row is 36 typ / 49 max nC. Rg 1.1 ohm typ from table. Body diode is a monolithic integrated Schottky-like diode: VSD 0.48 typ / 0.62 max at IF=11 A. Datasheet gives Qrr = 5 nC (VR=15 V, IF=12 A, 400 A/us) but no trr, so the optional trr field is omitted. Other datasheet values not used: Qoss 27 nC, Qg(sync) 15 nC, Vplateau 2.3 V, IDSS 0.5 mA max at 20 V.",
+    "minutes": 6
+  }
+}

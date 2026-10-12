@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS32303",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS32303 30V N-Channel MOSFET (Rev 1.1, November 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 30,
+  "id": 200,
+  "vth": [
+   1.0,
+   1.5,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0014,
+    0.0017
+   ],
+   [
+    4.5,
+    20,
+    0.00255,
+    0.0032
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.9e-09,
+    null
+   ],
+   "coss": [
+    7.4e-10,
+    null
+   ],
+   "crss": [
+    4.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.15e-07,
+   "max": 1.75e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.4e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.6e-08,
+   4e-08,
+   20
+  ],
+  "rg": 0.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONS32303"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS32303.pdf",
+  "datasheet_rev": "Rev 1.1 November 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=200 A at TC=25C (package/silicon rating as printed). VGS(th) 1/1.5/2 V at ID=250uA (pdftotext renders uA as mA). RDS(on) 1.4/1.7 mohm at 10V/20A, 2.55/3.2 mohm at 4.5V/20A. gFS 50 S at VDS=5V ID=20A. Caps typ only at VDS=15V f=1MHz: Ciss 7900 pF, Coss 740 pF, Crss 470 pF. Qg(10V) 115 typ/175 max at VDS=15V ID=20A (Qg(4.5V) 52/80 nC); Qgd 14 nC typ. Rg 0.8 ohm typ (0.4-1.2). Body diode VSD 0.7 typ / 1 max at IS=1A; trr 16 ns, Qrr 40 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 2,
+  "verified": true
+ }
+}

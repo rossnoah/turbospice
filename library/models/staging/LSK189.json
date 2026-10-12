@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSK189",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LSK189 Low Noise, Low Capacitance Single N-Channel JFET (Doc 201150, 07/24/2019, Rev A20, ECN LSK189)",
+  "fig": "Electrical Characteristics table p.1 (VDS = 15 V: IDSS 2.5 / 5 typ / 15 mA at VGS = 0; VGS(off) -1.5..-3.5 V at ID = 1 nA; Gfs >= 1500 uS at VGS = 0; Gfs 1000 min / 1500 typ uS at ID = 500 uA; GOS 1.8 uS typ at ID = 200 uA; Ciss 4 pF typ, Crss <= 3 pF); gfs typ from p.3 Fig. 'Drain Current and Transconductance vs. Gate-Source Cutoff Voltage' (IDSS = 5 mA at VGS(off) ~ -1.5 V, where gfs ~ 3.9 mS); cgs from p.3 Fig. 'Common-Source Input Capacitance vs VGS' (Ciss ~ 4.1 pF at VDS = 15 V, VGS = 0, matching the 4 pF table typ) minus p.4 Fig. 'Common-Source Reverse Feedback Capacitance vs VGS' (Crss ~ 1.3 pF at VDS = 15 V, VGS = 0); cgd = Crss ~ 1.2 pF at VDS = 0, VGS = -10 V (p.4 fig); lambda = GOS/ID from table typ (1.8 uS / 200 uA)",
+  "vds": 15,
+  "idss": 0.005,
+  "gfs": 0.0039,
+  "idss_lim": [
+   0.0025,
+   0.015
+  ],
+  "vgsoff_lim": [
+   -3.5,
+   -1.5
+  ],
+  "gfs_lim": [
+   0.0015,
+   null
+  ],
+  "cgs": 2.8e-12,
+  "cgd": 1.2e-12,
+  "lambda": 0.009
+ },
+ "meta": {
+  "parts": [
+   "LSK189"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_1ae8779acc7f46b69949e35893de1bb6.pdf",
+  "datasheet_rev": "Doc 201150 07/24/2019 Rev#A20",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single N-channel JFET (monolithic dual equivalent is LSK489). Datasheet found via the Linear Systems product page jfetamplifierssingles/lsk189 'Datasheet' link (web search budget was exhausted, so no search was used). IDSS typ from table; gfs at VGS = 0 read off the p.3 curve at IDSS = 5 mA (gives Vto = -2.56 V, inside the -1.5..-3.5 V table range). Typical curves are the same as the LS843/LS844 family. lambda from the table GOS typ, not a default.",
+  "minutes": 6,
+  "verified": true
+ }
+}

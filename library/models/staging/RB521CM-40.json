@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB521CM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB521CM-40 Schottky Barrier Diode datasheet (2019/07/16 Rev.006)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 100 mA); Characteristics table (VF max 0.61 V at 100 mA, IR max 100 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.193 V at 1 mA, 0.270 V at 10 mA, 0.48 V at 100 mA) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: 3.07 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.193
+   ],
+   [
+    0.01,
+    0.27
+   ],
+   [
+    0.1,
+    0.48
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.61
+  ],
+  "ct": [
+   3.07e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   40,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB521CM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb521cm-40t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Forward points read off the VF-IF figure by pixel measurement at 330 dpi (Tj=25 C is the 3rd curve from the left). The four temperature curves cross near 100 mA / ~0.47 V, so the 100 mA reading (0.48 V) is less certain than the 1 mA and 10 mA readings. Ct from VR-Ct figure (~3.07 pF at 10 V, ~1.9 pF at 40 V). Leakage limit only given at 40 V (table IR max 100 uA); VR-IR figure shows ~2 uA typ at 10 V, 25 C.",
+  "minutes": 8,
+  "verified": true
+ }
+}

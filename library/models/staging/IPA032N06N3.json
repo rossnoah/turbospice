@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPA032N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPA032N06N3 G OptiMOS 3 Power-Transistor 60 V, PG-TO220-3-31 FullPAK (Rev. 2.0, 2013-08-27); datasheet spells the part IPA032N06N3 G",
+  "fig": "Maximum ratings, Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 1-3)",
+  "vds": 60,
+  "id": 84,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.000118
+  ],
+  "ron": [
+   [
+    10,
+    80,
+    0.0026,
+    0.0032
+   ]
+  ],
+  "gfs": [
+   135,
+   68,
+   0.512,
+   80
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1e-08,
+    1.3e-08
+   ],
+   "coss": [
+    2.2e-09,
+    2.9e-09
+   ],
+   "crss": [
+    7.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.24e-07,
+   "max": 1.65e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 80,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   80,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   8.9e-08,
+   8.2e-08,
+   120
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPA032N06N3"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/0409/0900766b8143e9c6.pdf",
+  "datasheet_rev": "Rev. 2.0, 2013-08-27",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon datasheet (archived copy hosted by RS Components; infineon.com blocked by a WAF challenge). All values from tables. ID=84 A at TC=25C. VGS(th) 2/3/4 V at ID=118 uA. Only one RDS(on) point: VGS=10V, ID=80A, 2.6 typ / 3.2 max mohm. gfs 68 min / 135 typ S at ID=80A, |VDS|>2|ID|RDS(on)max = 0.512 V. Caps at VGS=0, VDS=30V, 1MHz: Ciss 10000/13000, Coss 2200/2900, Crss 73 typ pF. Qg 124/165 nC at VDD=30V, ID=80A, VGS 0..10V; Qgd 11 nC. VSD 0.9/1.2 V at IF=80A. trr 89 ns, Qrr 82 nC at IF=120A, VR=30V, di/dt=100A/us. Rg 1.3 ohm typ. lambda 0.005 matches other Infineon OptiMOS 3 entries (library default).",
+  "minutes": 4,
+  "verified": true
+ }
+}

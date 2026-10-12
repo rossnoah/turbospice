@@ -1,0 +1,114 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1697",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1697 Middle Power Transistor (-12V / -2A), SOT-89 (MPT3) datasheet (20151221 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -2 A DC; hFE 270-680 at -200 mA, -2 V; VCE(sat) typ -100 / max -180 mV at -1 A/-50 mA; fT 360 MHz typ at VCE -2 V, IE 200 mA; Cob 15 pF typ at VCB -10 V); Fig.3 'DC current gain vs. collector current (I)' (VCE = -2 V, 25 C curve: 578 at 1.2 mA, 545 at 10 mA, 486 at 100 mA, 462 at 200 mA, 417 at 500 mA, 367 at 1 A, 271 at 2 A); Fig.1 'Ground emitter propagation characteristics' (VCE = -2 V, 25 C: VBE 0.70 V at 200 mA); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: VBE(sat) 0.85 V at 1 A); Fig.9 'Emitter input capacitance vs. emitter-base voltage' (Cib 137 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    462,
+    270,
+    680
+   ],
+   [
+    0.0012,
+    2,
+    578,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    545,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    486,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    417,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    367,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    271,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.7,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.1,
+    0.18
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.85,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.37e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 12,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SB1697"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1697t100-e.pdf",
+  "datasheet_rev": "20151221 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no Early-voltage figure given; Fig.2 output curves only up to 1 V VCE, not used)"
+  ],
+  "notes": "Single PNP in SOT-89/MPT3 (orderable 2SB1697T100). Values from the table plus 25 C curves rendered at 220 dpi and read by pixel tracing against the log grids. No switching-time data in the datasheet, so sw is omitted. icmax uses the DC rating 2 A (4 A pulsed). fT and Cob from the table (Fig.8/Fig.9 agree).",
+  "minutes": 10,
+  "verified": true
+ }
+}

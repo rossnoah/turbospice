@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF1001NS2D",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF1001NS2D Super Fast Recovery Diode data sheet (Standard Fast Recovery series, TO263S/D2PAK, cathode common dual), 2016.03 Rev.A",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 10 A total with 1/2 Io per diode, IFSM 80 A per diode); Electrical Characteristics per diode (VF typ 0.85 / max 0.93 V at IF 5 A, IR max 10 uA at VR 200 V, trr typ 15 / max 25 ns at IF 0.5 A, IR 1 A, Irr 0.25 x IR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 1 A / 10 A = 0.524 / 0.730 / 0.911 V (5 A reads 0.842 V vs table typ 0.85 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C, per diode) read 53.7 pF at VR 10 V (127 pF at 1 V, 71 pF at 5 V, 34 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.524
+   ],
+   [
+    1.0,
+    0.73
+   ],
+   [
+    10.0,
+    0.911
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.93
+  ],
+  "ct": [
+   5.37e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.5e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 5,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF1001NS2D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf1001ns2d-e.pdf",
+  "datasheet_rev": "2016.03 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual; one diode modelled (iave = 5 A, i.e. 1/2 Io per diode). Curves read by pixel measurement of page 2 rendered at 300 dpi. IR max unit prints as 'mA' in the extracted text (font glyph for mu); the VR-IR curve (~nA range at 200 V, 25 C) and typ 0.01 confirm uA, so ir_max = 10 uA. PDF fetched from ROHM's datasheet URL pattern (same path as sibling RF1601NS2D), verified as the 4-page PDF datasheet.",
+  "minutes": 5,
+  "verified": true
+ }
+}

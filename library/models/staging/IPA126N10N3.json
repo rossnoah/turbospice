@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPA126N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPA126N10N3 G OptiMOS 3 Power-Transistor, 100 V, PG-TO220-FP (Rev. 2.3, 2013-08-27); catalogue name omits the ' G' suffix",
+  "fig": "Maximum ratings table (ID 35 A at TC=25 C); Static characteristics (VGS(th) 2/2.7/3.5 V at 45 uA, RDS(on) at 10 V/35 A and 6 V/18 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=50 V); Gate charge (Qg 0-10 V, VDD=50 V, ID=35 A, Qgd); Reverse diode (VSD, trr, Qrr)",
+  "vds": 100,
+  "id": 35,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   4.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    35,
+    0.0109,
+    0.0126
+   ],
+   [
+    6,
+    18,
+    0.0135,
+    0.024
+   ]
+  ],
+  "gfs": [
+   50,
+   25,
+   0.882,
+   35
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.88e-09,
+    2.5e-09
+   ],
+   "coss": [
+    3.3e-10,
+    4.39e-10
+   ],
+   "crss": [
+    1.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 35,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   35,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   5.8e-08,
+   1.14e-07,
+   35
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPA126N10N3"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/7a2b/0900766b8142752d.pdf",
+  "datasheet_rev": "Rev. 2.3, 2013-08-27",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon datasheet Rev. 2.3 (archived copy hosted by RS Components; Mouser and infineon.com links returned HTML). All values from tables at Tj=25 C. gfs condition |VDS|>2|ID|RDS(on)max at ID=35 A, recorded as VDS=0.882 V (2*35 A*12.6 mOhm); vds field unused by fit. Qg 26 typ / 35 max nC at VGS 0..10 V, VDD=50 V, ID=35 A; Qgd 5 nC. trr 58 ns, Qrr 114 nC at IF=35 A, VR=50 V, 100 A/us. Crss 14 pF has no max. ID 35 A is the TO-220FP case-limited rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

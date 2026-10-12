@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN7R530MLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN7R5-30MLD N-channel 30 V, 7.5 mOhm logic level MOSFET in LFPAK33 using NextPowerS3 Technology (product data sheet, 11 August 2015; (c) Nexperia 2017 copy) (catalog name PSMN7R530MLD, maker NXP -> Nexperia)",
+  "fig": "Table 5 Limiting values (ID 57 A); Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 57,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0063,
+    0.0076
+   ],
+   [
+    4.5,
+    10,
+    0.0082,
+    0.0103
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6.55e-10,
+    9.82e-10
+   ],
+   "coss": [
+    5.78e-10,
+    8.67e-10
+   ],
+   "crss": [
+    5e-11,
+    7.5e-11
+   ]
+  },
+  "qg": {
+   "typ": 1.13e-08,
+   "max": 1.7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 15,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   10,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   2.3e-08,
+   1.1e-08,
+   15
+  ],
+  "rg": 0.25,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN7R530MLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN7R5-30MLD.pdf",
+  "datasheet_rev": "Product data sheet, 11 August 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet, spelled PSMN7R5-30MLD; catalogue mfg NXP kept. LFPAK33, 30 V, ID 57 A (VGS=10 V, Tmb=25 C). VGS(th) 1.2/1.7/2.2 V at ID=1 mA. RDS(on) Tj=25 C: 6.3 typ/7.6 max mOhm (VGS=10 V, ID=15 A), 8.2/10.3 mOhm (VGS=4.5 V, ID=10 A). RG 0.25 typ/0.49 max ohm. Ciss/Coss/Crss 655/578/50 pF typ (982/867/75 max) at VDS=15 V. QG(tot) 11.3 typ/17 max nC at VGS=10 V, VDS=15 V, ID=15 A (5.8 nC at 4.5 V); QGD 1.7 typ nC (given at VGS=4.5 V conditions). VSD 0.82 typ/1.2 max at IS=10 A. trr 23 ns, Qr 11 nC typ at IS=15 A, dIS/dt=-100 A/us, VDS=15 V. No gfs in table; two RDS(on) points set Kp (as siblings PSMN4R230MLD/PSMN2R430MLD). lambda library default 0.005.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDPC8014SQ1",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDPC8014S PowerTrench Power Clip, 25V Asymmetric Dual N-Channel MOSFET (FDPC8014S Rev.C7, April 2014; onsemi-hosted copy, archived); this entry is Q1, the control MOSFET (catalogue name FDPC8014SQ1)",
+  "fig": "MOSFET Maximum Ratings p.1; Electrical Characteristics tables pp.2-3 (Off, On, Dynamic, Switching, Drain-Source Diode), Q1 rows",
+  "vds": 25,
+  "id": 60,
+  "vth": [
+   0.8,
+   1.3,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0028,
+    0.0038
+   ],
+   [
+    4.5,
+    18,
+    0.0034,
+    0.0047
+   ]
+  ],
+  "gfs": [
+   182,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 13,
+   "ciss": [
+    1.695e-09,
+    2.375e-09
+   ],
+   "coss": [
+    4.95e-10,
+    7.1e-10
+   ],
+   "crss": [
+    5.4e-11,
+    1e-10
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 13,
+   "id": 20,
+   "qgd": 2.2e-09
+  },
+  "vsd": [
+   20,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.5e-08,
+   1e-08,
+   20
+  ],
+  "rg": 0.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "FDPC8014SQ1"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2023id_/https://www.onsemi.com/pdf/datasheet/fdpc8014s-d.pdf",
+  "datasheet_rev": "Rev.C7, April 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "FDPC8014S is a dual asymmetric N-channel Power Clip 5x6 (Q1 control FET, Q2 SyncFET); this unit models Q1 only. onsemi.com direct URL returns Akamai Access Denied to curl; used the Wayback Machine copy of onsemi's fdpc8014s-d.pdf (PDF verified). VGS(th) 0.8/1.3/2.5 V at 250 uA. RDS(on) 2.8/3.8 mOhm at 10 V, 20 A and 3.4/4.7 mOhm at 4.5 V, 18 A. gfs 182 S typ at VDS=5 V, ID=20 A. Caps at VDS=13 V, 1 MHz: Ciss 1695/2375, Coss 495/710, Crss 54/100 pF (typ/max). Qg 25 typ/35 max nC (0-10 V), 11/16 nC (0-4.5 V) at VDD=13 V, ID=20 A; Qgs 3.4 nC, Qgd 2.2 nC. Rg 0.1/0.4/1.2 ohm. VSD 0.8 typ/1.2 max at IS=20 A. trr 25 ns, Qrr 10 nC at IF=20 A, di/dt=100 A/us. ID 60 A is the TC=25 C rating (TA=25 C: 20 A). lambda 0.005 is the library default.",
+  "minutes": 4,
+  "verified": true
+ }
+}

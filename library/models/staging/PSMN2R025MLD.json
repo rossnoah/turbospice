@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN2R025MLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN2R0-25MLD N-channel 25 V, 2.1 mOhm logic level MOSFET in LFPAK33 using NextPowerS3 Technology (Product data sheet, 8 April 2016); datasheet spells the part PSMN2R0-25MLD",
+  "fig": "Table 7 Characteristics (Static, Dynamic, Source-drain diode) at Tj=25C; Ciss/Coss/Crss at VDS=12 V from Table 7 (Fig. 14)",
+  "vds": 25,
+  "id": 70,
+  "vth": [
+   1.2,
+   1.65,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00186,
+    0.00227
+   ],
+   [
+    4.5,
+    25,
+    0.0025,
+    0.00306
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    2.49e-09,
+    null
+   ],
+   "coss": [
+    1.132e-09,
+    null
+   ],
+   "crss": [
+    1.67e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.44e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 3.8e-09
+  },
+  "vsd": [
+   20,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.67e-08,
+   1.63e-08,
+   25
+  ],
+  "rg": 0.75,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN2R025MLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN2R0-25MLD.pdf",
+  "datasheet_rev": "Product data sheet, 8 April 2016",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) part; catalogue mfg NXP kept. All values from Table 7 at Tj=25C. No gfs printed, so the two RDSon points (10 V and 4.5 V at ID=25 A) set Kp/Rx; gfs omitted. QG(tot) 34.4 nC typ at VGS=10 V, VDS=12 V, ID=25 A (15.9 nC at 4.5 V); QGD 3.8 nC (given at the 4.5 V condition). RG 0.75 ohm typ at 1 MHz. VSD 0.8 typ/1.2 max at IS=20 A; trr 26.7 ns, Qr 16.3 nC (includes capacitive recovery) at IS=25 A, dIS/dt=-100 A/us. ID 70 A at VGS=10 V, Tmb=25C. Fig. 9 transfer curve not used.",
+  "minutes": 4,
+  "verified": true
+ }
+}

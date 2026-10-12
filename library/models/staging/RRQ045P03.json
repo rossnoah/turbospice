@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRQ045P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRQ045P03 Pch -30V -4.5A Small Signal MOSFET (TSMT6/SOT-457T) Datasheet (20170410 - Rev.002)",
+  "fig": "Absolute maximum ratings (ID 4.5 A); Electrical characteristics p.2-3 (VGS(th) limits, RDS(on) at 10/4.5/4.0 V, RG, |Yfs| min, Ciss/Coss/Crss at VDS=-10V, Qg/Qgs/Qgd at VGS=-5V, VSD max); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.82 V at 25 C, ID=-1mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve ~8 S at 4.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve ~0.82 V at 4.5 A)",
+  "vds": 30,
+  "id": 4.5,
+  "vth": [
+   1.0,
+   1.82,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.5,
+    0.025,
+    0.035
+   ],
+   [
+    4.5,
+    2.2,
+    0.034,
+    0.048
+   ],
+   [
+    4.0,
+    2.2,
+    0.038,
+    0.053
+   ]
+  ],
+  "gfs": [
+   8.0,
+   3.5,
+   10,
+   4.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.35e-09,
+    null
+   ],
+   "coss": [
+    1.8e-10,
+    null
+   ],
+   "crss": [
+    1.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 4.5,
+   "qgd": 4.2e-09
+  },
+  "vsd": [
+   4.5,
+   0.82,
+   1.2
+  ],
+  "rg": 14,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRQ045P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrq045p03tr-e.pdf",
+  "datasheet_rev": "20170410 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "P-channel; magnitudes stored positive. All table values at Ta=25C. No VGS(th) typ in table: 1.82 V read from Fig.9 (line ~1.91 V at -25 C to ~1.42 V at 125 C). |Yfs| table gives only min 3.5 S (VDS=-10V, ID=-4.5A); typ ~8 S read from Fig.10 25 C curve at 4.5 A. VSD table gives only max 1.2 V at IS=-4.5A; typ ~0.82 V read from Fig.21 25 C curve at 4.5 A. RG 14 ohm typ from the table (f=1MHz). Capacitances table at VDS=-10V, VGS=0 (Coss and Crss both 180 pF typ; Fig.18 agrees they converge near 10 V). Qg 14 nC typ at VDD=-15V, ID=-4.5A, VGS=-5V (Fig.20 confirms, plateau ~3 V), Qgd 4.2 nC; no max. No trr/Qrr given. Built-in G-S protection diode not modelled.",
+  "minutes": 7,
+  "verified": true
+ }
+}

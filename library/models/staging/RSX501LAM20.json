@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RSX501LAM20",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RSX501LAM20 Schottky Barrier Diode datasheet (2022/01/18 Rev.003; file rsx501lam20tr-e.pdf), SOD-128 (PMDTM)",
+  "fig": "Absolute Maximum Ratings (VRM 25 V, VR 20 V, Io 5 A, IFSM 100 A); Characteristics table (VF 0.39 max V at 3 A, IR 500 max uA at 20 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.142 V at 10 mA, 0.202 V at 100 mA, 0.280 V at 1 A, 0.336 V at 3 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~207 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.142
+   ],
+   [
+    0.1,
+    0.202
+   ],
+   [
+    3,
+    0.336
+   ]
+  ],
+  "vf_max": [
+   3,
+   0.39
+  ],
+  "ct": [
+   2.07e-10,
+   10
+  ],
+  "vrrm": 25,
+  "iave": 5,
+  "ir_max": [
+   20,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RSX501LAM20"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx501lam20tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet file named RSX501LAM20TR (TR = taping code). VF-IF points read off the 25 C curve (third from left; curves left to right are 125/75/25/-25 C, identified by label arrows) by pixel measurement of a 600 dpi render; table gives only VF max, so the 3 A point is the curve reading (0.336 V, under the 0.39 V max). vrrm = VRM 25 V (repetitive peak, duty <= 0.5), following RB088NS-40; DC VR is 20 V. Ct read at 10 V from the VR-Ct curve (~207 pF). trr dispersion map gives avg 50.2 ns (IF=IR=0.1 A, Irr=0.01 A) but it is not recorded, matching the other Rohm Schottky entries which omit trr.",
+  "minutes": 10,
+  "verified": true
+ }
+}

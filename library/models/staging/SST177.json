@@ -1,0 +1,21 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SST177",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems J/SST174 Series Single P-Channel JFET Switch (Doc 20111 04/19/2022 Rev#A7 ECN# J SST174); replacement for Siliconix J/SST174 series; SST177 = SOT-23 package of the J/SST177 column",
+  "fig": "Specific Electrical Characteristics table p.1, J/SST177 column (min/max only, no TYP column): VGS(off) 0.8..2.25 V at VDS = -15 V, ID = -10 nA; IDSS -1.5..-30 mA at VDS = -15 V, VGS = 0; rDS(on) <= 300 ohm at VGS = 0, VDS = -0.1 V. Common table: BVGSS >= 30 V, IGSS 0.01 nA typ. Switching table p.2 (typ, J/SST177 circuit VDD -6 V, ID(on) -1 mA): td(on) 10 ns, tr 15 ns, td(off) 10 ns, tf 20 ns (common to series). No capacitance data and no typical-characteristics figures in the 2-page datasheet",
+  "vds": -15,
+  "idss_lim": [0.0015, 0.03],
+  "vgsoff_lim": [0.8, 2.25],
+  "rds_max": 300,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["SST177"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_0f4d0aa8f4e8406d999bc4cdaa14aa1a.pdf",
+  "datasheet_rev": "Doc 20111 04/19/2022 Rev#A7",
+  "status": "partial",
+  "missing": ["vto", "rds", "cgs", "cgd"],
+  "defaults_used": ["lambda"],
+  "notes": "Switch-type P-channel JFET (fit path vto + rds). The Linear Systems J/SST174 series datasheet (same document as the J176 staging entry) gives only min/max limits for J/SST177 (VGS(off) 0.8-2.25 V, IDSS 1.5-30 mA, rDS(on) <= 300 ohm), with no typical values, no capacitances and no curves. Typical Vto, rDS(on), Cgs and Cgd are left out rather than invented.",
+  "minutes": 3}}

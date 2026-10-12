@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFNL15TJ6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFNL15TJ6S Super Fast Recovery Diode data sheet (2015.01 - Rev.A), TO-220ACFP",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 15 A at Tc = 80 C, IFSM 160 A); Electrical Characteristics table (VF 0.9 min / 1.1 typ / 1.3 max V at IF = 15 A; IR 0.04 typ / 10 max uA at 600 V; trr 48 typ / 65 max ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 10 mA / 1 A / 15 A (0.511 / 0.776 / 1.092 V; 15 A reading matches table typ 1.1 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (78 pF)",
+  "vf": [
+   [
+    0.01,
+    0.511
+   ],
+   [
+    1.0,
+    0.776
+   ],
+   [
+    15.0,
+    1.092
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   1.3
+  ],
+  "ct": [
+   7.8e-11,
+   10
+  ],
+  "trr": {
+   "typ": 4.8e-08,
+   "max": 6.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 15,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFNL15TJ6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfnl15tj6s.pdf",
+  "datasheet_rev": "2015.01 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-220ACFP. Forward points digitized by pixel scan of a 400 dpi render of the VF-IF plot (rightmost curve = Tj 25 C; linear VF axis 0-2000 mV, log IF axis); also 0.619 V at 0.1 A and 1.02 V at 10 A. Ct read off the VR-Ct curve at 10 V (~78 pF). IR units: the extracted text prints 'mA' (symbol-font micro sign lost); the VR-IR curve reads ~40 nA at 600 V / 25 C, confirming typ 0.04 uA, so max is 10 uA. Datasheet also gives trr typ 105 / max 160 ns at IF=15 A, VR=400 V, dIF/dt=-100 A/us, tfr 170 ns, VFp 3.2 V, VF 0.95 V typ at 125 C; not used.",
+  "minutes": 7,
+  "verified": true
+ }
+}

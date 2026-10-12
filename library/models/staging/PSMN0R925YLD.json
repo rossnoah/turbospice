@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN0R925YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (ex-NXP) PSMN0R9-25YLD N-channel 25 V 0.85 mOhm 300 A logic level MOSFET in LFPAK56 using NextPowerS3 Technology (product data sheet, 27 April 2016) (catalog name PSMN0R925YLD)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 25,
+  "id": 300,
+  "vth": [
+   1.2,
+   1.73,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00072,
+    0.00085
+   ],
+   [
+    4.5,
+    25,
+    0.00096,
+    0.0012
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    6.721e-09,
+    null
+   ],
+   "coss": [
+    2.39e-09,
+    null
+   ],
+   "crss": [
+    4.18e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.98e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 9.9e-09
+  },
+  "vsd": [
+   25,
+   0.78,
+   1.2
+  ],
+  "trr": [
+   4.4e-08,
+   5.44e-08,
+   25
+  ],
+  "rg": 1.16,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN0R925YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN0R9-25YLD.pdf",
+  "datasheet_rev": "Product data sheet, 27 April 2016",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from Table 7. No gfs in the datasheet; two RDS(on) points (4.5 V and 10 V at 25 A) set Kp. Qr (54.4 nC) includes capacitive recovery per footnote. QGD 9.9 nC is at VGS=4.5 V, VDS=12 V, ID=25 A. Rg 1.16 ohm typ given. Catalogue mfg NXP; datasheet is Nexperia.",
+  "minutes": 6,
+  "verified": true
+ }
+}

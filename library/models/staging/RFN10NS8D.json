@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN10NS8D",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFN10NS8D Super Fast Recovery Diode data sheet, 2015.07 Rev.A, TO263S (D2PAK), cathode-common dual",
+  "fig": "Electrical Characteristics table, per diode (VF min 0.95 / typ 1.6 / max 2.1 V at IF=5 A; IR typ 0.05 / max 10 uA at 800 V; trr typ 20 ns / max 40 ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Absolute Maximum Ratings (VRM 800 V, Io 10 A total at Tc=75 C = 5 A per diode); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 A (0.77 V) and 1 A (1.15 V) (5 A reads 1.67 V vs table typ 1.6 V; table value used); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (36 pF)",
+  "vf": [
+   [
+    0.1,
+    0.77
+   ],
+   [
+    1.0,
+    1.15
+   ],
+   [
+    5.0,
+    1.6
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   2.1
+  ],
+  "ct": [
+   3.6e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2e-08,
+   "max": 4e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 800,
+  "iave": 5,
+  "ir_max": [
+   800,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN10NS8D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn10ns8d.pdf",
+  "datasheet_rev": "2015.07 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual (two diodes in one TO263S package); one diode modelled, all values per diode. iave is per diode (Io 10 A total, 1/2 Io per diode). Curve readings digitized from a 220 dpi render with gridline calibration.",
+  "minutes": 8,
+  "verified": true
+ }
+}

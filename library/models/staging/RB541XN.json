@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB541XN",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB541XN Schottky Barrier Diode datasheet (2019/07/16 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VR 30 V; Io 100 mA total with condition 'Io/3 per diode', so 33.3 mA per diode; IFSM 0.5 A per diode); Characteristics table, per diode (VF max 0.35 V at IF 10 mA; IR max 10 uA at VR 10 V); Fig. 'VF-IF characteristics' Tj=25 C curve (third from left) read at 1 mA 0.194 V, 10 mA 0.262 V, 100 mA 0.389 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 3.9 pF at VR 10 V (about 5.2 pF at 5 V)",
+  "vf": [
+   [
+    0.001,
+    0.194
+   ],
+   [
+    0.01,
+    0.262
+   ],
+   [
+    0.1,
+    0.389
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.35
+  ],
+  "ct": [
+   3.9e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.0333,
+  "ir_max": [
+   10,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB541XN"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb541xntr-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Triple Schottky array (three independent diodes) in SOT-363/UMD6; one diode modelled; VR, IFSM and the characteristics table are per diode. Curve points read by pixel-scanning the 200 dpi rendered figures against the detected plot frame. No trr given, so no Tt. Io 100 mA is the package total (datasheet condition 'Io/3 per diode'), so iave = 0.1/3 = 0.0333 A per diode.",
+  "minutes": 5,
+  "verified": true
+ }
+}

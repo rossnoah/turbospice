@@ -1,0 +1,74 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN2R0-30YLE",
+  "mfg": "Nexperia",
+  "pol": "N",
+  "ds": "Nexperia PSMN2R0-30YLE N-channel 30 V 2 mOhm logic level MOSFET in LFPAK (product data sheet, 4 March 2024)",
+  "fig": "Table 6 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.3,
+   1.7,
+   2.15,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0017,
+    0.002
+   ],
+   [
+    4.5,
+    25,
+    0.003,
+    0.0035
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.217e-09,
+    null
+   ],
+   "coss": [
+    1.015e-09,
+    null
+   ],
+   "crss": [
+    4.74e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.7e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 1.38e-08
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   4.26e-08,
+   4.98e-08,
+   25
+  ],
+  "rg": 0.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN2R0-30YLE.pdf",
+  "datasheet_rev": "Product data sheet, 4 March 2024",
+  "status": "ok",
+  "notes": "Pilot part id 'PSMN2R030YLE' is Nexperia's PSMN2R0-30YLE; entry name uses the hyphenated datasheet name (coordinator may want 'PSMN2R030YLE'). All values from the Characteristics table, Tj = 25 C. No gfs in the table (only a figure); not needed since two RDS(on) points are given. Qg also given at VGS = 4.5 V (41 nC typ); used the 10 V value. QGD 13.8 nC (listed under the 4.5 V conditions, same ID/VDS). Also VGS(pl) = 2.8 V typ. ID 100 A at both Tmb = 25 and 100 C (package-limited). Linear-mode (enhanced SOA) part; lambda = 0.005 by convention.",
+  "minutes": 6
+ }
+}

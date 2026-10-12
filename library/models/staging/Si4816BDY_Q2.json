@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4816BDY_Q2",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4816BDY Dual N-Channel 30-V (D-S) MOSFET with Schottky Diode, SO-8 (Document Number 73026, S09-0394-Rev. D, 09-Mar-09); catalogue name Si4816BDY_Q2 = Channel-2 device (the datasheet calls it Ch-2, the larger device with the integrated Schottky)",
+  "fig": "Absolute Maximum Ratings (Channel-2 ID, 10 s, TA=25C); MOSFET Specifications table p.2 (Ch-2 VGS(th), RDS(on) at 10 V and 4.5 V, gfs, VSD, Qg/Qgd at VGS=5 V, Rg); Channel-2 'Capacitance' figure p.6 (Ciss/Coss/Crss read at VDS=15 V)",
+  "vds": 30,
+  "id": 11.4,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11.4,
+    0.0093,
+    0.0115
+   ],
+   [
+    4.5,
+    9.5,
+    0.013,
+    0.016
+   ]
+  ],
+  "gfs": [
+   31,
+   null,
+   15,
+   11.4
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.58e-09,
+    null
+   ],
+   "coss": [
+    3.2e-10,
+    null
+   ],
+   "crss": [
+    1.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.16e-08,
+   "max": 1.8e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 11.4,
+   "qgd": 3.7e-09
+  },
+  "vsd": [
+   1.0,
+   0.47,
+   0.5
+  ],
+  "rg": 1.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4816BDY_Q2"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/73026/si4816bd.pdf",
+  "datasheet_rev": "S09-0394-Rev. D, 09-Mar-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Redo of an earlier contaminated attempt (that run read nothing from this datasheet); this run used the datasheet URL from the sibling Si4816BDY_Q1 entry, verified as the PDF datasheet. Dual asymmetric N-channel SO-8; Channel-2 (larger device, integrated Schottky anti-parallel to the channel) modelled. Ch-2: VGS(th) 1.0/3.0 V min/max at 250 uA (no typ). RDS(on) typ/max 9.3/11.5 mOhm at 10 V, 11.4 A; 13/16 mOhm at 4.5 V, 9.5 A. gfs 31 S typ at VDS=15 V, ID=11.4 A. Qg 11.6 typ/18 max nC, Qgs 4.8, Qgd 3.7 nC at VGS=5 V, VDS=15 V, ID=11.4 A (table prints '-11.4 A', sign typo). Rg 0.9/1.8/2.7 ohm (typ used). VSD 0.47 typ/0.50 max at IS=1 A: this is the Schottky-dominated source-drain drop (matches Schottky VF table), not a plain body diode. ID 11.4 A (10 s, TA=25C). Capacitances not tabulated: read off the Channel-2 Capacitance figure (p.6) at VDS=15 V: Ciss ~1580 pF, Coss ~320 pF, Crss ~150 pF. Schottky CT 50 pF at VR=10 V not used. trr 25 ns typ given but no Qrr, omitted.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRL035P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRL035P03 Pch -30V -3.5A Small Signal MOSFET (TUMT6) Datasheet (20160629 - Rev.001)",
+  "fig": "Absolute maximum ratings; Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.78 V at 25 C, ID = -1 mA); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.86 V at 3.5 A)",
+  "vds": 30,
+  "id": 3.5,
+  "vth": [
+   1.0,
+   1.78,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.5,
+    0.036,
+    0.05
+   ],
+   [
+    4.5,
+    1.7,
+    0.052,
+    0.072
+   ],
+   [
+    4.0,
+    1.7,
+    0.058,
+    0.081
+   ]
+  ],
+  "gfs": [
+   null,
+   2.3,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    8e-10,
+    null
+   ],
+   "coss": [
+    1.2e-10,
+    null
+   ],
+   "crss": [
+    1.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 3.5,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   3.5,
+   0.86,
+   1.2
+  ],
+  "rg": 19,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRL035P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrl035p03tr-e.pdf",
+  "datasheet_rev": "20160629 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "P-channel; magnitudes stored positive as in other P entries. All table values at Ta=25C. VGS(th) table gives only min/max (-1.0/-2.5 V): typ 1.78 V read from Fig.9 (line ~1.92 V at -25 C to ~1.43 V at 125 C). |Yfs| only min 2.3 S (VDS=-10V, ID=-3.5A); Fig.10 curve labels are ambiguous so no typ taken. RG 19 ohm typ from table. Caps from table at VDS=-10V. Qg 8.0 nC typ at VDD=-15V, VGS=-5V, ID=-3.5A (Qgs 2.5, Qgd 3.0 nC), no max. VSD max 1.2 V at IS=-3.5A from table; typ ~0.86 V read from Fig.21 25 C curve (third from left). Part has built-in G-S protection diode (not modelled). No trr/Qrr given.",
+  "minutes": 5,
+  "verified": true
+ }
+}

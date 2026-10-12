@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RHU003N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RHU003N03FRA Nch 30V 300mA Small Signal MOSFET Datasheet, 20160915 - Rev.001 (AEC-Q101 version of RHU003N03, same UMT3/SOT-323 package, marking MN; no standalone RHU003N03 datasheet could be retrieved)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 300 mA); Electrical characteristics p.2 (VGS(th) 1.0-2.5 V at VDS=10V ID=1mA, RDS(on) at VGS=10V/4.5V/4V ID=300mA, |Yfs| >= 200 mS at VDS=10V ID=300mA); Electrical characteristics p.3 (Ciss/Coss/Crss 20/13/4 pF at VDS=10V, VGS=0V, f=1MHz); Body diode VSD <= 1.2 V at IS=160mA. The datasheet has no typical-characteristic curves.",
+  "vds": 30,
+  "id": 0.3,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    0.3,
+    0.8,
+    1.2
+   ],
+   [
+    4.5,
+    0.3,
+    1.2,
+    1.9
+   ],
+   [
+    4,
+    0.3,
+    1.4,
+    2.3
+   ]
+  ],
+  "gfs": [
+   null,
+   0.2,
+   10,
+   0.3
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2e-11,
+    null
+   ],
+   "coss": [
+    1.3e-11,
+    null
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "vsd": [
+   0.16,
+   null,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.02
+ },
+ "meta": {
+  "parts": [
+   "RHU003N03"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20200705122957id_/https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rhu003n03fra-e.pdf",
+  "datasheet_rev": "20160915 - Rev.001 (RHU003N03FRA)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.02, as for other small-signal parts such as 2N7000)"
+  ],
+  "notes": "ROHM no longer hosts a datasheet for RHU003N03 (obsolete; fscdn rhu003n03-e.pdf is 404 and not archived). Used ROHM's own datasheet for RHU003N03FRA, the AEC-Q101 qualified version of the same part (same ratings and package; distributor listings for RHU003N03T106 give the same 2.3 ohm max RDS(on) at 4 V), via the Wayback Machine copy of fscdn.rohm.com. Datasheet gives no typical VGS(th) (fit uses the midpoint of the limits), only a minimum |Yfs|, no VSD typical, and no Rg, Qg or curves. Switching times (VDD 15V, VGS 10V, ID 150mA, RL 100 ohm, RG 10 ohm): td(on) 7 ns, tr 6 ns, td(off) 9 ns, tf 40 ns typ; IDSS 1 uA max at 30 V; IGSS 10 uA max at 20 V.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,45 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IRF7220",
+    "mfg": "International_Rectifier",
+    "pol": "P",
+    "ds": "International Rectifier IRF7220PbF HEXFET Power MOSFET (PD-95172, 10/6/04); datasheet spells the part IRF7220PbF",
+    "fig": "Absolute Maximum Ratings, Electrical Characteristics and Source-Drain tables (pages 1-2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.76 V at 2.5 A)",
+    "vds": 14,
+    "id": 11,
+    "vth": [0.6, null, null, 0.00025],
+    "ron": [
+      [4.5, 11, 0.0082, 0.012],
+      [2.5, 8.8, 0.0125, 0.020]
+    ],
+    "gfs": [null, 8.4, 10, 11],
+    "caps": {
+      "vds": 10,
+      "ciss": [8.075E-9, null],
+      "coss": [4.4E-9, null],
+      "crss": [4.15E-9, null]
+    },
+    "qg": {
+      "typ": 8.4E-8,
+      "max": 1.25E-7,
+      "vgs": 5.0,
+      "vds": 10,
+      "id": 11,
+      "qgd": 3.7E-8
+    },
+    "vsd": [2.5, 0.76, 1.2],
+    "trr": [1.6E-7, 1.47E-7, 2.5],
+    "lambda": 0.01
+  },
+  "meta": {
+    "parts": ["IRF7220"],
+    "datasheet_url": "https://web.archive.org/web/20120508220543id_/http://www.irf.com/product-info/datasheets/data/irf7220pbf.pdf",
+    "datasheet_rev": "PD-95172, 10/6/04",
+    "status": "partial",
+    "missing": ["vth typ", "vth max"],
+    "defaults_used": ["lambda", "rg"],
+    "notes": "Single P-channel 14 V SO-8 HEXFET (magnitudes; signs dropped for pchan). Archived IR copy (Infineon no longer hosts it under a guessable URL). The datasheet gives VGS(th) as -0.60 V min only (VDS=VGS, ID=-250uA): no typical, no maximum, no VGS(th)-vs-temperature figure, and the Fig 3 transfer curve starts at ~17 A, so fit_models.py cannot get vth_typ; recorded as [0.6, null, null, 0.00025] and marked partial. Rest from the tables: RDS(on) 8.2/12 mOhm typ/max at VGS=-4.5V, ID=-11A and 12.5/20 mOhm at -2.5V, -8.8A; gfs 8.4 S min at VDS=-10V, ID=-11A; Ciss/Coss/Crss 8075/4400/4150 pF typ at VDS=-10V, 1 MHz (no max); Qg 84/125 nC, Qgs 13/20, Qgd 37/55 nC typ/max at ID=-11A, VDS=-10V, VGS=-5V; VSD max 1.2 V at IS=-2.5A, typ ~0.76 V read off Fig 7 (25 C); trr 160/240 ns, Qrr 147/220 nC at IF=-2.5A, di/dt=100A/us. No Rg in datasheet (library default). ID 11 A at TA=25C, VGS=-4.5V. Fig 3 typical transfer (VDS=-10V, 25 C) readings, should they help: ~17 A at 1.2 V, ~25 A at 1.3 V, ~40 A at 1.5 V, ~60 A at 1.75 V, ~75 A at 2.0 V, ~88 A at 2.15 V.",
+    "minutes": 6
+  }
+}

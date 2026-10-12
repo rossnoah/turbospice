@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "DAN235E",
+    "mfg": "Rohm",
+    "type": "silicon",
+    "ds": "ROHM DAN235E Band Switching Diodes data sheet, 2019/08/09 Rev.003 (SOT-416/SC-75A/EMD3, dual common-cathode)",
+    "fig": "Absolute Maximum Rating (VR 35 V, PD 150 mW; no IF/Io rating); Characteristic table, value per element (VF max 1.0 V at 10 mA, IR max 10 nA at 25 V, Ct max 1.2 pF at VR 6 V 1 MHz, rF max 0.9 ohm at 2 mA 100 MHz); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.768/0.841/0.950 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read 0.87 pF at VR 6 V (2.0 pF at 0 V)",
+    "vf": [[0.001, 0.768], [0.01, 0.841], [0.1, 0.950]],
+    "vf_max": [0.01, 1.0],
+    "ct": [8.7e-13, 6],
+    "ct_max": [1.2e-12, 6],
+    "vrrm": 35,
+    "ir_max": [25, 1e-8]
+  },
+  "meta": {
+    "parts": ["DAN235E"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/band_switching/dan235etl-e.pdf",
+    "datasheet_rev": "2019/08/09 Rev.003",
+    "status": "partial",
+    "missing": ["iave"],
+    "defaults_used": [],
+    "notes": "Dual common-cathode RF band-switching diode (pins 1,2 anodes, pin 3 cathode); one element modelled, table values are per element. Datasheet gives no forward-current rating (IF/Io/IFM) in Absolute Maximum Rating, only PD 150 mW, so iave is missing and left out (not derived from PD). No trr given, so no Tt. Curves read by pixel measurement of pages 2-3 rendered at 400 dpi. Web search budget was exhausted; datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/band_switching/<part>tl-e.pdf, taping code TL from the datasheet), verified as the PDF datasheet.",
+    "minutes": 10
+  }
+}

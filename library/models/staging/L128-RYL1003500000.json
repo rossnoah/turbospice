@@ -1,0 +1,5 @@
+{"family": "diodes", "entry": {},
+ "meta": {"parts": ["L128-RYL1003500000"], "datasheet_url": "", "datasheet_rev": "",
+          "status": "no_datasheet", "missing": [], "defaults_used": [],
+          "notes": "Lumileds LED (catalogue kind LED). Retry pass: the shared WebSearch budget (200 calls per turn) was again exhausted, so the search for the datasheet did not run. Tried: Mouser product page via WebFetch (timed out after 60 s); Digi-Key keyword page via curl with browser UA (HTTP 403). Did not use site searches or search engines through curl to work around the limit, and did not guess Lumileds document numbers. Retry in a fresh session with a search budget. Note: fit_models.diode needs vf (3 points), ct, vrrm and iave; Lumileds LUXEON datasheets often omit capacitance and reverse-voltage rating, so the part may only reach 'partial'.",
+          "minutes": 3}}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC265N10LSF",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC265N10LSF G OptiMOS 2 Power-Transistor 100 V, PG-TDSON-8 (datasheet spells it 'BSC265N10LSF G'), Rev. 2.08 (2009-11-04)",
+  "fig": "Maximum ratings table; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 100,
+  "id": 40,
+  "vth": [
+   1.2,
+   1.85,
+   2.4,
+   4.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.02,
+    0.0265
+   ],
+   [
+    4.5,
+    10,
+    0.0277,
+    0.036
+   ]
+  ],
+  "gfs": [
+   41,
+   21,
+   2.12,
+   40
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.2e-09,
+    1.6e-09
+   ],
+   "coss": [
+    2.8e-10,
+    3.7e-10
+   ],
+   "crss": [
+    8e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.6e-08,
+   "max": 2.1e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   40,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   8.6e-08,
+   2.38e-07,
+   25
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC265N10LSF"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/146/DOC004146491.pdf",
+  "datasheet_rev": "Rev. 2.08, 2009-11-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own URL patterns no longer serve this (NRND) part; used an archived copy of the Infineon datasheet (DataSheet4U watermark, unmodified Infineon document). All values from tables (text layer). VGS(th) 1.2/1.85/2.4 V at ID=43 uA. RDS(on) 20/26.5 mOhm at 10 V, 20 A and 27.7/36 mOhm at 4.5 V, 10 A. gfs 21 min / 41 typ S at ID=40 A, |VDS|>2*ID*RDS(on)max = 2.12 V. Ciss/Coss/Crss 1200(1600)/280(370)/8 pF at VDS=50 V. Qg 16 typ / 21 max nC, Qgd 3 nC at VDD=50 V, ID=25 A, VGS=0..10 V. VSD 1.0/1.2 V at IF=40 A. trr 86 ns, Qrr 238 nC at IF=25 A, VR=50 V, 100 A/us. Rg 1.5 ohm typ. ID 40 A at TC=25 C. lambda 0.005 is the library default used by sibling 100 V Infineon entries (BSC105N10LSF, BSC159N10LSF).",
+  "minutes": 4,
+  "verified": true
+ }
+}

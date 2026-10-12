@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ9407EY",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ9407EY Automotive P-Channel 60 V (D-S) 175 C MOSFET, SO-8 (Document Number 67582, S21-0849-Rev. B, 16-Aug-2021)",
+  "fig": "Absolute Maximum Ratings (VDS, ID at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at -10 V and -4.5 V, gfs, Ciss/Coss/Crss at VDS=-30 V, Qg/Qgd at VGS=-10 V, Rg, VSD)",
+  "vds": 60,
+  "id": 4.6,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    3.5,
+    0.067,
+    0.085
+   ],
+   [
+    4.5,
+    2.5,
+    0.087,
+    0.115
+   ]
+  ],
+  "gfs": [
+   10,
+   null,
+   15,
+   3.5
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    9.12e-10,
+    1.14e-09
+   ],
+   "coss": [
+    1e-10,
+    1.25e-10
+   ],
+   "crss": [
+    6e-11,
+    7.5e-11
+   ]
+  },
+  "qg": {
+   "typ": 2.65e-08,
+   "max": 4e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 4.3,
+   "qgd": 5.8e-09
+  },
+  "vsd": [
+   3,
+   0.84,
+   1.1
+  ],
+  "rg": 7.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ9407EY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67582/sq9407ey.pdf",
+  "datasheet_rev": "S21-0849-Rev. B, 16-Aug-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel SO-8. All values from the Specifications table at TC=25C, stored as magnitudes. VGS(th) 1.5/2.0/2.5 V at ID=-250uA. RDS(on) typ/max 67/85 mOhm at -10V,-3.5A; 87/115 mOhm at -4.5V,-2.5A. gfs 10 S typ at VDS=-15V, ID=-3.5A. Caps typ/max 912/1140, 100/125, 60/75 pF at VGS=0, VDS=-30V, 1MHz. Qg 26.5 typ/40 max nC at VGS=-10V, VDS=-30V, ID=-4.3A; Qgd 5.8 nC. Rg 3.5/7.1/10.7 ohm (typ 7.1 used). VSD 0.84 typ/1.1 max at IF=-3A. No trr/Qrr given (trr omitted). Only the datasheet PDF was fetched.",
+  "minutes": 3,
+  "verified": true
+ }
+}

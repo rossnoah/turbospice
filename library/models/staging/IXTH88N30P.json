@@ -1,0 +1,101 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IXTH88N30P",
+  "mfg": "IXYS",
+  "pol": "N",
+  "ds": "IXYS PolarHT Power MOSFET IXTH 88N30P / IXTK 88N30P / IXTQ 88N30P / IXTT 88N30P (DS99129E, 12/05)",
+  "fig": "Maximum Ratings and Characteristic Values tables (VGS(th), RDS(on), gfs, Ciss/Coss/Crss, Qg/Qgd, Source-Drain Diode VSD/trr/QRM); Fig.1 Output Characteristics 25 C (VGS = 10 V: ~1.5 V at 44 A, RDS(on) typ ~34 mOhm); Fig.7 Input Admittance 25 C curve (~8 A at VGS = 5.5 V, ~32 A at 6.0 V, ~63 A at 6.5 V, ~96 A at 7.0 V); Fig.9 Source Current vs VSD 25 C (~1.0 V at 88 A)",
+  "vds": 300,
+  "id": 88,
+  "vth": [
+   2.5,
+   null,
+   5.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    44,
+    0.034,
+    0.04
+   ]
+  ],
+  "gfs": [
+   60,
+   45,
+   10,
+   44
+  ],
+  "transfer": [
+   [
+    5.5,
+    8
+   ],
+   [
+    6.0,
+    32
+   ],
+   [
+    6.5,
+    63
+   ],
+   [
+    7.0,
+    96
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    6.3e-09,
+    null
+   ],
+   "coss": [
+    9.5e-10,
+    null
+   ],
+   "crss": [
+    1.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 150,
+   "id": 44,
+   "qgd": 9e-08
+  },
+  "vsd": [
+   88,
+   1.0,
+   1.5
+  ],
+  "trr": [
+   2.5e-07,
+   3.3e-06,
+   25
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IXTH88N30P"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/676560/IXTH88N30P.pdf",
+  "datasheet_rev": "DS99129E (12/05)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Littelfuse URLs return Access Denied to curl, ixapps.ixys.com timed out and the Wayback CDX was rate-limited, so the unmodified IXYS original PDF (DS99129E, (c) 2006 IXYS) was taken from the datasheet4u mirror. Datasheet covers IXTH/IXTK/IXTQ/IXTT 88N30P (same die). VGS(th) only min 2.5 / max 5.0 at ID = 250 uA (typ null). RDS(on) only max 40 mOhm at VGS = 10 V, ID = 0.5 ID25 = 44 A; typ 34 mOhm read from Fig.1 (VDS ~1.5 V at 44 A, VGS = 10 V). gfs 45 min / 60 typ at VDS = 10 V, ID = 44 A. Ciss/Coss/Crss typ at VDS = 25 V. Qg(on) 180 nC typ, Qgd 90 nC at VGS = 10 V, VDS = 150 V, ID = 44 A; no max. VSD max 1.5 V at IF = IS = 88 A; typ ~1.0 V read off Fig.9 25 C. trr 250 ns typ, QRM 3.3 uC typ at IF = 25 A, -di/dt = 100 A/us, VR = 100 V. Transfer points from Fig.7 25 C curve (VDS not stated). No Rg in the datasheet: library default rg = 2.",
+  "minutes": 12,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBS2LAM40C",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBS2LAM40C Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-128 / PMDTM)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 20 V DC, Io 2 A, IFSM 80 A); Characteristics table (VF typ 0.32 V / max 0.37 V at IF=2 A, IR typ 400 uA / max 800 uA at VR=20 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA/100 mA/1 A (0.131/0.195/0.281 V; also ~0.069 V at 1 mA and ~0.327 V at 2 A, not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (93 pF)",
+  "vf": [
+   [
+    0.01,
+    0.131
+   ],
+   [
+    0.1,
+    0.195
+   ],
+   [
+    1.0,
+    0.281
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.37
+  ],
+  "ct": [
+   9.3e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 2,
+  "ir_max": [
+   20,
+   0.0008
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10): average 19.70 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RBS2LAM40C"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbs2lam40ctr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read from the datasheet curves by pixel measurement of a 300 dpi render (VF axis 78.7 px/100 mV, IF 117 px/decade). vrrm uses the repetitive peak reverse voltage VRM=40 V; the DC reverse voltage rating is only 20 V and the IR limit is specified at 20 V. The 25 C curve at 2 A (~0.327 V) agrees with the table VF typ 0.32 V.",
+  "minutes": 10,
+  "verified": true
+ }
+}

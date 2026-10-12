@@ -1,0 +1,144 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "QSX1",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM QSX1 Low frequency amplifier (12V, 6A) NPN transistor, SOT-457T/TSMT6 (20190527 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 6 A; hFE 270-680 at 500 mA, 2 V; VCE(sat) 80/200 mV typ/max at 3 A/60 mA; fT 250 MHz typ at VCE 2 V, IE -500 mA; Cob 80 pF typ at VCB 10 V); Fig.1 'Grounded emitter propagation characteristics' (25 C, VCE = 2 V: VBE 0.569 V at 10 mA, 0.632 V at 100 mA, 0.686 V at 500 mA, 0.725 V at 1 A, 0.781 V at 2 A); Fig.3 'DC current gain vs. collector current (I)' (25 C, VCE = 2 V: 414 from 2 mA to 100 mA, 412 at 300 mA, 405 at 500 mA, 402 at 1 A, 393 at 2 A, 380 at 3 A, 368 at 4 A, 358 at 5 A); Fig.4 'DC current gain vs. collector current (II)' (VCE 5 V vs 2 V gain 434/409 at 10 mA, 431/403 at 500 mA: VA about 42-47 V); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 50, 25 C: 0.68 V at 100 mA, 0.80 V at 1 A); Fig.9 'Emitter input capacitance vs. Emitter-base voltage' (Cib 742 pF at 0.5 V; Cob 80 pF at 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    405,
+    270,
+    680
+   ],
+   [
+    0.002,
+    2,
+    414,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    414,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    414,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    412,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    402,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    393,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    380,
+    null,
+    null
+   ],
+   [
+    4.0,
+    2,
+    368,
+    null,
+    null
+   ],
+   [
+    5.0,
+    2,
+    358,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.686,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.569
+  ],
+  "vcesat": [
+   [
+    3.0,
+    0.06,
+    0.08,
+    0.2
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.002,
+    0.68,
+    null
+   ],
+   [
+    1.0,
+    0.02,
+    0.8,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.5,
+   2
+  ],
+  "cobo": [
+   8e-11,
+   10
+  ],
+  "cibo": [
+   7.42e-10,
+   0.5
+  ],
+  "vaf": 45,
+  "vceo": 12,
+  "icmax": 6.0
+ },
+ "meta": {
+  "parts": [
+   "QSX1"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/qsx1tr-e.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN low-VCE(sat) transistor in TSMT6 (collector on pins 1,2,5,6). hFE points read off the Fig.3 25 C curve at VCE = 2 V (table test condition); curve is nearly flat. VBE(on) at 500 mA plus vbe_low at 10 mA from Fig.1. vcesat uses the table typ/max (80/200 mV at 3 A/60 mA); Fig.5 at IC/IB=50 reads about 0.11-0.15 V at 3 A, higher than the table typical. fT from the table (250 MHz at VCE 2 V, 500 mA); Fig.8 (VCE 10 V) peaks only about 160 MHz. vaf from the Fig.4 5 V/2 V gain spacing (not a default). Cib read off Fig.9 at 0.5 V. No switching-time data in the datasheet, so no sw block.",
+  "minutes": 10,
+  "verified": true
+ }
+}

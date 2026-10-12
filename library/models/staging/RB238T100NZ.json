@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB238T100NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB238T100NZ Schottky Barrier Diode datasheet, TO220FN, cathode-common dual (2017.07 Rev.B; file rb238t100nz-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM 110 V, VR 100 V, Io 40 A total = 20 A per diode, IFSM 100 A per diode); Electrical and thermal characteristics (VF max 0.86 V at IF=20 A, IR max 20 uA at VR=100 V); VF-IF Characteristics Tj=25 C curve (~0.258 V at 1 mA, ~0.319 V at 10 mA, ~0.383 V at 0.1 A, ~0.469 V at 1 A, ~0.688 V at 10 A, ~0.767 V at 20 A); VF dispersion map (avg 769.5 mV at IF=20 A); VR-Ct Characteristics (Tj=25 C, f=1 MHz: ~576 pF at 5 V, ~411 pF at 10 V, ~289 pF at 20 V)",
+  "vf": [
+   [
+    0.01,
+    0.319
+   ],
+   [
+    1.0,
+    0.469
+   ],
+   [
+    20.0,
+    0.767
+   ]
+  ],
+  "vf_max": [
+   20,
+   0.86
+  ],
+  "ct": [
+   4.11e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 20,
+  "ir_max": [
+   100,
+   2e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB238T100NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb238t100nz-e.pdf",
+  "datasheet_rev": "2017.07 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 20 A, 100 V) in TO220FN; one diode modelled (iave = Io/2 per diode as the datasheet states, IFSM per diode). vrrm uses the 100 V DC reverse-voltage rating (VRM repetitive peak is 110 V). Typical VF points read off the Tj=25 C curve (4th from left; 150/125/75 C to the left, -25 C to the right) of the VF-IF figure by pixel measurement of a 200 dpi render (log axis 0.001..100 A, linear 0..1200 mV); the 20 A reading (767 mV) matches the VF dispersion map average 769.5 mV. Ct read from the VR-Ct figure (log axis) at 10 V. IR unit printed as 'A' in the text layer (mu glyph lost); 20 uA is consistent with the IR dispersion map (avg 0.7 uA). A trr dispersion map exists (avg 24.7 ns, IR=1 A, Irr/IR=0.25, IF not legible in text) but is not used, as for the sibling Schottky entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

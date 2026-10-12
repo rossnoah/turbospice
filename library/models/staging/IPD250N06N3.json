@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD250N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD250N06N3 G OptiMOS 3 Power-Transistor, 60 V, PG-TO252-3 (Rev. 2.0, 2008-11-26); datasheet spells the part 'IPD250N06N3 G'",
+  "fig": "Maximum ratings (ID 28 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 2/3/4 V at 11 uA, RDS(on) 20.7/25 mOhm at VGS=10 V ID=28 A, RG 0.9 ohm, gfs 12/25 S at ID=28 A); Dynamic characteristics (Ciss/Coss/Crss at VDS=30 V, 1 MHz); Gate Charge Characteristics (Qg 11/15 nC, Qgd 1 nC, VDD=30 V, ID=28 A, VGS=0..10 V); Reverse Diode (VSD 1.0/1.2 V at IF=28 A; trr 32 ns, Qrr 29 nC at IF=28 A)",
+  "vds": 60,
+  "id": 28,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   1.1e-05
+  ],
+  "ron": [
+   [
+    10,
+    28,
+    0.0207,
+    0.025
+   ]
+  ],
+  "gfs": [
+   25,
+   12,
+   1.4,
+   28
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    9.2e-10,
+    1.2e-09
+   ],
+   "coss": [
+    2e-10,
+    2.7e-10
+   ],
+   "crss": [
+    9e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": 1.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 28,
+   "qgd": 1e-09
+  },
+  "vsd": [
+   28,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   3.2e-08,
+   2.9e-08,
+   28
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD250N06N3"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/919228/IPD250N06N3G.pdf (archived copy of the Infineon datasheet; infineon.com no longer hosts it, part is obsolete)",
+  "datasheet_rev": "Rev. 2.0, 2008-11-26",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon datasheet copy (text layer readable). All values from tables at Tj=25 C. Only one RDS(on) row is printed (VGS=10 V, ID=28 A), so the fit uses gfs typ 25 S at ID=28 A for Kp (same convention as sibling IPD088N06N3). gfs condition |VDS|>2|ID|RDS(on)max recorded as 1.4 V (2*28 A*25 mOhm). Crss 9 pF typ, no max. Qgd 1 nC typ (Qgs 6 nC, Qsw 4 nC, Vplateau 6 V). trr 32 ns / Qrr 29 nC at IF=28 A, VR=30 V, 100 A/us. RG 0.9 ohm typ. lambda uses the library default for Infineon power MOSFETs (0.005).",
+  "minutes": 6,
+  "verified": true
+ }
+}

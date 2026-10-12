@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDB2532",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (Fairchild) FDP2532, FDB2532 MOSFET N-Channel POWERTRENCH 150 V, 79 A, 16 mOhm (FDP2532/D, Rev. 4, April 2023)",
+  "fig": "Electrical Characteristics table (VGS(th), RDS(on), Ciss/Coss/Crss, Qg(tot)/Qgd, VSD, trr/Qrr); Figure 9 (RDS(on) vs ID) checked for consistency",
+  "vds": 150,
+  "id": 79,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    33,
+    0.014,
+    0.016
+   ],
+   [
+    6,
+    16,
+    0.016,
+    0.024
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    5.87e-09,
+    null
+   ],
+   "coss": [
+    6.15e-10,
+    null
+   ],
+   "crss": [
+    1.35e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.2e-08,
+   "max": 1.07e-07,
+   "vgs": 10,
+   "vds": 75,
+   "id": 33,
+   "qgd": 1.9e-08
+  },
+  "vsd": [
+   33,
+   null,
+   1.25
+  ],
+  "trr": [
+   1.05e-07,
+   3.27e-07,
+   33
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDB2532"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fdp2532-d.pdf",
+  "datasheet_rev": "FDP2532/D Rev. 4, April 2023 (original Fairchild 2002)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Official onsemi datasheet covering FDP2532 and FDB2532 (same die, TO-220 vs D2PAK); onsemi.com returned Access Denied, the same PDF was fetched from onsemi.cn. All values at TC=25C from the Electrical Characteristics table. VGS(th) has only min 2 / max 4 V at 250 uA (no typ), so vth typ is null. No gfs in the table, so the two RDS(on) points drive the fit. No gate resistance given, so the library default rg=2 is used. VSD has only max values (1.25 V at 33 A, 1.0 V at 16 A); no body-diode curve. trr 105 ns and Qrr 327 nC are MAX values (no typ printed) at ISD=33 A, dI/dt=100 A/us. id=79 A continuous at TC=25C, VGS=10 V. Qg(tot) 82 nC typ / 107 max at VGS 0-10 V, VDD=75 V, ID=33 A; Qgd 19 nC. Figure 9 agrees with the table (about 13.9 mOhm at 10 V/33 A, about 16.0 mOhm at 6 V/16 A). Figure 7 transfer (25C, VDD=15 V) not entered since VGS(th) typ is absent; rough readings about 30 A at 4.8 V and 90 A at 5.5 V. The datasheet also prints a vendor PSPICE model on later pages; it was not used (tables and typical curves only, as for MPSH10). A previous attempt recorded no_datasheet; this run supersedes it.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "SSTA56",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM SSTA56 PNP General Purpose Transistor datasheet (20210810 - Rev.004)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -80 V, IC -500 mA; hFE min 100 at -10 mA and -100 mA, VCE -1 V; VCE(sat) max -250 mV at -100 mA/-10 mA; VBE(on) max -1.2 V at -100 mA, VCE -1 V; fT min 50 MHz at IE 100 mA, VCE -1 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -1 V: VBE 0.57 V at 1 mA, 0.65 V at 10 mA, 0.715 V at 100 mA); Fig.2 'Grounded Emitter Output Characteristics' (Early slope between VCE -1 and -5 V on the IB = 0.2/0.4/0.6 mA curves: about 33/42/36 V, median 36 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = -1 V: 304 at 1 mA, 300 at 10 mA, 287 at 100 mA, 243 at 200 mA, 135 at 300 mA, 48 at 500 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.059 V at 100 mA, 0.18 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: 0.80 V at 100 mA, 0.91 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE = -1 V: 230 MHz at 50 mA, peak about 240 MHz near 60 mA, 220 MHz at 100 mA); Fig.9 Cob/Cib vs. voltage (f = 1 MHz: Cob 10.5 pF at VCB 10 V, Cib 91 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    1,
+    287,
+    100,
+    null
+   ],
+   [
+    0.001,
+    1,
+    304,
+    null,
+    null
+   ],
+   [
+    0.01,
+    1,
+    300,
+    100,
+    null
+   ],
+   [
+    0.2,
+    1,
+    243,
+    null,
+    null
+   ],
+   [
+    0.3,
+    1,
+    135,
+    null,
+    null
+   ],
+   [
+    0.5,
+    1,
+    48,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   1,
+   0.715,
+   1.2
+  ],
+  "vcesat": [
+   [
+    0.1,
+    0.01,
+    0.059,
+    0.25
+   ],
+   [
+    0.5,
+    0.05,
+    0.18,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.05,
+    0.91,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.8,
+    null
+   ]
+  ],
+  "ft": [
+   230000000.0,
+   0.05,
+   1
+  ],
+  "cobo": [
+   1.05e-11,
+   10
+  ],
+  "cibo": [
+   9.1e-11,
+   0.5
+  ],
+  "vaf": 36,
+  "vceo": 80,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "SSTA56"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/ssta56-e.pdf",
+  "datasheet_rev": "20210810 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "PNP, magnitudes stored positive like the other ROHM PNP entries. The table gives only limits (hFE min 100, VCE(sat) max, VBE(on) max, fT min 50 MHz), so the typicals are read off the 25 C curves: hFE anchor 287 at 100 mA (Fig.3); 10 mA row has the curve typ 300 plus the table min 100. VBE(sat) curve typicals go in the min slot, as in the 2SB1197K/2SB1707 entries. fT is the Fig.8 reading at IE 50 mA (the table only gives a 50 MHz minimum at 100 mA). Cob/Cib come from the Fig.9 curves; the table has no capacitance rows. No switching-time data, so no sw block. vaf comes from the Fig.2 output curves (it is not a default); Fig.4 (VCE -1/-5/-10 V) gives a similar value of about 37 V.",
+  "minutes": 14,
+  "verified": true
+ }
+}

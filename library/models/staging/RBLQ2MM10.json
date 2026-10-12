@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBLQ2MM10",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBLQ2MM10 Schottky Barrier Diode datasheet (2021/06/10 Rev.002)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, Io 2 A); Electrical Characteristics table (VF typ 0.71 V / max 0.77 V at IF = 2 A; IR max 10 uA at 100 V; Ct typ 50 pF at VR = 4 V, 1 MHz); Fig. 'Typical VF-IF characteristics' (Tj = 25 C curve: 0.316 V at 10 mA, 0.420 V at 0.2 A)",
+  "vf": [
+   [
+    0.01,
+    0.316
+   ],
+   [
+    0.2,
+    0.42
+   ],
+   [
+    2.0,
+    0.71
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.77
+  ],
+  "ct": [
+   5e-11,
+   4
+  ],
+  "vrrm": 100,
+  "iave": 2,
+  "ir_max": [
+   100,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBLQ2MM10"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rblq2mm10tr-e.pdf",
+  "datasheet_rev": "2021/06/10 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 100 V / 2 A trench-MOS Schottky in SOD-123FL (PMDU). The 2 A point is the table typical (0.71 V); the 25 C curve reads ~0.69 V there. Curve read by pixel tracing of page 2 rendered at 300 dpi, calibrated on the frame/decade gridlines (other 25 C readings: 0.375 V at 72 mA, 0.475 V at 0.45 A, 0.563 V at 1 A). Vr-Ct curve agrees with the table (~50 pF at 4 V; ~160 pF at 0.01 V, ~13 pF at 100 V). No trr is given. Datasheet fetched from Rohm's part-name datasheet URL pattern and verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

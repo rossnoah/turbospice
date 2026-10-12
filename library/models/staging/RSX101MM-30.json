@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RSX101MM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RSX101MM-30 Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 1 A); Characteristics table (VF typ 0.35 V / max 0.39 V at 1 A, IR max 200 uA at 30 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.119 V at 1 mA, 0.247 V at 100 mA; 1 A point from table typ 0.35 V, curve reads ~0.345 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, 25 C: ~63 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.119
+   ],
+   [
+    0.1,
+    0.247
+   ],
+   [
+    1.0,
+    0.35
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.39
+  ],
+  "ct": [
+   6.3e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 1,
+  "ir_max": [
+   30,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RSX101MM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx101mm-30tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet file is for RSX101MM-30TR (taping code TR). VF points read off the 25 C VF-IF curve (page 2) by pixel tracing at 400 dpi; 1 A point is the table typical. Ct read off the VR-Ct curve (other readings: ~97 pF at 4 V, ~46 pF at 20 V, ~39 pF at 30 V). trr dispersion map gives avg 12.6 ns (IF=IR=0.1 A, Irr=0.01 A) but is omitted, matching other Schottky entries (no Tt). IR typ 90 uA at 30 V.",
+  "minutes": 8,
+  "verified": true
+ }
+}

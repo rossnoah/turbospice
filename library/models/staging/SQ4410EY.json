@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4410EY",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SQ4410EY Automotive N-Channel 30 V (D-S) 175 C MOSFET (Document Number 65674, S21-0678-Rev. E, 21-Jun-2021)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic, Source-Drain Diode), pages 1-2",
+  "vds": 30,
+  "id": 15,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.009,
+    0.012
+   ],
+   [
+    4.5,
+    5,
+    0.015,
+    0.02
+   ]
+  ],
+  "gfs": [
+   34,
+   null,
+   15,
+   10
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.906e-09,
+    2.385e-09
+   ],
+   "coss": [
+    4.6e-10,
+    5.75e-10
+   ],
+   "crss": [
+    1.83e-10,
+    2.3e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.5e-08,
+   "max": 5.3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 10,
+   "qgd": 5.4e-09
+  },
+  "vsd": [
+   2.3,
+   0.72,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4410EY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/65674/sq4410ey.pdf",
+  "datasheet_rev": "S21-0678-Rev. E, 21-Jun-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (only Rg 0.5 min / 2 max ohm printed, no typical; field omitted, fit default 2 ohm)"
+  ],
+  "notes": "All values from the Specifications table (TC=25C). ID=15 A at TC=25C. VGS(th) 1.5/2.0/2.5 V at ID=250uA. RDS(on) 9/12 mohm at 10V/10A, 15/20 mohm at 4.5V/5A. gfs 34 S typ at VDS=15V ID=10A. Ciss/Coss/Crss 1906/460/183 pF typ (2385/575/230 max) at VDS=25V f=1MHz. Qg 35 typ/53 max nC at VGS=10V VDS=15V ID=10A; Qgs 4.9, Qgd 5.4 nC typ. VSD 0.72 typ/1.2 max at IF=2.3A. No trr/Qrr in datasheet (trr omitted, optional).",
+  "minutes": 4,
+  "verified": true
+ }
+}

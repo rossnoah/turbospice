@@ -1,0 +1,134 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR522EB",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR522M / 2SAR522EB / 2SAR522UB PNP -200mA -20V General purpose transistor, EMT3F (SOT-416FL) datasheet (20151127 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -20 V, IC -200 mA; hFE 120-560 at IC -1 mA, VCE -2 V; VCE(sat) typ -120 mV / max -300 mV at IC/IB -100/-10 mA; fT 350 MHz typ at IE 10 mA, VCE -10 V; Cob 3.0 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -2 V, 25 C: VBE ~0.583 V at 0.1 mA, ~0.644 V at 1 mA, ~0.708 V at 10 mA, ~0.769 V at 50 mA, ~0.807 V at 100 mA, ~0.856 V at 200 mA); Fig.2 'Typical Output Characteristics' (Early slope 1 -> 4.9 V: IB -0.1 mA 15.2 -> 16.7 mA (VA ~38 V), IB -0.2 mA 29.2 -> 32.0 mA (VA ~40 V), IB -0.3 mA 42.1 -> 46.4 mA (VA ~37 V), IB -0.5 mA 65.0 -> 72.3 mA (VA ~34 V); VA taken ~37 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE -2 V: ~167 at 0.1 mA, ~169 at 1 mA, ~164 at 10 mA, ~153 at 30 mA, ~124 at 100 mA, ~109 at 150 mA, ~98 at 200 mA (not used, quasi-saturation knee)); Fig.4 'DC Current Gain vs. Collector Current (II)' (low-current gain ~168/178/189 at VCE -1/-3/-5 V, consistent with the Fig.2 Early estimate); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: ~0.021 V at 1 mA, ~0.032 V at 10 mA, ~0.074 V at 50 mA, ~0.120 V at 100 mA, ~0.20 V at ~200 mA (curve end)); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.67 V at 1 mA, ~0.75 V at 10 mA, ~0.875 V at 100 mA, ~0.935 V at ~200 mA (curve end)); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE -10 V: ~400 MHz peak at 30-50 mA, table value used); Fig.9 'Emitter Input Capacitance / Collector Output Capacitance' (Cib ~11 pF at VEB 0.5 V; Cob ~3.2 pF at VCB 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.001,
+    2,
+    169,
+    120,
+    560
+   ],
+   [
+    0.0001,
+    2,
+    167,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    164,
+    null,
+    null
+   ],
+   [
+    0.03,
+    2,
+    153,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    124,
+    null,
+    null
+   ],
+   [
+    0.15,
+    2,
+    109,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.807,
+   null
+  ],
+  "vbe_low": [
+   0.001,
+   2,
+   0.644
+  ],
+  "vcesat": [
+   [
+    0.1,
+    0.01,
+    0.12,
+    0.3
+   ],
+   [
+    0.01,
+    0.001,
+    0.032,
+    null
+   ],
+   [
+    0.2,
+    0.02,
+    0.2,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.75,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.875,
+    null
+   ],
+   [
+    0.2,
+    0.02,
+    0.935,
+    null
+   ]
+  ],
+  "ft": [
+   350000000.0,
+   0.01,
+   10
+  ],
+  "cobo": [
+   3e-12,
+   10
+  ],
+  "cibo": [
+   1.1e-11,
+   0.5
+  ],
+  "vaf": 37,
+  "vceo": 20,
+  "icmax": 0.2
+ },
+ "meta": {
+  "parts": [
+   "2SAR522EB"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar522ebtl-e.pdf",
+  "datasheet_rev": "20151127 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP; magnitudes stored positive as in other PNP entries. Datasheet covers 2SAR522M (VMT3), 2SAR522EB (EMT3F) and 2SAR522UB (UMT3F) with identical electrical data (EB PD 150 mW). Table gives hFE limits at 1 mA/2 V, VCE(sat) at 100/10 mA, fT, Cob; typical hFE, VBE(on), VBE(sat), Cib and VA are curve readings (Fig.1/2/3/6/7/9) digitised from 400 dpi renders. vbe_on at 100 mA with vbe_low at 1 mA so the high-current ohmic drop goes to Rb/Re. vcesat lists the table point first; Fig.6 reads 0.120 V at 100 mA, matching the table typ. The 200 mA vcesat/vbesat points are at the curve ends (~190-200 mA). vaf=37 from Fig.2 output-curve slopes, not a default. hFE 200 mA point omitted (quasi-saturation knee at VCE 2 V). No switching-time data in datasheet, so no sw block. mfg written as catalogue 'Rohm' (existing entries also use 'ROHM').",
+  "minutes": 14,
+  "verified": true
+ }
+}

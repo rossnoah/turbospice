@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF081MM2S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF081MM2S Super Fast Recovery Diode datasheet (2018.12 - Rev.B), PMDU / SOD-123",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, Io 0.8 A at Ta=45 C on glass epoxy / 1 A at Tl=130 C, IFSM 20 A); Electrical characteristics table (VF 0.75 min / 0.81 typ / 0.95 max at 0.8 A, 0.82 typ / 0.98 max at 1 A, IR 0.01 typ / 10 max uA at 200 V, trr 14 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA (0.562 / 0.669 V; 1 A point uses the table typ 0.82 V, curve reads 0.81 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (13.5 pF)",
+  "vf": [
+   [
+    0.01,
+    0.562
+   ],
+   [
+    0.1,
+    0.669
+   ],
+   [
+    1.0,
+    0.82
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.98
+  ],
+  "ct": [
+   1.35e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.4e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 1,
+  "ir_max": [
+   200,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF081MM2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf081mm2s-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery (silicon epitaxial planar) diode, PMDU/SOD-123. Curves digitized by pixel scan of a 300 dpi render of page 2 (VF axis 0-1200 mV linear, IF log 1 mA-10 A; Ct log 1-100 pF vs VR 0-30 V). VF-IF 25 C curve also reads 0.610 V at 30 mA, 0.730 V at 0.3 A, 0.795 V at 0.8 A, 0.911 V at 3 A. Ct also reads 32.1 pF at 1 V, 18.4 pF at 5 V, 9.9 pF at 20 V. iave uses the 1 A rating (Tl=130 C); 0.8 A applies at Ta=45 C on glass epoxy. IR limit prints as '10 A' in the text layer (mu glyph lost); VR-IR curve axis in nA confirms 10 uA.",
+  "minutes": 6,
+  "verified": true
+ }
+}

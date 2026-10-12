@@ -1,0 +1,141 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BCX17",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM BCX17 HZG PNP small signal transistor, SOT-23/SST3, AEC-Q101 (20160617 - Rev.001); ROHM's BCX17 datasheet is the automotive 'BCX17 HZG' grade",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -45 V, IC -500 mA; hFE1 100-600 at IC -100 mA, VCE -1 V; hFE2 min 70 at -300 mA; hFE3 min 40 at -500 mA; VCE(sat) max -620 mV at IC -500 mA, IB -50 mA; VBE(on) max -1.2 V at IC -500 mA, VCE -1 V; fT 200 MHz typ at VCE -5 V, IE 20 mA); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -1 V, 25 C: VBE ~0.655 V at 10 mA, ~0.82 V at 500 mA); Fig.2 'Grounded Emitter Output Characteristics' (IB -0.5 mA: 72.5 -> 77.0 mA from 1 to 5 V; IB -1.0 mA: 140 -> 150 mA; IB -1.5 mA: 206 -> 220 mA; VA ~56-63 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -1 V: ~155 flat from 0.1 to 10 mA, 153 at 50 mA, 150 at 100 mA, 126 at 300 mA, 111 at 500 mA); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: 0.020 V at 10 mA, 0.043 V at 100 mA, 0.145 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: 0.69 V at 10 mA, 0.78 V at 100 mA, 0.91 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (~220 MHz at 20 mA, consistent with table); Fig.9 'Collector Output Capacitance / Emitter Input Capacitance' (Cob ~12 pF at VCB 10 V; Cib ~110 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    1,
+    150,
+    100,
+    600
+   ],
+   [
+    0.0001,
+    1,
+    155,
+    null,
+    null
+   ],
+   [
+    0.001,
+    1,
+    155,
+    null,
+    null
+   ],
+   [
+    0.01,
+    1,
+    155,
+    null,
+    null
+   ],
+   [
+    0.05,
+    1,
+    153,
+    null,
+    null
+   ],
+   [
+    0.3,
+    1,
+    126,
+    70,
+    null
+   ],
+   [
+    0.5,
+    1,
+    111,
+    40,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   1,
+   0.82,
+   1.2
+  ],
+  "vbe_low": [
+   0.01,
+   1,
+   0.655
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.145,
+    0.62
+   ],
+   [
+    0.1,
+    0.01,
+    0.043,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.02,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.69,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.78,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.91,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   1.1e-10,
+   0.5
+  ],
+  "vaf": 60,
+  "vceo": 45,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "BCX17"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bcx17hzg-e.pdf",
+  "datasheet_rev": "20160617 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP in SOT-23 (complement BCX19). ROHM only publishes the AEC-Q101 'BCX17 HZG' datasheet (plain bcx17*.pdf URLs 404); same die/ratings assumed to be the catalogue BCX17. Curve readings from 300 dpi renders of pages 3-5 (25 C curves, magnitudes for PNP). hFE at 100 mA uses Fig.4 VCE=-1V typical (150) with table limits 100-600; 300/500 mA points carry table minimums 70/40. VBE(on) typ 0.82 V at 500 mA and vbe_low 0.655 V at 10 mA both from Fig.1. vaf from Fig.2 slopes of the lowest IB curves (may include self-heating). fT is the table typical; Cob/Cib read from Fig.9 (no table values). No switching-time data in the datasheet, so no sw block. vbesat rows carry the Fig.7 typical in the min slot (no limits), following the existing ROHM BC848B entry.",
+  "minutes": 9,
+  "verified": true
+ }
+}

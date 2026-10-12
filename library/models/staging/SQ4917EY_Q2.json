@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4917EY_Q2",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ4917EY Automotive Dual P-Channel 60 V (D-S) 175 C MOSFET, SO-8 Dual (Document Number 62785, S21-0375-Rev. C, 23-Apr-2021); Q2 (second of two identical P-channel devices) modelled, the datasheet names the part SQ4917EY",
+  "fig": "Absolute Maximum Ratings (VDS, ID per leg at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at -10 V and -4.5 V, gfs, Ciss/Coss/Crss at VDS=-30 V, Qg/Qgd at VGS=-10 V, Rg, VSD)",
+  "vds": 60,
+  "id": 8,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    4.3,
+    0.04,
+    0.048
+   ],
+   [
+    4.5,
+    3.8,
+    0.051,
+    0.0612
+   ]
+  ],
+  "gfs": [
+   13,
+   null,
+   15,
+   4.3
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1.53e-09,
+    1.91e-09
+   ],
+   "coss": [
+    3.34e-10,
+    4.17e-10
+   ],
+   "crss": [
+    1.14e-10,
+    1.42e-10
+   ]
+  },
+  "qg": {
+   "typ": 4.34e-08,
+   "max": 6.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 5,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   2.8,
+   0.8,
+   1.2
+  ],
+  "rg": 2.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4917EY_Q2"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/62785/sq4917ey.pdf",
+  "datasheet_rev": "S21-0375-Rev. C, 23-Apr-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual P-channel SO-8 with two identical devices sharing one specification table; this entry models one device (Q2; Q1 is identical). Values stored as magnitudes, TC=25C. ID=8 A per leg at TC=25C. VGS(th) 1.5/2.0/2.5 V at ID=-250uA. RDS(on) typ/max 40/48 mOhm at -10V,-4.3A; 51/61.2 mOhm at -4.5V,-3.8A. gfs 13 S typ at VDS=-15V, ID=-4.3A. Caps typ/max at VGS=0, VDS=-30V, 1MHz: Ciss 1530/1910, Coss 334/417, Crss 114/142 pF. Qg 43.4 typ/65 max nC at VGS=-10V, VDS=-30V, ID=-5A; Qgd 9 nC. Rg 1.3/2.5/4 ohm (typ used). VSD 0.8 typ/1.2 max at IF=-2.8A. No trr/Qrr given (trr omitted). Not to be confused with SQ4917CEY (doc 62019), a different part.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K2",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K2FRA 30V Nch+Nch Power MOSFET (TENTATIVE, 20191111 - Rev.002), marking SP8K2; identical tables in SP8K2HZG (20191111 - Rev.001). The original plain SP8K2 datasheet is no longer hosted by ROHM.",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables <Tr1 and Tr2>; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.42 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (~8 S at 6 A, 25 C, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.95 V at 6.4 A)",
+  "vds": 30,
+  "id": 6.0,
+  "vth": [
+   1.0,
+   1.42,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    6,
+    0.021,
+    0.03
+   ],
+   [
+    4.5,
+    6,
+    0.03,
+    0.042
+   ],
+   [
+    4.0,
+    6,
+    0.033,
+    0.047
+   ]
+  ],
+  "gfs": [
+   8.0,
+   4.0,
+   10,
+   6
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.2e-10,
+    null
+   ],
+   "coss": [
+    1.5e-10,
+    null
+   ],
+   "crss": [
+    9.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.2e-09,
+   "max": 1.01e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 6,
+   "qgd": 2.8e-09
+  },
+  "vsd": [
+   6.4,
+   0.95,
+   1.2
+  ],
+  "rg": 4.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K2"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8k2fra-e.pdf",
+  "datasheet_rev": "20191111 - Rev.002 (TENTATIVE)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel (Tr1 and Tr2 identical); one device modelled. Plain SP8K2 datasheet not available from ROHM (404) or the Wayback Machine; used the ROHM SP8K2FRA automotive datasheet (marking SP8K2, same ratings 30V/6A/2W SOP8; SP8K2HZG tables identical). Curve readings: Vth typ 1.42 V (Fig.9), Yfs typ ~8 S at 6 A (Fig.10), VSD typ ~0.95 V at 6.4 A (Fig.21). Qg conditions VDD~15V, ID=6A, VGS=5V.",
+  "minutes": 8,
+  "verified": true
+ }
+}

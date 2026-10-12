@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ076N06NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ076N06NS3 G OptiMOS 3 Power-Transistor, 60 V, PG-TSDSON-8, Data Sheet Rev. 2.4, 2009-11-11 (datasheet name 'BSZ076N06NS3 G')",
+  "fig": "Maximum ratings table; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode (all at Tj=25 C)",
+  "vds": 60,
+  "id": 20,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   3.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0061,
+    0.0076
+   ]
+  ],
+  "gfs": [
+   39,
+   20,
+   0.304,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    3e-09,
+    4e-09
+   ],
+   "coss": [
+    6.6e-10,
+    8.8e-10
+   ],
+   "crss": [
+    2.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.7e-08,
+   "max": 5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   20,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   3.6e-08,
+   3.2e-08,
+   20
+  ],
+  "rg": 1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ076N06NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSZ076N06NS3-DS-v02_04-en.pdf?fileId=db3a30432313ff5e0123a5c7d6b23c3f",
+  "datasheet_rev": "Rev. 2.4, 2009-11-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values at Tj=25C from the datasheet tables. Datasheet part name is 'BSZ076N06NS3 G'. VGS(th) 2/3/4 V at ID=35uA. Only one RDS(on) row in the table (VGS=10V, ID=20A: 6.1 typ / 7.6 max mohm), so the fit uses gfs. gfs 39 typ / 20 min at ID=20A; vds = 2*ID*RDS(on)max = 2*20A*7.6mohm = 0.304 V. id = 20 A (bondwire-limited, VGS=10V, TC=25C; chip capable of 75 A). Caps at VDS=30V, f=1MHz; Crss typ only. Qg 37 typ / 50 max nC at VGS=0-10V, VDD=30V, ID=20A; Qgd 3 nC, Qgs 15 nC, Vplateau 4.9 V. VSD 0.85 typ / 1.2 max at IF=20A. trr 36 ns, Qrr 32 nC at IF=20A, VR=30V, diF/dt=100A/us. Rg typ 1 ohm.",
+  "minutes": 4,
+  "verified": true
+ }
+}

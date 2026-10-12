@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si5410DU",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si5410DU N-Channel 40-V (D-S) MOSFET, PowerPAK ChipFET Single (Document Number 69827, S-81448-Rev. B, 23-Jun-08)",
+  "fig": "Product Summary and Absolute Maximum Ratings (VDS 40 V, ID 12 A at TC=25C, package limited) p.1; Specifications table p.2 (VGS(th), RDS(on) at 10 V/6.6 A and 4.5 V/6.1 A, gfs at VDS=15 V ID=6.6 A, Ciss/Coss/Crss at VDS=20 V, Qg at VGS=10 V VDS=20 V ID=9.8 A, Qgd (listed with the 4.5 V Qg condition), Rg, VSD at IS=7.9 A)",
+  "vds": 40,
+  "id": 12,
+  "vth": [
+   1.2,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6.6,
+    0.015,
+    0.018
+   ],
+   [
+    4.5,
+    6.1,
+    0.017,
+    0.021
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   15,
+   6.6
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.35e-09,
+    null
+   ],
+   "coss": [
+    1.5e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.1e-08,
+   "max": 3.2e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 9.8,
+   "qgd": 3.1e-09
+  },
+  "vsd": [
+   7.9,
+   0.8,
+   1.2
+  ],
+  "rg": 3.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si5410DU"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/69827/si5410du.pdf",
+  "datasheet_rev": "S-81448-Rev. B, 23-Jun-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: web search found the Vishay product page (vishay.com/en/product/69827/); the datasheet URL was taken from that page's 'Datasheet' link (not guessed). Single N-channel device. VGS(th) typ not given (min 1.2, max 3.0). Qgd 3.1 nC is printed under the VGS=4.5 V gate-charge condition; Qg typ/max 21/32 nC at VGS=10 V. Part is obsolete per distributors.",
+  "minutes": 4,
+  "verified": true
+ }
+}

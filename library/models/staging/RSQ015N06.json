@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSQ015N06",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSQ015N06 Nch 60V 1.5A Small Signal MOSFET, TSMT6 (Datasheet 20190527 - Rev.004)",
+  "fig": "Absolute maximum ratings (VDSS 60 V, ID 1.5 A); Electrical characteristics table (VGS(th) 1.0/2.5 V at VDS=10 V, ID=1 mA; RDS(on) 210/290, 240/330, 255/350 mOhm at VGS=10 V, 4.5 V, 4 V, ID=1.5 A; RG 10 ohm typ; |Yfs| min 1.0 S at VDS=10 V, ID=1.5 A; Ciss/Coss/Crss 110/28/12 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 2.0 nC, Qgs 0.8 nC, Qgd 0.5 nC at VDD=30 V, ID=1.5 A, VGS=5 V); Body diode table (VSD max 1.2 V at IS=1.5 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.68 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve: ~2.3 S at 1.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.84 V at 1.5 A)",
+  "vds": 60,
+  "id": 1.5,
+  "vth": [
+   1.0,
+   1.68,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    1.5,
+    0.21,
+    0.29
+   ],
+   [
+    4.5,
+    1.5,
+    0.24,
+    0.33
+   ],
+   [
+    4.0,
+    1.5,
+    0.255,
+    0.35
+   ]
+  ],
+  "gfs": [
+   2.3,
+   1.0,
+   10,
+   1.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.1e-10,
+    null
+   ],
+   "coss": [
+    2.8e-11,
+    null
+   ],
+   "crss": [
+    1.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 30,
+   "id": 1.5,
+   "qgd": 5e-10
+  },
+  "vsd": [
+   1.5,
+   0.84,
+   1.2
+  ],
+  "rg": 10,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSQ015N06"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsq015n06tr-e.pdf",
+  "datasheet_rev": "20190527 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (TSMT6). Datasheet URL is the TR (taping code) variant filename; document title is RSQ015N06. VGS(th) typ (Fig.9 at 25 C), gfs typ (Fig.10, 25 C curve at 1.5 A) and VSD typ (Fig.21, 25 C curve at 1.5 A) are curve readings; all other values are table figures. Qg given only at VGS=5 V (typ only). Capacitances typ only. RG 10 ohm typ from table.",
+  "minutes": 5,
+  "verified": true
+ }
+}

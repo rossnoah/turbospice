@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFHS8242",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFHS8242PbF HEXFET Power MOSFET, 25 V, 2mm x 2mm PQFN (December 17, 2013); datasheet spells the part IRFHS8242PbF",
+  "fig": "Absolute Maximum Ratings (p. 1, ID package limited at TC(Bottom)=25C); Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.78 V at 8.5 A)",
+  "vds": 25,
+  "id": 8.5,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    8.5,
+    0.01,
+    0.013
+   ],
+   [
+    4.5,
+    6.8,
+    0.017,
+    0.021
+   ]
+  ],
+  "gfs": [
+   null,
+   19,
+   10,
+   8.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    6.53e-10,
+    null
+   ],
+   "coss": [
+    1.71e-10,
+    null
+   ],
+   "crss": [
+    7.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.3e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 13,
+   "id": 8.5,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   8.5,
+   0.78,
+   1.0
+  ],
+  "trr": [
+   1.1e-08,
+   1.1e-08,
+   8.5
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFHS8242"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfhs8242pbf.pdf",
+  "datasheet_rev": "December 17, 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel. VGS(th) 1.35/1.8/2.35 V at 25 uA. RDS(on) 10.0/13.0 mOhm at VGS=10V, ID=8.5A and 17.0/21.0 mOhm at VGS=4.5V, ID=6.8A. gfs min 19 S at VDS=10V, ID=8.5A. Caps at VDS=10V, 1 MHz. Qg 4.3 nC typ at VGS=4.5V (also 10.4 nC typ at VGS=10V), VDS=13V, ID=8.5A; Qgd 1.6 nC. RG 1.9 ohm typ from table. VSD max 1.0 V at 8.5 A; typ ~0.78 V read off Fig 7 (25 C). trr 11 ns, Qrr 11 nC typ at IF=8.5A, 280 A/us. id = 8.5 A package-limited rating (21 A silicon-limited at TC(Bottom)=25C). lambda library default 0.005.",
+  "minutes": 6,
+  "verified": true
+ }
+}

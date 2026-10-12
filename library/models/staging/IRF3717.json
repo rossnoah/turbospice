@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF3717",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF3717PbF HEXFET Power MOSFET (PD-95719, 8/10/04); datasheet spells the part IRF3717PbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.79 V at 16 A)",
+  "vds": 20,
+  "id": 20,
+  "vth": [
+   1.55,
+   2.0,
+   2.45,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0037,
+    0.0044
+   ],
+   [
+    4.5,
+    16,
+    0.0048,
+    0.0057
+   ]
+  ],
+  "gfs": [
+   null,
+   57,
+   10,
+   16
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.89e-09,
+    null
+   ],
+   "coss": [
+    9.3e-10,
+    null
+   ],
+   "crss": [
+    4.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 3.3e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 16,
+   "qgd": 7.3e-09
+  },
+  "vsd": [
+   16,
+   0.79,
+   1.0
+  ],
+  "trr": [
+   2.2e-08,
+   1.3e-08,
+   16
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF3717"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf3717pbf.pdf?fileId=5546d462533600a4015355dd0f0b1a8b",
+  "datasheet_rev": "PD-95719, 8/10/04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (SO-8, single N-channel). id = 20 A continuous at TA = 25 C, VGS = 10 V. VGS(th) 1.55/2.0/2.45 V at ID = 250 uA. RDS(on) 3.7/4.4 mOhm at VGS = 10 V, ID = 20 A and 4.8/5.7 mOhm at VGS = 4.5 V, ID = 16 A. gfs is a table minimum only (57 S at VDS = 10 V, ID = 16 A). Qg 22 typ/33 max nC at VDS = 10 V, VGS = 4.5 V, ID = 16 A; Qgd 7.3 nC. Caps at VDS = 10 V, f = 1 MHz. trr 22 ns / Qrr 13 nC typ at IF = 16 A, di/dt = 100 A/us. VSD max 1.0 V at 16 A (table); typ 0.79 V read from Fig 7 at 25 C, 16 A.",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["Si7942DP"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass, still not extracted: the shared WebSearch budget (200 per turn) was again exhausted before the first search for the Si7942DP datasheet. Without a search result there is no known datasheet URL; the brief forbids guessing Vishay document numbers, and the search-limit rule forbids working around it via curl queries to search engines, datasheet-archive search pages or archive/proxy services. Nothing was downloaded. Part is a Vishay Siliconix dual N-channel PowerPAK SO-8 MOSFET; retry in a run with search budget (model one channel).",
+  "minutes": 2
+ }
+}

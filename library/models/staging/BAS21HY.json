@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAS21HY",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "Rohm BAS21HY Switching Diode datasheet (2020/06/02 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 250 V, VR 200 V, IF 200 mA); Characteristics table (VF 0.75/0.93/1.0 V at 100 mA, 0.8/1.05/1.25 V at 200 mA; IR max 100 nA at 200 V; trr max 50 ns at IF=IR=30 mA, Irr=0.1IR; Ct typ 2.5 pF at 0 V, 1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA -> 0.56 V and 10 mA -> 0.71 V (curve gives 0.945 V at 100 mA; table typ 0.93 V used)",
+  "vf": [
+   [
+    0.001,
+    0.56
+   ],
+   [
+    0.01,
+    0.71
+   ],
+   [
+    0.1,
+    0.93
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.0
+  ],
+  "ct": [
+   2.5e-12,
+   0
+  ],
+  "vrrm": 250,
+  "iave": 0.2,
+  "ir_max": [
+   200,
+   1e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "BAS21HY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/bas21hyt116-e.pdf",
+  "datasheet_rev": "2020/06/02 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single switching diode, SOT-23 (SSD3). Forward points at 1 mA and 10 mA read off the 25 C VF-IF curve (log axis, digitized from a 300 dpi render); 100 mA point is the table typ 0.93 V. Ct typ 2.5 pF at VR=0 from table (curve: ~1 pF at 10 V, ~0.85 pF at 30 V). trr omitted: datasheet gives only max 50 ns (IF=IR=30 mA), no typ. vrrm uses VRM 250 V (VR DC rating 200 V). Web search budget was exhausted; datasheet fetched from Rohm's standard datasheet URL pattern (fscdn.rohm.com .../bas21hyt116-e.pdf), verified as PDF.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFU02VS6S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFU02VS6S Super Fast Recovery Diode datasheet (2015.04 - Rev.B; marked Not Recommended for New Designs), TUMD2S",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 600 V, Io 0.2 A); Electrical Characteristics table (VF 1.5 typ / 2.2 max V at 0.2 A; IR 0.01 typ / 10 max uA at 600 V; trr 24 typ / 35 max ns at IF=0.1 A, IR=0.1 A and 15 typ / 25 max ns at IF=0.1 A, IR=0.2 A, Irr=0.1xIR; Ct 5 pF typ at VR=0 V, f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 2 mA (0.695 V) and 20 mA (0.955 V), 0.2 A point from the table typ",
+  "vf": [
+   [
+    0.002,
+    0.695
+   ],
+   [
+    0.02,
+    0.955
+   ],
+   [
+    0.2,
+    1.5
+   ]
+  ],
+  "vf_max": [
+   0.2,
+   2.2
+  ],
+  "ct": [
+   5e-12,
+   0
+  ],
+  "trr": {
+   "typ": 1.5e-08,
+   "max": 2.5e-08,
+   "if": 0.1,
+   "ir": 0.2,
+   "irr": 0.02
+  },
+  "vrrm": 600,
+  "iave": 0.2,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFU02VS6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet-nrnd/discrete/diode/fast_recovery/rfu02vs6s.pdf",
+  "datasheet_rev": "2015.04 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode. VF-IF Tj=25 C curve pixel readings (300 dpi, gridlines located programmatically): 1.5 mA 0.667 V, 2 mA 0.695 V, 5 mA 0.783 V, 10 mA 0.855 V, 20 mA 0.955 V, 50 mA 1.125 V, 0.1 A 1.30 V, 0.2 A 1.53 V, 0.3 A 1.72 V, 0.5 A 1.98 V; table typ 1.5 V used at 0.2 A (VF dispersion map average 1.546 V). Ct curve (f=1 MHz): ~5 pF at 0 V, ~2 pF at 5 V, ~1.4 pF at 20 V, ~1.1 pF at 30 V; table/dispersion-map value 5 pF (avg 5.02 pF) at 0 V used. IR curve at 25 C ~7 nA at 600 V (dispersion avg 8.7 nA). trr: the IF=0.1 A, IR=0.2 A condition used (same as other Rohm FRD entries); the IF=IR=0.1 A condition gives 24 typ / 35 max ns. Official Rohm NRND datasheet PDF found via web search, verified as PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

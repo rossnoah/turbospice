@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4630DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4630DY N-Channel 25-V (D-S) MOSFET, Document Number 73685, S09-0138-Rev. C, 02-Feb-09",
+  "fig": "Absolute Maximum Ratings p.1; Specifications table p.2 (Static, Dynamic incl. Ciss/Coss/Crss at VDS = 15 V, Qg, Rg, Drain-Source Body Diode)",
+  "vds": 25,
+  "id": 27,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0022,
+    0.0027
+   ],
+   [
+    4.5,
+    15,
+    0.0026,
+    0.0032
+   ]
+  ],
+  "gfs": [
+   120,
+   null,
+   15,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6.67e-09,
+    null
+   ],
+   "coss": [
+    9.97e-10,
+    null
+   ],
+   "crss": [
+    5.31e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.075e-07,
+   "max": 1.61e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.36e-08
+  },
+  "trr": [
+   4.7e-08,
+   5e-08,
+   13
+  ],
+  "vsd": [
+   3,
+   0.72,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4630DY"
+  ],
+  "datasheet_url": "https://wwwlegacy.vishay.com/docs/73685/73685.pdf",
+  "datasheet_rev": "S09-0138-Rev. C, 02-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel SO-8. id = 27 A is the TA = 25 C rating (TC = 25 C: 40 A). VGS(th) given as min 1.0 V / max 2.2 V only (no typ). Qg typ 107.5 nC / max 161 nC at VGS = 10 V, VDS = 15 V, ID = 20 A; Qgd 13.6 nC listed under the VGS = 4.5 V condition (Qg 49 nC at 4.5 V). Rg typ 1.5 ohm from the table. Body diode trr 47 ns, Qrr 50 nC at IF = 13 A. Transfer Characteristics figure only spans 0-1.2 A, so no transfer points taken. Datasheet URL found via web search (doc number from search result, not guessed).",
+  "minutes": 6,
+  "verified": true
+ }
+}

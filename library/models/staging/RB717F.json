@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB717F",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB717F Schottky Barrier Diode data sheet, 2019/07/17 Rev.004 (SOT-323 / SC-70 / UMD3, dual common-anode)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 30 mA per diode, IFSM 0.2 A); Characteristics table per diode (VF max 0.37 V at IF=1 mA, IR max 1 uA at VR=10 V, Ct typ 2 pF at VR=1 V f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/30 mA (0.2145/0.292/0.672 V; also 0.1485 V at 10 uA, 0.346 V at 3 mA, ~0.38 V at 4.7 mA, ~0.465 V at 10 mA where all four temperature curves cross, ~0.76 V at 60 mA, not used)",
+  "vf": [
+   [
+    0.0001,
+    0.2145
+   ],
+   [
+    0.001,
+    0.292
+   ],
+   [
+    0.03,
+    0.672
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB717F"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb717ft106-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-anode Schottky (pins 1,2 cathodes, pin 3 anode); one diode modelled, all ratings are per diode. VF-IF points read by pixel measurement of a 400 dpi render (25 C is the third curve from the left below the ~10 mA crossover, second from the left above it). Ct uses the table typical 2 pF at VR=1 V; note the VR-Ct curve (Tj=25 C, f=1 MHz) reads lower, ~1.1 pF at 1 V, ~0.7 pF at 10 V, ~2.1 pF at 0 V. No trr given in the datasheet, so no Tt.",
+  "minutes": 10,
+  "verified": true
+ }
+}

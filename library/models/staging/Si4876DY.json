@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "Si4876DY",
+    "mfg": "Siliconix",
+    "pol": "N",
+    "ds": "Vishay Siliconix Si4876DY N-Channel 20-V (D-S) MOSFET (Document Number 71312, S-31726-Rev. E, 18-Aug-03)",
+    "fig": "Absolute Maximum Ratings and Specifications tables (pages 1-2); Capacitance figure (page 3) read at VDS = 10 V: Ciss ~6100 pF, Coss ~1250 pF, Crss ~700 pF; Output Characteristics (page 2): VGS = 2.0 V saturates at ~39 A, VGS = 1.5 V at ~3 A",
+    "vds": 20,
+    "id": 21,
+    "vth": [0.6, null, null, 0.00025],
+    "ron": [[4.5, 21, 0.0037, 0.005], [2.5, 17, 0.0058, 0.0075]],
+    "gfs": [17, null, 10, 21],
+    "caps": {"vds": 10, "ciss": [6.1e-09, null], "coss": [1.25e-09, null], "crss": [7.0e-10, null]},
+    "qg": {"typ": 5.5e-08, "max": 8.0e-08, "vgs": 4.5, "vds": 10, "id": 21, "qgd": 1.1e-08},
+    "vsd": [3, 0.8, 1.2],
+    "rg": 2.7,
+    "lambda": 0.01
+  },
+  "meta": {
+    "parts": ["Si4876DY"],
+    "datasheet_url": "https://pdf.datasheetz.com/data/Discrete%20Semiconductor%20Products/MOSFETs%20-%20Single/SI4876DY-T1-E3TR-datasheetz.pdf",
+    "datasheet_rev": "S-31726-Rev. E, 18-Aug-03",
+    "status": "partial",
+    "missing": ["vth typ", "vth max"],
+    "defaults_used": ["lambda"],
+    "notes": "Single N-channel 20 V SO-8 TrenchFET (obsolete). Vishay no longer hosts the datasheet (the vishay.com/docs/74646 si4876dy.pdf hit is an R-C thermal model and was NOT opened); used an unmodified archived copy of Vishay's own datasheet (Document Number 71312, Rev. E) from datasheetz.com, verified as a 5-page PDF with Vishay headers. VGS(th) is given only as 0.6 V min (VDS=VGS, ID=250uA): no typical and no maximum; the Threshold Voltage figure only shows variance vs TJ, so fit_models.py cannot get vth_typ: recorded as [0.6, null, null, 0.00025] and marked partial (same as sibling Si48xx entries). ID 21 A at TA=25C (10 s; 14 A steady state). Table: rDS(on) 3.7/5.0 mOhm typ/max at VGS=4.5V ID=21A, 5.8/7.5 mOhm at 2.5V ID=17A; gfs 17 S typ at VDS=10V ID=21A; VSD 0.8 typ/1.2 max at IS=3A; Qg 55/80 nC typ/max, Qgs 13, Qgd 11 nC at VDS=10V VGS=4.5V ID=21A; Rg 2.0/2.7/4.6 ohm (typ used); trr 56/85 ns at IF=3A di/dt=100A/us but no Qrr, so trr omitted. Capacitances not tabulated: read off the page-3 curve at VDS=10 V. Saturation readings from the Output Characteristics, should they help: ~3 A at VGS=1.5 V, ~39 A at VGS=2.0 V (25 C transfer curve agrees: ~5 A at 1.6 V, ~40 A at 2.0 V approx).",
+    "minutes": 10
+  }
+}

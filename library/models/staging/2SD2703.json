@@ -1,0 +1,157 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2703",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2703 General purpose amplification (30V, 1A), SOT-323T/TUMT3 (20150731 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 1 A; hFE 270-680 at VCE 2 V, IC 100 mA; VCE(sat) 120 mV typ / 350 mV max at IC 500 mA, IB 25 mA; fT 320 MHz typ at VCE 2 V, IE -100 mA; Cob 7 pF typ at VCB 10 V); Fig.4 'DC current gain vs. collector current (II)' (Ta 25 C, VCE = 2 V curve: ~380 at 1.5 mA, ~382 at 12 mA, ~381 at 30 mA, ~377 at 60 mA, ~370 at 100 mA, ~358 at 0.25 A, ~340 at 0.45 A, ~234 at 0.65 A, ~183 at 0.75 A, ~146 at 0.85 A, ~117 at 0.95 A); Fig.1 'Grounded emitter propagation characteristics' (VCE 2 V, 25 C curve: VBE 0.566 V at 1.2 mA, 0.613 V at 10 mA, 0.695 V at 100 mA, 0.825 V at 0.6 A); Fig.2 'Typical output characteristics' (slope between VCE 2.2 and 4.6 V on IB 0.2/0.4/0.6/0.8/1.0 mA curves gives Early voltages ~88/97/77/68/56 V, median 77 V); Fig.5 'Collector-emitter saturation voltage vs. collector current (I)' (IC/IB = 20, 25 C: 40.6 mV at 0.1 A, 127 mV at 0.5 A); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: 0.62 V at 10 mA, 0.758 V at 0.1 A); Fig.8 'Gain bandwidth product vs. emitter current' (VCE 2 V: ~420 MHz at 0.1 A, peak ~470 MHz near 0.15 A; table value used); Fig.9 'Collector output capacitance / Emitter input capacitance' (Cib ~71.6 pF at VEB 0.5 V; Cob curve ~4.5 pF at 10 V, table 7 pF used)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    370,
+    270,
+    680
+   ],
+   [
+    0.0015,
+    2,
+    380,
+    null,
+    null
+   ],
+   [
+    0.012,
+    2,
+    382,
+    null,
+    null
+   ],
+   [
+    0.03,
+    2,
+    381,
+    null,
+    null
+   ],
+   [
+    0.06,
+    2,
+    377,
+    null,
+    null
+   ],
+   [
+    0.25,
+    2,
+    358,
+    null,
+    null
+   ],
+   [
+    0.45,
+    2,
+    340,
+    null,
+    null
+   ],
+   [
+    0.65,
+    2,
+    234,
+    null,
+    null
+   ],
+   [
+    0.75,
+    2,
+    183,
+    null,
+    null
+   ],
+   [
+    0.85,
+    2,
+    146,
+    null,
+    null
+   ],
+   [
+    0.95,
+    2,
+    117,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.6,
+   2,
+   0.825,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.613
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.12,
+    0.35
+   ],
+   [
+    0.1,
+    0.005,
+    0.0406,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.758,
+    null
+   ],
+   [
+    0.01,
+    0.0005,
+    0.62,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   7.16e-11,
+   0.5
+  ],
+  "vaf": 77,
+  "vceo": 30,
+  "icmax": 1
+ },
+ "meta": {
+  "parts": [
+   "2SD2703"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2703tl-e.pdf",
+  "datasheet_rev": "20150731 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN, 30 V / 1 A in TUMT3. Curve values read by pixel measurement of 400 dpi renders. hFE anchor typ 370 at 100 mA, 2 V read off Fig.4 (25 C, VCE = 2 V; the 5/2/1 V curves nearly coincide below 0.2 A); the table gives only 270-680 limits. Fig.3 (VCE 2 V, temperature family) reads ~396-410 for the 25 C curve at low current, about 7% above Fig.4; Fig.4 used throughout. Fig.4 points at 0.35-0.55 A partly obscured by label leader lines, only 0.45 A used. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. fT uses the table typical 320 MHz (Fig.8 reads ~420 MHz at 0.1 A). Cob uses the table 7 pF (Fig.9 curve reads ~4.5 pF at 10 V). vaf from Fig.2 output curves (not a default). No switching-time data, so no sw block. Plain 2sd2703-e.pdf URL returns HTML; datasheet served as 2sd2703tl-e.pdf.",
+  "minutes": 15,
+  "verified": true
+ }
+}

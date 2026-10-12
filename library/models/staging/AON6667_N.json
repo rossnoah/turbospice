@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6667_N",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6667 30V Dual Complementary MOSFET, DFN 5x6 EP2 (Rev.1.1, September 2023), Q1 N-channel device; datasheet names the part AON6667",
+  "fig": "Q1 Electrical Characteristics table (page 2)",
+  "vds": 30,
+  "id": 16,
+  "vth": [
+   1.5,
+   2.1,
+   2.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.0185,
+    0.025
+   ],
+   [
+    4.5,
+    5,
+    0.025,
+    0.035
+   ]
+  ],
+  "gfs": [
+   17,
+   null,
+   5,
+   10
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.73e-10,
+    null
+   ],
+   "coss": [
+    6.7e-11,
+    null
+   ],
+   "crss": [
+    4.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.1e-09,
+   "max": 1.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 10,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   1.0,
+   0.75,
+   1.0
+  ],
+  "trr": [
+   6e-09,
+   6.6e-09,
+   10
+  ],
+  "rg": 1.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AON6667_N"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6667.pdf",
+  "datasheet_rev": "Rev.1.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AON6667 is a complementary N+P dual (Q1 N-channel 30V, Q2 P-channel -30V) in DFN5x6; this entry models the Q1 N-channel device only (catalogue name AON6667_N). VGS(th) test current printed as 'ID=250mA', evident typo for 250uA; 250e-6 used. id=16 A is the TC=25C package-limited rating. Qg at VGS=10V (7.1 nC typ / 15 nC max, VDS=15V, ID=10A); Qg(4.5V)=3.5 nC typ also given. Rg 1.8 ohm typ (0.6-2.8). trr/Qrr at IF=10A, di/dt=500A/us. RDS(on) at TJ=125C (27/35 mOhm) not used.",
+  "minutes": 3,
+  "verified": true
+ }
+}

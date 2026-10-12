@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN6R130YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (ex-NXP) PSMN6R1-30YLD N-channel 30 V, 6.1 mOhm logic level MOSFET in LFPAK56 using NextPowerS3 Technology (product data sheet, 19 September 2014; (c) Nexperia 2017 copy) (catalog name PSMN6R130YLD)",
+  "fig": "Table 1 Quick reference data (ID 66 A at Tmb=25 C, VGS=10 V); Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 66,
+  "vth": [
+   1.2,
+   1.68,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.00505,
+    0.006
+   ],
+   [
+    4.5,
+    15,
+    0.0065,
+    0.00835
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    8.17e-10,
+    1.225e-09
+   ],
+   "coss": [
+    6.05e-10,
+    9.08e-10
+   ],
+   "crss": [
+    6.2e-11,
+    9.3e-11
+   ]
+  },
+  "qg": {
+   "typ": 1.42e-08,
+   "max": 2.13e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 15,
+   "qgd": 2.1e-09
+  },
+  "vsd": [
+   10,
+   0.78,
+   1.2
+  ],
+  "trr": [
+   2.38e-08,
+   1.26e-08,
+   15
+  ],
+  "rg": 0.44,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN6R130YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN6R1-30YLD.pdf",
+  "datasheet_rev": "Product data sheet, 19 September 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from Table 7 (ID from Table 1). VGS(th) at ID=1 mA. No gfs in the datasheet; two RDS(on) points (10 V and 4.5 V at 15 A) set Kp. Caps at VDS=15 V, 1 MHz. QG(tot) 14.2/21.3 nC at VGS=10 V, VDS=15 V, ID=15 A; QGD 2.1 nC is at VGS=4.5 V, VDS=15 V, ID=15 A. VSD at IS=10 A; trr/Qr at IS=15 A (Qr 12.6 nC, footnote [1]: includes capacitive recovery). Rg 0.44 ohm typ given. Catalogue mfg NXP; datasheet is Nexperia.",
+  "minutes": 4,
+  "verified": true
+ }
+}

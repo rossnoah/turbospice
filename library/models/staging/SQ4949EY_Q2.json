@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4949EY_Q2",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ4949EY Automotive Dual P-Channel 30 V (D-S) 175 C MOSFET, SO-8 Dual (Document Number 67035, S21-0375-Rev. C, 23-Apr-2021); catalogue name SQ4949EY_Q2 = one device of the dual (both identical)",
+  "fig": "Absolute Maximum Ratings (VDS, ID per leg at TC=25C) p.1; Specifications table (VGS(th), RDS(on), gfs, Ciss/Coss/Crss, Qg/Qgd, VSD) p.2",
+  "vds": 30,
+  "id": 7.5,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5.9,
+    0.028,
+    0.035
+   ],
+   [
+    4.5,
+    4,
+    0.051,
+    0.065
+   ]
+  ],
+  "gfs": [
+   12,
+   null,
+   15,
+   5.9
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    8.16e-10,
+    1.02e-09
+   ],
+   "coss": [
+    1.68e-10,
+    2.1e-10
+   ],
+   "crss": [
+    1.16e-10,
+    1.45e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.95e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 4.9,
+   "qgd": 4.7e-09
+  },
+  "vsd": [
+   5,
+   0.85,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4949EY_Q2"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67035/sq4949ey.pdf",
+  "datasheet_rev": "S21-0375-Rev. C, 23-Apr-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual P-channel SO-8; one device modelled (both identical, per-leg ratings). Values from the Specifications table at TC=25C, stored as magnitudes. VGS(th) 1.5/2.0/2.5 V at ID=-250uA. RDS(on) typ/max 28/35 mOhm at -10V,-5.9A; 51/65 mOhm at -4.5V,-4A. gfs 12 S typ at VDS=-15V, ID=-5.9A. Caps typ/max at VGS=0, VDS=-25V, 1MHz: Ciss 816/1020, Coss 168/210, Crss 116/145 pF. Qg 19.5 typ/30 max nC at VGS=-10V, VDS=-15V, ID=-4.9A; Qgs 3.1, Qgd 4.7 nC. Rg only given as min 4 / max 12 ohm with no typ, so rg left at library default. VSD 0.85 typ/1.2 max at IF=-5A. ID -7.5 A per leg at TC=25C. No trr/Qrr given.",
+  "minutes": 3,
+  "verified": true
+ }
+}

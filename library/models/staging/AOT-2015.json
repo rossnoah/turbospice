@@ -1,0 +1,5 @@
+{"family": "diodes", "entry": {},
+ "meta": {"parts": ["AOT-2015"], "datasheet_url": "", "datasheet_rev": "",
+          "status": "no_datasheet", "missing": [], "defaults_used": [],
+          "notes": "LED (catalogue mfg 'AOT'). Retry pass: still no datasheet. The first run had no search budget; on this retry the single WebSearch ('AOT-2015 LED datasheet') was refused again because the shared per-turn search budget (200) was exhausted. With no known source URL, direct fetches would mean guessing manufacturer/distributor/archive URLs or querying search engines through curl or archive services, which the brief and the tool limits forbid. Retry in a run with search available (try Wayback copies of the AOT / American Opto Technology product pages and distributor-hosted copies).",
+          "minutes": 2}}

@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AO4630_P",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AO4630 30V Complementary MOSFET (Rev.1.1, January 2024); P-channel half of the N+P dual, catalogued as AO4630_P",
+  "fig": "P-Channel Electrical Characteristics table (Static, Dynamic, Switching parameters); Product Summary / Absolute Maximum Ratings (P-channel column)",
+  "vds": 30,
+  "id": 5,
+  "vth": [
+   0.5,
+   0.9,
+   1.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.04,
+    0.048
+   ],
+   [
+    4.5,
+    3.5,
+    0.045,
+    0.057
+   ],
+   [
+    2.5,
+    2.5,
+    0.06,
+    0.078
+   ]
+  ],
+  "gfs": [
+   18,
+   null,
+   5,
+   5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7e-10,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 5,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.5e-08,
+   4e-08,
+   5
+  ],
+  "rg": 8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AO4630_P"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4630.pdf",
+  "datasheet_rev": "Rev.1.1, January 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AO4630 is a complementary N+P dual in SO-8; this entry models only the P-channel device (magnitudes, as other P entries). VGS(th) condition printed as ID=-250mA in the table, an evident typo for -250uA (same as AOS convention); used 250uA. All values from the P-channel electrical table; Rg typ 8 ohm from table.",
+  "minutes": 4,
+  "verified": true
+ }
+}

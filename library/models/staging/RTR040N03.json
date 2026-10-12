@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTR040N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTR040N03 Nch 30V 4A Middle Power MOSFET datasheet (20151020 - Rev.001)",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~0.89 V at 25 C, ID = 1 mA); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.73 V at 0.8 A)",
+  "vds": 30,
+  "id": 4.0,
+  "vth": [
+   0.5,
+   0.89,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    4.0,
+    0.034,
+    0.048
+   ],
+   [
+    4.0,
+    4.0,
+    0.036,
+    0.05
+   ],
+   [
+    2.5,
+    4.0,
+    0.047,
+    0.066
+   ]
+  ],
+  "gfs": [
+   null,
+   4.0,
+   10,
+   4.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.75e-10,
+    null
+   ],
+   "coss": [
+    1.2e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.9e-09,
+   "max": 8.3e-09,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 4.0,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   0.8,
+   0.73,
+   1.2
+  ],
+  "rg": 6.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTR040N03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rtr040n03tl-e.pdf",
+  "datasheet_rev": "20151020 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All table values at Ta=25C. VGS(th) typ not tabulated (0.5 min / 1.5 max); 0.89 V read from Fig.9 at 25 C (consistent with the -1.6 mV/C coefficient). |Yfs| only has a 4.0 S min in the table; Fig.10 shows four unlabelled temperature curves spanning ~6.9-9.0 S at 4 A, so no typ gfs is given (null) rather than guessing which curve is 25 C. VSD typ from Fig.21 25 C curve (~0.73 V at IS = 0.8 A, the table's test current). Qg/Qgd at VDD=15V, ID=4A, VGS=4.5V. RG 6.4 ohm typ from table. Built-in G-S protection diode not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

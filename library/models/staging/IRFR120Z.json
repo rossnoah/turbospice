@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFR120Z",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFR120ZPbF/IRFU120ZPbF HEXFET Power MOSFET (PD-95772B, 09/16/10); datasheet spells the part IRFR120ZPbF",
+  "fig": "Electrical Characteristics and Source-Drain tables (page 2); Fig 14 Threshold Voltage vs Temperature (VGS(th) ~3.7 V at 25 C, ID = 250 uA); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 5.2 A)",
+  "vds": 100,
+  "id": 8.7,
+  "vth": [
+   2.0,
+   3.7,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5.2,
+    0.15,
+    0.19
+   ]
+  ],
+  "gfs": [
+   null,
+   16,
+   25,
+   5.2
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.1e-10,
+    null
+   ],
+   "coss": [
+    4.1e-11,
+    null
+   ],
+   "crss": [
+    2.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.9e-09,
+   "max": 1e-08,
+   "vgs": 10,
+   "vds": 80,
+   "id": 5.2,
+   "qgd": 3.1e-09
+  },
+  "vsd": [
+   5.2,
+   0.82,
+   1.3
+  ],
+  "trr": [
+   2.4e-08,
+   2.3e-08,
+   5.2
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFR120Z"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2015id_/http://www.irf.com/product-info/datasheets/data/irfr120zpbf.pdf",
+  "datasheet_rev": "PD-95772B, 09/16/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Archived copy of the official IR datasheet (irf.com via Wayback; the Infineon dgdl link returned empty). id = 8.7 A silicon-limited at TC = 25 C. VGS(th) 2.0 min / 4.0 max V at 250 uA; no typ in the table, typ 3.7 V read from Fig 14 at 25 C. RDS(on) 150 typ / 190 max mOhm at VGS = 10 V, ID = 5.2 A. gfs is a table minimum only (16 S at VDS = 25 V, ID = 5.2 A); Fig 4 (VDS = 10 V) shows only ~8 S typ, inconsistent with the table minimum, so not used. Qg 6.9 typ / 10 max nC at VDS = 80 V, ID = 5.2 A, VGS = 10 V; Qgd 3.1 nC. Caps at VDS = 25 V (Coss also 150 pF at 1 V, 26 pF at 80 V). trr 24 ns / Qrr 23 nC typ at IF = 5.2 A, di/dt = 100 A/us. VSD typ 0.82 V read from Fig 7 (max 1.3 V in table).",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS9934_P",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild FDS9934C 20V Complementary PowerTrench MOSFET (March 2006, FDS9934C Rev D(W)); Q2 P-channel half of the complementary dual (catalogue name FDS9934_P)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics tables (On, Dynamic incl. RG, Switching/gate charge, Drain-Source Diode), Q2 rows, pages 1-3",
+  "vds": 20,
+  "id": 5,
+  "vth": [
+   0.6,
+   0.9,
+   1.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    3.2,
+    0.043,
+    0.055
+   ],
+   [
+    2.5,
+    1.0,
+    0.064,
+    0.09
+   ]
+  ],
+  "gfs": [
+   14,
+   null,
+   5,
+   5.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    9.55e-10,
+    null
+   ],
+   "coss": [
+    2.15e-10,
+    null
+   ],
+   "crss": [
+    1.15e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.7e-09,
+   "max": 1.2e-08,
+   "vgs": 4.5,
+   "vds": 6,
+   "id": 3.2,
+   "qgd": 2.1e-09
+  },
+  "vsd": [
+   2.0,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2e-08,
+   7e-09,
+   3.2
+  ],
+  "rg": 4.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS9934_P"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2015/https://www.fairchildsemi.com/datasheets/FD/FDS9934C.pdf",
+  "datasheet_rev": "March 2006, Rev D(W)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary part (SO-8, Q1 N + Q2 P); this entry models only the Q2 P-channel device, values as magnitudes per library convention. onsemi URLs returned HTML; used web.archive.org copy of the original Fairchild datasheet. VGS(th) -0.6/-0.9/-1.2 V at -250 uA. RDS(on) 43/55 mOhm at VGS=-4.5V ID=-3.2A, 64/90 mOhm at VGS=-2.5V ID=-1.0A (55/76 mOhm at TJ=125C). gFS 14 S typ at VDS=-5V ID=-5.5A (table prints the signs swapped between Q1/Q2 rows). Ciss/Coss/Crss 955/215/115 pF at VDS=-10V f=1MHz. RG 4.9 ohm typ. Qg 8.7/12 nC, Qgs 2.1 nC, Qgd 2.1 nC at VDS=-6V ID=-3.2A VGS=-4.5V. VSD 0.8/1.2 V at IS=-2.0A. trr 20 ns, Qrr 7 nC at IF=-3.2A di/dt=100A/us. ID(on) >= 16 A at VGS=-4.5V VDS=-5V could serve as a test check. No curves needed.",
+  "minutes": 5,
+  "verified": true
+ }
+}

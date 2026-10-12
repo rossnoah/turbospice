@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MBR735",
+  "mfg": "onsemi",
+  "type": "schottky",
+  "ds": "onsemi MBR735, MBR745 Switch-mode Power Rectifiers (MBR735/D, Rev. 9, November 2024)",
+  "fig": "Electrical Characteristics table (vF typ/max at 15 A 25 C, iR max 0.1 mA at rated VR 25 C); Fig. 1 'Typical Forward Voltage' 25 C curve read at 0.1 A = 0.31 V and 1 A = 0.355 V; Fig. 7 'Typical Capacitance' (TJ = 25 C, 1 MHz) read at VR = 4 V = 335 pF (axis printed as nF, an obvious unit typo: 900 at 0 V)",
+  "vf": [
+   [
+    0.1,
+    0.31
+   ],
+   [
+    1.0,
+    0.355
+   ],
+   [
+    15.0,
+    0.68
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.84
+  ],
+  "ct": [
+   3.35e-10,
+   4
+  ],
+  "ct_leak_sub": true,
+  "vrrm": 35,
+  "iave": 7.5,
+  "ir_max": [
+   35,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "MBR735"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/mbr735-d.pdf",
+  "datasheet_rev": "MBR735/D Rev. 9 (November 2024)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry: onsemi.com is Akamai-blocked to curl; the same onsemi datasheet (MBR735/D Rev. 9) downloads from onsemi.cn (verified 6-page PDF, title page MBR735, MBR745). Single Schottky, TO-220AC, 7.5 A, 35 V. The datasheet gives one set of electrical characteristics and curves for MBR735 and MBR745; only VRRM differs (35 V vs 45 V), so ir_max is at rated 35 V. Third vf point (15 A, 0.68 V) is the table typical at 25 C. Capacitance axis label says nF, treated as pF. MBR735 and MBR735G are marked discontinued.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB501SM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB501SM-30 Schottky Barrier Diode datasheet (2019/07/16 Rev.005)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V duty<=0.5, VR 30 V, Io 100 mA, IFSM 1 A); Characteristics table (VF max 0.35 V at 10 mA; IR max 10 uA at 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.193 V at 1 mA, 0.262 V at 10 mA, 0.388 V at 100 mA); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~3.9 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.193
+   ],
+   [
+    0.01,
+    0.262
+   ],
+   [
+    0.1,
+    0.388
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.35
+  ],
+  "ct": [
+   3.9e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB501SM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb501sm-30t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 V / 100 mA Schottky in SOD-523 (EMD2, SC-79), marking 14. Table gives no typical VF and no Ct, so forward points and Ct are curve readings. Forward curve read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame and 100 mV / decade gridlines (1 mA and 10 mA points interpolated from rows at 0.9/1.1 mA and 9/11 mA, since those rows sit on gridlines). Additional 25 C forward readings: 0.213 V at 2 mA, 0.225 V at 3 mA, 0.239 V at 5 mA, 0.288 V at 20 mA, 0.306 V at 30 mA, 0.334 V at 50 mA; all four temperature curves converge near 230 mA / 0.5 V. Ct curve readings: ~17 pF at 0 V, ~15 pF at 1 V, ~5.3 pF at 5 V, ~3.9 pF at 10 V, ~2.6 pF at 30 V. Typical IR curve (25 C): ~2.5 uA at 10 V. No trr given. Datasheet fetched from Rohm's part-name datasheet URL (<part>t2r-e.pdf, T2R is the taping code), verified as the PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

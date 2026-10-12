@@ -1,0 +1,96 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5406",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH5406PbF HEXFET Power MOSFET, 60 V PQFN 5x6 (datasheet dated March 12, 2015); datasheet spells the part IRFH5406PbF",
+  "fig": "Absolute Maximum Ratings (p. 1); Static, Dynamic and Diode Characteristics tables (p. 2); Fig 10 Threshold Voltage vs. Temperature (ID = 50 uA curve at 25 C: ~2.9 V); Fig 3 Typical Transfer Characteristics (VDS = 25 V, 25 C: ~10 A at 5.0 V, ~50 A at 6.0 V, ~100 A at 7.0 V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.81 V at 24 A)",
+  "vds": 60,
+  "id": 40,
+  "vth": [
+   2.0,
+   2.9,
+   4.0,
+   5e-05
+  ],
+  "ron": [
+   [
+    10,
+    24,
+    0.0114,
+    0.0144
+   ]
+  ],
+  "gfs": [
+   null,
+   27,
+   25,
+   24
+  ],
+  "transfer": [
+   [
+    5.0,
+    10
+   ],
+   [
+    6.0,
+    50
+   ],
+   [
+    7.0,
+    100
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.256e-09,
+    null
+   ],
+   "coss": [
+    2.06e-10,
+    null
+   ],
+   "crss": [
+    9.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.1e-08,
+   "max": 3.2e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 24,
+   "qgd": 6.5e-09
+  },
+  "vsd": [
+   24,
+   0.81,
+   1.3
+  ],
+  "trr": [
+   2e-08,
+   7.4e-08,
+   24
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5406"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh5406pbf.pdf?fileId=5546d462533600a40153562615ef1f8b",
+  "datasheet_rev": "March 12, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (PQFN 5x6, single N-channel 60 V). id = 40 A continuous at TC(bottom) = 25 C, VGS = 10 V (11 A at TA = 25 C); IDM 160 A. VGS(th) 2.0 min / 4.0 max at VDS = VGS, ID = 50 uA (table gives no typ); typ 2.9 V read from Fig 10 (ID = 50 uA curve at 25 C). RDS(on) 11.4 typ / 14.4 max mOhm at VGS = 10 V, ID = 24 A (only point). gfs 27 S minimum only at VDS = 25 V, ID = 24 A; transfer points read from Fig 3 (25 C curve, VDS = 25 V) included above threshold. Qg 21 typ / 32 max nC at VDS = 30 V, VGS = 10 V, ID = 24 A; Qgd 6.5 nC typ. RG 1.1 ohm typ. Caps at VGS = 0, VDS = 25 V, f = 1 MHz: Ciss 1256, Coss 206, Crss 92 pF typ. VSD max 1.3 V at IS = 24 A; typ ~0.81 V read from Fig 7. trr 20 ns / Qrr 74 nC typ at IF = 24 A, di/dt = 500 A/us.",
+  "minutes": 5,
+  "verified": true
+ }
+}

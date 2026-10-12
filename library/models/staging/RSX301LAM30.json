@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RSX301LAM30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RSX301LAM30 Schottky Barrier Diode datasheet (2022/01/18_Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 3 A); Characteristics table (VF max 0.42 V at IF 3 A, IR2 max 200 uA at VR 30 V; no typical VF given); Fig. 'VF-IF characteristics' Tj = 25 C curve (1 mA at 101 mV, 0.1 A at 228 mV, 1 A at 307 mV, 3 A at 370 mV); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~576 pF at 1 V, 199 pF at 10 V, ~122 pF at 30 V)",
+  "vf": [
+   [
+    0.001,
+    0.101
+   ],
+   [
+    0.1,
+    0.228
+   ],
+   [
+    3.0,
+    0.37
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.42
+  ],
+  "ct": [
+   1.99e-10,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 3,
+  "ir_max": [
+   30,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RSX301LAM30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx301lam30tr-e.pdf",
+  "datasheet_rev": "2022/01/18_Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Curve points read by pixel measurement of the 300 dpi rasterized 25 C VF-IF curve (log current axis, 117.3 px/decade) and the VR-Ct curve (log C axis). The 25 C curve is the fourth from the left (150/125/75/25/-25 C order). The table gives only VF max, so the 3 A point is the curve reading (0.37 V, under the 0.42 V max). trr dispersion map gives avg 46.8 ns (IF = IR = 0.1 A, Irr = 0.01 A); not used, as existing Schottky entries carry no trr. IR1 max 90 uA at 15 V; IFSM 100 A; Tj max 150 C; SOD-128 (PMDTM).",
+  "minutes": 10,
+  "verified": true
+ }
+}

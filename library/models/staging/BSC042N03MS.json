@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC042N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC042N03MS G OptiMOS 3 Power-MOSFET, 30 V, PG-TDSON-8 (Rev. 2.1, 2013-05-17); datasheet spells the part 'BSC042N03MS G'",
+  "fig": "Maximum ratings (ID 93 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2 V at 250 uA, RDS(on) at 10 V and 4.5 V, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.57 V)",
+  "vds": 30,
+  "id": 93,
+  "vth": [
+   1.0,
+   1.57,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0035,
+    0.0042
+   ],
+   [
+    4.5,
+    30,
+    0.0043,
+    0.0054
+   ]
+  ],
+  "gfs": [
+   84,
+   42,
+   0.252,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.2e-09,
+    4.3e-09
+   ],
+   "coss": [
+    9.4e-10,
+    1.3e-09
+   ],
+   "crss": [
+    6.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.1e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 4.5e-09
+  },
+  "vsd": [
+   30,
+   0.84,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC042N03MS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc042n03ms-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2013-05-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All table values at Tj=25 C. VGS(th) table gives only min 1.0 / max 2.0 V (no typ); typ 1.57 V read from Diagram 10 at 25 C. gfs 42 min / 84 typ at ID=30 A, |VDS|>2|ID|RDS(on)max, recorded as VDS=0.252 V (2*30 A*4.2 mOhm); the fit does not use that field. Qg uses the VGS=0..10 V row (41/55 nC, VDD=15 V, ID=30 A); Qgd 4.5 nC typ comes from the 0..4.5 V rows (Vplateau 2.9 V). Also given: Qg 20/27 nC at 0..4.5 V. Qrr is 15 nC max with no trr, so 'trr' is left out. RG 0.7/1.5/2.6 ohm. Crss has no max. ID 93 A at TC=25 C.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,21 @@
+{"family": "diodes",
+ "entry": {
+  "name": "MBR20100CT",
+  "mfg": "OnSemi",
+  "type": "schottky",
+  "ds": "onsemi MBR2080CTG, MBR2090CTG, MBR20100CTG Switch-mode Power Rectifiers (Publication Order Number MBR20100CT/D, Rev. 1, January 2015); datasheet spells the part MBR20100CTG (Pb-free suffix). Dual common-cathode TO-220, one leg modelled",
+  "fig": "Maximum Ratings table per leg (VRRM 100 V, IF(AV) 10 A per leg); Electrical Characteristics table per leg (vF max 0.85 V at 10 A / 0.95 V at 20 A, TC = 25 C; iR max 0.1 mA at rated dc voltage, 25 C); Fig. 1 'Typical Forward Voltage Per Diode', TJ = 25 C curve read at 0.5 A -> 0.38 V, 1 A -> 0.45 V, 10 A -> 0.71 V (20 A -> 0.83 V); Fig. 2 'Typical Reverse Current Per Diode' 25 C reads ~0.9 uA at 100 V. No capacitance table or figure in the datasheet.",
+  "vf": [[0.5, 0.38], [1.0, 0.45], [10.0, 0.71]],
+  "vf_max": [10.0, 0.85],
+  "vrrm": 100,
+  "iave": 10,
+  "ir_max": [100, 0.0001]
+ },
+ "meta": {"parts": ["MBR20100CT"],
+  "datasheet_url": "https://www.onsemi.com/pdf/datasheet/mbr20100ct-d.pdf",
+  "datasheet_rev": "MBR20100CT/D Rev. 1, January 2015",
+  "status": "partial",
+  "missing": ["ct"],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky (2 x 10 A); one leg modelled, iave is the per-leg 10 A rating. fit_models.py diode() needs ct (junction capacitance), which this datasheet does not give in any table or figure, so ct is left out (not invented) -> partial. Forward points read off Fig. 1 at 25 C.",
+  "minutes": 6}}

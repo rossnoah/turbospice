@@ -1,0 +1,21 @@
+{"family": "diodes",
+ "entry": {
+  "name": "NSCW100",
+  "mfg": "Nichia",
+  "type": "LED",
+  "ds": "Nichia 'Specifications for Nichia Chip Type White LED, Model NSCW100', No. STSE-CC2006B <Cat.No.031031>",
+  "fig": "1.(1) Absolute Maximum Ratings (IF 30 mA, VR 5 V); 1.(2) Initial Electrical/Optical Characteristics (VF 3.6 typ / 4.0 max at 20 mA; IR 50 uA max at VR=5 V); TYP. CHARACTERISTICS page (-8-) Fig. 'Forward Voltage vs. Forward Current', Ta=25C (read 1 mA -> 2.85 V, 5 mA -> 3.13 V, 10 mA -> 3.33 V; 20 mA point is the table typical 3.6 V, consistent with the curve)",
+  "vf": [[0.001, 2.85], [0.005, 3.13], [0.01, 3.33], [0.02, 3.6]],
+  "vf_max": [0.02, 4.0],
+  "ir_max": [5, 5e-5],
+  "vrrm": 5,
+  "iave": 0.03
+ },
+ "meta": {"parts": ["NSCW100"],
+          "datasheet_url": "https://www.farnell.com/datasheets/3112.pdf",
+          "datasheet_rev": "STSE-CC2006B <Cat.No.031031>",
+          "status": "partial",
+          "missing": ["ct"],
+          "defaults_used": [],
+          "notes": "White (InGaN + YAG phosphor) chip LED, 3.0x2.0 mm ceramic package. The datasheet gives no junction capacitance anywhere (tables or figures), so ct is missing and the part cannot ship. Forward curve is plotted with pulsed IFP up to 100 mA (reads ~4.72 V at 100 mA); only points within the 30 mA DC rating were used. PDF hosted by Farnell (Nichia document, checked with file/pdftotext); an older revision STSE-CC2006A exists on RS (docs.rs-online.com/02e5/0900766b80fcce83.pdf).",
+          "minutes": 5}}

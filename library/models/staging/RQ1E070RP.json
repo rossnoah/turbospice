@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RQ1E070RP",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RQ1E070RP Pch -30V -7A Small Signal MOSFET, TSMT8 (Datasheet 20180910 - Rev.002)",
+  "fig": "Absolute maximum ratings (VDSS -30 V, ID -7 A); Electrical characteristics table (VGS(th) -1.0/-2.5 V at -1 mA, RDS(on) at VGS=-10 V/-7 A, -4.5 V/-3.5 A, -4.0 V/-3.5 A, RG 5.2 ohm typ, |Yfs| min 6 S at VDS=-10 V, ID=-7 A, Ciss/Coss/Crss 2700/390/350 pF at VDS=-10 V; Qg 26 nC, Qgs 7.5 nC, Qgd 8.0 nC at VDD=-15 V, ID=-7 A, VGS=-5 V); Body diode table (VSD max -1.2 V at IS=-7 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.73 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~14.7 S at 7 A); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.81 V at 7 A)",
+  "vds": 30,
+  "id": 7.0,
+  "vth": [
+   1.0,
+   1.73,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7.0,
+    0.012,
+    0.017
+   ],
+   [
+    4.5,
+    3.5,
+    0.017,
+    0.024
+   ],
+   [
+    4.0,
+    3.5,
+    0.019,
+    0.027
+   ]
+  ],
+  "gfs": [
+   14.7,
+   6.0,
+   10,
+   7.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.7e-09,
+    null
+   ],
+   "coss": [
+    3.9e-10,
+    null
+   ],
+   "crss": [
+    3.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 7.0,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   7.0,
+   0.81,
+   1.2
+  ],
+  "rg": 5.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RQ1E070RP"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rq1e070rp-e.pdf",
+  "datasheet_rev": "20180910 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single P-channel MOSFET with built-in G-S protection diode; magnitudes stored positive per the existing P-channel convention. RG 5.2 ohm is the datasheet typ. VGS(th) typ (Fig.9 at 25 C), gfs typ (Fig.10, 25 C curve at 7 A) and VSD typ (Fig.21, 25 C curve at 7 A) are curve readings; all other values are table figures. Qg is given only at VGS=-5 V (no max).",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON7522E",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON7522E 30V N-Channel AlphaMOS (Rev1.0, October 2023)",
+  "fig": "Electrical Characteristics table (VGS(th), RDS(ON), gFS, VSD, Ciss/Coss/Crss, Rg, Qg(10V), Qgd, trr/Qrr); Figure 8 capacitance curve checked for Crss",
+  "vds": 30,
+  "id": 34,
+  "vth": [
+   1.2,
+   1.8,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0032,
+    0.004
+   ],
+   [
+    4.5,
+    16,
+    0.0053,
+    0.0068
+   ]
+  ],
+  "gfs": [
+   62,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.54e-09,
+    null
+   ],
+   "coss": [
+    4.85e-10,
+    null
+   ],
+   "crss": [
+    4.48e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.34e-08,
+   "max": 4.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.5e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.52e-08,
+   2.22e-08,
+   20
+  ],
+  "rg": 1.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AON7522E"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON7522E.pdf",
+  "datasheet_rev": "Rev1.0, October 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table at TJ=25C (page 2). id = 34 A continuous at TC=25C (package limited). Crss 448 pF is very close to Coss 485 pF at VDS=15V; verified on the rendered table and against Figure 8 (Crss and Coss curves nearly coincide above ~10 V), so it is the printed value, not a misread. Qg(10V) 33.4 nC typ / 45 max used; table also gives Qg(4.5V) 19.7 typ / 27 max and Qgs 3.3 nC at VDS=15V, ID=20A. Rg 1.7 ohm typ (0.8-2.6). ESD-protected gate (not modelled).",
+  "minutes": 5,
+  "verified": true
+ }
+}

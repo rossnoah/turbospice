@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB050LAM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB050LAM-40 Schottky Barrier Diode datasheet (2019/05/28 Rev.002; SOD-128 / PMDTM, taping code TR)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 3 A at Tc=110 C, IFSM 80 A); Characteristics table (VF max 0.50 V at 1.5 A, 0.55 V at 3.0 A; IR max 100 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.225 V at 10 mA, 0.289 V at 0.1 A, 0.375 V at 1 A, 0.40 V at 1.5 A, 0.455 V at 3 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~126 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.225
+   ],
+   [
+    0.1,
+    0.289
+   ],
+   [
+    3.0,
+    0.455
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.55
+  ],
+  "ct": [
+   1.26e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 3,
+  "ir_max": [
+   40,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB050LAM-40"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/RB050LAM-40TR-Rohm-datasheet-142143163.pdf",
+  "datasheet_rev": "2019/05/28 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Archived copy (Octopart) of Rohm's own datasheet PDF; direct fscdn.rohm.com URL returned HTML. VF points read off the 25 C VF-IF curve by pixel scan of a 600 dpi render (4th of 5 curves; 150/125/75/25/-25 C left to right). Also read 1 A: 0.375 V, 1.5 A: 0.40 V (consistent with 0.50 V max). Ct read from VR-Ct curve (198 pF at 4 V, 126 pF at 10 V, 91 pF at 20 V, 67 pF at 40 V). Datasheet's trr dispersion map gives only an average 33.8 ns (IF=IR=0.1 A, Irr=0.01 A, n=10), no typ/max spec; left out, as for the other Rohm Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

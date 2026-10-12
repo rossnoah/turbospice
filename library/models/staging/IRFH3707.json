@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH3707",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH3707PbF HEXFET Power MOSFET, PD-96227B (09/17/10); datasheet spells the part IRFH3707PbF",
+  "fig": "Absolute Maximum Ratings (p. 1); Static, Dynamic, Avalanche and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 9.4 A)",
+  "vds": 30,
+  "id": 29,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    12,
+    0.0094,
+    0.0124
+   ],
+   [
+    4.5,
+    9.4,
+    0.0145,
+    0.0179
+   ]
+  ],
+  "gfs": [
+   null,
+   17,
+   15,
+   9.4
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.55e-10,
+    null
+   ],
+   "coss": [
+    1.71e-10,
+    null
+   ],
+   "crss": [
+    8.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.4e-09,
+   "max": 8.1e-09,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 9.4,
+   "qgd": 2.2e-09
+  },
+  "vsd": [
+   9.4,
+   0.82,
+   1.0
+  ],
+  "trr": [
+   2e-08,
+   2.7e-08,
+   9.4
+  ],
+  "rg": 2.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH3707"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/International_Rectifier/MOSFETs_Single/IRFH3707TR2PBF.pdf",
+  "datasheet_rev": "PD-96227B, 09/17/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 30 V 3x3 mm PQFN HEXFET. Archived copy of the original IR datasheet (Infineon no longer hosts it at known URLs). RDS(on) typ/max 9.4/12.4 mOhm at VGS=10V, ID=12A and 14.5/17.9 mOhm at VGS=4.5V, ID=9.4A; VGS(th) 1.35/1.8/2.35 V at 25 uA; gfs min 17 S only (VDS=15V, ID=9.4A). Caps typ at VDS=15V. Qg typ 5.4 nC / max 8.1 nC at VGS=4.5V, VDS=15V, ID=9.4A (Qgd 2.2 nC typ). RG typ 2.0 ohm from table. VSD max 1.0 V at 9.4 A; typ 0.82 V read off Fig 7 (25 C curve). trr/Qrr typ 20 ns / 27 nC at IF=9.4A, di/dt=200A/us. id = 29 A silicon-limited at TC=25C (package limit 18 A, 12 A at TA=25C).",
+  "minutes": 6,
+  "verified": true
+ }
+}

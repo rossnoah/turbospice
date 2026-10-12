@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6575",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild/onsemi FDS6575 P-Channel 2.5V Specified PowerTrench MOSFET (FDS6575 Rev 7 (W), onsemi reissue July 2025)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 20,
+  "id": 10,
+  "vth": [
+   0.4,
+   0.6,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    10,
+    0.0085,
+    0.013
+   ],
+   [
+    2.5,
+    9,
+    0.011,
+    0.017
+   ]
+  ],
+  "gfs": [
+   57,
+   null,
+   5,
+   10
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.951e-09,
+    null
+   ],
+   "coss": [
+    8.84e-10,
+    null
+   ],
+   "crss": [
+    4.51e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.3e-08,
+   "max": 7.4e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 10,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   2.1,
+   0.6,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6575"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fds6575-d.pdf",
+  "datasheet_rev": "FDS6575 Rev 7 (W), July 2025 onsemi reissue",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel, SO-8; magnitudes stored (all datasheet values negative). onsemi.com URLs returned HTML and web.archive.org refused connections; onsemi.cn copy of the official datasheet used (watermarked discontinued/not for new design). VGS(th) 0.4/0.6/1.5 V at 250 uA. RDS(on) 8.5/13 mOhm at VGS=4.5V ID=10A, 11/17 mOhm at 2.5V 9A (11/20 mOhm at TJ=125C). gFS 57 S typ at VDS=5V ID=10A. Ciss/Coss/Crss 4951/884/451 pF at VDS=10V. Qg 53/74 nC, Qgs 6 nC, Qgd 12 nC at VDS=10V ID=10A VGS=4.5V. VSD 0.6/1.2 V at IS=2.1A. VGSS +-8 V. No Rg, no trr/Qrr given. ID(on) >= 50 A at VGS=4.5V VDS=5V could serve as a test check. Typical-characteristic curves not used.",
+  "minutes": 4,
+  "verified": true
+ }
+}

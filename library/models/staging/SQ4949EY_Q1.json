@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4949EY_Q1",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ4949EY Automotive Dual P-Channel 30 V (D-S) 175 C MOSFET, SO-8 Dual, one channel (Document Number 67035, S21-0375-Rev. C, 23-Apr-2021)",
+  "fig": "Absolute maximum ratings and Specifications tables (Static, Dynamic incl. gate charge, Source-Drain Diode)",
+  "vds": 30,
+  "id": 7.5,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5.9,
+    0.028,
+    0.035
+   ],
+   [
+    4.5,
+    4,
+    0.051,
+    0.065
+   ]
+  ],
+  "gfs": [
+   12,
+   null,
+   15,
+   5.9
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    8.16e-10,
+    1.02e-09
+   ],
+   "coss": [
+    1.68e-10,
+    2.1e-10
+   ],
+   "crss": [
+    1.16e-10,
+    1.45e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.95e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 4.9,
+   "qgd": 4.7e-09
+  },
+  "vsd": [
+   5,
+   0.85,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4949EY_Q1"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67035/sq4949ey.pdf",
+  "datasheet_rev": "S21-0375-Rev. C, 23-Apr-2021 (Document Number 67035)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (only Rg 4 min / 12 max ohm printed, no typical; field omitted, fit default 2 ohm)"
+  ],
+  "notes": "Dual P-channel SO-8 (two identical channels); one channel modelled, per-leg ratings. Magnitudes (signs dropped for pchan). All values from the Specifications table at TC=25C. VGS(th) 1.5/2.0/2.5 V at VDS=VGS, ID=-250uA. RDS(on) typ/max 28/35 mohm at -10V/-5.9A, 51/65 mohm at -4.5V/-4A. gfs 12 S typ at VDS=-15V, ID=-5.9A (no min). Caps at VGS=0, VDS=-25V, 1MHz: Ciss 816/1020, Coss 168/210, Crss 116/145 pF typ/max. Qg 19.5 typ / 30 max nC (Qgs 3.1, Qgd 4.7) at VGS=-10V, VDS=-15V, ID=-4.9A. Rg 4 min / 12 max ohm only. VSD 0.85 typ / 1.2 max V at IF=-5A. ID 7.5 A per leg at TC=25C. No trr/Qrr in datasheet. Part is being discontinued (successor SQ4949CEY).",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR1VWM6S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR1VWM6S Rectifier Diode (Standard Rectifier, PMDE) datasheet, 2022.09 Rev.B (file rr1vwm6s-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 600 V, Io 1 A, IFSM 15 A); Electrical Characteristics table (VF 0.9 min / 1.08 typ / 1.2 max V at IF=1 A, IR max 10 uA at VR=600 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA / 100 mA (0.624 / 0.857 V; curve reads 1.084 V at 1 A, matching table typ 1.08 V used); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (1.6 pF; ~5.4 pF near 0 V)",
+  "vf": [
+   [
+    0.001,
+    0.624
+   ],
+   [
+    0.1,
+    0.857
+   ],
+   [
+    1.0,
+    1.08
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   1.2
+  ],
+  "ct": [
+   1.6e-12,
+   10
+  ],
+  "vrrm": 600,
+  "iave": 1,
+  "ir_max": [
+   600,
+   1e-05
+  ],
+  "trr_note": "datasheet gives no reverse-recovery time (standard rectifier), so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RR1VWM6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr1vwm6s-e.pdf",
+  "datasheet_rev": "2022.09 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "pdftotext renders the IR unit as 'mA'; the rendered table shows 10 uA. Curve readings taken by pixel measurement of 400/200 dpi renders of page 2. Same layout as the existing RR1VWM4S entry.",
+  "minutes": 6,
+  "verified": true
+ }
+}

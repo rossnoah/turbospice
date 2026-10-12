@@ -1,0 +1,16 @@
+{
+ "family": "diodes",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "NSSWS108T"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No manufacturer datasheet for NSSWS108T found. Searches for 'Nichia NSSWS108T datasheet pdf', '\"NSSWS108T\" Nichia' and 'NSSWS108T specifications Nichia chip type white LED pdf' return only the different part NSSW108T (Nichia 'Specifications for Nichia Chip Type White LED', side-view 108 0.8T series, on third-party mirrors) and LTspice-model listings (not used). Nichia's spec URL pattern (nichia.co.jp/specification/products/led/NSSWS108T-E.pdf) returned 404. The NSSW108T sheet was not substituted because it is printed for a different part number; the coordinator may decide whether NSSWS108T is the same device. RETRY PASS: also tried (1) Wayback availability/id_ fetch of nichia.co.jp/specification/products/led/NSSWS108T-E.pdf (no snapshot); (2) Wayback CDX prefix listings of nichia.com/specification/, www.nichia.co.jp/specification/, nichia.co.jp/specification/en/ and led-ld.nichia.co.jp/api/data/spec/led/ filtered for 108 (only NSSW108T.pdf / NSSW108T-E.pdf exist, no NSSWS108T); (3) Nichia's current product-data page led-ld.nichia.co.jp/en/product/led_product_data.html?type=NSSWS108T returns an empty shell with no spec PDF link (a live part such as NSSW088A links /api/data/spec/led/...pdf); (4) alldatasheet search (Cloudflare challenge, only NSSW108T in search-engine results), datasheetq/datasheetbank/datasheetarchive/fairchip all list only NSSW108T; (5) web searches '\"NSSWS108T\"' and 'Nichia NSSWS108 white LED specifications' return only NSSW108T and SPICE-model listings (ignored, not used). Still no manufacturer datasheet printed for NSSWS108T; NSSW108T not substituted.",
+  "minutes": 15
+ }
+}

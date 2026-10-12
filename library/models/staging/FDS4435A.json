@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS4435A",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild FDS4435A P-Channel Logic Level PowerTrench MOSFET (FDS4435A Rev. D, October 2001; archived fairchildsemi.com copy)",
+  "fig": "Absolute Maximum Ratings (ID continuous, Note 1a); Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode)",
+  "vds": 30,
+  "id": 9,
+  "vth": [
+   1.0,
+   1.7,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    9,
+    0.015,
+    0.017
+   ],
+   [
+    4.5,
+    7,
+    0.023,
+    0.025
+   ]
+  ],
+  "gfs": [
+   25,
+   null,
+   10,
+   9
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.01e-09,
+    null
+   ],
+   "coss": [
+    5.9e-10,
+    null
+   ],
+   "crss": [
+    2.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.1e-08,
+   "max": 3e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 9,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   2.1,
+   0.75,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS4435A"
+  ],
+  "datasheet_url": "http://web.archive.org/web/20050217011411id_/http://www.fairchildsemi.com:80/ds/FD/FDS4435A.pdf",
+  "datasheet_rev": "Rev. D, October 2001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "-30 V / -9 A P-channel SO-8, obsolete. onsemi URLs returned Access Denied / HTML, so used the archived original Fairchild datasheet. Values from the Electrical Characteristics table (magnitudes, P-channel signs dropped): VGS(th) 1/1.7/2 V at 250 uA; RDS(on) 15/17 mOhm at VGS=10 V, ID=9 A and 23/25 mOhm at 4.5 V, 7 A; gFS 25 S typ at VDS=10 V, ID=9 A; Ciss/Coss/Crss 2010/590/260 pF at VDS=15 V; Qg 21 typ/30 max nC, Qgs 6 nC, Qgd 8 nC at VDS=15 V, ID=9 A, VGS=5 V; VSD 0.75 typ/1.2 max at IS=2.1 A. trr 36 ns typ given but no Qrr, so trr omitted. No Rg in datasheet (rg=2 library default). id = abs max continuous at TA=25C (Note 1a).",
+  "minutes": 8,
+  "verified": true
+ }
+}

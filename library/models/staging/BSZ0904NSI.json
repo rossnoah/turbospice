@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ0904NSI",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ0904NSI OptiMOS Power-MOSFET 30 V, PG-TSDSON-8 FL, Final Data Sheet Rev. 2.4 (2021-06-04)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 30,
+  "id": 75,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0033,
+    0.004
+   ],
+   [
+    4.5,
+    30,
+    0.0046,
+    0.0057
+   ]
+  ],
+  "gfs": [
+   82,
+   41,
+   0.24,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.1e-09,
+    1.463e-09
+   ],
+   "coss": [
+    4.6e-10,
+    6.12e-10
+   ],
+   "crss": [
+    6.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": 2.3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.9e-09
+  },
+  "vsd": [
+   3,
+   0.56,
+   0.7
+  ],
+  "trr": [
+   null,
+   2e-09,
+   41
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ0904NSI"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz0904nsi-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2021-06-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables (PDF has no text layer; read from rendered pages). VGS(th) 1.2..2.0 V at 250 uA, no typ in table (Diagram 10 typ curve is at ID=10 mA, ~1.9 V at 25 C, not used). RDS(on) 3.3/4.0 mOhm at 10 V and 4.6/5.7 mOhm at 4.5 V, ID=30 A. gfs 41 min / 82 typ S at ID=30 A, |VDS|>2*ID*RDS(on)max = 0.24 V. Caps at VDS=15 V: Ciss 1100/1463 pF, Coss 460/612 pF, Crss 64 pF typ (no max). Qg 0-10 V 17 typ / 23 max nC at VDD=15 V, ID=30 A; Qgd 2.9 nC is given at VGS 0..4.5 V (same VDD/ID). VSD 0.56 typ / 0.7 max at IF=3 A (integrated monolithic Schottky-like diode). Qrr 2 nC at IF=IS=41 A, trr not given. ID 75 A is VGS=10 V, TC=25 C rating. Rg 0.5/0.9/1.8 ohm. lambda 0.01 matches the sibling BSC0904NSI staging entry.",
+  "minutes": 4,
+  "verified": true
+ }
+}

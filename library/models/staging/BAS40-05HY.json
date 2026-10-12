@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAS40-05HY",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM BAS40-05HY Schottky Barrier Diode data sheet, 2020/05/20 Rev.002 (SOT-23, common-cathode pair)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 40 V, IF 120 mA per diode); Characteristics table, value per diode (VF max 0.38 V at 1 mA, 0.50 V at 10 mA, 1.00 V at 40 mA; IR max 1 uA at 30 V, 10 uA at 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 mA/1 mA/10 mA/100 mA (0.258/0.324/0.431/0.683 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (1.97 pF); one diode of the pair",
+  "vf": [
+   [
+    0.001,
+    0.324
+   ],
+   [
+    0.01,
+    0.431
+   ],
+   [
+    0.1,
+    0.683
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.5
+  ],
+  "ct": [
+   1.97e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.12,
+  "ir_max": [
+   30,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "BAS40-05HY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/bas40-05hyt116-e.pdf",
+  "datasheet_rev": "2020/05/20 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky (SOT-23); one diode modelled, per-diode ratings. Curve points read by pixel measurement of the 300 dpi render (Tj=25 C is the 4th curve from the left below the ~30 mA crossover, 2nd above it). Datasheet URL reached from Rohm's part-name datasheet path (web search budget was exhausted).",
+  "minutes": 8,
+  "verified": true
+ }
+}

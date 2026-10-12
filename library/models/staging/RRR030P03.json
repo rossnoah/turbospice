@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRR030P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRR030P03FRA Pch -30V -3A Small Signal MOSFET (TSMT3) Datasheet (20180625 - Rev.002); AEC-Q101 ordering variant of RRR030P03, same marking UA and same ratings/characteristics. The base RRR030P03 (2009 Rev.A) PDF is no longer hosted by ROHM",
+  "fig": "Absolute maximum ratings; Electrical characteristics p.2-3 (VGS(th) min/max, RDS(on) at 10/4.5/4 V, RG, |Yfs| min, Ciss/Coss/Crss at VDS=-10V, Qg/Qgd, VSD max); Fig.9 VGS(th) vs Tj (25C: 1.83 V at 1 mA); Fig.10 |Yfs| vs ID (25C, 3 A: ~4.5 S); Fig.21 IS vs VSD (25C, 3 A: ~0.86 V)",
+  "vds": 30,
+  "id": 3.0,
+  "vth": [
+   1.0,
+   1.83,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.0,
+    0.055,
+    0.075
+   ],
+   [
+    4.5,
+    1.5,
+    0.085,
+    0.115
+   ],
+   [
+    4.0,
+    1.5,
+    0.095,
+    0.125
+   ]
+  ],
+  "gfs": [
+   4.5,
+   2.4,
+   10,
+   3.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.8e-10,
+    null
+   ],
+   "coss": [
+    7e-11,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 3.0,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   3.0,
+   0.86,
+   1.2
+  ],
+  "rg": 25,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRR030P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrr030p03fratl-e.pdf",
+  "datasheet_rev": "20180625 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel TSMT3 with G-S protection diode. ROHM no longer hosts the base RRR030P03 datasheet (rrr030p03-e.pdf 404, not archived; third-party mirror gone), so figures come from ROHM's RRR030P03FRA datasheet, the AEC-Q101 variant of the same part (identical marking UA, VDSS -30V, ID +-3A, PD 1.0W, RDS(on) 55/75 mOhm; the RRR030P03HZG sheet is identical too). Magnitudes; signs dropped for pchan. VGS(th) 1.0-2.5 V at VDS=-10V, ID=-1mA, typ 1.83 V read off Fig.9 at 25C. RDS(on) typ/max: 10V/3A 55/75m, 4.5V/1.5A 85/115m, 4V/1.5A 95/125m. |Yfs| min 2.4 S at VDS=-10V, ID=-3A; typ ~4.5 S read off Fig.10 (25C curve at 3A). Caps typ only at VDS=-10V, 1MHz: 480/70/70 pF. Qg 5.2 nC typ at VGS=-5V, VDD=-15V, ID=-3A; Qgs 1.6, Qgd 1.6 nC. VSD max 1.2 V at IS=-3A; typ ~0.86 V read off Fig.21 (25C). RG 25 ohm typ (f=1MHz). No trr/Qrr given, so trr omitted.",
+  "minutes": 12,
+  "verified": true
+ }
+}

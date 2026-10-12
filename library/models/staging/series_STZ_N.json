@@ -1,0 +1,24 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "STZ",
+  "mfg": "Rohm",
+  "ds": "Rohm Zener diode data sheets STZ5.6N (2011.03 Rev.C), STZ6.2N (2011.03 Rev.B), STZ6.8N (2011.03 Rev.B); datasheet spells parts STZ5.6N/STZ6.2N/STZ6.8N (catalogue STZ5_6N etc.); anode-common twin, one element modelled",
+  "fig": "Electrical characteristics table (VZ min-max at IZ = 5 mA, IR max at VR, ZZ max at IZ = 5 mA, ZZk max at IZ = 0.5 mA); Absolute maximum ratings (P = 200 mW, total of 2 elements); Ct dispersion map (AVE Ct at VR = 0 V, f = 1 MHz: 15.64 pF / 21.59 pF / 18.10 pF). No VF value and no VF-IF curve in any of the three datasheets.",
+  "tol": 0.05,
+  "izk": 0.0005,
+  "pd": 0.2,
+  "cols": ["suffix", "vz", "izt", "zzt", "zzk", "ir", "vr", "ct"],
+  "rows": [
+   ["5_6N", 5.6, 0.005, 60, 200, 1e-6, 2.5, [1.564e-11, 0]],
+   ["6_2N", 6.2, 0.005, 60, 100, 1e-6, 3.0, [2.159e-11, 0]],
+   ["6_8N", 6.8, 0.005, 40, 60, 5e-7, 3.5, [1.81e-11, 0]]
+  ]
+ },
+ "meta": {"parts": ["STZ5_6N", "STZ6_2N", "STZ6_8N"],
+  "datasheet_url": "https://www.farnell.com/datasheets/2648496.pdf (STZ6.2N); https://docs.rs-online.com/d336/0900766b816cbbb5.pdf (STZ6.8N); https://www.mouser.com/datasheet/2/348/stz5.6n-1017407.pdf (STZ5.6N)",
+  "datasheet_rev": "2011.03 Rev.B (STZ6.2N, STZ6.8N); 2011.03 Rev.C (STZ5.6N)",
+  "status": "partial",
+  "missing": ["vf"],
+  "defaults_used": [],
+  "notes": "Each part has its own single-part Rohm datasheet; no series table. None of them gives a forward voltage (no VF in the table, no VF-IF curve), so the forward-curve field vf required by fit_models.zener is missing -> partial. Each part is a common-anode twin; one element modelled; pd 0.2 W is the printed total for both elements (no per-element figure). vz is the nominal (VZ window 5.31-5.92 / 5.81-6.40 / 6.47-7.14 V at 5 mA, about +/-5%, hence tol 0.05). ct per row from the Ct dispersion map AVE at VR=0, 1 MHz. STZ6.2N and STZ6.8N figures were read from the downloaded PDFs. The STZ5.6N PDF (Mouser/ciiva/alldatasheet copies) could not be downloaded (bot blocks/timeouts); its row (5.31-5.92 V, IR 1.00 uA at 2.5 V, ZZ 60 ohm, ZZk 200 ohm, Ct AVE 15.64 pF) comes from the search-indexed text of the Mouser copy of the Rohm datasheet. Re-verify it against the PDF before shipping.",
+  "minutes": 12}}

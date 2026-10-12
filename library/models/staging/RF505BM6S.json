@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF505BM6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RF505BM6S Super Fast Recovery Diode datasheet (2018.12 - Rev.C)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 5 A at Tc = 90 C, IFSM 50 A); Electrical Characteristics table (VF typ/max 1.3/1.7 V at 5 A; IR typ/max 0.05/10 uA at 600 V; trr typ/max 22/30 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.52 V at 10 mA, 0.90 V at 1 A, 1.29 V at 5 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C: 35 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.52
+   ],
+   [
+    1.0,
+    0.9
+   ],
+   [
+    5.0,
+    1.29
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   1.7
+  ],
+  "ct": [
+   3.5e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2.2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 5,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF505BM6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf505bm6s-e.pdf",
+  "datasheet_rev": "2018.12 - Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in TO-252 (SC-63). Forward points read off the 25 C VF-IF curve (log IF axis, linear VF in mV); 5 A reading agrees with the table VF typ 1.3 V. Ct read off the VR-Ct curve at 10 V. Text-extracted IR unit garbled (renders as A); page image shows uA.",
+  "minutes": 6,
+  "verified": true
+ }
+}

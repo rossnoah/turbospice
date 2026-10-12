@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTL035N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTL035N03 Nch 30V 3.5A Small Signal MOSFET (TUMT6 / SOT-363T) Datasheet (20180328 - Rev.002)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 3.5 A); Electrical characteristics (VGS(th) 0.5/1.5 V at 1 mA, RDS(on) at VGS=4.5/4.0/2.5 V ID=3.5 A, RG 9.3 ohm, |Yfs| min 3 S at VDS=10 V ID=3.5 A, Ciss/Coss/Crss at VDS=10 V); Gate charge table (Qg 4.6/6.4 nC, Qgd 1.5 nC at VDD 15 V, ID 3.5 A, VGS 4.5 V); Body diode table (VSD max 1.2 V at 0.8 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~0.94 V at 25 C, ID = 1 mA); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.72 V at 0.8 A)",
+  "vds": 30,
+  "id": 3.5,
+  "vth": [
+   0.5,
+   0.94,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    3.5,
+    0.04,
+    0.056
+   ],
+   [
+    4.0,
+    3.5,
+    0.042,
+    0.059
+   ],
+   [
+    2.5,
+    3.5,
+    0.056,
+    0.079
+   ]
+  ],
+  "gfs": [
+   null,
+   3,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.5e-10,
+    null
+   ],
+   "coss": [
+    9e-11,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.6e-09,
+   "max": 6.4e-09,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 3.5,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   0.8,
+   0.72,
+   1.2
+  ],
+  "rg": 9.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTL035N03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rtl035n03tr-e.pdf",
+  "datasheet_rev": "20180328 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All table values at Ta=25C. VGS(th) table gives only min/max (0.5/1.5 V): typ 0.94 V read from Fig.9 (line ~1.01 V at -25 C to ~0.77 V at 125 C). |Yfs| only min 3 S in table; Fig.10 curves give ~5.5-7.5 S at 3.5 A but labels are ambiguous so no typ taken. RG 9.3 ohm typ from table. Caps from table at VDS=10 V. Qg 4.6 typ / 6.4 max nC at VDD=15V, VGS=4.5V, ID=3.5A (Qgs 0.8, Qgd 1.5 nC). VSD max 1.2 V at IS=0.8A from table; typ ~0.72 V read from Fig.21 25 C curve (third from left). No trr/Qrr given. The rtl035n03-e.pdf URL returns HTML; used the TR taping-code URL.",
+  "minutes": 5,
+  "verified": true
+ }
+}

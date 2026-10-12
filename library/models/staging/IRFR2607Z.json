@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFR2607Z",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFR2607ZPbF/IRFU2607ZPbF HEXFET Power MOSFET (PD-95953A, 09/16/10); datasheet spells the part IRFR2607ZPbF",
+  "fig": "Electrical Characteristics and Source-Drain tables (page 2); Fig 14 Threshold Voltage vs Temperature (ID = 50 uA curve: ~3.4 V at 25 C); Fig 4 Typical Forward Transconductance (25 C, VDS = 10 V: ~49 S at 30 A); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.95 V at 30 A)",
+  "vds": 75,
+  "id": 42,
+  "vth": [
+   2.0,
+   3.4,
+   4.0,
+   5e-05
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0176,
+    0.022
+   ]
+  ],
+  "gfs": [
+   49,
+   36,
+   25,
+   30
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.44e-09,
+    null
+   ],
+   "coss": [
+    1.9e-10,
+    null
+   ],
+   "crss": [
+    1.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.4e-08,
+   "max": 5.1e-08,
+   "vgs": 10,
+   "vds": 60,
+   "id": 30,
+   "qgd": 1.4e-08
+  },
+  "vsd": [
+   30,
+   0.95,
+   1.3
+  ],
+  "trr": [
+   3e-08,
+   2.8e-08,
+   30
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFR2607Z"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2010id_/http://www.irf.com/product-info/datasheets/data/irfr2607zpbf.pdf",
+  "datasheet_rev": "PD-95953A, 09/16/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (archived irf.com copy; Infineon no longer hosts a direct link for this obsolete part). id = 42 A package-limited continuous rating (silicon-limited 45 A). Table VGS(th) 2.0 min / 4.0 max at ID = 50 uA, no typ; typ 3.4 V read from Fig 14 50 uA curve at 25 C, ith = 50 uA. gfs table min 36 S at VDS = 25 V, ID = 30 A; typ 49 S read from Fig 4 at ID = 30 A, 25 C but at VDS = 10 V (consistent with the table min). RDS(on) 17.6 typ / 22 max mOhm at VGS = 10 V, ID = 30 A. Qg 34 typ / 51 max nC at VDS = 60 V, ID = 30 A, VGS = 10 V; Qgd 14 nC. Caps at VDS = 25 V (Coss also 720 pF at 1 V, 130 pF at 60 V). trr 30 ns / Qrr 28 nC typ at IF = 30 A, di/dt = 100 A/us. VSD max 1.3 V at 30 A; typ ~0.95 V read from Fig 7.",
+  "minutes": 8,
+  "verified": true
+ }
+}

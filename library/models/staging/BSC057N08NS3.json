@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC057N08NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC057N08NS3 G OptiMOS 3 Power-Transistor, 80 V, PG-TDSON-8 (Final Data Sheet Rev. 2.5, 2020-11-12); datasheet spells the part 'BSC057N08NS3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 80,
+  "id": 108,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   7.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0047,
+    0.0057
+   ],
+   [
+    6,
+    25,
+    0.0064,
+    0.011
+   ]
+  ],
+  "gfs": [
+   80,
+   40,
+   0.57,
+   50
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    2.9e-09,
+    3.9e-09
+   ],
+   "coss": [
+    7.8e-10,
+    1e-09
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-08,
+   "max": 5.6e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 25,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   50,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   4.8e-08,
+   7.7e-08,
+   25
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC057N08NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc057n08ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.5, 2020-11-12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Image-only PDF (no text layer); values read from rendered table pages. VGS(th) 2.0/2.8/3.5 V at ID=73 uA. RDS(on) 4.7 typ / 5.7 max mOhm at VGS=10 V, ID=50 A; 6.4 / 11 mOhm at VGS=6 V, ID=25 A. gfs 40 min / 80 typ S at ID=50 A, |VDS|>2|ID|RDS(on)max (= 0.57 V). Ciss 2900/3900, Coss 780/1000, Crss 30 typ pF at VDS=40 V, f=1 MHz. Qg 42 typ / 56 max nC, VGS 0-10 V, VDD=40 V, ID=25 A; Qgd 8 nC typ. RG 1.9 ohm typ. VSD 0.9 typ / 1.2 max at IF=50 A. trr 48 ns, Qrr 77 nC typ at IF=25 A, VR=40 V, 100 A/us. ID 108 A is the VGS=10 V, TC=25 C rating. lambda 0.005 is the library default used for sibling 60-80 V OptiMOS entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

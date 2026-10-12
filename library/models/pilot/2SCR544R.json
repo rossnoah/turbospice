@@ -1,0 +1,99 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SCR544R",
+    "mfg": "ROHM",
+    "pol": "NPN",
+    "ds": "ROHM 2SCR544R NPN 2.5A 80V Middle Power Transistor (20150730 - Rev.002)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 120-390 at 100 mA, 3 V; VCE(sat) 100/300 mV at 1 A/50 mA; fT 280 MHz; Cob 16 pF; ton/tstg/tf typ); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 3 V), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 3 V curve), Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C), Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib at 0.5 V)",
+    "hfe": [
+      [
+        0.1,
+        3,
+        245,
+        120,
+        390
+      ],
+      [
+        0.01,
+        3,
+        241,
+        null,
+        null
+      ],
+      [
+        1.0,
+        3,
+        226,
+        null,
+        null
+      ],
+      [
+        1.6,
+        3,
+        160,
+        null,
+        null
+      ],
+      [
+        2.0,
+        3,
+        111,
+        null,
+        null
+      ]
+    ],
+    "vbe_on": [
+      0.1,
+      3,
+      0.67,
+      null
+    ],
+    "vcesat": [
+      [
+        1.0,
+        0.05,
+        0.1,
+        0.3
+      ]
+    ],
+    "vbesat": [
+      [
+        1.0,
+        0.05,
+        0.82,
+        null
+      ]
+    ],
+    "ft": [
+      280000000.0,
+      0.5,
+      10
+    ],
+    "cobo": [
+      1.6e-11,
+      10
+    ],
+    "cibo": [
+      4.15e-10,
+      0.5
+    ],
+    "vaf": 100,
+    "sw": {
+      "vcc": 10,
+      "ic": 1.3,
+      "ib1": 0.13,
+      "ib2": 0.13,
+      "ts_typ": 7e-07
+    },
+    "vceo": 80,
+    "icmax": 2.5
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr544rtl-e.pdf",
+    "datasheet_rev": "20150730 - Rev.002",
+    "status": "ok",
+    "notes": "Table: hFE min/max 120/390 at IC=100 mA, VCE=3 V (no typ; typ 245 read from Fig.4 VCE=3 V curve, which is flat ~241-245 from 10 mA to 300 mA and falls to ~226 at 1 A, ~160 at 1.6 A, ~111 at 2 A). VBE 0.67 V at 100 mA from Fig.1 25 C curve (0.55 V at 1 mA, 0.76 V at 1 A on the same curve). VCE(sat) typ 100 mV / max 300 mV at 1 A/50 mA from table (Fig.6 IC/IB=20 also gives ~0.023 V at 100 mA, not entered because discrete_tests.py needs a max on every vcesat row). VBE(sat) 0.82 V typ at 1 A/50 mA read from Fig.7 and entered in the min slot with null max, the D44H11 convention (fit target = that value; test = typical check). fT 280 MHz typ at VCE=10 V, IE=-500 mA (table). Cob 16 pF typ at VCB=10 V (table; Fig.9 agrees). Cib 415 pF at VEB=0.5 V read from Fig.9 (no table value). vaf=100 is the library default: Fig.2 output curves are nearly flat (slopes suggest roughly 80-170 V), no Early voltage is printed. Switching: datasheet gives only TYPICAL tstg = 700 ns (IC=1.3 A, IB1=-IB2=130 mA, VCC~10 V, RL=7.5 ohm); no max. sw therefore has ts_typ only and NO ts_max: fit_models.py handles that (uses ts_typ), but discrete_tests.py bjt_fixtures reads sw['ts_max'] unconditionally and will KeyError; coordinator should either drop sw, or extend the test to accept ts_typ-only. The datasheet also lists ton 50 ns and tf 40 ns typ (not used by the schema). PD 0.5 W (1.0 W on ceramic board); ICP 5 A. hfe rows: the table point is listed first so fit_models.typical_hfe uses it as the anchor (it takes the first row with a typ).",
+    "minutes": 25
+  }
+}

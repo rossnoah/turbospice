@@ -1,0 +1,104 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN4R8100BSE",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN4R8-100BSE N-channel 100 V 4.8 mOhm standard level MOSFET in D2PAK (product data sheet, 12 April 2013; (c) Nexperia 2017 copy) (catalog name PSMN4R8100BSE, maker NXP -> Nexperia)",
+  "fig": "Table 5 Limiting values (ID 120 A, package limited); Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 9 'Transfer characteristics' (Tj = 25 C: ID 10 A at VGS ~4.77 V, 20 A at ~5.03 V, 50 A at ~5.43 V, 90 A at ~5.81 V, 130 A at ~6.13 V); Fig. 8 'Forward transconductance' (gfs ~96 S at ID = 60 A)",
+  "vds": 100,
+  "id": 120,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0041,
+    0.0048
+   ]
+  ],
+  "gfs": [
+   96,
+   null,
+   null,
+   60
+  ],
+  "transfer": [
+   [
+    4.77,
+    10.0
+   ],
+   [
+    5.03,
+    20.0
+   ],
+   [
+    5.43,
+    50.0
+   ],
+   [
+    5.81,
+    90.0
+   ],
+   [
+    6.13,
+    130.0
+   ]
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.0665e-08,
+    1.44e-08
+   ],
+   "coss": [
+    6.74e-10,
+    9.1e-10
+   ],
+   "crss": [
+    4.59e-10,
+    6.43e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.96e-07,
+   "max": 2.78e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 5.9e-08
+  },
+  "vsd": [
+   25,
+   0.79,
+   1.2
+  ],
+  "trr": [
+   7.2e-08,
+   2.27e-07,
+   25
+  ],
+  "rg": 0.85,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN4R8100BSE"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN4R8-100BSE.pdf",
+  "datasheet_rev": "Product data sheet, 12 April 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN4R8-100BSE). D2PAK (SOT404), 100 V, standard level, hot-swap/linear-mode part. Only one RDS(on) table point (VGS=10 V, ID=25 A, 4.1 typ / 4.8 max mOhm); the Fig. 9 transfer curve (25 C, pixel-read) supplies the saturation Kp, and gfs is read off Fig. 8 (~96 S at 60 A; test conditions of the curve not stated, no min). ID 120 A is the package-limited rating. Caps typ/max at VDS=50 V, 1 MHz. Qg(tot) 196/278 nC, Qgd 59 nC at ID=25 A, VDS=50 V. Rg typ 0.85 ohm from table. VSD 0.79/1.2 V at 25 A; trr 72 ns, Qr 227 nC at IS=25 A, dIS/dt=-100 A/us, VDS=50 V. Datasheet fetched with a browser user agent (plain curl got Access Denied).",
+  "minutes": 8,
+  "verified": true
+ }
+}

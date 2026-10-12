@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4228DY_Q2",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4228DY Dual N-Channel 25 V (D-S) MOSFET, SO-8 Dual (Document Number 66591, S10-1043-Rev. A, 03-May-10); one Specifications table covers both channels, Q2 (G2/S2/D2) modelled",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic, Drain-Source Body Diode), pages 1-2",
+  "vds": 25,
+  "id": 8,
+  "vth": [
+   0.6,
+   null,
+   1.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7,
+    0.015,
+    0.018
+   ],
+   [
+    4.5,
+    7,
+    0.016,
+    0.02
+   ],
+   [
+    2.5,
+    5,
+    0.02,
+    0.024
+   ]
+  ],
+  "gfs": [
+   68,
+   null,
+   15,
+   7
+  ],
+  "caps": {
+   "vds": 12.5,
+   "ciss": [
+    7.9e-10,
+    null
+   ],
+   "coss": [
+    1.46e-10,
+    null
+   ],
+   "crss": [
+    7.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.65e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 12.5,
+   "id": 8.6,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   6.9,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   1.5e-08,
+   6e-09,
+   6.9
+  ],
+  "rg": 2.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4228DY_Q2"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/66591/si4228dy.pdf",
+  "datasheet_rev": "S10-1043-Rev. A, 03-May-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel with two identical channels (single spec table); this entry models Q2 only, identical to Q1. ID=8 A (package limited, TC=25C). VGS(th) 0.6 min/1.4 max at 250uA (no typ). RDS(on) 15/18 mOhm at 10V 7A, 16/20 mOhm at 4.5V 7A, 20/24 mOhm at 2.5V 5A. gfs 68 S at VDS=15V ID=7A. Ciss 790, Coss 146, Crss 76 pF at 12.5V. Qg 16.5 typ/25 max nC at VGS=10V (7.8/12 nC at 4.5V), Qgd 1.7 nC, Qgs 1.6 nC, VDS=12.5V ID=8.6A. Rg 0.5/2.5/5 ohm. VSD 0.82 typ/1.2 max at IS=6.9A. trr 15 ns, Qrr 6 nC at IF=6.9A di/dt=100A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

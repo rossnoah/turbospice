@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB095BGE-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB095BGE-30 Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2026/04/17 Rev.004; file rb095bge-30tl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM 35 V duty<=0.5, VR 30 V, Io 6 A per device = 3 A per diode, IFSM 50 A per diode); Electrical characteristics per diode (VF max 0.425 V at IF=3 A, IR max 0.2 mA at VR=30 V); VF-IF Characteristics per diode, Tj=25 C curve (~0.174 V at 2 mA, ~0.199 V at 5 mA, ~0.217 V at 10 mA, ~0.279 V at 0.1 A, ~0.350 V at 1 A, ~0.397 V at 3 A); VR-Ct Characteristics per diode (f=1 MHz, Tj=25 C: ~880 pF at 1 V, ~690 pF at 2 V, ~500 pF at 4 V, ~315 pF at 10 V, ~220 pF at 20 V)",
+  "vf": [
+   [
+    0.002,
+    0.174
+   ],
+   [
+    0.1,
+    0.279
+   ],
+   [
+    3.0,
+    0.397
+   ]
+  ],
+  "vf_max": [
+   3,
+   0.425
+  ],
+  "ct": [
+   3.15e-10,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 3,
+  "ir_max": [
+   30,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB095BGE-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb095bge-30tl-e.pdf",
+  "datasheet_rev": "2026/04/17 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (two diodes in TO-252); one diode modelled, all values per diode (Io 6 A per device is Io/2 = 3 A per diode, so iave = 3). vrrm uses VR = 30 V (repetitive VRM 35 V at duty<=0.5 not used). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C to its left, -25 C to its right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..1000 mV). The 3 A reading (0.397 V) sits under the 0.425 V table max. Ct typical read from the VR-Ct figure at 10 V. trr dispersion map (avg 28.3 ns at IF=0.5 A, IR=1 A) not used for Schottky entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

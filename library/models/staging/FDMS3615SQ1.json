@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDMS3615SQ1",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDMS3615S PowerTrench Power Stage, 25V Asymmetric Dual N-Channel MOSFET (FDMS3615S Rev.C6, August 2011); this entry is Q1, the control MOSFET (catalogue name FDMS3615SQ1)",
+  "fig": "MOSFET Maximum Ratings p.1; Electrical Characteristics tables pp.2-3 (Off, On, Dynamic, Switching, Drain-Source Diode), Q1 rows",
+  "vds": 25,
+  "id": 23,
+  "vth": [
+   1.2,
+   1.7,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    16,
+    0.0048,
+    0.0058
+   ],
+   [
+    4.5,
+    13,
+    0.0069,
+    0.0083
+   ]
+  ],
+  "gfs": [
+   63,
+   null,
+   5,
+   16
+  ],
+  "caps": {
+   "vds": 13,
+   "ciss": [
+    1.326e-09,
+    1.765e-09
+   ],
+   "coss": [
+    3.42e-10,
+    4.55e-10
+   ],
+   "crss": [
+    7.8e-11,
+    1.15e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.7e-08,
+   "vgs": 10,
+   "vds": 13,
+   "id": 16,
+   "qgd": 2.4e-09
+  },
+  "vsd": [
+   16,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   1.9e-08,
+   6e-09,
+   16
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "FDMS3615SQ1"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/47e5/0900766b810cdbd0.pdf",
+  "datasheet_rev": "Rev.C6, August 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "FDMS3615S is a dual asymmetric N-channel power stage (Q1 control FET, Q2 SyncFET); this unit models Q1 only. onsemi.com blocks curl, so the original Fairchild datasheet PDF was taken from the RS Components document mirror. VGS(th) 1.2/1.7/2.5 V at 250 uA. RDS(on) 4.8/5.8 mOhm at 10 V, 16 A and 6.9/8.3 mOhm at 4.5 V, 13 A. gfs 63 S typ at VDD=5 V, ID=16 A. Caps at VDS=13 V, 1 MHz: Ciss 1326/1765, Coss 342/455, Crss 78/115 pF (typ/max). Qg 19 nC typ / 27 max (0-10 V) and 9/13 nC (0-4.5 V) at VDD=13 V, ID=16 A; Qgs 3.6 nC, Qgd 2.4 nC. Rg 0.9 ohm typ (0.2-2.9). VSD 0.8 typ / 1.2 max at IS=16 A. trr 19 ns, Qrr 6 nC at IF=16 A, di/dt=100 A/us. ID 23 A is the TC=25 C package-limited rating (silicon limited 89 A, TA=25 C 16 A). lambda 0.005 matches the sibling FDMS3622SQ1 entry default. Replaces the earlier no_datasheet staging result.",
+  "minutes": 4,
+  "verified": true
+ }
+}

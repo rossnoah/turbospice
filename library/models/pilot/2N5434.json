@@ -1,0 +1,26 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "2N5434",
+    "mfg": "Vishay",
+    "pol": "N",
+    "ds": "Vishay Siliconix 2N5432/5433/5434 (Document 70245, S-04028 Rev. F, 04-Jun-01)",
+    "fig": "Specifications table (2N5434: VGS(off) -1..-4 V at VDS = 5 V, IDSS >= 30 mA at VDS = 15 V, rDS(on) <= 10 ohm, Crss 11 pF typ / 15 max at VGS = -10 V, VDS = 0); typ curves p.7-3 On-Resistance and IDSS vs VGS(off), gfs/gos vs VGS(off), Output Characteristics (VGS(off) = -2 V and -4 V); p.7-4 On-Resistance vs ID, Capacitance vs VGS",
+    "vds": 15,
+    "vto": -3.5,
+    "rds": 8.5,
+    "idss_lim": [0.03, null],
+    "vgsoff_lim": [-4, -1],
+    "rds_max": 10,
+    "cgs": 1.2e-11,
+    "cgd": 1.1e-11,
+    "lambda": 0.02
+  },
+  "meta": {
+    "datasheet_url": "https://docs.ampnuts.ru/eevblog.docs/Keithley/2001/ds/2N5432.pdf",
+    "datasheet_rev": "Vishay Document 70245, S-04028 Rev. F, 04-Jun-01 (archived copy)",
+    "status": "ok",
+    "notes": "A switch type, so it takes the vto + rds path. The curves are for the whole 5432-5434 family. At VGS(off) = -2 V the typical rDS is ~15 ohm, above the 2N5434's 10 ohm maximum, so a passing 2N5434 must sit toward the -3..-4 V end of its window. I chose vto = -3.5 V and rds = 8.5 ohm: On-Resistance vs VGS(off) gives ~9.5 ohm at -3 V and ~8 ohm at -4 V, On-Resistance vs ID gives ~8 ohm at -4 V, and the slope of the VGS(off) = -4 V linear-region output curve is ~58 mA/0.5 V, about 8.6 ohm. The IDSS curve gives ~200 mA at -3.5..-4 V (not consumed); the square law with fit_models' Rd = Rs = 0.425 ohm predicts ~230 mA. lambda = 0.02/V comes from the VGS(off) = -2 V output curve (VGS = 0 rises from ~47 mA at 4 V to ~53 mA at 10 V). The gos axis on the gfs/gos figure appears to be mislabelled uS where mS is meant, and the table gives gos typ 600 uS at 10 mA, VDS = 5 V. cgs = Ciss(0) - Crss(0) = 60 - 48 = 12 pF from the Capacitance vs VGS curve at VDS = 0. cgd = Crss 11 pF typ at VGS = -10 V, VDS = 0 (table; the curve agrees). Zero-bias Crss is ~48 pF, much steeper than a sqrt law from 11 pF, so the junction_c0 scaling in the fit (~46 pF) happens to land close.",
+    "minutes": 10
+  }
+}

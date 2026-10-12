@@ -1,0 +1,27 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "UMN10N",
+    "mfg": "Rohm",
+    "type": "silicon",
+    "ds": "ROHM UMN10N Switching Diode (High speed switching) data sheet, 2019/02/18 Rev.003 (triple diode, SOT-363/SC-88/UMD6; orderable UMN10NTR)",
+    "fig": "Absolute Maximum Ratings (VRM 80 V, Io 100 mA, IFM 300 mA); Characteristics table, value per element (VF max 1.2 V at 100 mA, IR max 0.1 uA at 70 V, Ct max 3.5 pF at 6 V 1 MHz, trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.603/0.731/0.945 V); Fig. 'VR-Ct characteristics' read at VR=0 V (0.67 pF)",
+    "vf": [[0.001, 0.603], [0.01, 0.731], [0.1, 0.945]],
+    "vf_max": [0.1, 1.2],
+    "ct": [6.7e-13, 0],
+    "ct_max": [3.5e-12, 6],
+    "vrrm": 80,
+    "iave": 0.1,
+    "ir_max": [70, 1e-7],
+    "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/umn10ntr-e.pdf",
+    "datasheet_rev": "2019/02/18 Rev.003",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Triple diode array (3 independent elements, UMD6); ONE element modelled (table values are per element; PD 200 mW is the 3-element total). VF points read off the Ta=25 C VF-IF curve (third from left) by pixel measurement of a 250 dpi render, about +/-10 mV (0.1 mA reads 0.489 V, 30 mA 0.829 V, consistent). Ct typ 0.67 pF read off the VR-Ct curve at 0 V (curve ~0.46 pF at the 6 V table bias, flattening to ~0.43 pF at 20 V); table gives only the 3.5 pF max. vrrm uses VRM 80 V (= VR). trr omitted: only a 4 ns max with incomplete test conditions, following the 1SS400SM precedent; the coordinator may treat this as a gap for a switching diode. Only the datasheet PDF was downloaded (the umn10n-e.pdf URL 404s; the umn10ntr-e.pdf file is titled UMN10N).",
+    "minutes": 10
+  }
+}

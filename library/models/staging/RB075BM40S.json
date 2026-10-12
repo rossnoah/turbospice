@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB075BM40S",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB075BM40S Schottky Barrier Diode datasheet (2023/07/18_Rev.004; TO-252, taping code TL)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 5 A at Tc=125 C, IFSM 50 A); Electrical Characteristics table (VF max 0.75 V at 5 A; IR max 5 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.363 V at 10 mA, 0.429 V at 0.1 A, 0.513 V at 1 A, 0.658 V at 5 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~153 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.363
+   ],
+   [
+    0.1,
+    0.429
+   ],
+   [
+    5.0,
+    0.658
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.75
+  ],
+  "ct": [
+   1.53e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 5,
+  "ir_max": [
+   40,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB075BM40S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb075bm40stl-e.pdf",
+  "datasheet_rev": "2023/07/18_Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Rohm's own datasheet PDF. VF points read off the 25 C VF-IF curve by pixel scan of a 300 dpi render (4th of 5 curves; 150/125/75/25/-25 C left to right); also 1 A: 0.513 V. 5 A reading 0.658 V is consistent with the 0.75 V max. Ct read from VR-Ct curve (153 pF at 10 V, 112 pF at 20 V, ~95 pF at 30 V). trr dispersion map gives only an average 14.7 ns (IF=0.5 A, IR=1 A, Irr=0.25 A, n=10), no typ/max spec; left out, as for the other Rohm Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

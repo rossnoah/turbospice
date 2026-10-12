@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPT020N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPT020N10N3 OptiMOS 3 Power-Transistor 100 V, PG-HSOF-8-1, Final Data Sheet Rev. 2.0 (2014-02-17)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 100,
+  "id": 300,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   0.000272
+  ],
+  "ron": [
+   [
+    10,
+    150,
+    0.0017,
+    0.002
+   ],
+   [
+    6,
+    75,
+    0.0022,
+    0.0037
+   ]
+  ],
+  "gfs": [
+   250,
+   125,
+   0.6,
+   150
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.12e-08,
+    1.4896e-08
+   ],
+   "coss": [
+    2.01e-09,
+    2.673e-09
+   ],
+   "crss": [
+    6.9e-11,
+    1.38e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.56e-07,
+   "max": 2.07e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 100,
+   "qgd": 2.7e-08
+  },
+  "vsd": [
+   150,
+   0.89,
+   1.0
+  ],
+  "trr": [
+   8.6e-08,
+   2.32e-07,
+   300
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPT020N10N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipt020n10n3-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2014-02-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables at Tj=25 C. VGS(th) 2.0/2.7/3.5 V at VDS=VGS, ID=272 uA. RDS(on) typ/max 1.7/2.0 mOhm at VGS=10V, ID=150A; 2.2/3.7 mOhm at VGS=6V, ID=75A. gfs 125 min / 250 typ S at ID=150A, |VDS|>2|ID|RDS(on)max = 0.6 V. Caps at VGS=0, VDS=50V, 1MHz: Ciss 11200/14896, Coss 2010/2673, Crss 69/138 pF. Qg 156 typ / 207 max nC at VGS=0..10V, VDD=50V, ID=100A; Qgd 27 nC, plateau 4.3 V. VSD 0.89 typ / 1.0 max at IF=150A. trr 86 ns typ, Qrr 232 nC at IF=IS (=300 A continuous rating), VR=50V, diF/dt=100A/us. RG 1.9 typ / 2.9 max ohm. ID 300 A is the TC=25 C rating. lambda library default 0.01.",
+  "minutes": 4,
+  "verified": true
+ }
+}

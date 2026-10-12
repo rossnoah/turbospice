@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN3R225YLC",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "NXP PSMN3R2-25YLC N-channel 25 V 3.4 mOhm logic level MOSFET in LFPAK using NextPower technology (product data sheet, Rev. 01, 2 May 2011; Nexperia-hosted copy) (catalog name PSMN3R225YLC)",
+  "fig": "Table 5 Limiting values (ID 100 A at Tmb=25 C, package limited); Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 25,
+  "id": 100,
+  "vth": [
+   1.05,
+   1.54,
+   1.95,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00285,
+    0.0034
+   ],
+   [
+    4.5,
+    25,
+    0.0037,
+    0.00445
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    1.781e-09,
+    null
+   ],
+   "coss": [
+    4.62e-10,
+    null
+   ],
+   "crss": [
+    1.52e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.1
+  ],
+  "trr": [
+   2.9e-08,
+   1.8e-08,
+   25
+  ],
+  "rg": 1.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN3R225YLC"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN3R2-25YLC.pdf",
+  "datasheet_rev": "Product data sheet, Rev. 01, 2 May 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet is NXP (spelled PSMN3R2-25YLC), hosted by Nexperia. All values from Table 7 at Tj=25 C. VGS(th) 1.05/1.54/1.95 V at ID=1 mA. RDS(on) 2.85/3.4 mOhm at VGS=10 V and 3.7/4.45 mOhm at VGS=4.5 V, ID=25 A. RG 1.8 ohm typ (3.6 max), f=1 MHz. No tabulated gfs (not used). Qg(tot) 30 nC typ at VGS=10 V, VDS=12 V, ID=25 A (14 nC at 4.5 V); QGD 4 nC (given at 4.5 V conditions). Capacitances at VDS=12 V, typ only. trr 29 ns / Qr 18 nC at IS=25 A, dIS/dt=-100 A/us. VSD 0.8/1.1 V at IS=25 A. lambda is the library default used by sibling Nexperia LFPAK parts.",
+  "minutes": 4,
+  "verified": true
+ }
+}

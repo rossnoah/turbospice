@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "DFLS160",
+  "mfg": "Diodes_Inc.",
+  "type": "schottky",
+  "ds": "Diodes Incorporated DFLS160 1.0A Surface Mount Schottky Barrier Rectifier (PowerDI123) data sheet, DS30548 Rev. 9 - 2, August 2022",
+  "fig": "Maximum Ratings (VRRM 60 V, IF(AV) 1.0 A); Electrical Characteristics (VF max 0.50 V at 1.0 A, IR max 0.1 mA at 60 V / 25 C, CT typ 67 pF at VR=10 V f=1 MHz); Fig. 1 'Typical Forward Characteristics' TA=25 C curve read at 10/100/1000 mA (0.279/0.320/0.438 V)",
+  "vf": [
+   [
+    0.01,
+    0.279
+   ],
+   [
+    0.1,
+    0.32
+   ],
+   [
+    1.0,
+    0.438
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.5
+  ],
+  "ct": [
+   6.7e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 1,
+  "ir_max": [
+   60,
+   0.0001
+  ],
+  "trr_note": "datasheet gives no reverse-recovery figure; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "DFLS160"
+  ],
+  "datasheet_url": "https://www.diodes.com/assets/Datasheets/DFLS160.pdf",
+  "datasheet_rev": "DS30548 Rev. 9 - 2 (August 2022)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 60 V / 1 A Schottky. Forward points read off Fig. 1 (log axis) by pixel measurement of a 400 dpi render; the TA=25 C trace is the 4th from the left (identified by its label arrow). CT 67 pF at 10 V is the table typical value (Fig. 3 agrees, ~65 pF). Web search budget was exhausted; datasheet fetched from Diodes' part-name datasheet URL pattern (verified PDF, title/doc number on page 1).",
+  "minutes": 8,
+  "verified": true
+ }
+}

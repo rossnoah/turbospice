@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR1VWM60A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR1VWM60A Schottky Barrier Diode data sheet, 2020/09/16 Rev.003 (PMDE)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 1 A, IFSM 20 A); Characteristics table (VF max 0.53 V at 1 A, IR max 75 uA at 60 V); Fig. 'VF-IF characteristics' Tj=25 C curve (4th of five from the left at low current, per its label arrow) read at 1 mA/10 mA/100 mA/1 A (~0.20/0.263/0.333/0.483 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=1/2/4/10/20/30/39 V (~94/71/53/34/25/21/19 pF)",
+  "vf": [
+   [
+    0.01,
+    0.263
+   ],
+   [
+    0.1,
+    0.333
+   ],
+   [
+    1.0,
+    0.483
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.53
+  ],
+  "ct": [
+   5.27e-11,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 1,
+  "ir_max": [
+   60,
+   7.5e-05
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 8.9 ns (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RBR1VWM60A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr1vwm60atr-e.pdf",
+  "datasheet_rev": "2020/09/16 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Datasheet fetched from Rohm's datasheet path for orderable part RBR1VWM60ATR and verified as the PDF datasheet (the AEC-Q101 RBR1VWM60ATF variant sheet was also fetched by the same pattern and discarded unread beyond page 1). Curves read by pixel measurement of page 2 rendered at 400 dpi, calibrated to the frame/decade gridlines (readings approx +/-5 mV). Above ~1.3 A the five VF-IF curves cross and partly overlap, so the 25 C curve cannot be identified reliably there; the top fit point is at Io = 1 A (0.483 V typ, under the 0.53 V table max). Ct table value not given, so ct comes from the typical curve and no ct_max.",
+  "minutes": 10,
+  "verified": true
+ }
+}

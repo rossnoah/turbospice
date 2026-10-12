@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB532HS-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB532HS-30 Schottky Barrier Diode datasheet (2017/12/25 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, IO 200 mA); Characteristics table (VF typ 0.25 / max 0.30 V at IF 10 mA, typ 0.43 / max 0.50 V at IF 100 mA; IR max 15 uA at VR 10 V, 100 uA at 30 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA 0.175 V, 10 mA 0.249 V, 100 mA 0.436 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 5.47 pF at VR 10 V (about 6.9 pF at 5 V)",
+  "vf": [
+   [
+    0.001,
+    0.175
+   ],
+   [
+    0.01,
+    0.249
+   ],
+   [
+    0.1,
+    0.436
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.5
+  ],
+  "ct": [
+   5.47e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.2,
+  "ir_max": [
+   10,
+   1.5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB532HS-30"
+  ],
+  "datasheet_url": "https://www.farnell.com/datasheets/3722913.pdf",
+  "datasheet_rev": "2017/12/25 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "RASMID small-signal Schottky, DSN0603-2 (SOD-962). Rohm datasheet PDF via Farnell's archive copy (same Rohm document). Curve points read by pixel-scanning the 300 dpi rendered figures against their major grid lines (25 C is the fourth curve from the left in VF-IF; readings agree with the table typicals 0.25 V / 0.43 V). The VF-IF axis starts at 1 mA. No trr given, so no Tt. IO 200 mA used as iave. Table row label 'Reverse voltage' for VF is a datasheet typo.",
+  "minutes": 6,
+  "verified": true
+ }
+}

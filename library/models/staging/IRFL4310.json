@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFL4310",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFL4310PbF HEXFET Power MOSFET, SOT-223 (PD-95144, 04/22/04); datasheet spells the part IRFL4310PbF",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics and Source-Drain tables (p. 2); Fig 5 Typical Capacitance vs VDS (consistent with table at 25 V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 1.6 A)",
+  "vds": 100,
+  "id": 1.6,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    1.6,
+    null,
+    0.2
+   ]
+  ],
+  "gfs": [
+   null,
+   1.5,
+   50,
+   0.8
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.3e-10,
+    null
+   ],
+   "coss": [
+    9.2e-11,
+    null
+   ],
+   "crss": [
+    5.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 80,
+   "id": 1.6,
+   "qgd": 7.8e-09
+  },
+  "vsd": [
+   1.6,
+   0.82,
+   1.3
+  ],
+  "trr": [
+   7.2e-08,
+   2.1e-07,
+   1.6
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFL4310"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfl4310pbf.pdf?fileId=5546d462533600a4015356215a4f1f84",
+  "datasheet_rev": "PD-95144, 04/22/04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Single N-channel 100 V SOT-223 HEXFET (Gen V). VGS(th) 2.0-4.0 V at 250 uA (no typical, no VGS(th)-vs-T figure; typ left null). RDS(on) max 0.20 ohm at VGS=10V, ID=1.6A (no typical given, left null). gfs min 1.5 S at VDS=50V, ID=0.80A (no typ). Ciss/Coss/Crss 330/92/54 pF typ at VDS=25V. Qg/Qgs/Qgd 17/2.1/7.8 nC typ (25/3.1/12 max) at ID=1.6A, VDS=80V, VGS=10V. VSD max 1.3 V at 1.6 A; typ ~0.82 V read off Fig 7 (25 C; ~0.80 V at 1 A). trr 72/110 ns, Qrr 210/320 nC at IF=1.6A, di/dt=100A/us. ID 1.6 A at TA=25C on min footprint (2.2 A on 1 in^2 copper), IDM 13 A. Fig 3 typical transfer (VDS=50V, 25 C) readings: ~1.2 A at 4.0 V, ~4 A at 5.0 V, ~8.5 A at 6.0 V, ~13 A at 6.9 V (not used).",
+  "minutes": 5,
+  "verified": true
+ }
+}

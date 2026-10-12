@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5302",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "Infineon/International Rectifier IRFH5302PbF IRMOSFET PQFN 5x6 (Rev. 2.3, 2021-03-03); datasheet spells the part IRFH5302PbF",
+  "fig": "Absolute Maximum Ratings (page 1); Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.87 V at 50 A)",
+  "vds": 30,
+  "id": 175,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   0.0001
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0018,
+    0.0021
+   ],
+   [
+    4.5,
+    50,
+    0.0028,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   null,
+   180,
+   15,
+   50
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.4e-09,
+    null
+   ],
+   "coss": [
+    8.9e-10,
+    null
+   ],
+   "crss": [
+    3.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.6e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 50,
+   "qgd": 9.7e-09
+  },
+  "vsd": [
+   50,
+   0.87,
+   1.0
+  ],
+  "trr": [
+   2e-08,
+   3.2e-08,
+   50
+  ],
+  "rg": 1.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5302"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfh5302-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2021-03-03",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official Infineon/IR datasheet. id = 175 A at TC(Bottom) = 25 C (32 A at TA = 25 C). VGS(th) 1.35/1.8/2.35 V at ID = 100 uA from table. RDS(on) 1.8 typ / 2.1 max mOhm at VGS = 10 V and 2.8 / 3.5 mOhm at VGS = 4.5 V, both ID = 50 A. gfs is a table minimum only (180 S at VDS = 15 V, ID = 50 A). Qg 76 nC typ at VGS = 10 V, VDS = 15 V, ID = 50 A (no max at 10 V; at VGS = 4.5 V it is 29 typ / 41 max nC). Qgd 9.7 nC (VGS = 4.5 V row, same VDS/ID). Caps at VDS = 15 V, 1 MHz. RG 1.6 ohm typ (2.5 max) from table. trr 20 ns / Qrr 32 nC typ at IF = 50 A, di/dt = 300 A/us. VSD max 1.0 V at 50 A; typ ~0.87 V read from Fig 7 (25 C curve at 50 A).",
+  "minutes": 5,
+  "verified": true
+ }
+}

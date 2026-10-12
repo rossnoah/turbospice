@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6236",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6236 40V N-Channel MOSFET (Rev 1.0, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 40,
+  "id": 30,
+  "vth": [
+   1.4,
+   1.85,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0056,
+    0.007
+   ],
+   [
+    4.5,
+    20,
+    0.008,
+    0.0105
+   ]
+  ],
+  "gfs": [
+   80,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.225e-09,
+    null
+   ],
+   "coss": [
+    3.18e-10,
+    null
+   ],
+   "crss": [
+    2.65e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.85e-08,
+   "max": 2.6e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.72,
+   1.0
+  ],
+  "trr": [
+   1.4e-08,
+   3.25e-08,
+   20
+  ],
+  "rg": 1.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AON6236"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6236.pdf",
+  "datasheet_rev": "Rev 1.0 September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=30 A at TC=25C (package limited). VGS(th) 1.4/1.85/2.4 V at ID=250uA. RDS(on) 5.6/7 mohm at 10V/20A, 8/10.5 mohm at 4.5V/20A. gFS 80 S at VDS=5V ID=20A. Caps typ only at VDS=20V f=1MHz: Ciss 1225 pF, Coss 318 pF, Crss 26.5 pF. Qg(10V) 18.5 typ/26 max at VDS=20V ID=20A; Qgd 2.5 nC typ. Rg 1.7 ohm typ (3.0 max). Body diode VSD 0.72 typ / 1 max at IS=1A; trr 14 ns, Qrr 32.5 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

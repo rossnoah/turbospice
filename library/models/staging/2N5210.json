@@ -1,0 +1,111 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2N5210",
+  "mfg": "Fairchild",
+  "pol": "NPN",
+  "ds": "Fairchild 2N5210/MMBT5210 NPN General Purpose Amplifier (2N5210, Rev B, 2002)",
+  "fig": "Electrical Characteristics table; Figs. 'Typical Pulsed Current Gain vs Collector Current' (25 C: 550 @ 0.1 mA, 600 @ 1 mA, 520 @ 10 mA, 300 @ 30 mA), 'Collector-Emitter Saturation Voltage vs Collector Current' (beta=10, 25 C: 0.047 V @ 1 mA, 0.065 V @ 10 mA, 0.13 V @ 50 mA), 'Base-Emitter Saturation Voltage vs Collector Current' (beta=10, 25 C: 0.67 V @ 1 mA, 0.76 V @ 10 mA; typicals in the min slot as for BC547B), 'Base-Emitter ON Voltage vs Collector Current' (VCE=5 V, 25 C: 0.65 V @ 1 mA), 'Input and Output Capacitance vs Reverse Bias Voltage' (Cob 2.15 pF @ 5 V; Cte 3.2 pF @ 1 V, lowest bias plotted), 'Contours of Constant Gain Bandwidth Product' (175 MHz contour minimum at IC ~7 mA, VCE ~3.8 V)",
+  "hfe": [
+   [
+    0.0001,
+    5,
+    550,
+    200,
+    600
+   ],
+   [
+    0.001,
+    5,
+    600,
+    250,
+    null
+   ],
+   [
+    0.01,
+    5,
+    520,
+    250,
+    null
+   ],
+   [
+    0.03,
+    5,
+    300,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.001,
+   5,
+   0.65,
+   0.85
+  ],
+  "vcesat": [
+   [
+    0.001,
+    0.0001,
+    0.047,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.065,
+    0.7
+   ],
+   [
+    0.05,
+    0.005,
+    0.13,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.001,
+    0.0001,
+    0.67,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.76,
+    null
+   ]
+  ],
+  "ft": [
+   175000000.0,
+   0.007,
+   3.8
+  ],
+  "cobo": [
+   2.15e-12,
+   5
+  ],
+  "cibo": [
+   3.2e-12,
+   1.0
+  ],
+  "vaf": 100,
+  "vceo": 50,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "2N5210"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2010id_/http://www.fairchildsemi.com/ds/2N/2N5210.pdf",
+  "datasheet_rev": "2N5210, Rev B (2002)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Retry: Mouser copy (mouser.com/datasheet/2/149/2N5210-193106.pdf) returned HTML; Wayback copy of the original fairchildsemi.com/ds/2N/2N5210.pdf is the genuine 7-page Fairchild datasheet. Table gives fT >= 30 MHz min at 0.5 mA/5 V; the typical fT used is read off the fT contour figure. Ccb max 4.0 pF (table) vs Cob typ 2.15 pF @ 5 V (figure). No switching-time data in the datasheet, so no 'sw' block (Tr falls back to 50*Tf). No Early-voltage data: vaf=100 library default.",
+  "minutes": 8,
+  "verified": true
+ }
+}

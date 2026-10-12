@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7802DN",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7802DN N-Channel 250-V (D-S) MOSFET, PowerPAK 1212-8 (Document Number 73133, S-83050-Rev. D, 29-Dec-08)",
+  "fig": "Absolute Maximum Ratings and MOSFET Specifications table (VGS(th), RDS(on), gfs, VSD, Qg, Qgd, Rg), page 1-2; Capacitance figure (page 3) read at VDS = 50 V: Ciss ~595 pF, Coss ~42 pF, Crss ~24 pF (the Crss label arrow is ambiguous between the two lower curves; the lower curve is taken as Crss since Coss > Crss)",
+  "vds": 250,
+  "id": 1.95,
+  "vth": [
+   2.4,
+   null,
+   3.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    1.95,
+    0.36,
+    0.435
+   ],
+   [
+    6,
+    1.9,
+    0.37,
+    0.445
+   ]
+  ],
+  "gfs": [
+   8,
+   null,
+   15,
+   1.95
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    5.95e-10,
+    null
+   ],
+   "coss": [
+    4.2e-11,
+    null
+   ],
+   "crss": [
+    2.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": 2.1e-08,
+   "vgs": 10,
+   "vds": 125,
+   "id": 1.95,
+   "qgd": 4.4e-09
+  },
+  "vsd": [
+   3.2,
+   0.8,
+   1.2
+  ],
+  "rg": 1.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7802DN"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/73133/si7802dn.pdf",
+  "datasheet_rev": "Document Number 73133, S-83050-Rev. D, 29-Dec-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: the earlier run hit the search budget and never searched. This time a web search for the part name plus 'Document Number' returned the official vishay.com/docs/73133/si7802dn.pdf URL (found by search, not guessed). Checked it is the 6-page Vishay datasheet PDF. id is the 10 s TA = 25 C rating (1.95 A; steady state is 1.24 A). trr is 65 ns typ but there is no Qrr, so trr is left out. Capacitances come from the Capacitance curve at 50 V.",
+  "minutes": 8,
+  "verified": true
+ }
+}

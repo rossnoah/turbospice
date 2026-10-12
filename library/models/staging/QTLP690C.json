@@ -1,0 +1,20 @@
+{"family": "diodes",
+ "entry": {
+  "name": "QTLP690C",
+  "mfg": "Fairchild",
+  "type": "LED",
+  "ds": "Fairchild QTLP690C Surface Mount LED Lamp Super Bright 0402 (-R/-E/-O/-Y/-AG, AlInGaP), DS300396 8/31/01",
+  "fig": "Electrical/optical table (VF 2.0 typ / 2.4 max at IF = 20 mA, same for all colours); Absolute maximum ratings (IF 30 mA for -R/-E/-O/-AG, 25 mA for -Y; VR 5 V); Fig. 1 'Forward Current vs. Forward Voltage' (single curve for the series, read by pixel measurement at 200 dpi: 2.5 mA -> 1.81 V, 5 mA -> 1.88 V, 20 mA -> 1.99 V, matching the table typ 2.0 V used)",
+  "vf": [[0.0025, 1.81], [0.005, 1.88], [0.02, 2.0]],
+  "vf_max": [0.02, 2.4],
+  "vrrm": 5,
+  "iave": 0.03
+ },
+ "meta": {"parts": ["QTLP690C"],
+          "datasheet_url": "https://datasheet4u.com/pdf/356942/QTLP690C-R.pdf",
+          "datasheet_rev": "DS300396 8/31/01",
+          "status": "partial",
+          "missing": ["ct"],
+          "defaults_used": [],
+          "notes": "0402 AlInGaP chip LED series; the catalogue name QTLP690C has no colour suffix and the datasheet covers -R/-E/-O/-Y/-AG with one VF spec and one Fig. 1 curve, so the series-common values are used (iave 30 mA is the -R/-E/-O/-AG rating; -Y is 25 mA). The datasheet gives no junction capacitance and no reverse leakage (IR), so ct (required by fit_models.diode) is missing and the part cannot ship. The Mouser and onsemi links returned HTML, so the PDF is an archived copy of the original Fairchild document (checked with file/pdftotext: DS300396, 6 pages) from datasheet4u.",
+          "minutes": 8}}

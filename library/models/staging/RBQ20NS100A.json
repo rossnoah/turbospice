@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ20NS100A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ20NS100A Schottky Barrier Diode data sheet, TO-263S, cathode-common dual, taping code TL (2019/05/27 Rev.002; file rbq20ns100atl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 100 V, Io 20 A per device = 10 A per diode, IFSM 100 A per diode); Electrical characteristics per diode (VF max 0.77 V at IF=10 A, IR max 140 uA at VR=100 V); VF-IF Characteristics per diode, Tj=25 C curve (~0.215 V at 2 mA, ~0.254 V at 8.7 mA, ~0.287 V at 30 mA, ~0.316 V at 86 mA, ~0.356 V at 0.3 A, ~0.401 V at 0.86 A, ~0.465 V at 2.1 A, ~0.501 V at 3 A); VR-Ct Characteristics per diode (f=1 MHz, Tj=25 C: ~280 pF at 4.7 V, ~195 pF at 10 V, ~116 pF at 29.5 V)",
+  "vf": [
+   [
+    0.002,
+    0.215
+   ],
+   [
+    0.086,
+    0.316
+   ],
+   [
+    3.0,
+    0.501
+   ]
+  ],
+  "vf_max": [
+   10,
+   0.77
+  ],
+  "ct": [
+   1.95e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 10,
+  "ir_max": [
+   100,
+   0.00014
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ20NS100A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq20ns100atl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (TO-263S); one diode modelled, so iave = Io/2 = 10 A per diode (datasheet: 20 A per device, Io/2 per diode); VF/IR/Ct are given per diode. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (4th from left at low current; order 150/125/75/25/-40 C left to right) by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..1400 mV). Above ~4 A the curves cross over (~600 mV, ~5 A) and the 25 C trace cannot be told apart reliably, so no point was taken there. Ct read from the VR-Ct figure at 10 V. trr dispersion map (avg 14.7 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 12,
+  "verified": true
+ }
+}

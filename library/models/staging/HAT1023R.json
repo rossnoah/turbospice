@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "HAT1023R",
+  "mfg": "Renesas",
+  "pol": "P",
+  "ds": "Renesas HAT1023R Silicon P Channel Power MOS FET (REJ03G1145-0900, Rev.9.00, Sep 07 2005)",
+  "fig": "Absolute Maximum Ratings and Electrical Characteristics tables; Dynamic Input Characteristics figure (Qg)",
+  "vds": 20,
+  "id": 7,
+  "vth": [
+   0.5,
+   null,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4,
+    4,
+    0.027,
+    0.04
+   ],
+   [
+    2.5,
+    4,
+    0.04,
+    0.06
+   ]
+  ],
+  "gfs": [
+   14,
+   9,
+   10,
+   4
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.25e-09,
+    null
+   ],
+   "coss": [
+    1.12e-09,
+    null
+   ],
+   "crss": [
+    3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 10,
+   "id": 7
+  },
+  "vsd": [
+   7,
+   0.9,
+   1.4
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "HAT1023R"
+  ],
+  "datasheet_url": "https://www.renesas.com/en/document/dst/hat1023r-datasheet",
+  "datasheet_rev": "REJ03G1145-0900 Rev.9.00, Sep 07 2005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel SOP-8 (pins 1-3 S, 4 G, 5-8 D). Magnitudes, signs dropped for pchan. VGS(off) 0.5 min / 1.5 max at VDS=-10V, ID=-1mA (no typ given). RDS(on) typ/max 27/40 mohm at VGS=-4V, ID=-4A and 40/60 mohm at VGS=-2.5V, ID=-4A. |yfs| 9 min / 14 typ S at ID=-4A, VDS=-10V. Ciss/Coss/Crss 2250/1120/300 pF typ at VDS=-10V, VGS=0, 1MHz (no max). Qg read off Dynamic Input Characteristics figure: VDD=-10V curve reaches VGS=-10V at about 73 nC (ID=-7A); no table Qg. Body diode VDF 0.9 typ / 1.4 max at IF=-7A. trr 75 ns at IF=-7A but no Qrr, so trr omitted. No Rg given (default 2). ID = 7 A continuous at Ta=25C.",
+  "minutes": 5,
+  "verified": true
+ }
+}

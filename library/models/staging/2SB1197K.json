@@ -1,0 +1,117 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1197K",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1197K Low Frequency Transistor (-32V, -0.8A) (20160808 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -32 V, IC -800 mA; hFE 120-390 at -100 mA, -3 V; VCE(sat) max -500 mV at -500 mA/-50 mA; fT 200 MHz typ at IE 50 mA, VCE -5 V; Cob 12 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -3 V: VBE 0.575 V at 1 mA, 0.635 V at 10 mA, 0.71 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope between VCE -1.0 and -2.0 V on the IB = 50/100/150 uA curves: about 33/24/21 V, median 24 V; higher-IB curves are still in quasi-saturation); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = -3 V: 274 at 1 mA, 268 at 10 mA, 255 at 100 mA, 230 at 300 mA, 209 at 500 mA, 189 at 700 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.14 V at 500 mA, 0.043 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.91 V at 500 mA, 0.79 V at 100 mA); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 100 pF at 0.5 V; Cob curve 12 pF at 10 V agrees with the table)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    255,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    274,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    268,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    230,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    209,
+    null,
+    null
+   ],
+   [
+    0.7,
+    3,
+    189,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.71,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.14,
+    0.5
+   ],
+   [
+    0.1,
+    0.01,
+    0.043,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.05,
+    0.91,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.79,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.05,
+   5
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   1e-10,
+   0.5
+  ],
+  "vaf": 24,
+  "vceo": 32,
+  "icmax": 0.8
+ },
+ "meta": {
+  "parts": [
+   "2SB1197K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1197k-e.pdf",
+  "datasheet_rev": "20160808 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "PNP, magnitudes stored positive like the other ROHM PNP entries. hFE anchor typ (255 at 100 mA, -3 V) read off Fig.4, table gives only 120-390 limits (Q 120-270 / R 180-390 ranks). VBE(sat) curve typicals placed in the min slot as in the existing 2SB1707 entry. fT uses the table typical (200 MHz at 50 mA); the Fig.8 curve reads about 270 MHz at 50 mA and peaks near 300 MHz at 130 mA. No switching-time data in the datasheet, so no sw block. vaf read from Fig.2 output curves (not a default).",
+  "minutes": 12,
+  "verified": true
+ }
+}

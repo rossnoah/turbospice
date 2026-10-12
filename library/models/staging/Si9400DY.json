@@ -1,0 +1,31 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si9400DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si9400DY P-Channel 20-V (D-S) MOSFET (Document Number 70119, S-55458-Rev. K, 02-Mar-98)",
+  "fig": "Absolute Maximum Ratings and Specifications tables (Static, Dynamic), pages 1-2; page 3 'Capacitance' curve read at VDS = -15 V (upper curve ~263 pF, middle ~138 pF, Crss ~31 pF; see notes on curve labels); page 3 'Transfer Characteristics' 25 C curve (VGS 3.5/4/4.5/5 V -> ~0.7/2.0/4.0/6.0 A)",
+  "vds": 20,
+  "id": 2.5,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [[10, 1, 0.13, 0.25], [4.5, 0.5, 0.22, 0.40]],
+  "gfs": [2.5, null, 15, 2.5],
+  "transfer": [[3.5, 0.7], [4.0, 2.0], [4.5, 4.0], [5.0, 6.0]],
+  "caps": {"vds": 15, "ciss": [2.63E-10, null], "coss": [1.38E-10, null], "crss": [3.1E-11, null]},
+  "qg": {"typ": 6.8E-9, "max": 2.5E-8, "vgs": 10, "vds": 10, "id": 2, "qgd": 1.6E-9},
+  "vsd": [1.25, 0.8, 1.6],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si9400DY"],
+  "datasheet_url": "https://docs.rs-online.com/a5e7/0900766b8092a7e7.pdf",
+  "datasheet_rev": "Document Number 70119, S-55458-Rev. K, 02-Mar-98",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["rg (no Rg given)", "lambda"],
+  "notes": "Retry pass: datasheet found via web search as an RS Components-hosted copy of the Vishay Siliconix datasheet (verified PDF, Si9400DY, Doc 70119 Rev. K). The table gives VGS(th) only as -1.0 V min at -250 uA (no typ, no max), and the Threshold Voltage figure plots only the variance vs temperature, so fit_models.py's vth_typ cannot be formed without inventing a value: status partial. The transfer curve's visible onset is about 2.6-2.8 V at 25 C, but the curve cannot resolve 250 uA, so it is not used as VGS(th). Capacitance figure: the printed labels put 'Coss' next to the top curve (~260 pF at 20 V) and 'Ciss' next to the middle one; I assigned the top curve to Ciss because the gate-charge figure (Qgs 1.3 nC to the 3.9 V plateau at VDS 10 V -> ~330 pF) agrees with the top curve (~275 pF at 10 V), not the middle one (~165 pF), and the middle curve's steep low-VDS rise is junction-like (Coss). Swap if the coordinator follows the printed labels. trr 69 ns typ is given but no Qrr, so trr is left out. RthJA 50 C/W (t<=10 s); the thermal-impedance figure uses a per-unit base of 62.5 C/W.",
+  "minutes": 8
+ }
+}

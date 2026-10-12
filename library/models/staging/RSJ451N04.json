@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSJ451N04",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSJ451N04FRA Nch 40V 45A Power MOSFET, Datasheet 20190527 - Rev.002 (AEC-Q101 version, marking RSJ451N04; datasheet spells the part 'RSJ451N04FRA')",
+  "fig": "Absolute maximum ratings (ID 45 A at Tc=25 C); Electrical characteristics (VGS(th) 1.2/3.0 V at ID=1 mA, RDS(on) 9.5/13.5 mOhm at VGS=10 V ID=25 A, RG 3.2 Ohm, |Yfs| min 10 S at VDS=10 V ID=25 A, Ciss/Coss/Crss 2400/380/170 pF at VDS=25 V 1 MHz); Gate charge table (Qg 43 nC, Qgd 6 nC at VDD=25 V ID=45 A VGS=10 V); Body diode table (VSD max 1.2 V at IS=25 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~2.0 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~35 S at 25 A, VDS=10 V); Fig.12 RDS(on) vs. VGS (ID=22.5 A: ~11.5 mOhm at VGS=4.5 V); Fig.19 Source Current vs. Source Drain Voltage (25 C: ~0.87 V at 25 A)",
+  "vds": 40,
+  "id": 45,
+  "vth": [
+   1.2,
+   2.0,
+   3.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0095,
+    0.0135
+   ],
+   [
+    4.5,
+    22.5,
+    0.0115,
+    null
+   ]
+  ],
+  "gfs": [
+   35,
+   10,
+   10,
+   25
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.4e-09,
+    null
+   ],
+   "coss": [
+    3.8e-10,
+    null
+   ],
+   "crss": [
+    1.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 25,
+   "id": 45,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   25,
+   0.87,
+   1.2
+  ],
+  "rg": 3.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSJ451N04"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsj451n04fratl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Only the RSJ451N04FRA (automotive) datasheet is hosted by ROHM; the part is marked RSJ451N04. The table gives RDS(on) only at VGS=10 V; the second point (4.5 V, 22.5 A, 11.5 mOhm typ) is read from Fig.12, which has no max. VGS(th) typ from Fig.9, gfs typ from Fig.10, VSD typ from Fig.19. No trr/Qrr given, so trr is omitted. Rg is the datasheet value.",
+  "minutes": 12,
+  "verified": true
+ }
+}

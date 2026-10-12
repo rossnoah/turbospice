@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RRE04EA4D",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RRE04EA4D Rectifier Diode datasheet, TSMD5 (dual), 2011.09 Rev.A (file rre04ea4d.pdf)",
+  "fig": "Absolute maximum ratings (VRM 400 V D<=0.5, VR 400 V, Io 0.4 A with footnote '1/2 x Io per diode', IFSM 2 A); Electrical characteristics table, per diode (VF 0.95 typ / 1.1 max V at IF = 0.2 A, IR 0.01 typ / 1 max uA at VR = 400 V); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve (per diode) read at 1 mA / 10 mA / 0.2 A (0.65 / 0.762 / 0.94 V; also 0.89 V at 100 mA, 1.14 V at 1 A); Fig. 'Ct DISPERSION MAP' (Tj = 25 C, f = 1 MHz, VR = 0 V, n = 10) AVE 3.39 pF, consistent with Fig. 'VR-Ct CHARACTERISTICS' (~3.4 pF at 0 V, 1.25 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.65
+   ],
+   [
+    0.01,
+    0.762
+   ],
+   [
+    0.2,
+    0.94
+   ]
+  ],
+  "vf_max": [
+   0.2,
+   1.1
+  ],
+  "ct": [
+   3.39e-12,
+   0
+  ],
+  "vrrm": 400,
+  "iave": 0.2,
+  "ir_max": [
+   400,
+   1e-06
+  ],
+  "trr_note": "standard rectifier: datasheet gives no trr, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RRE04EA4D"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rre04ea4d.pdf",
+  "datasheet_rev": "2011.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual standard rectifier (two diodes in TSMD5); one diode modelled, all table values and curves are per diode, iave = 0.2 A per diode (Io 0.4 A package, footnote 1/2 x Io per diode). Curves read by pixel measurement of page 2 rendered at 200 dpi (VF-IF: black rightmost curve is Tj = 25 C; log axis 1 mA..1 A, linear 0..1.4 V; reading 0.94 V at 0.2 A agrees with table typ 0.95 V and VF dispersion AVE 941 mV). Ct taken from the Ct dispersion map average at VR = 0 V. IR dispersion map AVE 4.6 nA at 400 V (not used). No trr in the datasheet. Rohm product page is behind a WAF; datasheet fetched from Rohm's part-name datasheet URL (same pattern as sibling RRE entries), verified as the PDF datasheet.",
+  "minutes": 10,
+  "verified": true
+ }
+}

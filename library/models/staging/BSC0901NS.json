@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC0901NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC0901NS OptiMOS Power-MOSFET 30 V, SuperSO8 (PG-TDSON-8), Final Data Sheet Rev. 2.3 (2020-03-13)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode; Diagram 10 Typ. gate threshold voltage",
+  "vds": 30,
+  "id": 149,
+  "vth": [
+   1.2,
+   1.55,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0016,
+    0.0019
+   ],
+   [
+    4.5,
+    30,
+    0.0019,
+    0.0024
+   ]
+  ],
+  "gfs": [
+   140,
+   70,
+   0.114,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.8e-09,
+    3.7e-09
+   ],
+   "coss": [
+    9.6e-10,
+    1.3e-09
+   ],
+   "crss": [
+    1.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.4e-08,
+   "max": 5.9e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 6.5e-09
+  },
+  "vsd": [
+   30,
+   0.82,
+   1.0
+  ],
+  "trr": [
+   null,
+   2e-08,
+   69
+  ],
+  "rg": 0.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC0901NS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc0901ns-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2020-03-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Values at Tj=25 C from the tables. VGS(th) table gives 1.2 min / 2.0 max at 250 uA, no typ; 1.55 V typ read from Diagram 10 (same 250 uA test current) at 25 C. RDS(on) 1.6/1.9 mOhm at VGS=10 V and 1.9/2.4 mOhm at 4.5 V, ID=30 A. gfs 70 min / 140 typ S at ID=30 A, |VDS|>2|ID|RDS(on)max = 0.114 V. Ciss 2800/3700, Coss 960/1300 pF typ/max, Crss 140 pF typ only, all at VDS=15 V. Qg 44 nC typ / 59 max at VGS 0-10 V, VDD=15 V, ID=30 A; Qgd 6.5 nC typ (listed with the 0-4.5 V conditions); Qg 22/29 nC at 0-4.5 V also given. VSD 0.82 typ / 1.0 max at IF=30 A. Qrr 20 nC at VR=15 V, IF=IS (IS=69 A continuous rating), trr not given. Rg 0.5/0.8/1.3 ohm. ID 149 A is the VGS=10 V, TC=25 C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

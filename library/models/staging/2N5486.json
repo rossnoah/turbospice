@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "2N5486",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix 2N/SST5484 Series N-Channel JFETs (Document Number 70246, S-04028 Rev. E, 04-Jun-01)",
+  "fig": "Specifications for 2N Series table p.7-2 (2N5486: VGS(off) -2..-6 V at VDS = 15 V, ID = 10 nA; IDSS 8..20 mA and gfs 4..8 mS at VDS = 15 V, VGS = 0; gos <= 75 uS; series typicals Ciss 2.2 pF, Crss 0.7 pF at VDS = 15 V, VGS = 0, f = 1 MHz). IDSS and gfs are read from p.7-4 'Drain Current and Transconductance vs. Gate-Source Cutoff Voltage' (VDS = 10 V, VGS = 0) at VGS(off) = -4 V, the middle of the 2N5486 range: IDSS ~13.5 mA, gfs ~6.4 mS (implied Vto = -2 IDSS/gfs = -4.2 V). cgs = Ciss - Crss = 2.2 - 0.7 pF; cgd = Crss typ. lambda = gos/ID from p.7-7 'Output Conductance vs. Drain Current' (VGS(off) = -3 V, VDS = 10 V, 25 C): ~15 uS at ID = 10 mA",
+  "vds": 10,
+  "idss": 0.0135,
+  "gfs": 0.0064,
+  "idss_lim": [
+   0.008,
+   0.02
+  ],
+  "vgsoff_lim": [
+   -6,
+   -2
+  ],
+  "gfs_lim": [
+   0.004,
+   0.008
+  ],
+  "cgs": 1.5e-12,
+  "cgd": 7e-13,
+  "lambda": 0.0015
+ },
+ "meta": {
+  "parts": [
+   "2N5486"
+  ],
+  "datasheet_url": "https://www.farnell.com/datasheets/910029.pdf",
+  "datasheet_rev": "Document 70246, S-04028 Rev. E, 04-Jun-01",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Vishay Siliconix datasheet (Farnell-hosted copy; vishay.com copy not fetched per URL-guessing rule). The datasheet has no per-part typical IDSS/gfs, so the typical point is read from the IDSS/gfs vs VGS(off) curve at VGS(off) = -4 V (mid-range for 2N5486). Readings at VDS = 10 V, so vds = 10; limits are the 15 V table values. Capacitances are series-wide typicals. lambda from the gos curve (plotted for a VGS(off) = -3 V device). A Fairchild 2N5486 PDF (electrokit.com) was downloaded first by mistake of maker, discarded unused.",
+  "minutes": 12,
+  "verified": true
+ }
+}

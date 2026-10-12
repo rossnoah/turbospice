@@ -1,0 +1,105 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1709",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1709 General purpose amplification (-12V, -1.5A), SOT-346T/TSMT3 datasheet 20190527 Rev.003 (file 2sb1709tl-e.pdf)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -1.5 A DC / -3 A pulsed; hFE 270-680 at -200 mA, -2 V; VCE(sat) typ -85 / max -200 mV at -500 mA/-25 mA; fT 400 MHz typ at VCE -2 V, IE 200 mA; Cob 12 pF typ at VCB -10 V); Fig.3 'DC current gain vs. collector current (I)' (VCE = -2 V, 25 C curve: 561 at ~1 mA, 544 at 10 mA, 458 at 100 mA, 417 at 200 mA, 347 at 500 mA, 243 at 1 A); Fig.1 'Ground emitter propagation characteristics' (VCE = -2 V, 25 C: VBE 0.72 V at 200 mA; 0.62 V at 10 mA, 0.56 V at 1 mA); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: VBE(sat) 0.94 V at 1 A); Fig.9 'Emitter input capacitance vs. emitter-base voltage' (Cib 74 pF at 0.5 V); Fig.4 'DC current gain vs. collector current (II)' (VCE -5 V vs -2 V: 536/497 at 10 mA, ~1.084 ratio at 1 mA -> VA ~35 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    417,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    561,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    544,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    458,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    347,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    243,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.72,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.085,
+    0.2
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.94,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   7.4e-11,
+   0.5
+  ],
+  "vaf": 35,
+  "vceo": 12,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SB1709"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1709tl-e.pdf",
+  "datasheet_rev": "20190527 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP in SOT-346T (TSMT3); magnitudes stored positive as in other PNP entries. Table gives hFE only as limits; typical hFE points read off Fig.3 25 C curve at VCE -2 V (Fig.4's -2 V curve reads ~8-10% lower, e.g. 497 at 10 mA). VBE(on), VBE(sat) (placed in the min slot as the typical, like other ROHM entries; -40 C and 25 C curves merge at 1 A) and Cib are curve readings from pixel tracing of 400 dpi renders. vaf 35 V from the Fig.4 -5 V/-2 V hFE spacing at 1-10 mA (not a library default; ~29 V at 100 mA). No switching-time data, so no sw block. icmax uses the DC rating 1.5 A. mfg written as the catalogue's 'Rohm'.",
+  "minutes": 12,
+  "verified": true
+ }
+}

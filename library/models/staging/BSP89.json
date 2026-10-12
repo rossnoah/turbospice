@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSP89",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSP89 SIPMOS Small-Signal-Transistor, N-channel 240 V, PG-SOT223 (Rev. 2.2, 2012-11-29)",
+  "fig": "Maximum ratings (ID 0.35 A at TA=25C); Electrical characteristics p.2-3 (VGS(th), RDS(on) at 10 V and 4.5 V, gfs, Ciss/Coss/Crss at VDS=25 V, Qg 0-10 V, Qgd, VSD, trr/Qrr)",
+  "vds": 240,
+  "id": 0.35,
+  "vth": [
+   0.8,
+   1.4,
+   1.8,
+   0.000108
+  ],
+  "ron": [
+   [
+    10,
+    0.35,
+    4.2,
+    6.0
+   ],
+   [
+    4.5,
+    0.32,
+    4.9,
+    7.5
+   ]
+  ],
+  "gfs": [
+   0.36,
+   0.18,
+   3.36,
+   0.28
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    8e-11,
+    1.4e-10
+   ],
+   "coss": [
+    1.12e-11,
+    1.68e-11
+   ],
+   "crss": [
+    5.2e-12,
+    7.8e-12
+   ]
+  },
+  "qg": {
+   "typ": 4.3e-09,
+   "max": 6.4e-09,
+   "vgs": 10,
+   "vds": 192,
+   "id": 0.35,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   0.35,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   6.7e-08,
+   1.23e-07,
+   0.35
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSP89"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/436/DOC012436611.pdf",
+  "datasheet_rev": "Rev. 2.2, 2012-11-29",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Original Infineon datasheet PDF (9 pages, Rev. 2.2 2012-11-29) taken from a distributor archive (chipdip.ru); the infineon.com dgdl link did not return a PDF. All values at Tj=25C from tables. VGS(th) 0.8/1.4/1.8 V at ID=108 uA (VGS=VDS). RDS(on) 4.2 typ / 6 max ohm at VGS=10 V, ID=0.35 A; 4.9 typ / 7.5 max at VGS=4.5 V, ID=0.32 A. gfs min 0.18 S, typ 0.36 S at ID=0.28 A with VDS>=2*ID*RDS(on)max, i.e. VDS=2*0.28*6=3.36 V. Caps at VGS=0, VDS=25 V, 1 MHz (typ, max). Qg 4.3 nC typ / 6.4 nC max at VGS 0-10 V, VDD=192 V, ID=0.35 A; Qgd 2 nC typ. VSD 0.85 typ / 1.2 max V at IF=IS=0.35 A. trr 67 ns typ, Qrr 123 nC typ at VR=120 V, IF=IS=0.35 A, diF/dt=100 A/us. No Rg in datasheet. lambda=0.01 library default. A different-maker BSP89 (Philips/NXP) exists with different figures; not used.",
+  "minutes": 6,
+  "verified": true
+ }
+}

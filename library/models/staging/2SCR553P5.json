@@ -1,0 +1,156 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR553P5",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR553P5 Middle Power Transistors (50V / 2A), SOT-89/MPT3 (20170605 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 2 A; hFE 180-450 at VCE 2 V, IC 50 mA; VCE(sat) 130 mV typ / 350 mV max at IC 700 mA, IB 35 mA; fT 360 MHz typ at VCE 10 V, IE -300 mA; Cob 12 pF typ at VCB 10 V; ton 45 ns, tstg 420 ns, tf 75 ns typ at IC 1 A, IB1 100 mA, IB2 -100 mA, VCC ~10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = 2 V, 25 C: VBE ~0.56 V at 1 mA, ~0.62 V at 10 mA, ~0.68 V at 100 mA, ~0.80 V at 1 A, ~0.87 V at 2 A); Fig.2 'Typical Output Characteristics' (IB = 0.5 mA: 140.3 -> 142.1 mA from 0.5 to 2 V; IB = 1.0 mA: 273.8 -> 278.0 mA from 0.6 to 2 V; IB = 1.5 mA: 406 -> 410 mA from 1 to 2 V; VA ~90-115 V, taken as 100 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 2 V, 25 C: ~275 at 1 mA, ~277 at 10 mA, ~278 at 50 mA, ~280 at 100 mA, ~270 at 500 mA, ~251 at 1 A, ~144 at 1.5 A, ~88 at 2 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 20: ~12 mV at 10 mA, ~30 mV at 100 mA, ~0.16 V at 700 mA, ~0.22 V at 1 A, ~0.34 V at 2 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.58 V at 1 mA, ~0.66 V at 10 mA, ~0.75 V at 100 mA, ~0.91 V at 1 A, ~0.97 V at 2 A); Fig.8 fT vs. IE (VCE = 10 V: ~360 MHz near 300 mA, agrees with table); Fig.9 Cib/Cob vs. reverse voltage (Cib ~185 pF at VEB 0.5 V; Cob ~14 pF at VCB 10 V, table 12 pF used)",
+  "hfe": [
+   [
+    0.05,
+    2,
+    278,
+    180,
+    450
+   ],
+   [
+    0.001,
+    2,
+    275,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    277,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    280,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    270,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    251,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    144,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    88,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   2,
+   0.62,
+   null
+  ],
+  "vcesat": [
+   [
+    0.7,
+    0.035,
+    0.13,
+    0.35
+   ],
+   [
+    0.1,
+    0.005,
+    0.03,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.34,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.66,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.75,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.91,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.97,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.3,
+   10
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   1.85e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 50,
+  "icmax": 2.0,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.0,
+   "ib1": 0.1,
+   "ib2": 0.1,
+   "ts_typ": 4.2e-07
+  }
+ },
+ "meta": {
+  "parts": [
+   "2SCR553P5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr553p5-e.pdf",
+  "datasheet_rev": "20170605 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Medium-power NPN, SOT-89 (MPT3), marking NG. 2scr553p5t100-e.pdf returns HTML; the datasheet is 2scr553p5-e.pdf. Table gives only hFE limits (180-450 at 50 mA); the anchor typical (278) and all other hFE typicals are read off Fig.4 (VCE = 2 V curve, 25 C), consistent with Fig.2 (IC/IB ~273-284 at VCE 2 V). Fig.6 reads ~0.16 V at 700 mA vs table typ 130 mV; table value used for that point. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vaf read from Fig.2 (coarse, 90-115 V spread; not a default). Cibo read from Fig.9 at VEB = 0.5 V. Switching: table tstg typ 420 ns used as ts_typ.",
+  "minutes": 15,
+  "verified": true
+ }
+}

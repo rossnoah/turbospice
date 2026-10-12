@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M41_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8M41FRA 80V Nch+Pch Power MOSFET datasheet (20190527 - Rev.002); marking SP8M41. This entry is the Tr1 N-channel device (catalogue name SP8M41_N). No datasheet under the bare name SP8M41 is hosted; the FRA (AEC-Q101) part carries the SP8M41 marking, and its successor SP8M41HZG (20200403 Rev.001) prints identical Tr1 tables",
+  "fig": "Absolute maximum ratings p.1 (VDSS 80 V, ID 3.4 A Tr1); Electrical characteristics table p.2 (VGS(th), RDS(on), RG, |Yfs|); Tr1 capacitance p.3; Tr1 gate charge and body diode tables p.4; Fig.9 (VGS(th) vs Tj, 25 C reading 1.63 V); Fig.10 (|Yfs| vs ID, 25 C curve at 3.4 A reading ~7.1 S); Fig.21 (IS vs VSD, 25 C curve at 6.4 A reading ~0.90 V)",
+  "vds": 80,
+  "id": 3.4,
+  "vth": [
+   1.0,
+   1.63,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.4,
+    0.09,
+    0.13
+   ],
+   [
+    4.5,
+    3.4,
+    0.11,
+    0.15
+   ],
+   [
+    4.0,
+    3.4,
+    0.12,
+    0.16
+   ]
+  ],
+  "gfs": [
+   7.1,
+   3.0,
+   10,
+   3.4
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    6e-10,
+    null
+   ],
+   "coss": [
+    1e-10,
+    null
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.6e-09,
+   "max": 9.2e-09,
+   "vgs": 5,
+   "vds": 40,
+   "id": 3.4,
+   "qgd": 2.2e-09
+  },
+  "vsd": [
+   6.4,
+   0.9,
+   1.2
+  ],
+  "rg": 5.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M41_N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m41fratb-e.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary part (Tr1 Nch + Tr2 Pch, SOP8); modelled the N-channel Tr1 only. Datasheet is the SP8M41FRA (marking SP8M41); sp8m41-e.pdf returns 404 at ROHM. Cross-checked against SP8M41HZG Rev.001 (same Tr1 values). Table: VDSS 80 V, ID 3.4 A; VGS(th) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ) -> typ 1.63 V read from Fig.9 at Tj=25 C (line 1.85 V at -25 C to 1.19 V at 125 C); RDS(on) typ/max 90/130, 110/150, 120/160 mOhm at VGS 10/4.5/4.0 V, ID=3.4 A; |Yfs| min 3.0 S at VDS=10 V, ID=3.4 A, typ ~7.1 S read from Fig.10 (25 C curve, second from top per leader lines, at its 3.4 A end); Ciss/Coss/Crss 600/100/40 pF typ at VDS=10 V; Qg 6.6 typ/9.2 max nC at VGS=5 V, VDD~40 V, ID=3.4 A, Qgd 2.2 nC; VSD max 1.2 V at IS=6.4 A, typ ~0.90 V read from Fig.21 25 C curve at ~6.4 A (curve end); RG 5.0 ohm typ. trr/Qrr not given, so no trr block.",
+  "minutes": 12,
+  "verified": true
+ }
+}

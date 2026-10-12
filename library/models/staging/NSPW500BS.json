@@ -1,0 +1,21 @@
+{"family": "diodes",
+ "entry": {
+  "name": "NSPW500BS",
+  "mfg": "Nichia",
+  "type": "LED",
+  "ds": "Nichia Specifications for Nichia White LED, Model NSPW500BS, No. STSE-CW2159B <Cat.No.031020> (5 mm white, InGaN blue + YAG phosphor)",
+  "fig": "Initial Electrical/Optical Characteristics table (VF 3.6 typ / 4.0 max at IF=20 mA; IR 50 uA max at VR=5 V); Absolute Maximum Ratings (IF 30 mA, VR 5 V); p.8 Fig. 'Forward Voltage vs. Forward Current' Ta=25C, read: 1 mA @ 2.84 V, 5 mA @ 3.12 V, 20 mA @ 3.60 V (matches table typ)",
+  "vf": [[0.001, 2.84], [0.005, 3.12], [0.02, 3.6]],
+  "vf_max": [0.02, 4.0],
+  "ir_max": [5, 5e-05],
+  "vrrm": 5,
+  "iave": 0.03
+ },
+ "meta": {"parts": ["NSPW500BS"],
+  "datasheet_url": "https://www.farnell.com/datasheets/3159.pdf",
+  "datasheet_rev": "STSE-CW2159B (Cat.No.031020)",
+  "status": "partial",
+  "missing": ["ct"],
+  "defaults_used": [],
+  "notes": "Datasheet gives no junction capacitance, so ct is left out and the part is partial. vf points read off the p.8 IF-VF curve (log axis, Ta=25C); the 20 mA reading equals the table typical 3.6 V. Steep low-current slope (implies N ~ 6-7) is what the curve shows for this phosphor-white InGaN LED. Curve readings beyond 30 mA (pulsed, e.g. ~4.2 V at 60 mA) not used.",
+  "minutes": 5}}

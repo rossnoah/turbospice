@@ -1,0 +1,21 @@
+{"family": "jfets",
+ "entry": {
+  "name": "PN5018",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems / Micross Components PN5018 P-Channel JFET (1-page sheet, 'Linear Systems replaces discontinued Siliconix PN5018', TO-92; no document number printed, PDF dated 2011)",
+  "fig": "PN5018 Electrical Characteristics table (min/max only, TYP column empty): VGS(off) <= 10 V at VDS = -15 V, ID = -1 uA (no min); IDSS >= -10 mA at VDS = -20 V, VGS = 0 (no max); VDS(on) <= -0.5 V at ID = -6 mA; rDS(on) <= 75 ohm at ID = -1 mA, VGS = 0. Dynamic table: rDS(on) <= 75 ohm (ID = 0, f = 1 kHz); Ciss <= 45 pF at VDS = -15 V, VGS = 0; Crss <= 10 pF at VDS = 0, VGS = 12 V. No typical-characteristics figures",
+  "vds": -20,
+  "idss_lim": [0.01, null],
+  "vgsoff_lim": [null, 10],
+  "rds_max": 75,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["PN5018"],
+  "datasheet_url": "https://datasheet4u.com/pdf/700134/PN5018.pdf",
+  "datasheet_rev": "Micross/Linear Systems PN5018 1-page sheet, no doc number (PDF created 2011-03-17)",
+  "status": "partial",
+  "missing": ["vto", "rds", "cgs", "cgd"],
+  "defaults_used": ["lambda"],
+  "notes": "Retry pass: found the Linear Systems PN5018 sheet (distributed by Micross) on datasheet4u (alldatasheet lists the same Micross PN5018 sheet but is behind a Cloudflare challenge). Checked: PDF, 1 page, Linear Systems/Micross PN5018 TO-92 P-channel JFET switch. Switch-type JFET (fit path vto + rds). Like the 2N5018 sheet (same die, same limits), it gives only limits: VGS(off) max 10 V with no min or typical, rDS(on) max 75 ohm with no typical, IDSS min only, and capacitances only as maxima (Ciss <= 45 pF, Crss <= 10 pF). There are no curves. The typical Vto, rDS(on) and capacitances are left out rather than invented, so the part is partial.",
+  "minutes": 8}}

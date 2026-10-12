@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si5515_N",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si5515DC Complementary 20 V (D-S) MOSFET (Document Number 72221, S10-0547-Rev. C, 08-Mar-10); this entry is the N-channel half of the 1206-8 ChipFET complementary pair (catalogue name Si5515_N; datasheet part Si5515DC)",
+  "fig": "Absolute Maximum Ratings (N-channel, steady state ID 4.4 A); Specifications table p.2 (Static, Dynamic, N-Ch rows); Capacitance figure p.3 (N-channel typical characteristics) read at VDS = 10 V: Ciss ~515 pF, Coss ~105 pF, Crss ~60 pF",
+  "vds": 20,
+  "id": 4.4,
+  "vth": [
+   0.4,
+   null,
+   1.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    4.4,
+    0.032,
+    0.04
+   ],
+   [
+    2.5,
+    4.1,
+    0.036,
+    0.045
+   ],
+   [
+    1.8,
+    1.9,
+    0.042,
+    0.052
+   ]
+  ],
+  "gfs": [
+   22,
+   null,
+   10,
+   4.4
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.15e-10,
+    null
+   ],
+   "coss": [
+    1.05e-10,
+    null
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5e-09,
+   "max": 7.5e-09,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 4.4,
+   "qgd": 1e-09
+  },
+  "vsd": [
+   0.9,
+   0.8,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si5515_N"
+  ],
+  "datasheet_url": "https://www.vishay.com/doc/?72221=",
+  "datasheet_rev": "Document Number 72221, S10-0547-Rev. C, 08-Mar-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01; no output-conductance data)"
+  ],
+  "notes": "Retry: web search found the Vishay Si5515DC datasheet (doc 72221) directly; downloaded as a 10-page PDF and verified. Modelled the N-channel device of the complementary dual. Capacitances are curve readings (Capacitance figure, N-channel page 3) at VDS = 10 V; no capacitance table in the datasheet. trr given (45 ns typ) but no Qrr, so no trr entry. The later Si5515CDC (doc 68747) is a different, redesigned part; the catalogue name Si5515 was taken to mean the original Si5515DC.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K32",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K32FRA 60V Nch+Nch Power MOSFET datasheet (20170116 - Rev.001); identical tables in SP8K32HZG (20200131 - Rev.001). Catalogue name SP8K32 (marking SP8K32); no datasheet for the plain SP8K32TB1 is hosted",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.5 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve ~9.0 S at 4.5 A, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.83 V at 4.5 A)",
+  "vds": 60,
+  "id": 4.5,
+  "vth": [
+   1.0,
+   1.5,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.5,
+    0.046,
+    0.065
+   ],
+   [
+    4.5,
+    4.5,
+    0.052,
+    0.073
+   ],
+   [
+    4.0,
+    4.5,
+    0.055,
+    0.077
+   ]
+  ],
+  "gfs": [
+   9.0,
+   4.0,
+   10,
+   4.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5e-10,
+    null
+   ],
+   "coss": [
+    1.2e-10,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7e-09,
+   "max": 1e-08,
+   "vgs": 5,
+   "vds": 30,
+   "id": 4.5,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   4.5,
+   0.83,
+   1.2
+  ],
+  "rg": 5.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K32"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8k32fra-e.pdf",
+  "datasheet_rev": "20170116 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N-channel (Tr1 and Tr2 identical per datasheet); one device modelled. Rohm hosts no datasheet for the plain (obsolete) SP8K32TB1; used the AEC-Q101 SP8K32FRA datasheet (same marking SP8K32), cross-checked against SP8K32HZG (sp8k32hzgtb-e.pdf, 20200131 Rev.001) whose tables are identical. Table values at Ta=25C. VGS(th) typ not in table (1.0-2.5 V); typ 1.5 V read off Fig.9 at 25 C. |Yfs| table gives only min 4.0 S at VDS=10V, ID=4.5A; typ ~9.0 S read off Fig.10 (25 C curve, second from top, at 4.5 A). VSD typ ~0.83 V at 4.5 A read off Fig.21 (table max 1.2 V). Rg 5.9 ohm typ from table. Qg 7.0 nC typ / 10 nC max at VDD~30V, ID=4.5A, VGS=5V (Qgs 1.6, Qgd 2.5 nC).",
+  "minutes": 6,
+  "verified": true
+ }
+}

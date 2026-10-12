@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "J211",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems J210, J211, J212 / SSTJ210, SSTJ211, SSTJ212 Low Noise N-Channel JFET General Purpose Amplifier (Doc 201113 07/25/2019 Rev A8 ECN# JS210_211_212); the table columns are headed SSTJ210/211/212 but the sheet covers the TO-92 J21x too",
+  "fig": "Electrical Characteristics table p.1, J211 column: VGS(off) -2.5..-4.5 V at VDS = 15 V, ID = 1 nA (no typical); IDSS 7-20 mA at VDS = 15 V, VGS = 0 (no typical); gfs 6000-12000 umho at f = 1 kHz (no typical, no stated bias); gos <= 200 umho (no ID given); Ciss 4 pF typ, Crss 1 pF typ at VDS = 15 V, VGS = 0, f = 1 MHz -> cgs = Ciss - Crss = 3 pF, cgd = 1 pF. Datasheet has no typical-characteristics curves",
+  "vds": 15,
+  "idss_lim": [0.007, 0.02],
+  "vgsoff_lim": [-4.5, -2.5],
+  "gfs_lim": [0.006, 0.012],
+  "cgs": 3e-12,
+  "cgd": 1e-12,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["J211"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_85c5ef3e4e9844d3843d54412cb97b74.pdf",
+  "datasheet_rev": "Doc 201113 07/25/2019 Rev A8",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto"],
+  "defaults_used": ["lambda"],
+  "notes": "Amplifier-type JFET (fit path idss + gfs, or vto + idss). The one-page datasheet gives IDSS, VGS(off) and gfs only as min/max limits with no typical values and has no curves, so the typical idss / gfs / vto that fit_models.py needs are missing (not invented). gos is only a max with no ID, so the library lambda default 0.02 is used. Capacitances are table typicals. PDF metadata title wrongly says VCR11N; content is the J210-J212 sheet.",
+  "minutes": 4}}

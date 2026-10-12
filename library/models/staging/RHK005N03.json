@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RHK005N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RHK005N03FRA Nch 30V 500mA Small Signal MOSFET datasheet (20160905 - Rev.001); AEC-Q101 variant of the catalogue part RHK005N03 (SOT-346/SC-59/SMT3, taping code T146, marking KU), no separate non-FRA datasheet found",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 500 mA); Electrical characteristics tables (VGS(th) 1.0-2.5 V at 1 mA, RDS(on) typ/max at VGS=10, 4.5 and 4 V, ID 500 mA; |Yfs| min 500 mS at VDS=10 V, ID=500 mA; Ciss/Coss/Crss typ 45/20/10 pF at VDS=10 V, 1 MHz); Body diode table (VSD max 1.2 V at IS=160 mA); Fig.7 Gate Threshold Voltage vs. Junction Temperature (~2.15 V at 25 C); Fig.8 Forward Transfer Admittance vs. Drain Current (~0.9 S at 0.5 A, 25 C); Fig.17 Source Current vs. Source Drain Voltage (25 C: ~0.75 V at 0.16 A)",
+  "vds": 30,
+  "id": 0.5,
+  "vth": [
+   1.0,
+   2.15,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    0.5,
+    0.35,
+    0.55
+   ],
+   [
+    4.5,
+    0.5,
+    0.51,
+    0.72
+   ],
+   [
+    4,
+    0.5,
+    0.6,
+    0.84
+   ]
+  ],
+  "gfs": [
+   0.9,
+   0.5,
+   10,
+   0.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.5e-11,
+    null
+   ],
+   "coss": [
+    2e-11,
+    null
+   ],
+   "crss": [
+    1e-11,
+    null
+   ]
+  },
+  "vsd": [
+   0.16,
+   0.75,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RHK005N03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rhk005n03fra-e.pdf",
+  "datasheet_rev": "20160905 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Rohm no longer hosts the PDF (404); fetched the archived copy of the same URL from web.archive.org (snapshot 20200705122926). Only the RHK005N03FRA (automotive) datasheet was found; same die/package as RHK005N03 (T146, SOT-346). VGS(th) typ, gfs typ and VSD typ read off Figs. 7, 8 and 17 at 25 C. No gate charge table and no trr/Qrr given, so qg is omitted (optional in fit_models.py).",
+  "minutes": 8,
+  "verified": true
+ }
+}

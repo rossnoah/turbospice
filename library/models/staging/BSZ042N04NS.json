@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ042N04NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ042N04NS G OptiMOS 3 Power-Transistor, 40 V, PG-TSDSON-8 (Data Sheet Rev. 1.3, 2009-11-05); datasheet spells the part 'BSZ042N04NS G'",
+  "fig": "Static characteristics table; Dynamic characteristics table; Gate Charge Characteristics table; Reverse Diode table; Diagram 10 typ. gate threshold voltage vs Tj (typ VGS(th) at 25 C read as 3.0 V)",
+  "vds": 40,
+  "id": 40,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   3.6e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0035,
+    0.0042
+   ]
+  ],
+  "gfs": [
+   61,
+   30,
+   0.252,
+   30
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2.8e-09,
+    3.7e-09
+   ],
+   "coss": [
+    8.2e-10,
+    1.1e-09
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.5e-08,
+   "max": 4.6e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 4.3e-09
+  },
+  "vsd": [
+   20,
+   0.84,
+   1.2
+  ],
+  "trr": [
+   null,
+   3.8e-08,
+   40
+  ],
+  "rg": 1.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSZ042N04NS"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/BSZ042N04NS_G.pdf",
+  "datasheet_rev": "Rev. 1.3, 2009-11-05",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete part; infineon.com no longer serves the datasheet (assets/dgdl URL patterns return HTML). The original Infineon datasheet PDF (9 pages, Rev. 1.3 2009-11-05) was taken from the rlocman.ru datasheet archive. Values at Tj=25 C. VGS(th) table gives min 2 / max 4 V at 36 uA only; typ 3.0 V read off Diagram 10 at Tj=25 C. RDS(on) 3.5 typ / 4.2 max mOhm at VGS=10 V, ID=20 A (only one table point). gfs 30 min / 61 typ at ID=30 A with |VDS|>2|ID|RDS(on)max (= 0.252 V, same convention as other Infineon entries). Caps at VDS=20 V, f=1 MHz (Crss 30 pF typ only). Qg 35 typ / 46 max nC, VGS 0-10 V, VDD=20 V, ID=20 A, Qgd 4.3 nC. Rg 1.8 ohm typ. VSD 0.84 typ / 1.2 max at IF=20 A. Qrr is a max-only figure (38 nC at VR=20 V, IF=IS=40 A, 400 A/us); trr not given. ID 40 A is the TC=25 C rating.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQJ844AEP_Q2",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SQJ844AEP Automotive Dual N-Channel 30 V (D-S) 175 C MOSFET, PowerPAK SO-8L Dual (Document Number 62832, S15-1878-Rev. B, 17-Aug-15); Q2 (second of two identical N-channel devices) modelled, the datasheet names the part SQJ844AEP",
+  "fig": "Absolute Maximum Ratings p.1 (VDS, ID per leg at TC=25 C); Specifications table p.2 (VGS(th), RDS(on) at 10 V and 4.5 V, gfs, Ciss/Coss/Crss at VDS=15 V, Qg/Qgd at VGS=10 V, VSD)",
+  "vds": 30,
+  "id": 8,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.6,
+    0.0138,
+    0.0166
+   ],
+   [
+    4.5,
+    5.9,
+    0.023,
+    0.0276
+   ]
+  ],
+  "gfs": [
+   20,
+   null,
+   15,
+   7.6
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    9.29e-10,
+    1.161e-09
+   ],
+   "coss": [
+    2.8e-10,
+    3.5e-10
+   ],
+   "crss": [
+    9.3e-11,
+    1.16e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.7e-08,
+   "max": 2.6e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 10,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   4.3,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "SQJ844AEP_Q2"
+  ],
+  "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/f6a1f8755a9f26ca91ed0396814c74ba.pdf",
+  "datasheet_rev": "S15-1878-Rev. B, 17-Aug-15 (Document Number 62832)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)",
+   "rg (only Rg 1.1 min / 5 max ohm printed, no typical; field omitted, fit default 2 ohm)"
+  ],
+  "notes": "Vishay datasheet PDF (distributor-hosted copy at LCSC, unmodified Vishay document; vishay.com copy not reachable from search). Dual N-channel with two identical devices sharing one specification table; this entry models one device (Q2; Q1 identical). TC=25 C. ID=8 A per leg (package limited). VGS(th) 1.5/2.0/2.5 V at 250 uA. RDS(on) typ/max 13.8/16.6 mOhm at 10 V, 7.6 A; 23.0/27.6 mOhm at 4.5 V, 5.9 A. gfs 20 S typ at VDS=15 V, ID=7.6 A. Caps typ/max at VGS=0, VDS=15 V, 1 MHz: Ciss 929/1161, Coss 280/350, Crss 93/116 pF. Qg 17 typ/26 max nC at VGS=10 V, VDS=15 V, ID=10 A; Qgs 3, Qgd 3 nC. VSD 0.8 typ/1.2 max at IF=4.3 A. No trr/Qrr given.",
+  "minutes": 5,
+  "verified": true
+ }
+}

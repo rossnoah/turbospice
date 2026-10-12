@@ -1,0 +1,21 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "RSA",
+  "mfg": "Rohm",
+  "ds": "Rohm RSA6.1EN ESD Protection diode datasheet (Rev.C, UMD5 / SOT-353). Datasheet spells the part RSA6.1EN; catalogue name RSA6_1EN = prefix RSA + suffix 6_1EN.",
+  "fig": "Electrical characteristics table (VZ min 6.1 V / max 7.20 V at IZ = 1 mA; IR max 1.0 uA at VR = 3.0 V; VF max 1.25 V at IF = 200 mA; Ct typ 90 pF at VR = 0 V, 1 MHz); Absolute maximum ratings (P = 200 mW); 'Vz dispersion map' (Ta = 25 C, IZ = 1 mA, n = 30: AVE 6.891 V, used as vz); 'Zz-Iz characteristics' (typical curve read: ~5 ohm at 1 mA used as zzt, ~16 ohm at 0.1 mA used as zzk at izk = 0.1 mA). tol = (7.20-6.1)/2/6.65 from table min/max. No forward VF-IF curve in the datasheet.",
+  "tol": 0.083,
+  "vf_max": [0.2, 1.25],
+  "pd": 0.2,
+  "ct": [9e-11, 0],
+  "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+  "rows": [["6_1EN", 6.891, 0.001, 5, 0.0001, 16, 1e-6, 3.0]]
+ },
+ "meta": {"parts": ["RSA6_1EN"],
+  "datasheet_url": "https://docs.rs-online.com/9949/0900766b80dd23b9.pdf",
+  "datasheet_rev": "Rev.C",
+  "status": "partial",
+  "missing": ["vf"],
+  "defaults_used": [],
+  "notes": "Rohm datasheet copy hosted by RS Components (Rohm's own URL not found by search). UMD5 package: multiple diodes in one package (common anode per Rohm's description); one diode is modelled. The datasheet has no forward characteristic curve, only VF max 1.25 V at 200 mA (kept as vf_max), so the three-point vf that fit_models.zener() needs is missing -> partial. ZZT/ZZK are typical readings from the Zz-Iz curve (no max limits are printed), not guaranteed limits. vz is the measured average from the Vz dispersion map, not a printed nominal.",
+  "minutes": 6}}

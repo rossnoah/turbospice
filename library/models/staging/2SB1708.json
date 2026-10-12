@@ -1,0 +1,114 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1708",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1708 General purpose amplification (-30V, -3A), SOT-346T/TSMT3 (Datasheet 20190527 Rev.004)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -3 A DC; hFE 270-680 at -200 mA, -2 V; VCE(sat) typ -180 / max -250 mV at -1.5 A/-30 mA; fT 200 MHz typ at VCE -2 V, IE 200 mA; Cob 40 pF typ at VCB -10 V); Fig.3 'DC current gain vs. collector current (I)' and Fig.4 '(II)' (VCE = -2 V, 25 C: 405 at 1 mA, 405 at 10 mA, 395 at 100 mA, 385 at 200 mA, 335 at 1 A, 288 at 2 A, 220 at 3 A); Fig.1 'Ground emitter propagation characteristics' (VCE = -2 V, 25 C: VBE 0.66 V at 200 mA); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 50, 25 C: VBE(sat) 0.82 V at 1.5 A); Fig.9 'Emitter input capacitance vs. emitter-base voltage' (Cib 540 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    385,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    405,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    405,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    395,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    335,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    288,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    220,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.66,
+   null
+  ],
+  "vcesat": [
+   [
+    1.5,
+    0.03,
+    0.18,
+    0.25
+   ]
+  ],
+  "vbesat": [
+   [
+    1.5,
+    0.03,
+    0.82,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   4e-11,
+   10
+  ],
+  "cibo": [
+   5.4e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SB1708"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1708tl-e.pdf",
+  "datasheet_rev": "20190527 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output characteristics are base-current-stepped at up to 2 A with quasi-saturation/self-heating slope; Fig.4 -5 V/-2 V gain curves coincide below ~200 mA; no Early-voltage figure, library default kept as for 2SB1690K)"
+  ],
+  "notes": "Single PNP in SOT-346T (TSMT3). Table values plus 25 C curves read from 400 dpi renders. Fig.9 Cob curve reads ~55 pF at 10 V vs table typ 40 pF; table value used for cobo. No switching-time data, so sw omitted. icmax uses DC rating 3 A (6 A pulsed). 2sb1708.pdf URL 404s; the TL-E datasheet URL is the current ROHM datasheet.",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6160",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6160 60V N-Channel AlphaSGT, DFN5x6 (Rev.3.0, August 2016)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C; Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 100,
+  "vth": [
+   2.1,
+   2.55,
+   3.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0013,
+    0.00158
+   ]
+  ],
+  "gfs": [
+   90,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    6.485e-09,
+    7.79e-09
+   ],
+   "coss": [
+    1.05e-09,
+    1.37e-09
+   ],
+   "crss": [
+    3e-11,
+    5.5e-11
+   ]
+  },
+  "qg": {
+   "typ": 8.5e-08,
+   "max": 1.2e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 1.3e-08
+  },
+  "vsd": [
+   1.0,
+   0.66,
+   1.0
+  ],
+  "trr": [
+   3.3e-08,
+   1.76e-07,
+   20
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6160"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6160.pdf",
+  "datasheet_rev": "Rev.3.0 August 2016",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. The table gives RDS(ON) only at VGS=10V (1.3 typ / 1.58 max mohm at ID=20A), so ron has one point and the fit uses gfs=90 S (VDS=5V, ID=20A) for Kp; Fig. 5 (RDS(on) vs VGS, ID=20A) reads about 1.65 mohm at VGS=6V but was not used. ID=100 A at TC=25C. Ciss/Coss/Crss at VDS=30V: 6485/1050/30 pF typ, 7790/1370/55 pF max. Rg 0.5/1.1/1.7 ohm. Body diode VSD 0.66 typ / 1.0 max at IS=1A; trr 33 ns, Qrr 176 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

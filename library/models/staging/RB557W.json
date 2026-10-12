@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB557W",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB557W Schottky Barrier Diode datasheet (2019/07/17 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VR 30 V, Io 100 mA per diode, IFSM 0.5 A); Characteristics table, per diode (VF max 0.35 V at IF 10 mA, 0.49 V at IF 100 mA; IR max 10 uA at VR 10 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA 0.195 V, 10 mA 0.263 V, 100 mA 0.390 V (also 3 mA ~0.225 V, 30 mA ~0.306 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 3.9 pF at VR 10 V (about 9.7 pF at 1 V, 5.1 pF at 5 V, 2.6 pF at 30 V)",
+  "vf": [
+   [
+    0.001,
+    0.195
+   ],
+   [
+    0.01,
+    0.263
+   ],
+   [
+    0.1,
+    0.39
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.49
+  ],
+  "ct": [
+   3.9e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB557W"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb557wtl-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-anode Schottky in SOT-416/EMD3 (pins 1,2 cathodes, 3 anode); one diode modelled, all ratings per diode. Curve points read by pixel-scanning the 300 dpi rendered figures against the plot frame (25 C is the third curve from the left in VF-IF). No trr given, so no Tt. Io 100 mA used as iave; VR (DC) 30 V used as vrrm (no separate VRM given).",
+  "minutes": 8,
+  "verified": true
+ }
+}

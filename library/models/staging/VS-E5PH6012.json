@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5PH6012",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5PH6012L-N3 Hyperfast Rectifier, 60 A FRED Pt G5 (Document Number 96502, Revision 09-Nov-2022); datasheet part number is VS-E5PH6012L-N3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 60 A); Electrical Specifications table (VF 1.9 V typ / 2.3 V max at 60 A, 25 C; CT 32 pF typ at VR = 200 V; IR max 50 uA at rated VR); Fig. 1 'Typical Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 0.87 V, 10 A = 1.29 V (60 A point taken from the table typ 1.9 V; the curve reads about 1.87 V there)",
+  "vf": [
+   [
+    1.0,
+    0.87
+   ],
+   [
+    10.0,
+    1.29
+   ],
+   [
+    60.0,
+    1.9
+   ]
+  ],
+  "vf_max": [
+   60.0,
+   2.3
+  ],
+  "ct": [
+   3.2e-11,
+   200
+  ],
+  "vrrm": 1200,
+  "iave": 60,
+  "ir_max": [
+   1200,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "VS-E5PH6012"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96502/vs-e5ph6012l-n3.pdf",
+  "datasheet_rev": "Document Number 96502, Revision 09-Nov-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-247AD 2L. trr omitted (as for the VS-E5PX entries): the datasheet gives trr only for dIF/dt-driven tests (38 ns typ at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; 100 ns at IF = 40 A, 600 A/us), not the IF/IR/Irr test the trr field encodes. Fig. 1 read by pixel trace of a 220 dpi render (grid calibrated, 25 C curve is the third from the left).",
+  "minutes": 8,
+  "verified": true
+ }
+}

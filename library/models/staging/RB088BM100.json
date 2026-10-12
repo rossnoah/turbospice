@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB088BM100",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB088BM100 Schottky Barrier Diode datasheet (2024/12/16_Rev.005; TO-252, taping code TL)",
+  "fig": "Absolute Maximum Ratings (VRM 110 V, VR 100 V, Io 10 A per device / Io/2 per diode at Tc=103 C, IFSM 50 A per diode); Electrical Characteristics table, per diode (VF typ 0.74 V / max 0.87 V at 5 A; IR typ 0.15 uA / max 5 uA at 100 V); Fig. 'VF-IF characteristics' (per diode, Tj = 25 C curve: 0.364 V at 10 mA, 0.433 V at 0.1 A, 0.634 V at 2 A, 0.730 V at 5 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C, per diode: ~136 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.364
+   ],
+   [
+    0.1,
+    0.433
+   ],
+   [
+    5.0,
+    0.73
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.87
+  ],
+  "ct": [
+   1.36e-10,
+   10
+  ],
+  "vrrm": 110,
+  "iave": 5,
+  "ir_max": [
+   100,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB088BM100"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb088bm100tl-e.pdf",
+  "datasheet_rev": "2024/12/16_Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 5 A / 100 V) in TO-252; one diode modelled (table values and curves are per diode; iave = Io/2 = 5 A). VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C left, -25 C right) of the VF-IF figure by pixel scan of a 300 dpi render with gridlines located (log axis 100 A..1 mA, linear 0..1600 mV; +/- ~5 mV). Curve 0.730 V at 5 A agrees with table typ 0.74 V (max 0.87 V). 1 A row obscured by label arrows; not used. Ct read from VR-Ct curve (209 pF at 4 V, ~136 pF at 10 V, ~98 pF at 20 V, ~81 pF at 30 V). vrrm uses VRM 110 V (repetitive peak, duty<=0.5) following existing Rohm entries; DC VR rating is 100 V. trr dispersion map (avg 13.2 ns at IF=0.5 A, IR=1 A, Irr=0.25 A, n=10) gives no typ/max spec; left out as for other Rohm Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

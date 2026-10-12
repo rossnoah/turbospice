@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN0R725YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN0R7-25YLD N-channel 25 V, 0.72 mOhm, 300 A logic level MOSFET in LFPAK56 using NextPowerS3 Technology (product data sheet, 25 July 2017) (catalog name PSMN0R725YLD)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 25,
+  "id": 300,
+  "vth": [
+   1.2,
+   1.66,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00057,
+    0.00072
+   ],
+   [
+    4.5,
+    25,
+    0.00076,
+    0.00092
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    8.32e-09,
+    null
+   ],
+   "coss": [
+    2.982e-09,
+    null
+   ],
+   "crss": [
+    5.22e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.102e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 1.19e-08
+  },
+  "vsd": [
+   25,
+   0.77,
+   1.2
+  ],
+  "trr": [
+   5.77e-08,
+   8.32e-08,
+   25
+  ],
+  "rg": 1.35,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN0R725YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN0R7-25YLD.pdf",
+  "datasheet_rev": "Product data sheet, 25 July 2017",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet; catalogue mfg NXP kept. LFPAK56, 25 V, ID 300 A (VGS=10 V, Tmb=25 C). VGS(th) 1.2/1.66/2.2 V at ID=1 mA. RDS(on) at ID=25 A, Tj=25 C: 0.57 typ/0.72 max mOhm (VGS=10 V), 0.76/0.92 mOhm (VGS=4.5 V). RG 1.35 ohm typ. Ciss/Coss/Crss 8320/2982/522 pF at VDS=12 V. QG(tot) 110.2 nC typ at VGS=10 V, VDS=12 V, ID=25 A (50.9 nC at 4.5 V); QGD 11.9 nC. VSD 0.77 typ/1.2 max at IS=25 A. trr 57.7 ns, Qr 83.2 nC at IS=25 A. No gfs in table; transfer curve Fig 9 not used (two RDS(on) points set Kp, as for PSMN2R030YLE). lambda library default 0.005 (as sibling NextPower entries).",
+  "minutes": 5,
+  "verified": true
+ }
+}

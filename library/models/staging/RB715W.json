@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB715W",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB715W Schottky Barrier Diode datasheet (2019/07/17 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 30 mA per diode); Characteristics table, per diode (VF max 0.37 V at IF 1 mA; IR max 1 uA at VR 10 V; Ct typ 2 pF at VR 1 V, f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 mA 0.216 V, 1 mA 0.294 V, 30 mA 0.674 V (about 0.739 V at 50 mA, 0.82 V at 100 mA); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) reads about 2.1 pF at 0 V, 1.35 pF at 1 V, 0.72 pF at 10 V",
+  "vf": [
+   [
+    0.0001,
+    0.216
+   ],
+   [
+    0.001,
+    0.294
+   ],
+   [
+    0.03,
+    0.674
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB715W"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb715wtl-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual Schottky, common cathode (pins 1, 2 anodes, 3 cathode) in SOT-416/EMD3; one diode modelled, all ratings and characteristics per diode. VF points read by pixel-scanning the 300 dpi rendered VF-IF figure (25 C is the third curve from the left below the ~10 mA crossover, second from the left above it; 10 mA not used because the four curves cross there). Top point taken at Io = 30 mA. Ct uses the table typical 2 pF at 1 V; note the VR-Ct curve reads lower (about 1.35 pF at 1 V, 0.72 pF at 10 V), so the table and curve disagree. No trr given, so no Tt. Io 30 mA used as iave; VRM 40 V as vrrm.",
+  "minutes": 8,
+  "verified": true
+ }
+}

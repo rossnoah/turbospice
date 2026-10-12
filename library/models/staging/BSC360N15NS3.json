@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC360N15NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC360N15NS3 G OptiMOS 3 Power-Transistor, 150 V, PG-TDSON-8 (Data Sheet Rev. 2.0, 2010-05-18); datasheet spells the name 'BSC360N15NS3 G'",
+  "fig": "Maximum ratings table (p.1); Static characteristics (p.2); Dynamic characteristics, Gate charge characteristics, Reverse diode (p.3)",
+  "vds": 150,
+  "id": 33,
+  "vth": [
+   2,
+   3,
+   4,
+   4.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.031,
+    0.036
+   ]
+  ],
+  "gfs": [
+   29,
+   15,
+   1.8,
+   25
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    8.93e-10,
+    1.19e-09
+   ],
+   "coss": [
+    1.06e-10,
+    1.41e-10
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.2e-08,
+   "max": 1.5e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 16,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   33,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7.8e-08,
+   2.5e-07,
+   16
+  ],
+  "rg": 1.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC360N15NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc360n15ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2010-05-18",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet (PDF text layer is font-scrambled; values read from rendered pages 1-3). All values from tables. VGS(th) 2/3/4 V at ID=45 uA. RDS(on) 31 typ / 36 max mOhm at VGS=10 V, ID=25 A; the table also gives 31 typ / 38 max mOhm at VGS=8 V, ID=12 A, left out of ron because its typ equals the 10 V typ (zero difference gives no triode slope and would divide by zero in the two-point fit), so Kp comes from gfs. gfs 15 min / 29 typ S at ID=25 A, |VDS|>2|ID|RDS(on)max (= 1.8 V). Caps at VDS=75 V, VGS=0, f=1 MHz: Ciss 893/1190, Coss 106/141, Crss 4 typ pF (no max printed). Qg 12 typ / 15 max nC, VGS 0-10 V, VDD=75 V, ID=16 A; Qgd 2 nC, Qgs 5 nC; plateau 5.4 V. Qoss 29/39 nC at 75 V. RG 1.7 ohm typ. VSD 1.0 typ / 1.2 max at IF=33 A. trr 78 ns, Qrr 250 nC at IF=16 A, VR=75 V, 100 A/us. ID 33 A is the TC=25 C rating. lambda 0.005 is the library default used by other 100 V+ entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

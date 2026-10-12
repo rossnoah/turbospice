@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLML6246",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLML6246TRPbF HEXFET Power MOSFET, 20 V, Micro3 (SOT-23) (PD-97529A, 10/12/12); datasheet spells the part IRLML6246TRPbF",
+  "fig": "Absolute Maximum Ratings (ID @ TA=25C), Electric Characteristics and Source-Drain Ratings tables (p. 1-2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 4.1 A)",
+  "vds": 20,
+  "id": 4.1,
+  "vth": [
+   0.5,
+   0.8,
+   1.1,
+   5e-06
+  ],
+  "ron": [
+   [
+    4.5,
+    4.1,
+    0.03,
+    0.046
+   ],
+   [
+    2.5,
+    3.3,
+    0.045,
+    0.066
+   ]
+  ],
+  "gfs": [
+   null,
+   10,
+   10,
+   4.1
+  ],
+  "caps": {
+   "vds": 16,
+   "ciss": [
+    2.9e-10,
+    null
+   ],
+   "coss": [
+    6.4e-11,
+    null
+   ],
+   "crss": [
+    4.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.5e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 4.1,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   4.1,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   8.6e-09,
+   2.8e-09,
+   1.3
+  ],
+  "rg": 4.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IRLML6246"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlml6246pbf.pdf",
+  "datasheet_rev": "PD-97529A, 10/12/12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel logic-level 20 V MOSFET, SOT-23. VGS(th) 0.5/0.8/1.1 V at 5 uA. RDS(on) typ/max 30/46 mOhm @4.5V,4.1A; 45/66 mOhm @2.5V,3.3A. gfs min 10 S at VDS=10V, ID=4.1A (no typ). Caps at VDS=16V, 1 MHz: Ciss 290, Coss 64, Crss 41 pF. Qg 3.5 nC typ (no max), Qgd 1.7 nC at VDS=10V, VGS=4.5V, ID=4.1A. Rg 4.0 Ohm typ from datasheet. VSD max 1.2 V at IS=4.1A; typ 0.82 V read off Fig 7 (25 C curve). trr 8.6 ns, Qrr 2.8 nC typ at IF=1.3A, di/dt 100 A/us. ID 4.1 A is the TA=25C rating.",
+  "minutes": 3,
+  "verified": true
+ }
+}

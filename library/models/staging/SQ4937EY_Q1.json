@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4937EY_Q1",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ4937EY Automotive Dual P-Channel 30 V (D-S) 175 C MOSFET, SO-8 Dual (Document Number 67043, S21-0375-Rev. C, 23-Apr-2021); one of the two identical P-channel devices (datasheet names the part SQ4937EY)",
+  "fig": "Absolute Maximum Ratings (VDS, ID per leg at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at -10 V and -4.5 V, gfs, Ciss/Coss/Crss at VDS=-25 V, Qg/Qgd at VGS=-10 V, VSD)",
+  "vds": 30,
+  "id": 5,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    3.9,
+    0.056,
+    0.075
+   ],
+   [
+    4.5,
+    2,
+    0.119,
+    0.145
+   ]
+  ],
+  "gfs": [
+   6,
+   null,
+   15,
+   3.9
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.84e-10,
+    4.8e-10
+   ],
+   "coss": [
+    8.4e-11,
+    1.05e-10
+   ],
+   "crss": [
+    5.6e-11,
+    7e-11
+   ]
+  },
+  "qg": {
+   "typ": 9.5e-09,
+   "max": 1.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 4.9,
+   "qgd": 2.3e-09
+  },
+  "vsd": [
+   3,
+   0.85,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4937EY_Q1"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67043/sq4937ey.pdf",
+  "datasheet_rev": "S21-0375-Rev. C, 23-Apr-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual P-channel SO-8 with two identical devices; this entry models one device (Q1). All values from the Specifications table at TC=25C, stored as magnitudes. VGS(th) 1.5/2.0/2.5 V at ID=-250uA. RDS(on) typ/max 56/75 mOhm at -10V,-3.9A; 119/145 mOhm at -4.5V,-2A. gfs 6 S typ at VDS=-15V, ID=-3.9A. Caps typ/max 384/480, 84/105, 56/70 pF at VGS=0, VDS=-25V, 1MHz. Qg 9.5 typ/15 max nC at VGS=-10V, VDS=-15V, ID=-4.9A; Qgd 2.3 nC. VSD 0.85 typ/1.2 max at IF=-3A. Rg given only as min 3.5 / max 10.5 ohm (no typ), so rg left out (library default). No trr/Qrr given. Note: the successor SQ4937CEY (doc 61664, copper wire) has slightly different typicals; the SQ4937EY datasheet (doc 67043) was used.",
+  "minutes": 6,
+  "verified": true
+ }
+}

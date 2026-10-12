@@ -1,0 +1,30 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2N2905A",
+    "mfg": "NXP",
+    "pol": "PNP",
+    "ds": "Philips Semiconductors '2N2905; 2N2905A PNP switching transistors', Product specification 1997 May 28 (supersedes data of September 1994), SC04, 8 pages (NXP predecessor; read from the alldatasheet HTML rendering of that datasheet, archived on the Wayback Machine)",
+    "fig": "Limiting values (VCEO 2N2905A -60 V open base; IC -600 mA DC, ICM -800 mA); Characteristics table p.4, 2N2905A rows (hFE min 75 at 0.1 mA/10 V, 100 at 1 mA/10 V, 100 at 10 mA/10 V, 100-300 at 150 mA/10 V, 50 at 500 mA/10 V; VCEsat max 400 mV at 150/15 mA and 1.6 V at 500/50 mA; VBEsat max 1.3 V at 150/15 mA and 2.6 V at 500/50 mA; Cc max 8 pF at VCB -10 V; Ce max 30 pF at VEB -2 V; fT min 200 MHz at IC -50 mA, VCE -20 V; ts max 250 ns at ICon -150 mA, IBon -15 mA, IBoff 15 mA, Fig.2 VCC -29.5 V). No typical values and no characteristic curves; no VBE(on) spec.",
+    "hfe": [[0.0001, 10, null, 75, null], [0.001, 10, null, 100, null], [0.01, 10, null, 100, null], [0.15, 10, null, 100, 300], [0.5, 10, null, 50, null]],
+    "vcesat": [[0.15, 0.015, null, 0.4], [0.5, 0.05, null, 1.6]],
+    "vbesat": [[0.15, 0.015, null, 1.3], [0.5, 0.05, null, 2.6]],
+    "ft": [2.0E+8, 0.05, 20],
+    "cobo": [8E-12, 10],
+    "cibo": [3.0E-11, 2],
+    "vaf": 100,
+    "sw": {"vcc": 29.5, "ic": 0.15, "ib1": 0.015, "ib2": 0.015, "ts_max": 2.5E-7},
+    "vceo": 60,
+    "icmax": 0.6
+  },
+  "meta": {
+    "parts": ["2N2905A"],
+    "datasheet_url": "http://web.archive.org/web/20121028072106/http://html.alldatasheet.com/html-pdf/15070/PHILIPS/2N2905/995/4/2N2905.html",
+    "datasheet_rev": "Product specification 1997 May 28",
+    "status": "partial",
+    "missing": ["hfe typical (anchor point)", "vbe_on"],
+    "defaults_used": ["vaf"],
+    "notes": "Retry pass. Web search identified the Philips (NXP predecessor) '2N2905; 2N2905A' product specification (1997 May 28). Direct PDF copies (technobotsonline.com/Datasheets3/2300-125.pdf, alldatasheet, alltransistors, manualmachine) are all behind a Cloudflare challenge; datasheetspdf.com and datasheetcatalog.org did not resolve; Wayback has no snapshot of the technobots PDF, and the archived nxp.com/documents/data_sheet/2N2905.pdf redirects to a 404. The datasheet text was read from Wayback snapshots of alldatasheet's HTML rendering of the Philips PDF (pages 3 limiting values, 4 characteristics, 5 switching test circuit, 6 package; page 4 URL given). No PDF was downloaded, so the copy was verified by its header text ('1997 May 28 ... Philips Semiconductors Product specification PNP switching transistors 2N2905; 2N2905A'). The sheet gives only min/max limits: no typical hFE, no characteristic curves, no VBE(on). fit_models.bjt_fit needs a typical hFE anchor and vbe_on, so status is partial (same as the sibling Philips 2N2219A entry). ft is the fT min limit, cobo/cibo are the Cc/Ce max limits, as in other limit-only entries. vaf = library default 100 V (no Early-voltage data). Web search budget ran out during this pass. No model files touched.",
+    "minutes": 20
+  }
+}

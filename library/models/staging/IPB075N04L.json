@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB075N04L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB075N04L G OptiMOS 3 Power-Transistor, PG-TO263-3 (Rev. 1.0, 2007-12-11); datasheet spells the part IPB075N04L G",
+  "fig": "Maximum ratings, Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 1-3)",
+  "vds": 40,
+  "id": 50,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   2e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0063,
+    0.0075
+   ],
+   [
+    4.5,
+    50,
+    0.0084,
+    0.0105
+   ]
+  ],
+  "gfs": [
+   83,
+   42,
+   0.75,
+   50
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.1e-09,
+    2.8e-09
+   ],
+   "coss": [
+    4e-10,
+    5.3e-10
+   ],
+   "crss": [
+    1.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.7e-08,
+   "max": 3.6e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 2.9e-09
+  },
+  "vsd": [
+   50,
+   0.94,
+   1.2
+  ],
+  "trr": [
+   null,
+   2.4e-08,
+   46
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB075N04L"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/614788/IPB075N04LG.pdf (archived copy of the Infineon datasheet; part is obsolete and no longer hosted by Infineon)",
+  "datasheet_rev": "Rev. 1.0, 2007-12-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 1.2 min / 2.0 max V at ID=20 uA (no typ; null). RDS(on) 6.3/7.5 mOhm at VGS=10 V, ID=50 A and 8.4/10.5 mOhm at 4.5 V, 50 A. gfs 42 min / 83 typ S at ID=50 A, |VDS|>2*ID*RDS(on)max = 0.75 V. Ciss 2100/2800, Coss 400/530, Crss 18 typ (no max) pF at VDS=25 V, 1 MHz. Qg 27 typ / 36 max nC, Qgd 2.9 nC at VDD=20 V, ID=30 A, VGS 0-10 V (also 13/17 nC at 0-4.5 V). VSD 0.94/1.2 V at IF=50 A. Qrr 24 nC at VR=20 V, IF=IS (IS = 46 A continuous rating), 400 A/us; trr not given (null). Rg 1.4 ohm typ. ID 50 A is the TC=25 C rating. lambda 0.005 as other Infineon OptiMOS 3 entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

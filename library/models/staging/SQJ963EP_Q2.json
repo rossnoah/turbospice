@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQJ963EP_Q2",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQJ963EP Automotive Dual P-Channel 60 V (D-S) 175 C MOSFET, PowerPAK SO-8L Dual (Document Number 67581, S11-1372-Rev. A, 18-Jul-11); one channel (Q2) of the dual; datasheet names the part SQJ963EP",
+  "fig": "Absolute Maximum Ratings p.1 (VDS, ID per leg at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at -10 V and -4.5 V, gfs, Ciss/Coss/Crss at VDS=-30 V, Qg/Qgd at VGS=-10 V, Rg, VSD)",
+  "vds": 60,
+  "id": 8,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    3.5,
+    0.067,
+    0.085
+   ],
+   [
+    4.5,
+    2.5,
+    0.087,
+    0.115
+   ]
+  ],
+  "gfs": [
+   10,
+   null,
+   15,
+   3.5
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    9.12e-10,
+    1.14e-09
+   ],
+   "coss": [
+    1e-10,
+    1.25e-10
+   ],
+   "crss": [
+    6e-11,
+    7.5e-11
+   ]
+  },
+  "qg": {
+   "typ": 2.65e-08,
+   "max": 4e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 4.3,
+   "qgd": 5.8e-09
+  },
+  "vsd": [
+   3,
+   0.84,
+   1.2
+  ],
+  "rg": 6.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQJ963EP_Q2"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67581/sqj963ep.pdf",
+  "datasheet_rev": "S11-1372-Rev. A, 18-Jul-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "SQJ963EP is a symmetric dual P-channel MOSFET (two identical channels, one specification table); this entry models one channel, catalogue name SQJ963EP_Q2. All values from the Specifications table at TC=25C, stored as magnitudes. VGS(th) 1.5/2.0/2.5 V at ID=-250uA. RDS(on) typ/max 67/85 mOhm at -10V,-3.5A; 87/115 mOhm at -4.5V,-2.5A. gfs 10 S typ at VDS=-15V, ID=-3.5A. Caps typ/max at VGS=0, VDS=-30V, 1MHz: Ciss 912/1140 pF, Coss 100/125 pF, Crss 60/75 pF. Qg 26.5 typ/40 max nC at VGS=-10V, VDS=-30V, ID=-4.3A; Qgs 3.8 nC, Qgd 5.8 nC. Rg 3.4/6.9/10.4 ohm (typ 6.9 used). VSD 0.84 typ/1.2 max at IF=-3A. ID=8A per leg is package limited (TC=25C). No trr/Qrr given (trr omitted). RDS(on) at 125C/175C (max 143/176 mOhm) not used.",
+  "minutes": 3,
+  "verified": true
+ }
+}

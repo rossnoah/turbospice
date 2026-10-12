@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC190N15NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC190N15NS3 G OptiMOS 3 Power-Transistor, 150 V, PG-TDSON-8 (Data Sheet Rev. 2.4, 2009-11-04); datasheet spells the name 'BSC190N15NS3 G'",
+  "fig": "Maximum ratings (p.1); Static characteristics (p.2); Dynamic characteristics, Gate charge characteristics, Reverse diode (p.3); Fig. 6 RDS(on)=f(ID) checked only",
+  "vds": 150,
+  "id": 50,
+  "vth": [
+   2,
+   3,
+   4,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.016,
+    0.019
+   ]
+  ],
+  "gfs": [
+   57,
+   29,
+   1.9,
+   50
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    1.82e-09,
+    2.42e-09
+   ],
+   "coss": [
+    2.14e-10,
+    2.85e-10
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.1e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 50,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   50,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.3e-07,
+   3.85e-07,
+   50
+  ],
+  "rg": 2.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC190N15NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc190n15ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2009-11-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet (PDF text layer uses a scrambled font encoding, so values were read from rendered pages). VGS(th) 2/3/4 V at ID=90 uA. RDS(on) 16 typ / 19 max mOhm at VGS=10 V, ID=50 A. The table's second row (VGS=8 V, ID=25 A: 16 typ / 20 max mOhm) has the same typ as the 10 V row, so the two-point Kp fit would divide by zero; it is left out of ron (Fig. 6 also shows the 8 V and 10 V curves within ~0.5 mOhm of each other). gfs 29 min / 57 typ S at ID=50 A, |VDS|>2|ID|RDS(on)max (= 1.9 V). Caps at VDS=75 V, f=1 MHz: Ciss 1820/2420, Coss 214/285 pF, Crss 5 pF typ (no max given). Qg 23 typ / 31 max nC, VGS 0-10 V, VDD=75 V, ID=50 A; Qgs 10, Qgd 4, Qsw 9 nC; plateau 5.7 V; Qoss 60/79 nC. RG 2.4 ohm typ. VSD 1.0 typ / 1.2 max at IF=50 A. trr 130 ns, Qrr 385 nC at VR=75 V, IF=IS=50 A, 100 A/us. ID 50 A is the TC=25 C rating. lambda 0.005 is the library default used by other 100 V+ entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

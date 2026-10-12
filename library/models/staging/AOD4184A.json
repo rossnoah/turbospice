@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOD4184A",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOD4184A 40V N-Channel MOSFET (Rev 1.0, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 40,
+  "id": 50,
+  "vth": [
+   1.7,
+   2.1,
+   2.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0058,
+    0.007
+   ],
+   [
+    4.5,
+    15,
+    0.0076,
+    0.0095
+   ]
+  ],
+  "gfs": [
+   37,
+   null,
+   5,
+   5
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.5e-09,
+    1.8e-09
+   ],
+   "coss": [
+    2.15e-10,
+    2.8e-10
+   ],
+   "crss": [
+    1.35e-10,
+    1.9e-10
+   ]
+  },
+  "qg": {
+   "typ": 2.7e-08,
+   "max": 3.3e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   2.9e-08,
+   2.6e-08,
+   20
+  ],
+  "rg": 3.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AOD4184A"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOD4184A.pdf",
+  "datasheet_rev": "Rev1.0 September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=50 A at TC=25C (package limited). VGS(th) at ID=250uA. RDS(on) 5.8/7 mohm at 10V/20A, 7.6/9.5 mohm at 4.5V/15A. Caps at VDS=20V, f=1MHz (min/typ/max given; typ and max used). Qg(10V) 27 typ/33 max at VDS=20V ID=20A; Qgd 6 nC typ. Rg 3.5 ohm typ (2/3.5/5). Body diode VSD 0.7 typ / 1 max at IS=1A; trr 29 ns, Qrr 26 nC at IF=20A, di/dt=100A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

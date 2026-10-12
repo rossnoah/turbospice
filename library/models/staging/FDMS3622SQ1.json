@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDMS3622SQ1",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDMS3622S PowerTrench Power Stage, 25V Asymmetric Dual N-Channel MOSFET (FDMS3622S Rev.C2, December 2011; onsemi-hosted copy); this entry is Q1, the control MOSFET (catalogue name FDMS3622SQ1)",
+  "fig": "MOSFET Maximum Ratings p.1; Electrical Characteristics tables pp.2-3 (Off, On, Dynamic, Switching, Drain-Source Diode), Q1 rows",
+  "vds": 25,
+  "id": 30,
+  "vth": [
+   0.8,
+   1.2,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    17.5,
+    0.0038,
+    0.005
+   ],
+   [
+    4.5,
+    16,
+    0.0044,
+    0.0057
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   17.5
+  ],
+  "caps": {
+   "vds": 13,
+   "ciss": [
+    1.57e-09,
+    null
+   ],
+   "coss": [
+    4.48e-10,
+    null
+   ],
+   "crss": [
+    6.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 13,
+   "id": 17.5,
+   "qgd": 2.7e-09
+  },
+  "vsd": [
+   17.5,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.3e-08,
+   9e-09,
+   17.5
+  ],
+  "rg": 0.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "FDMS3622SQ1"
+  ],
+  "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fdms3622s-d.pdf",
+  "datasheet_rev": "Rev.C2, December 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "FDMS3622S is a dual asymmetric N-channel power stage (Q1 control FET, Q2 SyncFET); this unit models Q1 only. VGS(th) 0.8/1.2/2.0 V at 250 uA. RDS(on) 3.8/5.0 mOhm at 10 V, 17.5 A and 4.4/5.7 mOhm at 4.5 V, 16 A. gfs 100 S typ at VDS=5 V, ID=17.5 A. Caps typ only at VDS=13 V, 1 MHz (Ciss 1570, Coss 448, Crss 61 pF). Qg 26 nC typ (0-10 V) and 12 nC (0-4.5 V) at VDD=13 V, ID=17.5 A, Qgs 3.3 nC, Qgd 2.7 nC; no max given. Rg 0.4 ohm typ. VSD 0.8 typ / 1.2 max at IS=17.5 A. trr 23 ns, Qrr 9 nC at IF=17.5 A, di/dt=100 A/us. ID 30 A is the TC=25 C package-limited rating (TA=25 C: 17.5 A). lambda 0.005 is the library default.",
+  "minutes": 4,
+  "verified": true
+ }
+}

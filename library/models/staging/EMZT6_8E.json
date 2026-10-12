@@ -1,0 +1,24 @@
+{
+ "family": "zener_families",
+ "entry": {
+  "prefix": "EMZT",
+  "mfg": "Rohm",
+  "ds": "Rohm EMZT6.8E ESD Protection Diode data sheet (2011.06 Rev.A; EMD5, 4 zeners common anode); catalogue name EMZT6_8E = Rohm EMZT6.8E (orderable EMZT6.8ET2R)",
+  "fig": "Absolute maximum ratings (P = 150 mW, total of 4 elements); Electrical characteristics (VZ 6.47-7.14 V at IZ = 5 mA, IR max 0.50 uA at VR = 3.5 V, Ct typ 7.0 pF at VR = 0 V, f = 1 MHz); 'Vz DISPERSION MAP' (AVE 6.850 V at IZ = 5 mA); 'Zz-Iz CHARACTERISTICS' (typical curve: ~11 ohm at 5 mA, ~22 ohm at 0.1 mA); 'VR-Ct CHARACTERISTICS'. No VF-IF (forward) characteristic and no ZZ max in the datasheet.",
+  "tol": 0.049,
+  "pd": 0.15,
+  "ct": [7e-12, 0],
+  "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+  "rows": [["6_8E", 6.85, 0.005, 11, 0.0001, 22, 5e-7, 3.5]]
+ },
+ "meta": {
+  "parts": ["EMZT6_8E"],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/emzt6.8e.pdf",
+  "datasheet_rev": "2011.06 Rev.A",
+  "status": "partial",
+  "missing": ["vf"],
+  "defaults_used": [],
+  "notes": "Quad common-anode ESD/zener array (EMD5); one element modelled. The datasheet has no forward (VF-IF) curve or VF spec, so 'vf' (required by fit_models zener()) is missing -> partial. pd 0.15 W is the total of all 4 elements as printed. tol 0.049 is the half-width of the printed VZ limits (6.47-7.14 V) about their centre. zzt/zzk are typical values read off the Zz-Iz curve (no ZZ max is given), unlike other entries which use table maxima. Datasheet fetched from Rohm's part-name datasheet URL (Mouser copy returned HTML).",
+  "minutes": 8
+ }
+}

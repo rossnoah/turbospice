@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M41_P",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8M41HZG 80V Nch+Pch Power MOSFET (20200403 - Rev.001); this entry is the P-channel device Tr2 of the complementary dual (catalogue name SP8M41_P; datasheet names the part SP8M41HZG, marking SP8M41)",
+  "fig": "Absolute maximum ratings p.1; Electrical characteristics tables p.2-4 (Tr2 rows); Tr2 Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~2.02 V at 25 C, ID = -1 mA); Tr2 Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.78 V at 1.6 A)",
+  "vds": 80,
+  "id": 2.6,
+  "vth": [
+   1.0,
+   2.02,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2.6,
+    0.165,
+    0.24
+   ],
+   [
+    4.5,
+    1.3,
+    0.22,
+    0.3
+   ],
+   [
+    4.0,
+    1.3,
+    0.23,
+    0.31
+   ]
+  ],
+  "gfs": [
+   null,
+   2.0,
+   10,
+   2.6
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1e-09,
+    null
+   ],
+   "coss": [
+    9e-11,
+    null
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.2e-09,
+   "max": 1.15e-08,
+   "vgs": 5,
+   "vds": 40,
+   "id": 2.6,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.6,
+   0.78,
+   1.2
+  ],
+  "rg": 8.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M41_P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m41hzgtb-e.pdf",
+  "datasheet_rev": "20200403 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary N+P part (SOP8); only the P-channel Tr2 is modelled, values as magnitudes. Only datasheet found on ROHM's CDN is the AEC-Q101 SP8M41HZG (marking SP8M41). VDSS -80 V, ID -2.6 A. VGS(th) 1.0/2.5 V min/max at 1 mA, typ ~2.02 V read off Tr2 Fig.9 (line 2.18 V at -25 C to 1.71 V at 125 C). RDS(on) typ/max 165/240 mOhm at VGS -10 V, ID -2.6 A; 220/300 at -4.5 V and 230/310 at -4 V, both at ID -1.3 A. |Yfs| min 2.0 S only (no typ) at VDS -10 V, ID -2.6 A. Caps at VDS -10 V: 1000/90/40 pF. Qg 8.2/11.5 nC at VGS -5 V, VDD -40 V, ID -2.6 A; Qgd 2.5 nC. VSD max 1.2 V at IS -1.6 A, typ ~0.78 V from Fig.21 25 C curve. RG 8.9 Ohm typ. No trr/Qrr given, so trr omitted.",
+  "minutes": 5,
+  "verified": true
+ }
+}

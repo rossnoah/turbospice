@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB548W",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB548W Schottky Barrier Diode datasheet (2019/07/17 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VR 30 V, Io 100 mA per diode); Characteristics table, per diode (VF max 0.45 V at IF 10 mA; IR max 0.5 uA at VR 10 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA 0.282 V, 10 mA 0.350 V, 100 mA 0.470 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 3.95 pF at VR 10 V (about 10 pF at 1 V, 5.4 pF at 5 V, 3.0 pF at 20 V)",
+  "vf": [
+   [
+    0.001,
+    0.282
+   ],
+   [
+    0.01,
+    0.35
+   ],
+   [
+    0.1,
+    0.47
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.45
+  ],
+  "ct": [
+   3.95e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB548W"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb548wtl-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual Schottky, two diodes in series connection in SOT-416/EMD3; one diode modelled, all ratings and characteristics per diode. Curve points read by pixel-scanning the 300 dpi rendered figures against the plot frame (25 C is the third curve from the left in VF-IF; 1 mA and 100 mA values interpolated from rows just off the major gridlines). No trr given, so no Tt. Io 100 mA used as iave.",
+  "minutes": 7,
+  "verified": true
+ }
+}

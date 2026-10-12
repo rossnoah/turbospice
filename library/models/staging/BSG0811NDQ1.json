@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSG0811NDQ1",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSG0811ND Power Block, dual asymmetric N-channel OptiMOS 5, 25 V, Data Sheet Rev. 2.2, 2017-08-11; this entry is transistor Q1 (high-side) of BSG0811ND (catalogue name BSG0811NDQ1)",
+  "fig": "Maximum ratings, Thermal, Static, Dynamic, Gate charge and Reverse diode tables, Q1 columns/rows (pages 1-4)",
+  "vds": 25,
+  "id": 50,
+  "vth": [
+   1.2,
+   1.6,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0024,
+    0.003
+   ],
+   [
+    4.5,
+    20,
+    0.0032,
+    0.004
+   ]
+  ],
+  "gfs": [
+   93,
+   46,
+   0.12,
+   20
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    7.8e-10,
+    1.1e-09
+   ],
+   "coss": [
+    3.9e-10,
+    5.2e-10
+   ],
+   "crss": [
+    3.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.6e-09,
+   "max": 8.4e-09,
+   "vgs": 4.5,
+   "vds": 12,
+   "id": 30,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   20,
+   0.84,
+   1.0
+  ],
+  "trr": [
+   null,
+   1e-08,
+   29
+  ],
+  "rg": 0.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSG0811NDQ1"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsg0811nd-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2017-08-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "BSG0811ND is a dual asymmetric N-channel part (Q1 high-side, Q2 low-side) in PG-TISON8-4; this unit models Q1 only, per the catalogue name BSG0811NDQ1. All values from the Q1 rows of the tables at Tj=25 C. VGS(th) 1.2/1.6/2.0 V at 250 uA. RDS(on) 2.4/3.0 mOhm at VGS=10 V and 3.2/4.0 mOhm at 4.5 V, both ID=20 A. gfs 46 min / 93 typ S at ID=20 A, |VDS|>2|ID|RDS(on)max (0.12 V with the 10 V max). Caps at VDS=12 V, VGS=0, 1 MHz (Crss typ 38 pF only). Qg 5.6 typ / 8.4 max nC at VGS=0..4.5 V, VDD=12 V, ID=30 A, Qgd 1.4 nC, Qgs 2.0 nC, plateau 2.6 V; no 0..10 V gate charge given. Rg 0.7 typ / 1.2 max ohm (typ used). VSD 0.84 typ / 1.0 max at IF=20 A. Qrr 10 nC typ at VR=12 V, IF=IS (29 A for Q1), diF/dt=100 A/us; no trr given. ID 50 A is the TC=70 C rating (no TC=25 C row; TA=25 C ratings 31 A / 19 A depending on board). lambda 0.005 is the library default used by other Infineon OptiMOS entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

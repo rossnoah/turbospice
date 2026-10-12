@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M5_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8M5 Switching Nch+Pch MOSFET, SOP8 (5-page datasheet, legacy ROHM 'Transistors' format, no revision printed; copy hosted by Digi-Key); this entry is the N-channel half (Tr1) of the complementary pair; the datasheet names the part SP8M5",
+  "fig": "Absolute maximum ratings (Nchannel column: VDSS 30 V, ID 6.0 A); N-ch Electrical characteristics and Body diode tables (page 2); N-ch Fig.4 Typical Transfer Characteristics (VDS = 10 V, 25 C curve: VGS ~1.51 V at ID = 1 mA, pixel-measured); Fig.6 Source Current vs. Source-Drain Voltage (curves stop near 5.6 A, below the 6.4 A test current, so no typ VSD taken)",
+  "vds": 30,
+  "id": 6.0,
+  "vth": [
+   1.0,
+   1.51,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    6.0,
+    0.021,
+    0.028
+   ],
+   [
+    4.5,
+    6.0,
+    0.03,
+    0.041
+   ],
+   [
+    4.0,
+    6.0,
+    0.033,
+    0.045
+   ]
+  ],
+  "gfs": [
+   null,
+   4.0,
+   10,
+   6.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.2e-10,
+    null
+   ],
+   "coss": [
+    1.5e-10,
+    null
+   ],
+   "crss": [
+    9.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.2e-09,
+   "max": 1.01e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 6.0,
+   "qgd": 2.8e-09
+  },
+  "vsd": [
+   6.4,
+   null,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M5_N"
+  ],
+  "datasheet_url": "https://media.digikey.com/pdf/Data%20Sheets/Rohm%20PDFs/SP8M5.pdf",
+  "datasheet_rev": "legacy ROHM 'Transistors' format, no revision printed",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (no Rg in the SP8M5 datasheet; library default)"
+  ],
+  "notes": "Dual complementary part (Nch Tr1 + Pch Tr2 in SOP8); modelled the N-channel Tr1 only. rohm.com does not host sp8m5-e.pdf (404), so used the Digi-Key copy of ROHM's SP8M5 PDF. Table: VGS(th) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ) -> typ 1.51 V read from Fig.4 25 C curve at 1 mA (curves at 1 mA: 125 C ~1.17, 75 C ~1.34, 25 C ~1.51, -25 C ~1.68 V); RDS(on) typ/max 21/28, 30/41, 33/45 mOhm at VGS 10/4.5/4 V, ID=6 A; |Yfs| min 4.0 S at VDS=10 V, ID=6 A (typ null); Ciss/Coss/Crss 520/150/95 pF typ at VDS=10 V; Qg 7.2 typ / 10.1 max nC, Qgs 1.8, Qgd 2.8 nC at VDD 15 V, VGS=5 V, ID=6 A; VSD max 1.2 V at IS=6.4 A (typ null, Fig.6 curves end below 6.4 A). No Rg, trr or Qrr in this datasheet; the separate AEC-Q101 SP8M5FRA datasheet (20161227-Rev.003) lists RG 4.1 ohm for Tr1 and slightly different RDS(on) max limits, not used here. Built-in G-S protection diode not modelled.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS32100",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS32100 25V N-Channel MOSFET (Rev.3.1, September 2024)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C; Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 25,
+  "id": 400,
+  "vth": [
+   0.6,
+   1.1,
+   1.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0006,
+    0.00073
+   ],
+   [
+    4.5,
+    20,
+    0.00085,
+    0.00108
+   ]
+  ],
+  "gfs": [
+   85,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 12.5,
+   "ciss": [
+    1.52e-08,
+    null
+   ],
+   "coss": [
+    2e-09,
+    null
+   ],
+   "crss": [
+    1.4e-09,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.4e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 12.5,
+   "id": 20,
+   "qgd": 3.5e-08
+  },
+  "vsd": [
+   1.0,
+   0.6,
+   1.0
+  ],
+  "trr": [
+   2.5e-08,
+   7e-08,
+   20
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS32100"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS32100.pdf",
+  "datasheet_rev": "Rev.3.1 September 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=400 A at TC=25C (package limited). VGS(th) 0.6/1.1/1.6 V at ID=250uA (PDF text renders the mu as 'm'). RDS(on) 0.6/0.73 mOhm at 10V and 0.85/1.08 mOhm at 4.5V, ID=20A. gFS 85 S at VDS=5V, ID=20A. Ciss/Coss/Crss 15200/2000/1400 pF at VDS=12.5V. Qg(10V) 240 nC typ (no max given), Qg(4.5V) 115 nC, Qgd 35 nC at VDS=12.5V, ID=20A. Rg 0.7/1.4/2.1 ohm. Body diode VSD 0.6 typ / 1.0 max at IS=1A; trr 25 ns, Qrr 70 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

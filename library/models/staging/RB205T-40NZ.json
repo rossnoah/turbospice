@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB205T-40NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB205T-40NZ Schottky Barrier Diode data sheet, TO-220 common cathode, 2016.09 Rev.A",
+  "fig": "Absolute maximum ratings (VRM 45 V, VR 40 V DC, Io 15 A total with 1/2 Io per diode, IFSM 100 A); Electrical characteristics (VF max 0.55 V at IF=7.5 A, IR max 300 uA at VR=40 V); VF-IF characteristics Ta=25 C curve (~0.217 V at 12 mA, ~0.291 V at 0.176 A, ~0.430 V at 3.87 A, ~0.495 V at 7.6 A); VF dispersion map (Ta=25 C, IF=7.5 A, n=30: average 492.2 mV); VR-Ct characteristics (f=1 MHz: ~285 pF at 10 V, ~203 pF at 20 V); Ct dispersion map (VR=0 V average 1619.8 pF); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.012,
+    0.217
+   ],
+   [
+    0.176,
+    0.291
+   ],
+   [
+    3.87,
+    0.43
+   ]
+  ],
+  "vf_max": [
+   7.5,
+   0.55
+  ],
+  "ct": [
+   2.85e-10,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 7.5,
+  "ir_max": [
+   40,
+   0.0003
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB205T-40NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb205t-40nz-e.pdf",
+  "datasheet_rev": "2016.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 15 A (7.5 A per diode) / 40 V low-IR Schottky in TO-220; one diode modelled (iave = 1/2 Io per the rating footnote). vrrm uses VRM 45 V (DC VR 40 V), matching other Rohm entries. Typical VF points read off the Ta=25 C curve of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.01..10 A, linear 0..700 mV). The figure's 25 C / -25 C arrow labels cross; the 25 C curve is taken as 4th from left (-25 C rightmost, as physics requires for a Schottky at low current and as in the sibling RB085T-40NZ entry); its 7.6 A reading (495 mV) agrees with the VF dispersion map average 492.2 mV at 7.5 A. Ct read from the VR-Ct figure at 10 V (log axis 1..10000 pF). IR max printed as 300 'A' in the text layer (mu glyph lost); the IR figure (uA axis) and dispersion map (avg 35.9 uA at 40 V) confirm 300 uA. trr dispersion map avg 20.6 ns, not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

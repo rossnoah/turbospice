@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF501BGE2S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RF501BGE2S Super Fast Recovery Diode data sheet, 2020/03/10 Rev.001 (TO-252GE)",
+  "fig": "Absolute Maximum Ratings (VRM 200 V, VR 200 V, Io 5 A, IFSM 40 A); Electrical characteristics table (VF typ 0.85 / max 0.92 V at IF=5 A, IR max 1 uA at 200 V, trr typ 15 / max 25 ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/10 A (0.604/0.721/0.900 V; same curve gives 0.832 V at 5 A vs table typ 0.85 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (56 pF)",
+  "vf": [
+   [
+    0.1,
+    0.604
+   ],
+   [
+    1.0,
+    0.721
+   ],
+   [
+    10.0,
+    0.9
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.92
+  ],
+  "ct": [
+   5.6e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.5e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 200,
+  "iave": 5,
+  "ir_max": [
+   200,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF501BGE2S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf501bge2s-e.pdf",
+  "datasheet_rev": "2020/03/10 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 200 V / 5 A super fast recovery diode (marking RF501BM2S). URL found via web search (ROHM China mirror of the same fast_recovery path), fetched from fscdn.rohm.com, verified as PDF datasheet. Curves read by pixel measurement of page 2 rendered at 300 dpi. Ct curve also reads 130 pF at 1 V, 82 pF at 4 V, 42 pF at 20 V, 36 pF at 30 V.",
+  "minutes": 7,
+  "verified": true
+ }
+}

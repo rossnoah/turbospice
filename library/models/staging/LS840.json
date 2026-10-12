@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LS840",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS840 LS841 LS842 Low Noise Low Drift Low Capacitance Monolithic Dual N-Channel JFET Amplifier (Doc 201143 04/21/2016 Rev#A9 ECN# LS840 LS841 LS842)",
+  "fig": "Electrical Characteristics table p.1 (series-wide, VDG = 20 V: IDSS 0.5 / 2 typ / 5 mA at VGS = 0; Gfss 1000 min / 4000 max uS at VGS = 0, f = 1 kHz (no typ); Gfs 500 / 1000 uS at ID = 200 uA; VGS(off) -1 / -2 typ / -4.5 V at VDS = 20 V, ID = 1 nA); LS840 column: drift 5 uV/C max, offset 5 mV max. Table p.2: GOS 0.1 uS typ at VDG = 20 V, ID = 200 uA; Ciss 4 pF typ, Crss 1.2 pF typ at VDS = 20 V, ID = 200 uA. vto and idss are the table typicals (Gfss has no typical, so the vto path is used; it gives gfs = 2 IDSS/|Vto| = 2 mS at VGS = 0, inside the 1-4 mS limits); Cgs = Ciss - Crss = 2.8 pF; cgd = Crss = 1.2 pF; lambda = GOS/ID = 0.1 uS / 200 uA. No typical-characteristics figures in the datasheet",
+  "vds": 20,
+  "vto": -2.0,
+  "idss": 0.002,
+  "idss_lim": [
+   0.0005,
+   0.005
+  ],
+  "vgsoff_lim": [
+   -4.5,
+   -1.0
+  ],
+  "gfs_lim": [
+   0.001,
+   0.004
+  ],
+  "cgs": 2.8e-12,
+  "cgd": 1.2e-12,
+  "lambda": 0.0005
+ },
+ "meta": {
+  "parts": [
+   "LS840"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_547e899584244b92a5174ac510e0ba59.pdf",
+  "datasheet_rev": "Doc 201143 04/21/2016 Rev#A9",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET (TO-71/TO-78/PDIP/SOIC); one device modelled. LS840 is the tightest-matched grade of the LS840-LS842 series; all non-matching parameters are series-wide. Datasheet prints the LS840 offset unit as 'mA' (evidently mV). Gfss gives only min/max, so the fit uses table typicals VGS(off) = -2 V and IDSS = 2 mA (vto path). Datasheet reached via the linearsystems.com LS840 Series product page 'Datasheet' link.",
+  "minutes": 5,
+  "verified": true
+ }
+}

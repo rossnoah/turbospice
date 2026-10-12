@@ -1,0 +1,105 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BC846B",
+  "mfg": "NXP",
+  "pol": "NPN",
+  "ds": "BC846 series 65 V, 100 mA NPN general-purpose transistors, Product data sheet Rev. 9 - 25 September 2012 (BC846_SER; originally NXP, current copy Nexperia-branded); hFE group B = BC846B",
+  "fig": "Limiting values (VCEO 65 V, IC 100 mA); Table 8 Characteristics (hFE group B typ 290 at IC 10 uA and at 2 mA (min 200, max 450), VCE 5 V; VCEsat typ/max 90/200 mV at 10/0.5 mA and 200/400 mV at 100/5 mA; VBEsat typ 760 mV at 10/0.5 mA and 900 mV at 100/5 mA; VBE typ 660 mV (min 580, max 700) at 2 mA, 5 V; fT min 100 MHz at 10 mA, 5 V (no typical); Cc typ 2 pF (max 3) at VCB 10 V; Ce typ 11 pF at VEB 0.5 V); Fig 5 'Selection B: DC current gain vs collector current; typical values' (VCE 5 V, 25 C curve: ~338 at 0.1 mA, ~320 at 10 mA, ~250 at 50 mA, ~145 at 100 mA)",
+  "hfe": [
+   [
+    0.002,
+    5,
+    290,
+    200,
+    450
+   ],
+   [
+    1e-05,
+    5,
+    290,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    250,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    145,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.002,
+   5,
+   0.66,
+   0.7
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.0005,
+    0.09,
+    0.2
+   ],
+   [
+    0.1,
+    0.005,
+    0.2,
+    0.4
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.76,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.9,
+    null
+   ]
+  ],
+  "ft": [
+   100000000.0,
+   0.01,
+   5
+  ],
+  "cobo": [
+   2e-12,
+   10
+  ],
+  "cibo": [
+   1.1e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 65,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "BC846B"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BC846_SER.pdf",
+  "datasheet_rev": "Product data sheet Rev. 9 - 25 September 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet)"
+  ],
+  "notes": "Single NPN, SOT23. NXP's discrete line moved to Nexperia; nxp.com URL no longer serves the PDF, so the same document (BC846_SER Rev. 9, 2012, an NXP-era revision) was taken from Nexperia. hFE anchor and 10 uA point are table typicals (290); high-current points 50/100 mA read off Fig 5 25 C curve. Note Fig 5 reads somewhat higher than the table typical at low/mid current (~325-330 at 2 mA vs 290 in table); table value kept as anchor and the 10 mA curve reading omitted to avoid an inconsistent rise. CAUTION: fT only specified as minimum 100 MHz (no typical, no fT curve); minimum used, so fitted Tf is conservative. No switching-time data.",
+  "minutes": 6,
+  "verified": true
+ }
+}

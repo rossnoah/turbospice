@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC090N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC090N03MS G OptiMOS 3 M-Series Power-MOSFET, 30 V, PG-TDSON-8 (Data Sheet Rev. 2.1, 2013-05-17); datasheet spells the part 'BSC090N03MS G'",
+  "fig": "Maximum ratings (ID 48 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2 V at 250 uA, RDS(on) at 10 V and 4.5 V, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.55 V)",
+  "vds": 30,
+  "id": 48,
+  "vth": [
+   1.0,
+   1.55,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0075,
+    0.009
+   ],
+   [
+    4.5,
+    30,
+    0.009,
+    0.0112
+   ]
+  ],
+  "gfs": [
+   55,
+   28,
+   0.54,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "coss": [
+    4.7e-10,
+    6.3e-10
+   ],
+   "crss": [
+    2.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-08,
+   "max": 2.4e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.1e-09
+  },
+  "vsd": [
+   30,
+   0.9,
+   1.1
+  ],
+  "rg": 1.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC090N03MS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-bsc090n03msg-ds-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2013-05-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own datasheet from infineon.com. All table values at Tj=25 C. VGS(th) table gives only min 1 / max 2 V (no typ); typ ~1.55 V read from Diagram 10 at 25 C. gfs 28 min / 55 typ at ID=30 A, |VDS|>2|ID|RDS(on)max, recorded as VDS=0.54 V (2*30 A*9.0 mOhm); the fit does not use that field. Qg uses the VGS=0..10 V row (18/24 nC, VDD=15 V, ID=30 A); Qgd 2.1 nC typ comes from the 0..4.5 V rows (same Miller plateau, Vplateau 3.2 V). Also given: Qg 8.9/12 nC at 0..4.5 V. Qrr 10 nC max with no trr, so 'trr' is left out. RG 0.5/1/1.8 ohm. Crss has no max. ID 48 A is the TC=25 C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

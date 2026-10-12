@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB088BGE150",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB088BGE150 Schottky Barrier Diode datasheet (2026/05/07 Rev.005)",
+  "fig": "Absolute Maximum Ratings (VRM 150 V, Io 10 A per device = Io/2 per diode); Electrical Characteristics table, per diode (VF 0.78 typ / 0.88 max at IF 5 A, IR max 15 uA at 150 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.384 V at 10 mA, 0.556 V at 0.5 A, 0.768 V at 5 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, 25 C, per diode: ~100 pF at 10 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.01,
+    0.384
+   ],
+   [
+    0.5,
+    0.556
+   ],
+   [
+    5.0,
+    0.768
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.88
+  ],
+  "ct": [
+   1e-10,
+   10
+  ],
+  "vrrm": 150,
+  "iave": 5,
+  "ir_max": [
+   150,
+   1.5e-05
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.5 A, IR=1.0 A, Irr=0.25 A, n=10): average 11.3 ns, no typ/max table value; not used (no Tt for a majority-carrier diode)"
+ },
+ "meta": {
+  "parts": [
+   "RB088BGE150"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb088bge150tl-e.pdf",
+  "datasheet_rev": "2026/05/07 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "TO-252 (TO-252GE) common-cathode dual Schottky, 150 V, 10 A per device; one diode modelled (iave 5 A = Io/2 per diode). VF points pixel-traced from a 300 dpi render of the 25 C VF-IF curve (log axis, 140 px/decade, 0.393 px/mV): also 0.461 V at 0.1 A, ~0.63 V at 1 A, 0.84 V at 10 A; 5 A reading 0.768 V matches the 0.78 V typ. Ct read visually: ~100 pF at 10 V, ~75 pF at 20 V, ~53 pF at 40 V. Super low IR series, so ct_leak_sub not set.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IPB093N04L",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon IPB093N04L G OptiMOS 3 Power-Transistor, 40 V (Rev. 1.0, 2007-12-10) (catalog name IPB093N04L)",
+    "fig": "Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 2-3)",
+    "vds": 40,
+    "id": 50,
+    "vth": [1.2, null, 2.0, 1.6e-05],
+    "ron": [[10, 50, 0.0078, 0.0093], [4.5, 30, 0.0105, 0.0131]],
+    "gfs": [74, 37, 0.93, 50],
+    "caps": {"vds": 20, "ciss": [1.6e-09, 2.1e-09], "coss": [3.2e-10, 4.3e-10], "crss": [1.4e-11, null]},
+    "qg": {"typ": 2.1e-08, "max": 2.8e-08, "vgs": 10, "vds": 20, "id": 30, "qgd": 2.3e-09},
+    "vsd": [50, 0.96, 1.2],
+    "rg": 1.3,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "http://web.archive.org/web/20080225162647id_/http://www.infineon.com/dgdl/IPB093N04L_rev1.0.pdf?folderId=db3a3043156fd5730115c7d50620107c&fileId=db3a30431689f4420116ce4d657c0ae5",
+    "datasheet_rev": "Rev. 1.0, 2007-12-10",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda = 0.005 (library default for power MOSFETs)"],
+    "notes": "Infineon no longer hosts the datasheet (part discontinued; a Rev. 2.0 from 2010 exists on mirrors but could not be fetched); used the Wayback Machine archive of Infineon's own Rev. 1.0 PDF. VGS(th) typ is not in the table (only 1.2/2.0 V limits at ID = 16 uA), so vth typ is null and the fit uses the midpoint of the limits; Fig. 10 (~1.78 V at 25 C) is specified at ID = 250 uA, a different condition, so it is not used. gfs condition |VDS| > 2 ID RDS(on)max = 0.93 V at 50 A. trr is not specified (only Qrr = 18 nC at IF = IS = 39 A, VR = 20 V, 400 A/us), so the trr field is omitted. Rg 1.3 ohm typ from table.",
+    "minutes": 15
+  }
+}

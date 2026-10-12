@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ10NS100A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBQ10NS100A Schottky Barrier Diode data sheet, 2019/05/27 Rev.002 (TO-263S, cathode-common dual, taping code TL)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, VR 100 V, Io 10 A per device with Io/2 per diode at Tc = 105 C, IFSM 100 A per diode); Electrical Characteristics table, per diode (VF max 0.77 V at IF = 5 A, IR max 80 uA at VR = 100 V); Fig. 'VF-IF characteristics' (per diode) Tj = 25 C curve read at 10 mA / 0.3 A / 5 A (0.278 / 0.386 / 0.692 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C, per diode) read at VR = 10 V (99 pF)",
+  "vf": [
+   [
+    0.01,
+    0.278
+   ],
+   [
+    0.3,
+    0.386
+   ],
+   [
+    5.0,
+    0.692
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.77
+  ],
+  "ct": [
+   9.9e-11,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 5,
+  "ir_max": [
+   100,
+   8e-05
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives trr average 10.0 ns (IF = 0.5 A, IR = 1.0 A, Irr = 0.25 A, n = 10, per diode); not used, as for the other Rohm Schottky entries (no trr block / Tt set)"
+ },
+ "meta": {
+  "parts": [
+   "RBQ10NS100A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq10ns100atl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky; one diode modelled (table values and curves are per diode; iave = Io/2 = 5 A per diode). Curves read by pixel measurement of page 3 rendered at 400 dpi. VF-IF Tj = 25 C curve is the 4th of five temperature curves (150/125/75/25/-40 C) at low current and the left of the two lower curves at high current; also 0.308 V at 30 mA, 0.412 V at 0.5 A, 0.893 V at 10 A, 1.106 V at 15 A. VR-Ct curve: also 280 pF at 1 V, 155 pF at 4 V, 71 pF at 20 V, 59 pF at 30 V, 52 pF at 40 V (10 V point sits on the 100 pF gridline, read as 99 pF). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/schottky_barrier/<part>tl-e.pdf), verified as the PDF datasheet. VR-IR curve and transient thermal impedance curve not used.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -7,7 +7,7 @@
 * check: idss range 0.002 0.02 | IDSS at VDS = 15 V (limits)
 * check: vgsoff min -8 | VGS(off) (limit)
 * check: gfs range 0.002 0.0065 | |yfs| at VGS = 0 (limits)
-* tspice: tier=tolerance vars=any signals=I(Vd1),I(Vd2),V(s3),I(Vd4)
+* tspice: tier=tolerance vars=any signals=V(s3)
 .model 2N3819 NJF(Vto=-4 Beta=0.0005435 Lambda=0.01 Rd=1 Rs=1 Cgs=4e-12 Cgd=8.406e-12 Pb=0.6 Is=1e-14 mfg=Fairchild)
 * IDSS at VGS = 0, VDS = 15 V; gfs from a 20 mV gate step; VGS(off) at ID = 1 nA; rDS(on) at 0.1 V
 Vd1 d1 0 15

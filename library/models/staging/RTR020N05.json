@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTR020N05",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTR020N05 2.5V Drive Nch MOS FET (2-page Transistors datasheet, 2007); typ readings from the same-die automotive RTR020N05HZG datasheet (20180511 - Rev.001), whose tables are identical",
+  "fig": "RTR020N05 Electrical characteristics, gate charge and body diode tables; RTR020N05HZG: Gate resistance row (9.5 ohm typ), Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.18 V at 25 C, ID = 1 mA; line runs ~1.37 V at -25 C to ~0.80 V at 125 C, matching the table tempco -3.9 mV/C), Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~4.0 S at 2 A, on the 4 S gridline), Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.78 V at 0.8 A)",
+  "vds": 45,
+  "id": 2.0,
+  "vth": [
+   0.5,
+   1.18,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    2.0,
+    0.13,
+    0.18
+   ],
+   [
+    4.0,
+    2.0,
+    0.135,
+    0.19
+   ],
+   [
+    2.5,
+    2.0,
+    0.18,
+    0.25
+   ]
+  ],
+  "gfs": [
+   4.0,
+   1.5,
+   10,
+   2.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2e-10,
+    null
+   ],
+   "coss": [
+    4.5e-11,
+    null
+   ],
+   "crss": [
+    2.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.9e-09,
+   "max": 4.1e-09,
+   "vgs": 4.5,
+   "vds": 25,
+   "id": 2.0,
+   "qgd": 9e-10
+  },
+  "vsd": [
+   0.8,
+   0.78,
+   1.2
+  ],
+  "rg": 9.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTR020N05"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Rohm/MOSFETs_Single/RTR020N05TL.pdf",
+  "datasheet_rev": "ROHM 2-page datasheet (PDF dated 2007-12-10); HZG companion 20180511 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "ROHM's own RTR020N05 URL (fscdn.rohm.com/.../rtr020n05-e.pdf) returns 404 and was never archived (Wayback has only 403s), so the original ROHM RTR020N05 datasheet PDF was taken from the radiolocman/rlocman datasheet mirror (only the PDF fetched). It is the short 2-page version with tables only and no typ VGS(th), gfs, VSD or Rg. Those four typical values come from ROHM's datasheet for the automotive RTR020N05HZG (https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rtr020n05hzgtl-e.pdf), whose ratings and characteristics tables match the RTR020N05 exactly (45 V, 2 A, VGS(th) 0.5-1.5 V, RDS(on) 130/135/180 mOhm typ, Ciss/Coss/Crss 200/45/25 pF, Qg 2.9/4.1 nC, VSD max 1.2 V at 0.8 A). Readings: Fig.9 VGS(th) ~1.18 V at 25 C (re-read 2026-10-11 against gridlines; earlier 1.25 was misread); Fig.10 |Yfs| ~4.0 S at 2 A, 25 C (re-read; earlier 3.8 was slightly low) (table gives only min 1.5 S at VDS 10 V, ID 2 A); Fig.21 VSD ~0.78 V at 0.8 A, 25 C; table RG 9.5 ohm typ (f = 1 MHz). All other values from the RTR020N05 tables at Ta = 25 C. ESD protection diode on the gate (not modelled). The same mirror page also links a .lib file; it was not fetched.",
+  "minutes": 12,
+  "verified": true
+ }
+}

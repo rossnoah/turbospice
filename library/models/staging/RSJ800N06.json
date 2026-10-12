@@ -1,0 +1,18 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "RSJ800N06"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [
+   "datasheet"
+  ],
+  "defaults_used": [],
+  "notes": "ROHM RSJ800N06(TL), Nch 60V 80A, LPTS/TO-263S. Distributors list it as Not For New Designs. The ROHM datasheet could not be found: the fscdn.rohm.com URL patterns (rsj800n06-e.pdf, rsj800n06.pdf, rsj800n06tl-e.pdf, rsj800n06fra-e.pdf, jp rsj800n06-j.pdf) all return HTML error pages; rohm.com product pages are behind a WAF; the Wayback Machine has no snapshots; web searches (EN/JP) turned up no PDF; distributor pages (DigiKey, Ovaga, thepartsdirect, veswin) had no fetchable datasheet link; alldatasheet is behind Cloudflare. Sibling parts (RSJ400N06) were not used. RETRY PASS: still no datasheet. I tried the Wayback id_ snapshots of the fscdn.rohm.com and rohmfs.rohm.com datasheet URLs (got HTML, no snapshot), and ROHM's NRND path fscdn.rohm.com/.../datasheet-nrnd/discrete/transistor/mosfet/ with rsj800n06.pdf, rsj800n06-e.pdf and rsj800n06tl-e.pdf. All three returned HTML error pages, although the same path does serve rse002n06.pdf as a PDF, so the path itself works. The Wayback CDX prefix listing of that NRND folder shows rsj300n10 and rsj450n04 but no rsj800n06. I also tried media.digikey.com Rohm PDFs/rsj800n06.pdf (HTML), and the pages of Ovaga (empty response), DigiKey, Veswin (JS-loaded datasheet), alldatasheet, datasheet4u, datasheetarchive ('No results found'), LCSC, TME, Octopart and transistorfet: none had a datasheet link I could fetch. I could not finish the CDX checks of ROHM's main datasheet folder or the JP datasheet folder (rate limited), and I ran no JP-language web search because the shared web-search budget ran out. RSJ400N06 and other siblings were not used.",
+  "minutes": 23
+ }
+}

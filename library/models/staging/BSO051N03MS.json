@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSO051N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSO051N03MS G OptiMOS 3 M-Series Power-MOSFET, 30 V, PG-DSO-8 (Rev. 1.1, 2009-11-19); datasheet spells the part 'BSO051N03MS G'",
+  "fig": "Maximum ratings (ID 18 A at VGS=10 V, TA=25 C, t<=10 s); Static characteristics (VGS(th) 1/2 V at 250 uA, RDS(on) at 10 V/18 A and 4.5 V/16 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.50 V)",
+  "vds": 30,
+  "id": 18,
+  "vth": [
+   1.0,
+   1.5,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    0.0043,
+    0.0051
+   ],
+   [
+    4.5,
+    16,
+    0.005,
+    0.0062
+   ]
+  ],
+  "gfs": [
+   61,
+   30,
+   null,
+   18
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.2e-09,
+    4.3e-09
+   ],
+   "coss": [
+    9.4e-10,
+    1.3e-09
+   ],
+   "crss": [
+    6.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.1e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 18,
+   "qgd": 4.4e-09
+  },
+  "vsd": [
+   18,
+   0.84,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSO051N03MS"
+  ],
+  "datasheet_url": "https://media.digikey.com/pdf/Data%20Sheets/Infineon%20PDFs/BSO051N03MS_G.pdf",
+  "datasheet_rev": "Rev. 1.1, 2009-11-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own datasheet (Rev. 1.1) is no longer hosted by Infineon (part obsolete); this is the unmodified Infineon PDF on DigiKey's media server. Its text layer is font-scrambled, so values were read from page renders. All table values at Tj=25 C. VGS(th) table gives only min 1.0 / max 2.0 V (no typ); typ 1.5 V read from Diagram 10 at 25 C. gfs 30 min / 61 typ at ID=18 A (|VDS|>2|ID|RDS(on)max); VDS slot left null. Qg uses the VGS=0..10 V row (41/55 nC, VDD=15 V, ID=18 A); Qgd 4.4 nC typ comes from the 0..4.5 V rows (Vplateau 2.7 V). Also given: Qg 20/27 nC at 0..4.5 V, Qoss 25/33 nC. Qrr is 15 nC max with no trr, so 'trr' is left out. RG 0.7/1.5/2.6 ohm. Crss has no max. ID 18 A is the 10 s rating at TA=25 C on 6 cm2 PCB (14 A steady state); no TC rating in this SO-8 datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

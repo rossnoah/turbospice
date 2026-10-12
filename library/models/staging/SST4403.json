@@ -1,0 +1,131 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "SST4403",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM SST4403 / UMT4403U3 PNP Medium Power Transistor (Switching) Datasheet (20190405 - Rev.005)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -40 V, IC -600 mA; hFE min 30/60/100 at -0.1/-1/-10 mA, 100-300 at -150 mA, VCE -1 V; hFE5 min 20 at -500 mA, -2 V; VCE(sat) max -400 mV at -150/-15 mA, -750 mV at -500/-50 mA; VBE(sat) -750 to -950 mV at -150/-15 mA, max -1.3 V at -500/-50 mA; fT min 200 MHz at IE 20 mA, VCE -10 V; Cob max 8.5 pF at VCB -10 V; Cib max 30 pF at VBE -0.5 V; tstg max 225 ns at VCC -30 V, IC -150 mA, IB1 -15 mA, IB2 15 mA); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -1 V: VBE 0.61 V at 1 mA, 0.67 V at 10 mA, 0.76 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope between VCE -2 and -5 V: IB = 0.5 mA 94->106 mA, about 21.5 V; IB = 1.0 mA 182->200 mA, about 28 V; IB = 1.5 mA 244->278 mA, about 20 V; median 22 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = -1 V: 90 at 0.1 mA, 108 at 1 mA, 138 at 10 mA, 182 at 100 mA, 176 at 150 mA, 87 at 300 mA, 37 at 500 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.042 V at 10 mA, 0.124 V at 150 mA, 0.33 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.87 V at 150 mA, 0.98 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE = -10 V: about 400 MHz at IE 20 mA, peak about 500 MHz near 70 mA); Fig.9 capacitance curves (f = 1 MHz: Cob 5.6 pF at VCB 10 V, Cib 24.6 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.15,
+    1,
+    176,
+    100,
+    300
+   ],
+   [
+    0.0001,
+    1,
+    90,
+    30,
+    null
+   ],
+   [
+    0.001,
+    1,
+    108,
+    60,
+    null
+   ],
+   [
+    0.01,
+    1,
+    138,
+    100,
+    null
+   ],
+   [
+    0.1,
+    1,
+    182,
+    null,
+    null
+   ],
+   [
+    0.3,
+    1,
+    87,
+    null,
+    null
+   ],
+   [
+    0.5,
+    1,
+    37,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   1,
+   0.67,
+   null
+  ],
+  "vcesat": [
+   [
+    0.15,
+    0.015,
+    0.124,
+    0.4
+   ],
+   [
+    0.5,
+    0.05,
+    0.33,
+    0.75
+   ]
+  ],
+  "vbesat": [
+   [
+    0.15,
+    0.015,
+    0.75,
+    0.95
+   ],
+   [
+    0.5,
+    0.05,
+    null,
+    1.3
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.02,
+   10
+  ],
+  "cobo": [
+   5.6e-12,
+   10
+  ],
+  "cibo": [
+   2.46e-11,
+   0.5
+  ],
+  "sw": {
+   "vcc": 30,
+   "ic": 0.15,
+   "ib1": 0.015,
+   "ib2": 0.015,
+   "ts_max": 2.25e-07
+  },
+  "vaf": 22,
+  "vceo": 40,
+  "icmax": 0.6
+ },
+ "meta": {
+  "parts": [
+   "SST4403"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/sst4403t116-e.pdf",
+  "datasheet_rev": "20190405 - Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "PNP (2N4403-type, SOT-23), magnitudes stored positive like other ROHM PNP entries. Datasheet is shared with UMT4403U3. hFE anchor typ 176 at 150 mA, -1 V read off Fig.4 (table gives only 100-300 limits); other hFE points are Fig.4 VCE=-1 V curve readings with table minimums where given. Table hFE5 (min 20 at -500 mA, -2 V) left out since the 1 V curve reading at 500 mA (37) is used instead. VBE(sat) rows use table min/max limits (curve: 0.87 V at 150 mA, 0.98 V at 500 mA). fT from Fig.8 curve (table gives only min 200 MHz). Cob/Cib from Fig.9 typical curves (table gives max 8.5/30 pF). vaf from Fig.2 output curves (not a default). Storage time uses the table max (225 ns).",
+  "minutes": 14,
+  "verified": true
+ }
+}

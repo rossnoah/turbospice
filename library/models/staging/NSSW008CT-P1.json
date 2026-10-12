@@ -1,0 +1,21 @@
+{"family": "diodes",
+ "entry": {
+  "name": "NSSW008CT-P1",
+  "mfg": "Nichia",
+  "type": "LED",
+  "ds": "Nichia 'Specifications for Nichia Chip Type White LED' NSSW008CT-P1, No. STSE-CC6038D <Cat.No.070601>",
+  "fig": "1.(1) Absolute Maximum Ratings (IF 35 mA, VR 5 V); 1.(2) Initial Electrical/Optical Characteristics (VF (3.2) typ / 3.5 max at 20 mA; IR 50 uA max at VR=5 V); Fig. 'Forward Voltage vs. Forward Current' Ta=25C read at 1 mA=2.61 V, 5 mA=2.79 V, 20 mA=3.20 V (also 10 mA=2.94 V)",
+  "vf": [[0.001, 2.61], [0.005, 2.79], [0.02, 3.20]],
+  "vf_max": [0.02, 3.5],
+  "ir_max": [5, 5e-05],
+  "vrrm": 5,
+  "iave": 0.035
+ },
+ "meta": {"parts": ["NSSW008CT-P1"],
+  "datasheet_url": "https://digchip.com/datasheets/download_datasheet.php?id=2942411&part-number=NSSW006T",
+  "datasheet_rev": "STSE-CC6038D Cat.No.070601",
+  "status": "partial",
+  "missing": ["ct"],
+  "defaults_used": [],
+  "notes": "White InGaN chip LED (phosphor). Nichia's own site no longer hosts this 2007 spec; the PDF is an archived copy of the original Nichia document (checked with file/pdftotext: STSE-CC6038D, model NSSW008CT-P1) served by digchip.com. The datasheet gives no junction capacitance, so ct (required by fit_models.diode) is missing and the part cannot ship. VF points read off the page-9 'Forward Voltage vs. Forward Current' curve by pixel measurement (108 px/V grid at 200 dpi); the 20 mA reading matches the table's typ 3.2 V. ir_max = [VR 5 V, IR 50 uA max].",
+  "minutes": 5}}

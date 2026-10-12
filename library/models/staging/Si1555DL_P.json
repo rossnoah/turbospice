@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si1555DL_P",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si1555DL Complementary Low-Threshold MOSFET Pair, SOT-363/SC-70-6 (Document Number 71079, S13-0631-Rev. F, 25-Mar-13); P-channel half of the complementary pair (catalogue name Si1555DL_P)",
+  "fig": "Product Summary / Absolute Maximum Ratings (P-ch VDS -8 V, ID -0.60 A at TA=25C, 5 s); Specifications table (VGS(th), RDS(on) at -4.5/-2.5/-1.8 V, gfs, VSD, Qg/Qgd); P-Channel 'Capacitance' figure (page 5) read at VDS=4 V",
+  "vds": 8,
+  "id": 0.6,
+  "vth": [
+   0.45,
+   null,
+   1.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    0.57,
+    0.51,
+    0.6
+   ],
+   [
+    2.5,
+    0.48,
+    0.72,
+    0.85
+   ],
+   [
+    1.8,
+    0.2,
+    1.0,
+    1.2
+   ]
+  ],
+  "gfs": [
+   1.2,
+   null,
+   4,
+   0.57
+  ],
+  "caps": {
+   "vds": 4,
+   "ciss": [
+    1.13e-10,
+    null
+   ],
+   "coss": [
+    4e-11,
+    null
+   ],
+   "crss": [
+    1.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-09,
+   "max": 2.3e-09,
+   "vgs": 4.5,
+   "vds": 4,
+   "id": 0.57,
+   "qgd": 1.6e-10
+  },
+  "vsd": [
+   0.23,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si1555DL_P"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20220819111401id_/https://www.vishay.com/docs/71079/71079.pdf",
+  "datasheet_rev": "S13-0631-Rev. F, 25-Mar-13",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Complementary N+P pair in SC-70-6; this entry models only the P-channel device, magnitudes (signs dropped for pchan). Archived copy of Vishay's own PDF (vishay.com link now 404). VGS(th) 0.45 min / 1.0 max at ID=-250uA, no typ. RDS(on) typ/max: 0.510/0.600 Ohm at -4.5V/-0.57A, 0.720/0.850 at -2.5V/-0.48A, 1.000/1.200 at -1.8V/-0.20A. gfs 1.2 S typ at VDS=-4V, ID=-0.57A. No capacitance in table: read from P-channel 'Capacitance' figure at VDS=4 V (the Qg test VDS): Ciss ~113 pF, Coss ~40 pF, Crss ~18 pF. Qg 1.5 typ / 2.3 max nC at VDS=-4V, VGS=-4.5V, ID=-0.57A; Qgs 0.17, Qgd 0.16 nC. VSD 0.8 typ / 1.2 max at IS=-0.23A. trr 20/40 ns at IF=-0.23A but no Qrr, so trr omitted. No Rg in datasheet (fit default). ID is the 5 s rating (steady state -0.57 A).",
+  "minutes": 5,
+  "verified": true
+ }
+}

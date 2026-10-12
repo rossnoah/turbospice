@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AO6608_P",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AO6608 20V Complementary MOSFET (Rev 1.1, August 2023), P-channel half",
+  "fig": "P-Channel Electrical Characteristics table (page 6)",
+  "vds": 20,
+  "id": 3.3,
+  "vth": [
+   0.4,
+   0.65,
+   1.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    3.3,
+    0.063,
+    0.075
+   ],
+   [
+    2.5,
+    2.5,
+    0.078,
+    0.105
+   ],
+   [
+    1.8,
+    1.0,
+    0.096,
+    0.135
+   ]
+  ],
+  "gfs": [
+   13,
+   null,
+   5,
+   3.3
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.1e-10,
+    null
+   ],
+   "coss": [
+    7e-11,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6e-09,
+   "max": 1e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 3.3,
+   "qgd": 1.8e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.6e-08,
+   4e-09,
+   3.3
+  ],
+  "rg": 15,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AO6608_P"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AO6608.pdf",
+  "datasheet_rev": "Rev 1.1, August 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AO6608 is a complementary N+P pair in TSOP6; this entry models only the P-channel device (datasheet values are given as negatives, stored as magnitudes as in other P entries). Rg typ 15 ohm (max 30) from table. Qg(4.5V) typ 6 nC / max 10 nC at VGS=-4.5V, VDS=-10V, ID=-3.3A. trr 16 ns, Qrr 4 nC at IF=-3.3A. 'pair' field omitted (the N half would be AO6608_N if catalogued).",
+  "minutes": 5,
+  "verified": true
+ }
+}

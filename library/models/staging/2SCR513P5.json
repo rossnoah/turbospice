@@ -1,0 +1,157 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR513P5",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR513P5 Medium Power Transistor (50V / 1A), SOT-89 (MPT3) (20201209 - Rev.003); page 1 header misprints the current as '1V'",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 1 A DC / 2 A pulsed; hFE 180-450 at IC 50 mA, VCE 2 V; VCE(sat) 130 mV typ / 350 mV max at 500 mA/25 mA; fT 360 MHz typ at IE -200 mA, VCE 10 V; Cob 7 pF typ at VCB 10 V; ton/tstg/tf 40/410/75 ns typ at IC 500 mA, IB1 50 mA, IB2 -50 mA, VCC 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE 2 V: VBE ~0.63 V at 10 mA, ~0.69 V at 100 mA); Fig.2 'Typical Output Characteristics' (IB 0.5 mA, flat region: ~0.162 A at VCE 1 V, ~0.164 A at 2 V, slope ~0.0019 A/V -> VA about 80 V; IB 1 mA curve gives ~46 V but is still leaving its knee); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE 2 V: 273 at 1 mA, 280 at 10 mA, 279 at 50 mA, 274 at 100 mA, 259 at 200 mA, 251 at 300 mA, 227 at 500 mA, 179 at 700 mA, 103 at 1 A; VCE 5 V curve coincides below ~200 mA, 182 at 1 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.035 V at 100 mA, ~0.12 V at 500 mA, 0.22 V at 1 A; IC/IB = 50 curve is ~0.15 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.81 V at 100 mA, 0.90 V at 500 mA, 0.94 V at 1 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 10 V: ~360 MHz plateau 150-400 mA, consistent with table); Fig.9 capacitance curves (Cib ~103 pF at VEB 0.5 V; Cob ~8.4 pF at 10 V, table 7 pF used)",
+  "hfe": [
+   [
+    0.05,
+    2,
+    279,
+    180,
+    450
+   ],
+   [
+    0.001,
+    2,
+    273,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    280,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    274,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    259,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    251,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    227,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    179,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    103,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.13,
+    0.35
+   ],
+   [
+    0.1,
+    0.005,
+    0.035,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.22,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.81,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.9,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.94,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   1.03e-10,
+   0.5
+  ],
+  "vaf": 80,
+  "sw": {
+   "vcc": 10,
+   "ic": 0.5,
+   "ib1": 0.05,
+   "ib2": 0.05,
+   "ts_typ": 4.1e-07
+  },
+  "vceo": 50,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR513P5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr513p5t100-e.pdf",
+  "datasheet_rev": "20201209 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN, SOT-89. Table gives only hFE limits at 50 mA/2 V; anchor typical (279) and other hFE points are Fig.4 VCE = 2 V curve readings (400 dpi renders). vbe_on from Fig.1 25 C curve (no table value). VCE(sat) first point is the table typ/max; other points from Fig.6 IC/IB = 20. VBE(sat) only from Fig.7 curve, typicals in the min slot as in other ROHM entries. Cib only from Fig.9 curve. vaf from Fig.2 IB = 0.5 mA output-curve slope between VCE 1 V and 2 V (~80 V; earlier 60 V was an arithmetic slip; not a default). sw uses table tstg typical 410 ns. icmax is the DC rating 1 A (ICP 2 A). Feature text says 'VCE(sat)=-0.35V(Max.)' with a stray minus sign; table gives 350 mV max.",
+  "minutes": 10,
+  "verified": true
+ }
+}

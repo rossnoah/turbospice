@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLH5036",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLH5036PbF HEXFET Power MOSFET, PQFN 5x6 mm (May 20, 2015); datasheet spells the part IRLH5036PbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.81 V at 50 A); Fig 10 Threshold Voltage Vs. Temperature (ID=150uA curve: ~1.95 V at 25 C)",
+  "vds": 60,
+  "id": 100,
+  "vth": [
+   1.0,
+   1.95,
+   2.5,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0037,
+    0.0044
+   ],
+   [
+    4.5,
+    50,
+    0.0046,
+    0.0055
+   ]
+  ],
+  "gfs": [
+   null,
+   109,
+   25,
+   50
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    5.36e-09,
+    null
+   ],
+   "coss": [
+    6e-10,
+    null
+   ],
+   "crss": [
+    2.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.4e-08,
+   "max": 6.6e-08,
+   "vgs": 4.5,
+   "vds": 30,
+   "id": 50,
+   "qgd": 1.8e-08
+  },
+  "vsd": [
+   50,
+   0.81,
+   1.3
+  ],
+  "trr": [
+   2.8e-08,
+   1.34e-07,
+   50
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRLH5036"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlh5036pbf.pdf?fileId=5546d462533600a4015356616ca42614",
+  "datasheet_rev": "May 20, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official IR/Infineon datasheet PDF. Table values at TJ=25C. VGS(th) table gives only min 1.0 / max 2.5 V at ID=150uA; typ 1.95 V read from Fig 10 (150uA curve at 25C). VSD typ 0.81 V at 50 A read from Fig 7 (table gives max 1.3 V only). gfs min 109 S at VDS=25V, ID=50A (no typ). Qg uses the VGS=4.5V row (44 typ / 66 max nC, VDS=30V, ID=50A, Qgd 18 nC); the datasheet also gives Qg 90 nC typ at VGS=10V. ID=100 A is the package-limited Tmb=25C rating (20 A at TA=25C). Rg 1.2 ohm typ given. lambda library default 0.005 as other IR entries.",
+  "minutes": 5,
+  "verified": true
+ }
+}

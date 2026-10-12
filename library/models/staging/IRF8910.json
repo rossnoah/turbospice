@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF8910",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF8910PbF HEXFET Power MOSFET, dual N-channel 20 V SO-8 (PD-95673A, 07/09/08); datasheet spells the part IRF8910PbF; this entry models one of the two identical N-channel devices",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.76 V at 8.2 A)",
+  "vds": 20,
+  "id": 10,
+  "vth": [
+   1.65,
+   null,
+   2.55,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.0107,
+    0.0134
+   ],
+   [
+    4.5,
+    8.0,
+    0.0146,
+    0.0183
+   ]
+  ],
+  "gfs": [
+   null,
+   24,
+   10,
+   8.2
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    9.6e-10,
+    null
+   ],
+   "coss": [
+    3e-10,
+    null
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.4e-09,
+   "max": 1.1e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 8.2,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   8.2,
+   0.76,
+   1.0
+  ],
+  "trr": [
+   1.7e-08,
+   6.5e-09,
+   8.2
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF8910"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf8910-datasheet-en.pdf",
+  "datasheet_rev": "PD-95673A, 07/09/08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Dual N-channel 20 V SO-8 HEXFET; one device modelled. VGS(th) 1.65 min / 2.55 max at VDS=VGS, ID=250uA, no typical printed (left null; fit_models takes the midpoint). RDS(on) typ/max 10.7/13.4 mOhm at 10V/10A and 14.6/18.3 mOhm at 4.5V/8.0A. gfs 24 S min at VDS=10V, ID=8.2A. Ciss/Coss/Crss 960/300/160 pF typ at VDS=10V, 1 MHz. Qg 7.4 typ / 11 max nC, Qgd 2.5 nC typ at VDS=10V, VGS=4.5V, ID=8.2A. VSD max 1.0 V at IS=8.2A; typ ~0.76 V read from Fig 7 (25 C). trr 17/26 ns, Qrr 6.5/9.7 nC typ/max at IF=8.2A, di/dt=100A/us. ID 10 A at TA=25C (8.3 A at 70C), IDM 82 A. dVGS(th)/dTJ -4.8 mV/C. Fig 3 typical transfer (VDS=10V, 25 C) readings, not used in the entry: ~0.1 A at 2.4 V, ~1 A at 2.65 V, ~10 A at 3.0 V, ~30 A at 3.5 V, ~50 A at 4.0 V, ~80 A at 5.2 V. Fig 4: RDS(on) normalized ~1.0 at 25 C, ~1.45 at 150 C (ID=10A, VGS=10V). Fig 6 (ID=8.2A, VDS=10V): Miller plateau ~3.3-3.5 V from ~3.2 to ~6.7 nC.",
+  "minutes": 5,
+  "verified": true
+ }
+}

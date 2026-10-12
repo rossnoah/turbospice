@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E7MH0112",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E7MH0112-M3 Hyperfast Rectifier, 1 A FRED Pt (Document Number 96673, Revision 23-May-2024); datasheet part number is VS-E7MH0112-M3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 1 A); Electrical Specifications table (VF 1.35 V typ / 1.80 V max at 1 A, 25 C; CT 3.5 pF typ at VR = 1200 V; IR max 5 uA at rated VR); Fig. 1 'Typical Forward Voltage Drop Characteristics' TJ = 25 C curve read at 0.2 A = 1.07 V, 1 A = 1.35 V (table typ; curve reads ~1.36 V), 5 A = 1.92 V",
+  "vf": [
+   [
+    0.2,
+    1.07
+   ],
+   [
+    1.0,
+    1.35
+   ],
+   [
+    5.0,
+    1.92
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   1.8
+  ],
+  "ct": [
+   3.5e-12,
+   1200
+  ],
+  "vrrm": 1200,
+  "iave": 1,
+  "ir_max": [
+   1200,
+   5e-06
+  ],
+  "trr_note": "datasheet gives trr only as max 75 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 A (no typical value), plus typ 99/137 ns at 25/125 C under dIF/dt-controlled conditions (IF = 1 A, 200 A/us, VR = 800 V, with Irrm 3.5/4.5 A and Qrr 150/286 nC); no typical charge-control trr, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "VS-E7MH0112"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96673/vs-e7mh0112-m3.pdf",
+  "datasheet_rev": "Revision 23-May-2024, Document Number 96673",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, SMA (DO-214AC). VF points pixel-traced from Fig. 1 (page 2 rendered at 400 dpi; 25 C is the fourth curve from the left, -40 C the rightmost): 0.161/0.215 A = 1.038/1.081 V interpolated to 1.07 V at 0.2 A; 1.08 A = 1.38 V (table typ 1.35 V at 1 A used); 3.22/5.38 A = 1.707/1.95 V interpolated to 1.92 V at 5 A. Datasheet URL found by web search (direct PDF), verified as the 7-page PDF datasheet. Automotive variant VS-E7MH0112HM3 has a separate datasheet (doc 96892), not used. Recovery data recorded in trr_note only.",
+  "minutes": 7,
+  "verified": true
+ }
+}

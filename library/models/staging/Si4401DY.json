@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4401DY",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si4401DY P-Channel 40-V (D-S) MOSFET (Document Number 71226, S09-0322-Rev. D, 02-Mar-09)",
+  "fig": "Absolute Maximum Ratings (VDS, ID TA=25C 10 s); Specifications table (VGS(th) min, RDS(on), gfs, VSD, Qg/Qgd, Rg, trr); Capacitance figure (page 3) read at VDS=15 V",
+  "vds": 40,
+  "id": 10.5,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [[10, 10.5, 0.013, 0.0155], [4.5, 8.7, 0.0185, 0.0225]],
+  "gfs": [26, null, 15, 10.5],
+  "caps": {"vds": 15, "ciss": [5.05e-09, null], "coss": [7.5e-10, null], "crss": [3.95e-10, null]},
+  "qg": {"typ": 3.75e-08, "max": 5.0e-08, "vgs": 5, "vds": 15, "id": 10.5, "qgd": 1.07e-08},
+  "vsd": [2.7, 0.74, 1.1],
+  "rg": 3.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4401DY"],
+  "datasheet_url": "https://www.vishay.com/docs/71226/si4401dy.pdf",
+  "datasheet_rev": "Document Number 71226, S09-0322-Rev. D, 02-Mar-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda"],
+  "notes": "Datasheet gives VGS(th) only as min -1.0 V at ID=-250uA (no typ, no max); the Threshold Voltage figure is only a variance vs temperature, so no typical can be read. fit_models.py needs vth typ or max, hence partial (same as the IRF72xx/74xx precedent). All other values from the Specifications table at TJ=25C (magnitudes; P-channel): RDS(on) typ/max 13/15.5 mOhm @ -10V,-10.5A; 18.5/22.5 mOhm @ -4.5V,-8.7A. gfs 26 S at VDS=-15V, ID=-10.5A. VSD 0.74 typ/1.1 max at IS=-2.7A. Qg 37.5 typ/50 max nC, Qgs 14.3, Qgd 10.7 nC at VDS=-15V, VGS=-5V, ID=-10.5A. Rg 3.8 ohm typ (table). trr 45 ns at IF=-2.1A, 100A/us but no Qrr, so trr omitted. id = 10.5 A (TA=25C, t<=10s). No capacitance table: Ciss/Coss/Crss read off the page-3 Capacitance figure at VDS=-15V (Ciss ~5050 pF, Coss ~750 pF, Crss ~395 pF; upper of the two lower curves taken as Coss since Coss > Crss; the figure's Crss arrow is ambiguous). Gate charge figure plateau ~3.4 V at Qg 15-25 nC. A first search hit (chipdip DOC025005981) was the different Si4401DDY (doc 66801) and was discarded.",
+  "minutes": 8
+ }
+}

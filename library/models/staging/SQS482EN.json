@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQS482EN",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SQS482EN Automotive N-Channel 30 V (D-S) 175 C MOSFET, PowerPAK 1212-8 (Document Number 67074, S22-0167-Rev. C, 14-Feb-2022)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic, Source-Drain Diode), pages 1-2",
+  "vds": 30,
+  "id": 16,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    16.4,
+    0.007,
+    0.0085
+   ],
+   [
+    4.5,
+    16.4,
+    0.008,
+    0.01
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   15,
+   16.4
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.492e-09,
+    1.865e-09
+   ],
+   "coss": [
+    2.8e-10,
+    3.5e-10
+   ],
+   "crss": [
+    1.08e-10,
+    1.35e-10
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.9e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 10,
+   "qgd": 4.3e-09
+  },
+  "vsd": [
+   15,
+   0.82,
+   1.2
+  ],
+  "rg": 10,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQS482EN"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67074/sqs482en.pdf",
+  "datasheet_rev": "S22-0167-Rev. C, 14-Feb-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "All values from the Specifications table (TC=25C). ID=16 A (package limited) at TC=25C. VGS(th) 1.5/2.0/2.5 V at ID=250uA. RDS(on) 7.0/8.5 mohm at 10V/16.4A, 8.0/10.0 mohm at 4.5V/16.4A. gfs 70 S typ at VDS=15V ID=16.4A. Ciss/Coss/Crss 1492/280/108 pF typ (1865/350/135 max) at VDS=25V f=1MHz. Qg 26 typ/39 max nC at VGS=10V VDS=15V ID=10A; Qgs 4.7, Qgd 4.3 nC typ. Rg 5/10/20 ohm (typ 10 used). VSD 0.82 typ/1.2 max at IF=15A. No trr/Qrr in datasheet. Wettable-flank variant SQS482ENW (doc 75543) is a separate datasheet, not used.",
+  "minutes": 6,
+  "verified": true
+ }
+}

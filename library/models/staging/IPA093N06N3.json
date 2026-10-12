@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPA093N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPA093N06N3 G OptiMOS 3 Power-Transistor, 60 V, PG-TO220-3 (FullPAK), Final datasheet (Revision 1.0, 2024-08-24); datasheet spells the name 'IPA093N06N3 G'",
+  "fig": "Table 2 Maximum ratings (ID 43 A at TC=25 C); Table 4 Static (VGS(th) 2/3/4 V at 34 uA, RDS(on) 7.8/9.3 mOhm at VGS=10 V ID=40 A, RG 0.9 ohm, gfs 26/51 S at ID=40 A); Table 5 Dynamic (Ciss/Coss/Crss at VDS=30 V); Table 6 Gate charge (Qg 36/48 nC, Qgd 3 nC, VDD=30 V, ID=40 A, VGS=0..10 V); Table 7 Reverse diode (VSD 1.0/1.2 V at IF=40 A; trr 45 ns, Qrr 40 nC at IF=45 A)",
+  "vds": 60,
+  "id": 43,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   3.4e-05
+  ],
+  "ron": [
+   [
+    10,
+    40,
+    0.0078,
+    0.0093
+   ]
+  ],
+  "gfs": [
+   51,
+   26,
+   0.744,
+   40
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    2.9e-09,
+    3.9e-09
+   ],
+   "coss": [
+    6.4e-10,
+    8.5e-10
+   ],
+   "crss": [
+    2.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.6e-08,
+   "max": 4.8e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 40,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   40,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   4.5e-08,
+   4e-08,
+   45
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPA093N06N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipa093n06n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Revision 1.0, 2024-08-24",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (part listed as 'IPA093N06N3 G'; ordering code IPA093N06N3GXKSA1). All values from tables at Tj=25 C. Only one RDS(on) row is printed (VGS=10 V, ID=40 A), so the fit uses gfs typ 51 S at ID=40 A for Kp. gfs condition is |VDS|>2|ID|RDS(on)max, recorded as VDS=0.744 V (2*40 A*9.3 mOhm); vds field unused by fit. Qgd printed as 3 nC typ (Qsw 10 nC, Qgs 16 nC, Vplateau 5.5 V). Crss has no max. trr 45 ns / Qrr 40 nC at IF=45 A, VR=30 V, 100 A/us. RG typ 0.9 ohm from the table. Package is TO-220 FullPAK (datasheet labels it PG-TO220-3); Ptot 33 W.",
+  "minutes": 5,
+  "verified": true
+ }
+}

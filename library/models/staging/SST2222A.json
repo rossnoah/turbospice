@@ -1,0 +1,124 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "SST2222A",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM UMT2222A / SST2222A / MMST2222A / PN2222A NPN Medium Power Transistor (Switching) combined datasheet (UMT2222A-E, Word source 1999, PDF mod. 2004; archived copy)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 40 V, IC 0.6 A; hFE min 35/50/75 at 0.1/1/10 mA, VCE 10 V; min 50 at 150 mA, 1 V; 100-300 at 150 mA, 10 V; min 40 at 500 mA, 10 V; VCE(sat) max 0.3/1 V at 150/15 and 500/50 mA; VBE(sat) 0.6-1.2 V at 150/15 mA, max 2 V at 500/50 mA; fT min 300 MHz at VCE 20 V, IC 20 mA; Cob max 8 pF at 10 V; Cib max 25 pF at 0.5 V; tstg max 225 ns at VCC 30 V, IC 150 mA, IB1 = -IB2 = 15 mA); Fig.3 'DC current gain vs. collector current (I)' (25 C, VCE = 10 V: 49 at 0.1 mA, 94 at 1 mA, 133 at 10 mA, 152 at 150 mA, 142 at 300 mA, 98 at 500 mA; VCE = 1 V: 131 at 150 mA); Fig.2 'Collector-emitter saturation voltage vs. collector current' (IC/IB = 10: 0.13 V at 150 mA, 0.30 V at 500 mA); Fig.6 'Base-emitter saturation voltage vs. collector current' (IC/IB = 10: 0.86 V at 150 mA, 0.99 V at 500 mA); Fig.7 'Grounded emitter propagation characteristics' (VCE = 10 V: VBE 0.64 V at 1 mA, 0.71 V at 10 mA, 0.80 V at 150 mA); Fig.14 'Gain bandwidth product vs. collector current' (VCE = 10 V: 400 MHz at 20 mA); Fig.12 'Input / output capacitance vs. voltage' (f = 1 MHz: Cib 25 pF at 0.5 V, Cob 4.3 pF at 10 V); Fig.10 'Storage time vs. collector current' (VCC 30 V, IC = 10 IB1 = 10 IB2: 140 ns at 150 mA); Fig.1 'Grounded emitter output characteristics' (Early slope between VCE 2 and 9 V on the IB = 100..500 uA curves: 32/36/43/43/44 V, median 42 V)",
+  "hfe": [
+   [
+    0.15,
+    10,
+    152,
+    100,
+    300
+   ],
+   [
+    0.0001,
+    10,
+    49,
+    35,
+    null
+   ],
+   [
+    0.001,
+    10,
+    94,
+    50,
+    null
+   ],
+   [
+    0.01,
+    10,
+    133,
+    75,
+    null
+   ],
+   [
+    0.3,
+    10,
+    142,
+    null,
+    null
+   ],
+   [
+    0.5,
+    10,
+    98,
+    40,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.15,
+   10,
+   0.8,
+   null
+  ],
+  "vcesat": [
+   [
+    0.15,
+    0.015,
+    0.13,
+    0.3
+   ],
+   [
+    0.5,
+    0.05,
+    0.3,
+    1.0
+   ]
+  ],
+  "vbesat": [
+   [
+    0.15,
+    0.015,
+    0.6,
+    1.2
+   ],
+   [
+    0.5,
+    0.05,
+    null,
+    2.0
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.02,
+   10
+  ],
+  "cobo": [
+   4.3e-12,
+   10
+  ],
+  "cibo": [
+   2.5e-11,
+   0.5
+  ],
+  "vaf": 42,
+  "sw": {
+   "vcc": 30,
+   "ic": 0.15,
+   "ib1": 0.015,
+   "ib2": 0.015,
+   "ts_typ": 1.4e-07
+  },
+  "vceo": 40,
+  "icmax": 0.6
+ },
+ "meta": {
+  "parts": [
+   "SST2222A"
+  ],
+  "datasheet_url": "https://pccomponents.com/datasheets/ROHMUMT2222A.PDF",
+  "datasheet_rev": "UMT2222A-E (combined UMT2222A/SST2222A/MMST2222A/PN2222A sheet; created 1999-11-15, modified 2004-06-16)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "ROHM no longer hosts an SST2222A datasheet at the fscdn pattern (sst2222a-e.pdf returns HTML; product page 403s), so this is an archived copy of ROHM's own combined UMT2222A/SST2222A/MMST2222A/PN2222A datasheet that names SST2222A (SST3 package, marking R1P, code T116). The current ROHM-hosted UMT2222A sheet (umt2222a-e.pdf, 20161025 Rev.002) has the identical electrical table. All curve values were digitised from the rendered pages (Fig.3 VCE=10 V curve for hFE typicals; 0.1 mA reading 49). VBE(sat) at 150 mA: the table min/max (0.6/1.2) is kept in the limit slots like the 2N2222A entry; at 500 mA the table gives only max 2 V, so the min slot is null (the Fig.6 typical 0.99 V is a typical, not a minimum, and is not used). VCE(sat) typicals from Fig.2. fT is the Fig.14 typical at VCE 10 V (table gives only min 300 MHz at VCE 20 V). Capacitances from Fig.12 (1 MHz) typicals; table maxima are Cob 8 pF, Cib 25 pF. Storage time is the Fig.10 typical (ts_typ); table max 225 ns. vaf read from Fig.1 output curves (not a default). The sheet lists SST2222A power dissipation as both 0.2 W and 0.35 W (layout ambiguity); not used by the fit.",
+  "minutes": 20,
+  "verified": true
+ }
+}

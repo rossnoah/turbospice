@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB095BGE-90",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB095BGE-90 Schottky Barrier Diode data sheet, TO-252 (TO-252GE), cathode-common dual, taping code TL (2024/03/07 Rev.003; file rb095bge-90tl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 90 V duty<=0.5, VR 90 V DC, Io 6 A total (Io/2 per diode) at Tc=121 C, IFSM 50 A per diode, Tj 150 C); Electrical Characteristics table, per diode (VF max 0.75 V at IF=3 A, IR max 0.15 mA at VR=90 V); VF-IF Characteristics, per diode, Tj=25 C curve (~0.202 V at 2 mA, ~0.229 V at 5 mA, ~0.248 V at 10 mA, ~0.267 V at 20 mA, ~0.295 V at 50 mA, ~0.320 V at 0.1 A, ~0.350 V at 0.2 A, ~0.61 V at 2 A, ~0.716 V at 3 A, ~0.86 V at 5 A); VR-Ct Characteristics, per diode (f=1 MHz, Tj=25 C: ~190 pF at 1 V, ~145 pF at 2 V, ~107 pF at 4 V, ~95 pF at 5 V, ~69 pF at 10 V, ~50 pF at 20 V, ~43 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.248
+   ],
+   [
+    0.1,
+    0.32
+   ],
+   [
+    3.0,
+    0.716
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.75
+  ],
+  "ct": [
+   6.9e-11,
+   10
+  ],
+  "vrrm": 90,
+  "iave": 3,
+  "ir_max": [
+   90,
+   0.00015
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB095BGE-90"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb095bge-90tl-e.pdf",
+  "datasheet_rev": "2024/03/07 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 3 A / 90 V) in TO-252; one diode modelled (all table values and curves are per diode; iave = Io/2 = 3 A). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left at low current; 150/125/75 C lie left, -25 C right; curves bundle/cross near 1 A, above it 25 C is the second-rightmost, the two low-slope curves on the right being 25 C and -25 C) by pixel measurement of a 600 dpi grayscale render (gridlines located; log axis 100 A..1 mA, linear 0..1400 mV; +/- ~5 mV at low current, ~+/-10 mV above 1 A). Typical 0.716 V at 3 A vs table max 0.75 V. Ct read from the VR-Ct figure at 9.9-10.1 V (69-70 pF). vrrm uses VRM 90 V (same as DC VR). trr dispersion map (avg 9.35 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 9,
+  "verified": true
+ }
+}

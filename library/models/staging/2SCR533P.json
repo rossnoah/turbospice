@@ -1,0 +1,138 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR533P",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR533P5 Middle Power Transistors (50V / 3A), SOT-89 (MPT3) datasheet (20150730 - Rev.001); the datasheet spells the part 2SCR533P5 (current ordering name of 2SCR533P, marking NM)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 3 A (ICP 6 A); hFE 180-450 at IC 50 mA, VCE 3 V; VCE(sat) 130/350 mV typ/max at 1 A/50 mA; fT 320 MHz typ at VCE 10 V, IE -500 mA; Cob 13 pF typ at VCB 10 V; tstg 450 ns typ at IC 1.5 A, IB1 = -IB2 = 150 mA, VCC ~10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 3 V: ~278 flat from 1 mA to 100 mA, ~243 at 1 A, ~168 at 2 A); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 3 V: VBE ~0.56 V at 1 mA, ~0.62 V at 10 mA, ~0.68 V at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.012 V at 10 mA, ~0.021 V at 100 mA, ~0.125 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.66 V at 10 mA, ~0.75 V at 100 mA, ~0.89 V at 1 A); Fig.8 fT vs IE (peak ~320 MHz near 450 mA, table value used); Fig.9 capacitance (Cib ~235 pF at VEB 0.5 V; Cob ~13.5 pF at 10 V, table value used)",
+  "hfe": [
+   [
+    0.05,
+    3,
+    278,
+    180,
+    450
+   ],
+   [
+    0.001,
+    3,
+    278,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    278,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    278,
+    null,
+    null
+   ],
+   [
+    1.0,
+    3,
+    243,
+    null,
+    null
+   ],
+   [
+    2.0,
+    3,
+    168,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.68,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.13,
+    0.35
+   ],
+   [
+    0.01,
+    0.0005,
+    0.012,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.021,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.66,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.75,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.89,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.5,
+   10
+  ],
+  "cobo": [
+   1.3e-11,
+   10
+  ],
+  "cibo": [
+   2.35e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.5,
+   "ib1": 0.15,
+   "ib2": 0.15,
+   "ts_typ": 4.5e-07
+  },
+  "vceo": 50,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR533P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr533p5t100-e.pdf",
+  "datasheet_rev": "20150730 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only reach VCE 2 V; Fig.4 3 V/5 V gain curves coincide below ~500 mA, so no Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN. No plain '2SCR533P' datasheet is hosted by ROHM; used the 2SCR533P5 datasheet (same part, SOT-89). Table gives hFE limits at 50 mA, VCE(sat) at 1 A/50 mA, fT, Cob, tstg; other hFE points, VBE(on), extra VCE(sat)/VBE(sat) points and Cib are curve readings (Fig.1/4/6/7/9, pixel-measured at 300 dpi). The hFE typical at the table point (50 mA) is the flat Fig.4 value. vcesat lists the table point first. sw uses the table typical storage time (ts_typ). hFE at 3 A (~87, past the knee at VCE 3 V) omitted.",
+  "minutes": 12,
+  "verified": true
+ }
+}

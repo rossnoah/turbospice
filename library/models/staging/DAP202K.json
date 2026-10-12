@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "DAP202K",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM DAP202K Switching Diode (High speed switching) data sheet, 2018/06/06 Rev.003 (SOT-346/SC-59/SMD3, two elements)",
+  "fig": "Absolute Maximum Ratings (VR = VRM 80 V, Io 100 mA, IFM 300 mA, IFSM 4 A, PD 200 mW for 2 elements); Characteristics table, value per element (VF max 1.2 V at 100 mA, IR max 0.1 uA at 70 V, Ct max 3.5 pF at 6 V/1 MHz, trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.589/0.714/0.905 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=6 V (1.32 pF)",
+  "vf": [
+   [
+    0.001,
+    0.589
+   ],
+   [
+    0.01,
+    0.714
+   ],
+   [
+    0.1,
+    0.905
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.2
+  ],
+  "ct": [
+   1.32e-12,
+   6
+  ],
+  "ct_max": [
+   3.5e-12,
+   6
+  ],
+  "vrrm": 80,
+  "iave": 0.1,
+  "ir_max": [
+   70,
+   1e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "DAP202K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/dap202kt146-e.pdf",
+  "datasheet_rev": "2018/06/06 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual switching diode (two elements in SC-59); one element modelled, characteristics are per element. Curves read by pixel measurement of page 2 rendered at 600 dpi (VF-IF Ta=25 C curve, third from left; VR-Ct curve). The 100 mA point was read at 97 mA (0.904 V) and extended along the local slope to 0.905 V. No trr typical, so Tt not set (same treatment as 1SS355VM/1SS400SM). Datasheet fetched from Rohm's part-name datasheet URL pattern (<part>t146-e.pdf, T146 = taping code), verified as the PDF datasheet.",
+  "minutes": 9,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "SS3P5",
+  "mfg": "Vishay",
+  "type": "schottky",
+  "ds": "Vishay General Semiconductor SS3P5, SS3P6 High Current Density Surface-Mount Schottky Rectifier, eSMP SMP (DO-220AA) (document 88997, rev. 08-Mar-2022)",
+  "fig": "Maximum Ratings (VRRM 50 V, IF(AV) 3.0 A); Electrical Characteristics table (VF 0.71 typ / 0.78 max V at 3 A, TJ = 25 C; IR max 100 uA at rated VR, 25 C; CJ typ 80 pF at 4.0 V, 1 MHz); Fig. 4 'Typical Instantaneous Forward Characteristics' TJ = 25 C curve read at 0.1/1/3 A (0.38/0.50/0.69 V)",
+  "vf": [
+   [
+    0.1,
+    0.38
+   ],
+   [
+    1.0,
+    0.5
+   ],
+   [
+    3.0,
+    0.69
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.78
+  ],
+  "ct": [
+   8e-11,
+   4
+  ],
+  "vrrm": 50,
+  "iave": 3,
+  "ir_max": [
+   50,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "SS3P5"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/88997/ss3p5.pdf",
+  "datasheet_rev": "Document 88997, Revision 08-Mar-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue lists mfg as Fairchild, but no Fairchild SS3P5 datasheet exists (searches return only Vishay); the SS3P5 is a Vishay General Semiconductor eSMP part, so the Vishay datasheet was used and mfg set to Vishay (change to Fairchild if the catalogue name must be kept). Fig. 4 25 C curve read by pixel position at 400 dpi; its 3 A reading (0.69 V) is close to the table typical 0.71 V. Capacitance from the table typical (Fig. 5 agrees, ~80-85 pF at 4 V). No trr given (Schottky), so no trr block, consistent with other Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

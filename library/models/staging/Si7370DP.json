@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7370DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7370DP N-Channel 60 V (D-S) MOSFET, Document Number 71874, S09-0270-Rev. F, 16-Feb-09",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (pages 1-2); page 3 'Capacitance' curve read at VDS = 30 V (Ciss ~2860 pF, Coss ~370 pF, Crss ~160 pF)",
+  "vds": 60,
+  "id": 15.8,
+  "vth": [
+   2,
+   null,
+   4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    12,
+    0.009,
+    0.011
+   ],
+   [
+    6,
+    10,
+    0.0105,
+    0.013
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   15,
+   10
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    2.86e-09,
+    null
+   ],
+   "coss": [
+    3.7e-10,
+    null
+   ],
+   "crss": [
+    1.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.6e-08,
+   "max": 5.7e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 12,
+   "qgd": 1.15e-08
+  },
+  "vsd": [
+   3,
+   0.75,
+   1.2
+  ],
+  "rg": 0.85,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7370DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/71874/si7370dp.pdf",
+  "datasheet_rev": "S09-0270-Rev. F, 16-Feb-09 (Document Number 71874)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: WebSearch returned the Vishay datasheet URL directly (doc 71874), downloaded from vishay.com. Single N-channel, PowerPAK SO-8. id = 15.8 A (product summary / 10 s rating at TA = 25 C; steady state 9.6 A). Rg typ 0.85 ohm from the table. No Ciss/Coss/Crss table: values read from the page 3 Capacitance curve at VDS = 30 V (Coss is the middle curve, Crss the lowest per the figure labels). Qg/Qgd from the table at VDS = 30 V, VGS = 10 V, ID = 12 A. trr 40 ns typ is given but no Qrr, so trr is omitted. VGS(th) has no typical value (2-4 V).",
+  "minutes": 6,
+  "verified": true
+ }
+}

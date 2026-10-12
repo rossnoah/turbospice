@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFV12TG6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFV12TG6S Super Fast Recovery Diode data sheet (2014.10 - Rev.A), TO-220AC (ordering code RFV12TG6SGC9)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 12 A, IFSM 120 A); Electrical Characteristics table (VF min/typ/max 1.6/2.3/2.8 V at IF = 12 A, Tj = 25 C; IR typ 0.03 / max 10 uA at 600 V; trr typ/max 18/25 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1 A (0.66 V) and 1 A (1.09 V) (12 A reads 2.28 V vs table typ 2.3 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (39 pF)",
+  "vf": [
+   [
+    0.1,
+    0.66
+   ],
+   [
+    1.0,
+    1.09
+   ],
+   [
+    12.0,
+    2.3
+   ]
+  ],
+  "vf_max": [
+   12.0,
+   2.8
+  ],
+  "ct": [
+   3.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 12,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFV12TG6S"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/RFV12TG6SGC9-ROHM-datasheet-181228196.pdf",
+  "datasheet_rev": "2014.10 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-220AC, hyper fast / hard recovery type for PFC (CCM); Rohm lists it as not recommended for new designs. Archived copy of the Rohm datasheet (rohm.com fscdn URL not found; Mouser link returned HTML). The PDF text layer renders the IR unit as 'mA' (font glyph for micro); Rohm's product page gives IR max 0.01 mA = 10 uA, and the curve VR-IR shows ~30 nA at 600 V/25 C, so 10 uA is used. Forward points read pixel-wise off the 25 C VF-IF curve rendered at 300 dpi; 12 A point is the table VF typ. Ct read off the VR-Ct curve at 10 V. Also given but not used: trr 27/45 ns at IF = 12 A, VR = 400 V, dIF/dt = -200 A/us; IRp 6.0 A, Qrr 180 nC at Tj = 125 C; tfr 120 ns, VFp 5.5 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiR402DP",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiR402DP N-Channel 30-V (D-S) MOSFET, PowerPAK SO-8 (Document Number 68683, S09-1087-Rev. C, 15-Jun-09)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic, Drain-Source Body Diode), pages 1-2",
+  "vds": 30,
+  "id": 35,
+  "vth": [
+   1.15,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0048,
+    0.006
+   ],
+   [
+    4.5,
+    17.5,
+    0.0064,
+    0.008
+   ]
+  ],
+  "gfs": [
+   82,
+   null,
+   15,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.7e-09,
+    null
+   ],
+   "coss": [
+    3.5e-10,
+    null
+   ],
+   "crss": [
+    1.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.8e-08,
+   "max": 4.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 4.6e-09
+  },
+  "vsd": [
+   10,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.5e-08,
+   1.7e-08,
+   10
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "SiR402DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/68683/sir402dp.pdf",
+  "datasheet_rev": "Document Number 68683, S09-1087-Rev. C, 15-Jun-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: the earlier run had no search budget. Search returned the Vishay datasheet URL directly (not guessed). All values come from the Specifications table: VGS(th) 1.15-2.2 V at 250 uA (no typ); RDS(on) 4.8/6.0 mOhm at 10 V/20 A and 6.4/8.0 mOhm at 4.5 V/17.5 A; gfs 82 S typ at VDS 15 V, ID 20 A (the gfs list's third element is VDS, following existing Vishay entries); Ciss/Coss/Crss 1700/350/140 pF at 15 V; Qg 28/42 nC at VGS 10 V, VDS 15 V, ID 20 A (the datasheet also gives 12/21 nC at 4.5 V); Qgd 4.6 nC (the table lists it under the 4.5 V conditions); Rg 1.2 ohm typ; VSD 0.8/1.2 V at 10 A; trr 25 ns, Qrr 17 nC at IF 10 A. ID 35 A at TC 25 C is package limited.",
+  "minutes": 4,
+  "verified": true
+ }
+}

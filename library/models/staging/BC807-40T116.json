@@ -1,0 +1,18 @@
+{
+ "family": "bjts",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "BC807-40T116"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [
+   "datasheet"
+  ],
+  "defaults_used": [],
+  "notes": "No ROHM BC807-40 datasheet could be located. ROHM's 2024 transistor short-form catalogue (SF2024_EN_Transistors.pdf) lists BC807-40 (HZG option, T116 taping, SOT-23/SST3, PD 0.2 W, VCEO -45 V, IC -0.8 A, hFE 250-600), but it is a selector table, not a datasheet, and lacks VBE/VCE(sat)/fT/capacitance data. Tried fscdn.rohm.com URL patterns (bc807-40t116-e.pdf, bc807-40hzgt116-e.pdf, bc807-40hzg-e.pdf and variants: all 404), the aliyuncs mirror (404), rohm.com product pages under standard-/automotive-bipolar-transistors (404 not found, while bc857b-product resolves), and a Wayback CDX listing of fscdn bipolar bc8* datasheets (BC846/847/848/856/857/858 only, no BC807). Other makers' BC807-40 datasheets (Nexperia, Diodes, onsemi) not used because the unit is the ROHM part. Retry pass (2026-10-11): no new sources were tried. WebSearch returned 'budget used up' (200 searches per turn, shared across agents), so distributor copies (Mouser/Digi-Key/LCSC), datasheet archives and Wayback captures could not be searched without working around the limit. Status stays no_datasheet; this unit should be retried in a later pass with search available.",
+  "minutes": 17
+ }
+}

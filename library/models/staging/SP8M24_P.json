@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M24_P",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8M24FRA 45V Nch+Pch Power MOSFET, SOP8 (20190819 - Rev.002), marking SP8M24; this entry is the Tr2 (Pch) half of the complementary dual SP8M24",
+  "fig": "Tr2 Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Tr2 Fig.9 Gate Threshold Voltage vs. Junction Temperature (~2.05 V at 25 C, ID = -1 mA); Tr2 Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~9.5 S at 3.5 A); Tr2 Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.82 V at 3.5 A)",
+  "vds": 45,
+  "id": 3.5,
+  "vth": [
+   1.0,
+   2.05,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.5,
+    0.045,
+    0.063
+   ],
+   [
+    4.5,
+    3.5,
+    0.06,
+    0.084
+   ],
+   [
+    4.0,
+    3.5,
+    0.066,
+    0.092
+   ]
+  ],
+  "gfs": [
+   9.5,
+   4.5,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.7e-09,
+    null
+   ],
+   "coss": [
+    2e-10,
+    null
+   ],
+   "crss": [
+    1.35e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 1.82e-08,
+   "vgs": 5,
+   "vds": 25,
+   "id": 3.5,
+   "qgd": 4.7e-09
+  },
+  "vsd": [
+   3.5,
+   0.82,
+   1.2
+  ],
+  "rg": 6.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M24_P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m24fratb-e.pdf",
+  "datasheet_rev": "20190819 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "SP8M24 is a complementary Nch+Pch dual in SOP8; this unit models only Tr2 (P-channel), magnitudes with signs dropped for pchan. Datasheet is ROHM's SP8M24FRA (AEC-Q101) sheet, marking SP8M24; no separate non-FRA sheet found on fscdn; the SP8M24HZG sheet (20190819 - Rev.001) has identical Tr2 tables. Tr2 table values (Ta=25 C): VDSS -45 V, ID -3.5 A continuous; VGS(th) 1.0-2.5 V at VDS=-10V, ID=-1mA, no typ in table, 2.05 V read off Fig.9 at 25 C (line ~2.25 V at -25 C to ~1.67 V at 125 C; table TC +3.3 mV/C); RDS(on) typ/max 45/63 mOhm at -10V, 60/84 at -4.5V, 66/92 at -4.0V, all at -3.5 A; RG 6.0 ohm typ (f=1MHz, open drain); |Yfs| 4.5 S min at VDS=-10V, ID=-3.5A, typ ~9.5 S read off Fig.10 25 C curve at 3.5 A (curve end, approximate); Ciss/Coss/Crss 1700/200/135 pF at VDS=-10V; Qg 13.0 typ / 18.2 max nC, Qgs 3.6, Qgd 4.7 nC at VDD~-25V, ID=-3.5A, VGS=-5V; VSD max 1.2 V at IS=-3.5A, typ ~0.82 V read off Fig.21 25 C curve at 3.5 A. No trr/Qrr. Gate protection diode (if any) not modelled.",
+  "minutes": 8,
+  "verified": true
+ }
+}

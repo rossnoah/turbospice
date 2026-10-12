@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR3LAM40B",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR3LAM40B Schottky Barrier Diode data sheet, SOD-128 (PMDTM), taping code TR (2022/01/18 Rev.003; file rbr3lam40btr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 40 V, Io 3 A, IFSM 45 A); Characteristics Tj=25 C (VF max 0.62 V at IF=3 A; IR max 80 uA at VR=40 V); VF-IF Characteristics Tj=25 C curve (~0.254 V at 10 mA, ~0.318 V at 0.1 A, ~0.356 V at 0.3 A, ~0.418 V at 1 A, ~0.476 V at 2 A, ~0.523 V at 3 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~87 pF at 4 V, ~57 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.254
+   ],
+   [
+    0.3,
+    0.356
+   ],
+   [
+    3.0,
+    0.523
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.62
+  ],
+  "ct": [
+   5.7e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 3,
+  "ir_max": [
+   40,
+   8e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR3LAM40B"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr3lam40btr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, 40 V 3 A, SOD-128. Datasheet gives only VF max (no typ), so the three forward points are read off the Tj=25 C curve (the one the 'Tj=25C' arrow points to) of the VF-IF figure by pixel tracing a 300 dpi render (log axis 100 A..0.1 mA at 117 px/decade, linear 0..1200 mV at 0.594 px/mV). Near 3 A the 150/125/75 C curves converge with the 25 C curve (crossover region), so the 3 A reading (~0.523 V, +-0.01 V) is less certain than the others; it sits below the 0.62 V max and is consistent with the 1 A/2 A readings. Ct read from the VR-Ct figure at 10 V (~57 pF). trr dispersion map (avg 11.8 ns at IF=IR=0.1 A) not used for Schottky entries. Datasheet URL follows Rohm's part-name file pattern (orderable RBR3LAM40BTR per product page); verified as the PDF datasheet before reading.",
+  "minutes": 8,
+  "verified": true
+ }
+}

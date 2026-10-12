@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF6623",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF6623PbF/IRF6623TRPbF DirectFET Power MOSFET (PD-97085, 5/3/06); datasheet spells the part IRF6623PbF",
+  "fig": "Absolute Maximum Ratings, Static, Dynamic and Diode Characteristics tables (pages 1-2); Fig 10 Threshold Voltage vs Temperature (VGS(th) ~1.95 V at 25 C, ID = 250 uA)",
+  "vds": 20,
+  "id": 55,
+  "vth": [
+   1.4,
+   1.95,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0044,
+    0.0057
+   ],
+   [
+    4.5,
+    12,
+    0.0075,
+    0.0097
+   ]
+  ],
+  "gfs": [
+   null,
+   34,
+   10,
+   12
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.36e-09,
+    null
+   ],
+   "coss": [
+    6.3e-10,
+    null
+   ],
+   "crss": [
+    2.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": 1.7e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 12,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   12,
+   0.81,
+   1.0
+  ],
+  "trr": [
+   2e-08,
+   1.2e-08,
+   12
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF6623"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf6623pbf.pdf",
+  "datasheet_rev": "PD-97085, 5/3/06",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR/Infineon datasheet. 20 V DirectFET (ST can). id = 55 A at TC = 25 C (16 A at TA = 25 C on 1 in^2 board). Table VGS(th) 1.4 min / 2.2 max at 250 uA with no typ; typ 1.95 V read from Fig 10 at 25 C. gfs is a table minimum only (34 S at VDS = 10 V, ID = 12 A). Qg 11 typ / 17 max nC at VGS = 4.5 V, VDS = 10 V, ID = 12 A; Qgd 4.0 nC, Qgs1 3.3, Qgs2 1.2 nC. Caps at VDS = 10 V, f = 1 MHz. VSD 0.81 typ / 1.0 max at IS = 12 A. trr 20 ns typ / Qrr 12 nC typ at IF = 12 A, di/dt = 100 A/us. Transfer curve (Fig 3) not used.",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BC847C",
+  "mfg": "NXP",
+  "pol": "NPN",
+  "ds": "NXP BC847 series, 45 V, 100 mA NPN general-purpose transistors, Product data sheet Rev. 9 - 23 September 2014 (BC847_SER); BC847C = SOT23, hFE group C",
+  "fig": "Table 6 Limiting values (VCEO 45 V, IC 100 mA); Table 8 Characteristics (group C: hFE 420 typ at IC = 10 uA, VCE = 5 V; hFE 420/520/800 min/typ/max at 2 mA, 5 V; VCEsat 90 typ / 200 max mV at 10/0.5 mA and 200 typ / 400 max mV at 100/5 mA; VBEsat 700 typ mV at 10/0.5 mA and 900 typ mV at 100/5 mA; VBE 580/660/700 mV at 2 mA, 5 V; fT 100 MHz min at 10 mA, 5 V; Cc 1.5 pF max at VCB = 10 V; Ce 11 pF typ at VEB = 0.5 V); Fig 9 'Group C: DC current gain as a function of collector current; typical values' (VCE = 5 V, 25 C curve: ~605 at 0.1 mA, ~590 at 2 mA, ~570 at 10 mA, ~550 at 20 mA, ~473 at 50 mA, ~254 at 100 mA, ~30 at 200 mA)",
+  "hfe": [
+   [
+    0.002,
+    5,
+    520,
+    420,
+    800
+   ],
+   [
+    1e-05,
+    5,
+    420,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    473,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    254,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.002,
+   5,
+   0.66,
+   0.7
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.0005,
+    0.09,
+    0.2
+   ],
+   [
+    0.1,
+    0.005,
+    0.2,
+    0.4
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.7,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.9,
+    null
+   ]
+  ],
+  "ft": [
+   100000000.0,
+   0.01,
+   5
+  ],
+  "cobo": [
+   1.5e-12,
+   10
+  ],
+  "cibo": [
+   1.1e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 45,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "BC847C"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20141113220214id_/http://www.nxp.com:80/documents/data_sheet/BC847_SER.pdf",
+  "datasheet_rev": "Rev. 9 - 23 September 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet; library default)"
+  ],
+  "notes": "NPN, SOT23, hFE group C. Archived copy of NXP's own datasheet (current Nexperia URL returns Access Denied). hFE anchor is the table typical 520 at 2 mA; the Fig 9 typical curve reads ~590 at 2 mA (about 13% above the table), so only the high-current roll-off points (50 mA ~473, 100 mA ~254) are taken from the curve, the 10 uA point is the table typical 420. VBEsat table typicals placed in the min slot as in other entries. fT: only a 100 MHz minimum is printed (no typical), used as-is. Cobo: only Cc 1.5 pF maximum is printed, used as-is. Ce 11 pF typ used for cibo. No switching-time data, so no sw block.",
+  "minutes": 12,
+  "verified": true
+ }
+}

@@ -1,0 +1,45 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RBQ30T65ANZ",
+    "mfg": "Rohm",
+    "type": "schottky",
+    "ds": "Rohm RBQ30T65ANZ Schottky Barrier Diode datasheet (2017.08 - Rev.B)",
+    "fig": "Electrical and Thermal Characteristics table (VF 0.64 typ / 0.69 max at 15 A, IR 35 typ / 200 max uA at 65 V); 'VF-IF characteristics' and 'VR-Ct characteristics' curves (25 C); per diode of the common-cathode pair",
+    "vf": [
+      [
+        0.1,
+        0.335
+      ],
+      [
+        1.0,
+        0.395
+      ],
+      [
+        15.0,
+        0.64
+      ]
+    ],
+    "vf_max": [
+      15.0,
+      0.69
+    ],
+    "ct": [
+      3.9e-10,
+      4
+    ],
+    "vrrm": 65,
+    "iave": 15,
+    "ir_max": [
+      65,
+      0.0002
+    ]
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq30t65anz-e.pdf",
+    "datasheet_rev": "2017.08 - Rev.B",
+    "status": "ok",
+    "notes": "Dual common-cathode part (TO-220FN, pins A-K-A); Io = 30 A is for the package (IO/2 per diode), so the entry models ONE diode with iave = 15 A; the library would need a 3-pin subckt or a note that two instances are needed. Assumed the VF, IR and Ct tables/curves are per diode (IFSM is stated per diode; VF test at 15 A = Io/2 supports this; Ct is not labelled). VF-IF curve 25 C (4th from left): 0.01 A ~0.26 V, 0.1 A ~0.335 V, 1 A ~0.395 V, 15 A ~0.64 V (matches table typ). Ct: ~390 pF at 4 V, ~255 pF at 10 V, ~150 pF at 30 V. Typical IR is high (25 uA at 60 V, 35 uA at 65 V, ~5 uA at 30 V); a fitted Is from the VF points will give far less leakage, and if leakage is ever matched, ct_leak_sub may be needed. Tj max 150 C. No trr given (Schottky).",
+    "minutes": 9
+  }
+}

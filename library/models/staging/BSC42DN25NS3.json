@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "BSC42DN25NS3"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No manufacturer datasheet found for BSC42DN25NS3 (TDSON-8). Infineon dgdl URL patterns (BSC42DN25NS3, BSC42DN25NS3G, 'BSC42DN25NS3 G', revisions v01_00..v02_05) all return HTML/empty; the Infineon product page /part/BSC42DN25NS3-G is 'Page Not Found'; web searches return only BSZ42DN25NS3 G (OptiMOS 3, 250 V, 5 A, 425 mOhm max, PG-TSDSON-8; Infineon datasheet Rev. 2.4 2015-05-13 on Mouser: https://www.mouser.com/datasheet/2/196/Infineon-BSZ42DN25NS3 G-DS-v02_04-EN-1226310.pdf). The catalogue name may be a BSC/BSZ mix-up, but BSZ is a different package/part number, so its datasheet was not used. Coordinator may decide to map this unit to BSZ42DN25NS3 G. RETRY PASS: web searches for 'BSC42DN25NS3 G datasheet pdf' and the exact string \"BSC42DN25NS3\" find no datasheet anywhere; the only mentions are an application schematic in ADI's LT1997-2 datasheet and user forum posts (LTspice groups.io, ngspice, mikrocontroller.net), all of which appear to come from the simulator's component list, not an Infineon product. datasheetarchive.com search: 'no results found'; alldatasheet and Digi-Key search pages are behind a Cloudflare challenge; Wayback availability API has no snapshot of infineon.com/part/BSC42DN25NS3-G; Wayback CDX prefix searches returned 429. Infineon's 250 V OptiMOS 3 TDSON-8 line has BSC16DN25NS3 G, BSC600N25NS3 G etc., but no BSC42DN25NS3. Most likely the catalogue name is an alias of BSZ42DN25NS3 G (Infineon datasheet Rev. 2.4, 2015-05-13, https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz42dn25ns3-g-ds-en.pdf), which was not used because it is a different part number; coordinator decision.",
+  "minutes": 11
+ }
+}

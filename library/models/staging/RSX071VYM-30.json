@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RSX071VYM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RSX071VYM30FH Schottky Barrier Diode (AEC-Q101) datasheet (2017/04/12 Rev.001); datasheet spells the part RSX071VYM30FH (catalogue name RSX071VYM-30)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 0.7 A); Characteristics table (VF 0.39 typ / 0.42 max V at 0.7 A, IR 40 typ / 200 max uA at 30 V); Fig. 'VF-IF characteristics' Tj = 25 C curve (0.200 V at 10 mA, 0.270 V at 100 mA; 0.7 A point from table typ); Fig. 'VR-Ct characteristics' (25 C, 1 MHz: 32 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.2
+   ],
+   [
+    0.1,
+    0.27
+   ],
+   [
+    0.7,
+    0.39
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   0.42
+  ],
+  "ct": [
+   3.2e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.7,
+  "ir_max": [
+   30,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RSX071VYM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx071vym30fhtr-e.pdf",
+  "datasheet_rev": "2017/04/12 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, SOD-323HE (TUMD2M). Curve values read by pixel-tracing a 300 dpi render of page 2 (VF-IF 25 C curve: 1 mA 0.137 V, 10 mA 0.200 V, 100 mA 0.270 V, 0.7 A ~0.38 V vs table typ 0.39 V; Ct 32 pF at 10 V, ~160 pF at 0 V, 21 pF at 30 V). Datasheet also gives a trr dispersion map (avg 9.6 ns at IF=IR=0.1 A, Irr=0.01 A); omitted like other Schottky entries in the library.",
+  "minutes": 12,
+  "verified": true
+ }
+}

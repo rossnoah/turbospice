@@ -1,0 +1,106 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN040100MSE",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) PSMN040-100MSE N-channel 100 V 36.6 mOhm standard level MOSFET in LFPAK33 (product data sheet, 26 March 2013) (catalog name PSMN040100MSE)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 7 RDSon vs VGS (VGS=6 V point, ID=10 A); Fig. 6 output characteristics (saturation currents at VDS=3 V, Tj=25 C) as transfer points; Fig. 8 gfs vs ID (ID=10 A, VDS=10 V)",
+  "vds": 100,
+  "id": 30,
+  "vth": [
+   2.3,
+   3.3,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.0294,
+    0.0366
+   ],
+   [
+    6,
+    10,
+    0.048,
+    null
+   ]
+  ],
+  "gfs": [
+   12,
+   null,
+   10,
+   10
+  ],
+  "transfer": [
+   [
+    4.5,
+    2.1
+   ],
+   [
+    5.0,
+    5.6
+   ],
+   [
+    5.5,
+    10.6
+   ],
+   [
+    6.0,
+    18.2
+   ]
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.47e-09,
+    null
+   ],
+   "coss": [
+    1.1e-10,
+    null
+   ],
+   "crss": [
+    8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 10,
+   "qgd": 1.07e-08
+  },
+  "vsd": [
+   20,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   4.1e-08,
+   7.5e-08,
+   10
+  ],
+  "rg": 1.65,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN040100MSE"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN040-100MSE.pdf",
+  "datasheet_rev": "Product data sheet, 26 March 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Catalogue mfg NXP kept; datasheet is Nexperia-branded. All values Tj=25 C. id = continuous ID at VGS=10 V (30 A). Table gives RDSon only at VGS=10 V, ID=10 A (29.4 typ / 36.6 max mOhm); second ron point ~48 mOhm at VGS=6 V, ID=10 A read off Fig. 7 (Fig. 13 6 V curve at 10 A agrees, ~47-48 mOhm). Transfer points are saturation currents read off Fig. 6 at VDS=3 V (approximate): 4.5 V -> 2.1 A, 5.0 V -> 5.6 A, 5.5 V -> 10.6 A, 6.0 V -> 18.2 A (Fig. 9 transfer curve at VDS=10 V is consistent but coarser). gfs ~12 S at ID=10 A, VDS=10 V read off Fig. 8 (no gfs in table). Caps at VDS=50 V typ only. Qg 30 nC typ at VGS=10 V, VDS=50 V, ID=10 A; QGD 10.7 nC. VSD 0.82 typ / 1.2 max at IS=20 A. trr 41 ns, Qr 75 nC at IS=10 A, dI/dt=-100 A/us, VDS=50 V. RG 1.65 ohm typ (f=10 MHz). Datasheet fetched with a browser User-Agent.",
+  "minutes": 6,
+  "verified": true
+ }
+}

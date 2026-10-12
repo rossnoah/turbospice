@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB238NS-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB238NS-40FH Schottky Barrier Diode datasheet (2019/05/27 Rev.003; TO-263S, cathode-common dual, AEC-Q101 grade of RB238NS-40, same ratings)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 40 A per device = 20 A per diode at Tc=85 C, IFSM 100 A per diode); Electrical Characteristics (per diode: VF max 0.80 V at 20 A, IR max 12 uA at 40 V); Fig. 'VF-IF characteristics' (per diode, Tj = 25 C curve: 0.325 V at 10 mA, 0.387 V at 0.1 A, 0.457 V at 1 A, 0.500 V at 3 A, 0.586 V at 10 A, 0.681 V at 20 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C, per diode: ~509 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.325
+   ],
+   [
+    1.0,
+    0.457
+   ],
+   [
+    20.0,
+    0.681
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   0.8
+  ],
+  "ct": [
+   5.09e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 20,
+  "ir_max": [
+   40,
+   1.2e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB238NS-40"
+  ],
+  "datasheet_url": "https://prod-parts-data.s3.amazonaws.com/RB238NS-40FHTL/datasheet/1_RB238NS-40FHTL-Rohm-datasheet-142143431.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode part; one diode modelled (all figures per diode; iave = Io/2 = 20 A). Rohm's own URLs (fscdn.rohm.com, rohm.com/datasheet) returned HTML/403 and no copy of the plain RB238NS-40 datasheet was reachable, so used an archived copy (Octopart/LionCircuits) of Rohm's RB238NS-40FH datasheet, the AEC-Q101 version of the same die/package with the same ratings and limits (distributors list identical VF 0.80 V @ 20 A, IR 12 uA @ 40 V). vrrm uses VR 40 V (VRM 45 V at duty<=0.5), as for other Rohm entries. VF points read by pixel scan of a 400 dpi render of the VF-IF curve (4th of 5 curves; 150/125/75/25/-25 C left to right); also 3 A 0.500 V, 10 A 0.586 V, 40 A 0.83 V; 0.681 V at 20 A is consistent with the 0.80 V max. Ct from VR-Ct curve: ~790 pF at 4 V, 509 pF at 10 V, 365 pF at 20 V, 265 pF at 40 V. trr dispersion map gives only an average 35.7 ns (IF=0.5 A, IR=1 A, Irr=0.25 A, n=10), no typ/max spec; left out, as for the other Rohm Schottky entries.",
+  "minutes": 12,
+  "verified": true
+ }
+}

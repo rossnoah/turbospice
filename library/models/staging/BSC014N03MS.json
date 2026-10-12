@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC014N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC014N03MS G OptiMOS 3 M-Series Power-MOSFET, PG-TDSON-8 (Rev. 1.5, 2009-10-22); datasheet spells the part 'BSC014N03MS G'",
+  "fig": "Electrical characteristics tables (VGS(th), RDS(on), RG, gfs, Ciss/Coss/Crss, gate charge, VSD, Qrr); Fig. 10 typ. gate threshold voltage vs Tj (typ VGS(th) at 25 C read as 1.44 V)",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.0,
+   1.44,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0012,
+    0.0014
+   ],
+   [
+    4.5,
+    30,
+    0.0014,
+    0.00175
+   ]
+  ],
+  "gfs": [
+   140,
+   70,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1e-08,
+    1.3e-08
+   ],
+   "coss": [
+    2.6e-09,
+    3.5e-09
+   ],
+   "crss": [
+    2.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.3e-08,
+   "max": 8.4e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.3e-08
+  },
+  "vsd": [
+   30,
+   0.79,
+   1.1
+  ],
+  "trr": [
+   null,
+   3e-08,
+   100
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC014N03MS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-bsc014n03msg-ds-en.pdf",
+  "datasheet_rev": "Rev. 1.5, 2009-10-22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet (linked from the infineon.com BSC014N03MS-G product page). Table gives VGS(th) only as min 1 / max 2 V at 250 uA; typ 1.44 V read off Fig. 10 at Tj=25 C. RDS(on) typ/max at ID=30 A for VGS=10 V (1.2/1.4 mOhm) and 4.5 V (1.4/1.75 mOhm). gfs 70 min / 140 typ at ID=30 A with |VDS|>2|ID|RDS(on)max (no fixed VDS, so gfs vds is null). Caps at VDS=15 V, f=1 MHz. Qg used is the VGS=0-4.5 V test (VDD=15 V, ID=30 A: 63 typ / 84 max nC, Qgd 13 nC); the datasheet also gives Qg 130 typ / 173 max nC for VGS=0-10 V. Rg 1.5 ohm typ (0.7-2.6). Qrr is a max only (30 nC at IF=IS=100 A, VR=15 V, 400 A/us); trr not given. VSD 0.79 typ / 1.1 max at IF=30 A. Part is obsolete per distributors.",
+  "minutes": 6,
+  "verified": true
+ }
+}

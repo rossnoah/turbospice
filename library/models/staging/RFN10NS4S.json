@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN10NS4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFN10NS4S Super Fast Recovery Diode data sheet, 2012.06 - Rev.A (LPDS / JEITA TO263S; file rfn10ns4s.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 430 V, VR 430 V, Io 10 A at Tc=75 C, IFSM 80 A); Electrical Characteristics table (VF 1.2 typ / 1.55 max V at IF=10 A, IR 0.05 typ / 10 max uA at 430 V, trr 18 typ / 30 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.2 A (0.71 V) and 1 A (0.85 V) (10 A reads 1.19 V vs table typ 1.2 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (39 pF)",
+  "vf": [
+   [
+    0.2,
+    0.71
+   ],
+   [
+    1.0,
+    0.85
+   ],
+   [
+    10.0,
+    1.2
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   1.55
+  ],
+  "ct": [
+   3.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 430,
+  "iave": 10,
+  "ir_max": [
+   430,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN10NS4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn10ns4s.pdf",
+  "datasheet_rev": "2012.06 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery rectifier (pins 1 and 3 common, one junction). Curves read by pixel measurement of page 2 rendered at 300 dpi, axes calibrated from gridlines (VF axis 0.2402 px/mV, 200.2 px/decade). The Tj=25 C curve is the rightmost below ~50 A; it gives 0.71 V at 0.2 A, 0.85 V at 1 A, 1.19 V at 10 A (table typ 1.2 V used; VF dispersion map average 1181 mV). Ct curve: ~39 pF at 10 V; Ct dispersion map average 157 pF at VR=0 V. IR dispersion map average 11.6 nA at 430 V. Datasheet fetched from Rohm's fscdn part-name URL (found via search), verified as PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

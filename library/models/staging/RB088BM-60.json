@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB088BM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB088BM-60 Schottky Barrier Diode data sheet, 2019/05/27 Rev.003 (TO-252, cathode-common dual)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 10 A total = 5 A per diode at Tc=95 C, IFSM 50 A per diode); Electrical Characteristics per diode (VF max 0.83 V at IF=5 A, IR max 3 uA at VR=60 V); Fig. 'VF-IF characteristics' (per diode) Tj=25 C curve read at 3 mA/10 mA/100 mA/300 mA/1 A/2 A/3 A/5 A (0.334/0.369/0.434/0.473/0.535/0.595/0.645/0.726 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at VR=1/2/5/10/20/30 V (~258/217/133/103/82/71 pF)",
+  "vf": [
+   [
+    0.01,
+    0.369
+   ],
+   [
+    0.3,
+    0.473
+   ],
+   [
+    5.0,
+    0.726
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.83
+  ],
+  "ct": [
+   1.03e-10,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 5,
+  "ir_max": [
+   60,
+   3e-06
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 11.3 ns (Tj=25 C, IF=0.5 A, IR=1.0 A, Irr=0.25 A, n=10) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB088BM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb088bm-60tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (TO-252); one diode modelled, all figures are per diode, iave = Io/2 = 5 A per diode. Datasheet fetched from Rohm's datasheet path for orderable part RB088BM-60TL and verified as a PDF datasheet. Curves read by pixel measurement of page 3 rendered at 300 dpi, calibrated to the frame and decade gridlines (VF-IF: Tj=25 C is the 4th of five curves from the left, per its label arrow; readings approx +/-5 mV). Typical 0.726 V at 5 A sits under the 0.83 V table maximum. Ct has no table value, so ct comes from the typical curve and no ct_max. VR-IR Tj=25 C curve shows ~0.13 uA typical at 60 V (not used by the fitter).",
+  "minutes": 6,
+  "verified": true
+ }
+}

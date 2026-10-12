@@ -1,0 +1,144 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR293P5",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR293P5 Middle Power Transistors (-30V / -1.0A) datasheet (20150724 - Rev.001), SOT-89 (MPT3 / SC-62)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -1 A DC / -2 A pulsed; hFE 270-680 at IC -100 mA, VCE -2 V; VCE(sat) -150 mV typ / -350 mV max at -500 mA/-25 mA; fT 320 MHz typ at IE 100 mA, VCE -2 V; Cob 7 pF typ at VCB -10 V; ton 60 ns, tstg 160 ns, tf 50 ns typ at IC -500 mA, IB1 = -IB2 = -25 mA, VCC -5 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE -2 V: VBE 0.567 V at 1 mA, 0.616 V at 10 mA, 0.68 V at 100 mA, 0.785 V at 500 mA, 0.87 V near 900 mA); Fig.2 'Typical Output Characteristics' (IB -0.5 mA: 0.155 A at VCE 2 V, 0.168 A at 5 V -> VA about 35 V; IB -1 mA: 0.277 A at 2 V, 0.305 A at 5 V -> VA about 29 V; 30 V used); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE -2 V: 502 at 1 mA, 492 at 10 mA, 450 at 100 mA, 396 at 200 mA, 345 at 300 mA, 232 at 500 mA, 131 at 700 mA, about 62 at 1 A; Fig.3 25 C curve agrees at about 500 at 1 mA; the 100 mA reading is used as the typical with the table limits); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.055 V at 100 mA, 0.205 V at 500 mA, 0.58 V at 1 A; table typical 150 mV used at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.75 V at 100 mA, 0.845 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE -2 V: about 405 MHz at 100 mA; table 320 MHz used); Fig.9 capacitance curves (Cib about 70 pF at VEB -0.5 V; Cob 7.0 pF at VCB -10 V, agrees with table)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    450,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    502,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    492,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    396,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    345,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    232,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    131,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    62,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.68,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.15,
+    0.35
+   ],
+   [
+    0.1,
+    0.005,
+    0.055,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.58,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.75,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.845,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   7e-11,
+   0.5
+  ],
+  "vaf": 30,
+  "sw": {
+   "vcc": 5,
+   "ic": 0.5,
+   "ib1": 0.025,
+   "ib2": 0.025,
+   "ts_typ": 1.6e-07
+  },
+  "vceo": 30,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR293P5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar293p5.pdf",
+  "datasheet_rev": "20150724 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: the earlier attempt tried ROHM fscdn names with a -e/t100 suffix (404). Wayback CDX for the fscdn bipolar folder listed the original URL .../bipolar/2sar293p5.pdf (no suffix; archived 2020-2025); the live ROHM URL serves it (PDF v1.6, 7 pages, ROHM datasheet for 2SAR293P5, checked first page). Curves are images; read at 300 dpi with pixel-to-axis mapping. Fig.4 hFE at 100 mA reads 450 (table only gives limits 270-680). VCE(sat) at 500 mA uses the table typical 150 mV (Fig.6 reads about 205 mV). Early voltage from Fig.2 between VCE 2 V and 5 V (29-35 V; 30 V used). PNP: all values entered as magnitudes like the other PNP entries.",
+  "minutes": 15,
+  "verified": true
+ }
+}

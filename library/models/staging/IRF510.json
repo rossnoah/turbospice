@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF510",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF510 HEXFET Power MOSFET, PD-9.325Q (1997 scan)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics and Source-Drain Ratings tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~1.0 V at 5.6 A, 0.8 V at 1 A)",
+  "vds": 100,
+  "id": 5.6,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    3.4,
+    null,
+    0.54
+   ]
+  ],
+  "gfs": [
+   null,
+   1.3,
+   50,
+   3.4
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.8e-10,
+    null
+   ],
+   "coss": [
+    8.1e-11,
+    null
+   ],
+   "crss": [
+    1.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": null,
+   "max": 8.3e-09,
+   "vgs": 10,
+   "vds": 80,
+   "id": 5.6,
+   "qgd": 3.8e-09
+  },
+  "vsd": [
+   5.6,
+   1.0,
+   2.5
+  ],
+  "trr": [
+   1e-07,
+   4.4e-07,
+   5.6
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF510"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2005id_/http://www.irf.com/product-info/datasheets/data/irf510.pdf",
+  "datasheet_rev": "PD-9.325Q",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Archived original IR datasheet (scanned image PDF, read from rendered pages). RDS(on) max 0.54 ohm only (VGS=10V, ID=3.4A), no typ; VGS(th) 2-4 V at 250 uA, no typ; gfs min 1.3 S at VDS=50V, ID=3.4A. Ciss/Coss/Crss typ 180/81/15 pF at VDS=25V. Qg max 8.3 nC, Qgd max 3.8 nC (ID=5.6A, VDS=80V, VGS=10V); no typ Qg. VSD max 2.5 V at 5.6 A; typ ~1.0 V read off Fig 7 25 C curve at 5.6 A (scan quality limits reading to about +/-0.05 V). trr/Qrr typ 100 ns / 0.44 uC at IF=5.6A. No Rg given: rg=2 library default; lambda=0.005 as other IR parts.",
+  "minutes": 6,
+  "verified": true
+ }
+}

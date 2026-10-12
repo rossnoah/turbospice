@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "BSC0902NS",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon OptiMOS Power-MOSFET BSC0902NS, n-channel 30 V (Final Data Sheet 2.1, 2011-09-23)",
+    "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode characteristics",
+    "vds": 30,
+    "id": 100,
+    "vth": [1.2, null, 2.0, 0.00025],
+    "ron": [[10, 30, 0.0022, 0.0026], [4.5, 30, 0.0028, 0.0035]],
+    "gfs": [110, 55, 0.21, 30],
+    "caps": {"vds": 15, "ciss": [1.7e-09, null], "coss": [6e-10, null], "crss": [8.8e-11, null]},
+    "qg": {"typ": 1.3e-08, "max": null, "vgs": 4.5, "vds": 15, "id": 30, "qgd": 4e-09},
+    "vsd": [30, 0.83, 1.0],
+    "trr": [null, 1.5e-08, 44],
+    "rg": 0.9,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://datasheet.octopart.com/BSC0902NS-Infineon-datasheet-11752994.pdf",
+    "datasheet_rev": "Final Data Sheet 2.1, 2011-09-23 (Infineon; archived copy on Octopart, the Infineon-hosted URL returned an empty file)",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda = 0.005 (library default, as other Infineon power MOSFETs)"],
+    "notes": "All values from the tables. VGS(th) has only min/max (typ null) at ID=250 uA. gfs VDS = 2*ID*RDS(on)max = 2*30 A*3.5 mOhm = 0.21 V. Qg taken at VGS = 0..4.5 V (13 nC typ, no max, same row as Qgd 4 nC); the datasheet also gives Qg 26 nC typ at VGS = 0..10 V. Qrr 15 nC at IF = Is = 44 A, VR=15 V, 400 A/us; trr not given (null). RG typ 0.9 Ohm. Caps typ only at VDS=15 V. Not to be confused with BSC0902NSI (different part).",
+    "minutes": 5
+  }
+}

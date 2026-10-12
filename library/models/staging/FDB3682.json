@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDB3682",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDB3682 / FDP3682 N-Channel PowerTrench MOSFET 100V, 32A, 36mOhm (FDB3682 / FDP3682 Rev. B, September 2002)",
+  "fig": "MOSFET Maximum Ratings and Electrical Characteristics tables (On, Dynamic, Drain-Source Diode)",
+  "vds": 100,
+  "id": 32,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    32,
+    0.032,
+    0.036
+   ],
+   [
+    6,
+    16,
+    0.04,
+    0.06
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.25e-09,
+    null
+   ],
+   "coss": [
+    1.9e-10,
+    null
+   ],
+   "crss": [
+    4.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.85e-08,
+   "max": 2.8e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 32,
+   "qgd": 4.6e-09
+  },
+  "vsd": [
+   16,
+   null,
+   1.0
+  ],
+  "trr": [
+   5.5e-08,
+   9e-08,
+   32
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDB3682"
+  ],
+  "datasheet_url": "http://web.archive.org/web/2010id_/http://www.fairchildsemi.com/ds/FD/FDP3682.pdf",
+  "datasheet_rev": "FDB3682 / FDP3682 Rev. B, September 2002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel TO-263AB (datasheet shared with FDP3682 TO-220AB). onsemi and fairchildsemi.com URLs returned Access Denied; used the archive.org copy of Fairchild's own datasheet PDF (Rev. B). VGS(th) 2 min / 4 max at ID=250uA, no typ printed (left null). RDS(on) typ/max: 32/36 mOhm at VGS=10V ID=32A; 40/60 mOhm at VGS=6V ID=16A. No gfs in table (omitted; Fig. 7 transfer curve not used). Caps typ only at VDS=25V, VGS=0, 1MHz (Ciss 1250p, Coss 190p, Crss 45p). Qg(tot) 18.5 typ / 28 max nC at VGS=0-10V, VDD=50V, ID=32A; Qgd 4.6 nC typ. VSD only max: 1.0 V at ISD=16A (1.25 V at 32A); typ null. trr and Qrr are MAXIMUM values only (55 ns, 90 nC at ISD=32A, 100A/us). No Rg given -> default. ID = 32 A continuous at TC=25C.",
+  "minutes": 6,
+  "verified": true
+ }
+}

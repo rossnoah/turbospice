@@ -1,0 +1,25 @@
+{
+  "family": "zener_families",
+  "entry": {
+    "prefix": "UMZ",
+    "mfg": "Rohm",
+    "ds": "Rohm UMZ8.2T Zener diode datasheet (umz8.2t-e, 2000; dual common-cathode, UMD3/SC-70/SOT-323). Datasheet spells the part UMZ8.2T; catalogue name UMZ8_2T",
+    "fig": "Electrical characteristics table (VZ 7.76-8.64 V at IZ = 5 mA, IR <= 0.50 uA at VR = 5 V, ZZ <= 30 ohm at 5 mA, ZZK <= 60 ohm at 0.5 mA); Absolute maximum ratings (PD 200 mW, total of 2 elements); Fig. 1 Zener voltage characteristics (typ VZ ~8.0 V at 5 mA); Fig. 2 ZZ vs IZ (~6 ohm typ at 5 mA, ~30 ohm at 0.1 mA). No forward-voltage spec or curve in the datasheet",
+    "tol": 0.054,
+    "pd": 0.2,
+    "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+    "rows": [
+      ["8_2T", 8.2, 0.005, 30, 0.0005, 60, 5e-7, 5]
+    ]
+  },
+  "meta": {
+    "parts": ["UMZ8_2T"],
+    "datasheet_url": "https://datasheet4u.com/pdf/367212/UMZ82T.pdf",
+    "datasheet_rev": "Rohm umz8.2t-e (PDF created 2000-04-21); archived copy, official Rohm URL not reachable (rohm.com product page 403, fscdn path 404)",
+    "status": "partial",
+    "missing": ["vf"],
+    "defaults_used": [],
+    "notes": "Dual common-cathode zener array; one element modelled. VZ 8.2 V is the nominal designation (Rohm product page lists typ 8.2 V; table gives only min 7.76 / max 8.64 V at 5 mA; Fig. 1 curve reads ~8.0 V). tol 0.054 = half-width of the 7.76-8.64 V window relative to 8.2 V. PD 200 mW is the total for both elements. Datasheet has no forward voltage (VF) data at all, so vf (required by fit_models.zener) is missing; no capacitance data either (ct omitted).",
+    "minutes": 12
+  }
+}

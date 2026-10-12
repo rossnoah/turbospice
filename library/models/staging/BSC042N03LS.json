@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC042N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC042N03LS G OptiMOS 3 Power-MOSFET (Rev. 2.1, 2013-05-21); datasheet spells the part 'BSC042N03LS G'",
+  "fig": "Electrical characteristics tables (Static, Dynamic, Gate Charge, Reverse Diode); Fig. 10 'Typ. gate threshold voltage' (VGS(th) typ read at Tj=25 C)",
+  "vds": 30,
+  "id": 93,
+  "vth": [
+   1.0,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0035,
+    0.0042
+   ],
+   [
+    4.5,
+    30,
+    0.0052,
+    0.0065
+   ]
+  ],
+  "gfs": [
+   83,
+   42,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.6e-09,
+    3.5e-09
+   ],
+   "coss": [
+    9.3e-10,
+    1.2e-09
+   ],
+   "crss": [
+    4.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": 4.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   30,
+   0.84,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC042N03LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC042N03LS-DS-v02_01-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2013-05-21",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon BSC042N03LS G datasheet (PG-TDSON-8). Table gives VGS(th) only as min 1 / max 2.2 V at 250 uA; typ ~1.7 V read from Fig. 10 at Tj=25 C. RDS(on) 3.5/4.2 mOhm at VGS=10 V and 5.2/6.5 mOhm at 4.5 V, both ID=30 A. gfs min 42 / typ 83 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss 49 pF typ only). Qg at VGS=0..10 V, VDD=15 V, ID=30 A: 31 typ / 42 max nC; qgd 3.5 nC is from the VGS=0..4.5 V test row (same VDD/ID). Also given: Qg 15 nC typ at 4.5 V, Vplateau 3.1 V. Rg typ 1.5 ohm (0.7..2.6). VSD 0.84 typ / 1.1 max at IF=30 A. Qrr given only as max 15 nC with no trr, so trr field omitted. ID 93 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 3,
+  "verified": true
+ }
+}

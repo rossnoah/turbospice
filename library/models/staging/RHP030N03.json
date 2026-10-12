@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RHP030N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RHP030N03 4V Drive Nch MOSFET (SOT-89/MPT3) Data Sheet (2014.08 - Rev.B)",
+  "fig": "Electrical characteristics table (VGS(th) limits, RDS(on), Yfs, Ciss/Coss/Crss, Qg/Qgs/Qgd); Fig.9 Gate Threshold Voltage vs. Channel Temperature (VGS(th) ~1.8 V at 25 C, ID = 1 mA); Fig.5/Fig.6 Reverse Drain Current vs. Source-Drain Voltage (25 C, VGS = 0 V: ~0.88 V at 3 A)",
+  "vds": 30,
+  "id": 3.0,
+  "vth": [
+   1.0,
+   1.8,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3,
+    0.09,
+    0.12
+   ],
+   [
+    4.0,
+    3,
+    0.16,
+    0.21
+   ]
+  ],
+  "gfs": [
+   null,
+   2.0,
+   10,
+   3
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.6e-10,
+    null
+   ],
+   "coss": [
+    9e-11,
+    null
+   ],
+   "crss": [
+    2.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.5e-09,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 3,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   3,
+   0.88,
+   null
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RHP030N03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rhp030n03.pdf",
+  "datasheet_rev": "2014.08 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "All table values at Ta=25C. Datasheet gives no VGS(th) typ: 1.8 V read from Fig.9 (line ~1.97 V at -25 C to ~1.47 V at 125 C). No body-diode/VSD table: VSD typ 0.88 V at IDR = 3 A read from Fig.5 25 C curve and Fig.6 VGS=0V curve (agree); no VSD max given. No Rg given (default). Yfs only min 2.0 S (VDS=10V, ID=3A). Capacitances from the table at VDS=10V (Fig.1 curve at 10 V reads Coss ~50 pF, lower than the 90 pF table value; table used). Qg 6.5 nC typ at VDD=15V, VGS=10V, ID=3A, no max. No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

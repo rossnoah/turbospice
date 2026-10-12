@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR30NS60A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR30NS60A Schottky Barrier Diode data sheet, 2019/05/28 Rev.003 (TO-263S, cathode-common dual)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 30 A total = Io/2 = 15 A per diode, IFSM 100 A per diode); Electrical Characteristics per diode (VF max 0.67 V at IF=15 A, IR max 600 uA at VR=60 V); Fig. 'VF-IF characteristics' (per diode) Tj=25 C curve read at 3 mA/30 mA/0.3 A/3 A/5 A (0.176/0.237/0.301/0.399/0.438 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at VR=1/2/4/10/20/40 V (~700/540/396/254/181/130 pF)",
+  "vf": [
+   [
+    0.003,
+    0.176
+   ],
+   [
+    0.3,
+    0.301
+   ],
+   [
+    3.0,
+    0.399
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.67
+  ],
+  "ct": [
+   3.96e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 15,
+  "ir_max": [
+   60,
+   0.0006
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 20.3 ns (Tj=25 C, IF=0.5 A, IR=1.0 A, Irr=0.25 A, n=10) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RBR30NS60A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr30ns60atl-e.pdf",
+  "datasheet_rev": "2019/05/28 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky (two diodes in TO-263S); one diode modelled, all figures are per diode (iave = Io/2 = 15 A). Datasheet fetched from Rohm's datasheet path for the orderable part RBR30NS60ATL (same pattern as sibling RBR20NS60A) and verified as the PDF datasheet. Curves read by pixel tracing of page 3 rendered at 400 dpi, calibrated to the frame and major gridlines (VF-IF: Tj=25 C is the 4th of five curves from the left at low current, confirmed by its label arrow; readings approx +/-5 mV; above ~5 A the curves bunch together and cross near 10-15 A, so no higher-current point is taken). The 3 A typical reading (0.399 V) sits well under the 15 A table max of 0.67 V. No Ct table value, so ct comes from the typical curve at 4 V.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB450F",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB450F Schottky Barrier Diode datasheet (2019/07/12 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 100 mA); Characteristics table (VF max 0.45 V at 10 mA; IR max 1 uA at 10 V; Ct typ 6 pF at 10 V, 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.249 V at 0.3 mA, 0.357 V at 10 mA, 0.515 V at 100 mA)",
+  "vf": [
+   [
+    0.0003,
+    0.249
+   ],
+   [
+    0.01,
+    0.357
+   ],
+   [
+    0.1,
+    0.515
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.45
+  ],
+  "ct": [
+   6e-12,
+   10
+  ],
+  "vrrm": 45,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB450F"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb450ft106-e.pdf",
+  "datasheet_rev": "2019/07/12 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V (VRM 45 V) / 100 mA Schottky in SOT-323 (UMD3; pin 1 N/C, 2 anode, 3 cathode). vrrm uses VRM = 45 V (repetitive peak); DC VR rating is 40 V. Forward curve read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the frame/gridlines; 25 C curve is the third from left below the ~150 mA crossover. Other 25 C readings: 0.119 V at 3 uA, 0.183 V at 30 uA, ~0.316 V at 3 mA, 0.408 V at 30 mA. Ct uses the table typical (6 pF at 10 V); the VR-Ct curve reads ~5.5 pF at 10 V, ~22 pF at 0 V. No trr given. Datasheet fetched from Rohm's part-name datasheet URL pattern (orderable part RB450FT106), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

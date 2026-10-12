@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSB012N03MX3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSB012N03MX3 G OptiMOS 3 M-Series Power-MOSFET, MG-WDSON-2 (CanPAK MX) (Rev. 1.0, 2008-11-11); datasheet spells the part 'BSB012N03MX3 G'",
+  "fig": "Maximum ratings (VDS 30 V, ID 180 A at TC=25C); Electrical characteristics p.2-3 (VGS(th), RDS(on), RG, gfs, Ciss/Coss/Crss, Qg/Qgd at VGS 0-4.5 V, VSD, Qrr)",
+  "vds": 30,
+  "id": 180,
+  "vth": [
+   1.0,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.001,
+    0.0012
+   ],
+   [
+    4.5,
+    25,
+    0.0012,
+    0.0015
+   ]
+  ],
+  "gfs": [
+   150,
+   75,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.3e-08,
+    null
+   ],
+   "coss": [
+    3.4e-09,
+    null
+   ],
+   "crss": [
+    2.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.3e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.8e-08
+  },
+  "vsd": [
+   30,
+   0.78,
+   null
+  ],
+  "trr": [
+   null,
+   5e-08,
+   89
+  ],
+  "rg": 0.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSB012N03MX3"
+  ],
+  "datasheet_url": "https://datasheet.datasheetarchive.com/originals/library/Datasheets-UD3/DSAUD0054958.pdf",
+  "datasheet_rev": "Rev. 1.0, 2008-11-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is obsolete and no longer hosted by infineon.com; the original Infineon datasheet PDF (11 pages, Rev. 1.0 2008-11-11) was taken from the datasheetarchive.com archive. All values from the tables at Tj=25C. VGS(th) gives only min 1 V / max 2 V (no typ; left null). gfs min 75 S, typ 150 S at ID=30 A with |VDS|>2|ID|RDS(on)max (no numeric VDS, left null). VSD typ 0.78 V at IF=30 A, no max given (null). Qrr is a max (50 nC) at IF=IS=89 A, VR=15 V, diF/dt=400 A/us; no trr given (null). Qg 83 nC typ at VGS 0-4.5 V, VDD=15 V, ID=30 A (Qgd 18 nC); the datasheet also gives Qg 171 nC typ at VGS 0-10 V. Rg 0.5 ohm typ given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

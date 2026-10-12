@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4860DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4860DY N-Channel Reduced Qg, Fast Switching MOSFET, SO-8 (Document Number 71752, S-03662-Rev. C, 14-Apr-03)",
+  "fig": "Absolute Maximum Ratings and MOSFET Specifications table (Static, Dynamic), pages 1-2; Capacitance figure (page 3) read at VDS = 15 V",
+  "vds": 30,
+  "id": 16,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [[10, 16, 0.0066, 0.008], [4.5, 15, 0.009, 0.011]],
+  "gfs": [60, null, 15, 16],
+  "caps": {"vds": 15, "ciss": [1.81e-09, null], "coss": [5.4e-10, null], "crss": [1.65e-10, null]},
+  "qg": {"typ": 1.3e-08, "max": 1.8e-08, "vgs": 4.5, "vds": 15, "id": 16, "qgd": 4.0e-09},
+  "vsd": [3, 0.70, 1.1],
+  "rg": 1.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": ["Si4860DY"],
+  "datasheet_url": "https://datasheet.octopart.com/SI4860DY-Vishay-datasheet-20476.pdf",
+  "datasheet_rev": "Document Number 71752, S-03662-Rev. C, 14-Apr-03",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda"],
+  "notes": "Single N-channel 30 V SO-8 TrenchFET (Vishay datasheet, distributor-hosted copy of doc 71752 Rev. C). VGS(th) is given as 1.0 V min only (VDS=VGS, ID=250uA), no typ or max; the Threshold Voltage figure is variance-only (relative), so fit_models.py cannot get vth_typ -> partial (same situation as Si4862DY). ID 16 A (TA=25C, 10 s; 11 A steady state). RDS(on) 6.6/8 mOhm at 10V 16A, 9.0/11 mOhm at 4.5V 15A. gfs 60 S typ at VDS=15V ID=16A. No capacitance table: Ciss ~1810 pF, Coss ~540 pF, Crss ~165 pF read off the Capacitance figure at VDS=15V. Qg 13 typ/18 max nC, Qgs 5, Qgd 4.0 nC at VDS=15V VGS=4.5V ID=16A. Rg 1.0/1.7/2.9 ohm. VSD 0.70 typ/1.1 max at IS=3A. trr 40/70 ns at IF=3A but no Qrr, so trr field omitted. Transfer curve not transcribed.",
+  "minutes": 8
+ }
+}

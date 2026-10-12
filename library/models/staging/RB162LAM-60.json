@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB162LAM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB162LAM-60 Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-128 / PMDTM)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 1 A, IFSM 40 A); Characteristics table (VF max 0.65 V at IF 1 A, IR max 100 uA at VR 60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA / 1 A (0.270 / 0.344 / ~0.51 V; also 0.207 V at 1 mA, 0.400 V at 300 mA, 0.440 V at 500 mA); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (32.4 pF; ~89 pF at 1 V, ~45 pF at 5 V, ~20 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.27
+   ],
+   [
+    0.1,
+    0.344
+   ],
+   [
+    1.0,
+    0.51
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.65
+  ],
+  "ct": [
+   3.24e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 1,
+  "ir_max": [
+   60,
+   0.0001
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (IF=IR=0.1 A, Irr=0.01 A, average 8.30 ns, n=10); no trr block, as for the other Schottky entries"
+ },
+ "meta": {
+  "parts": [
+   "RB162LAM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb162lam-60tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky (low-VF type). Curves read by pixel measurement of page 2 rendered at 400 dpi. The Tj=25 C VF-IF curve is the 4th from the left below ~0.5 A (identified via the label arrow and the ordering at 0.1 mA). Around 1 A all five temperature curves converge into one band, so the 1 A point (~0.51 V) is extrapolated from the resolved 0.5-0.7 A trace and sits within roughly +/-15 mV; it is consistent with VF max 0.65 V at 1 A. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SUD40N10-25",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SUD40N10-25 (Document Number 71140, S-81732-Rev. E, 04-Aug-08)",
+  "fig": "Specifications table (Static, Dynamic, Source-Drain Diode)",
+  "vds": 100,
+  "id": 40,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    40,
+    0.02,
+    0.025
+   ],
+   [
+    4.5,
+    20,
+    0.022,
+    0.028
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   15,
+   40
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.4e-09,
+    null
+   ],
+   "coss": [
+    2.9e-10,
+    null
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4e-08,
+   "max": 6e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 40,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   40,
+   1.0,
+   1.5
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "datasheet_url": "https://www.vishay.com/docs/71140/sud40n10.pdf",
+  "datasheet_rev": "S-81732-Rev. E, 04-Aug-08",
+  "status": "ok",
+  "notes": "All values from the p.2 Specifications table. VGS(th) has only limits 1.0-3.0 V (typ null -> fit uses 2.0 V midpoint); the Transfer Characteristics figure (p.3) shows 25 C conduction starting near 2.5-3 V, so the true typ is probably above the midpoint. Rg has only min 1 / max 3.5 ohm, no typ: used the 2 ohm default (inside limits). trr 75 ns typ (IF=40 A, 100 A/us) given but no Qrr, so no trr field. Gate Charge figure (p.3) consistent with Qg=40 nC at 10 V. lambda = 0.005 by convention of existing power parts.",
+  "minutes": 8
+ }
+}

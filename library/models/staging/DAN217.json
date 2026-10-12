@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "DAN217",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM DAN217 Switching Diode (High speed switching) data sheet, 2018/06/06 Rev.003 (SOT-346/SC-59/SMD3, taping T146)",
+  "fig": "Absolute Maximum Ratings (VR 80 V, VRM 80 V, Io 100 mA, IFM 300 mA, IFSM 4 A); Characteristics table, value per element (VF max 1.2 V at 100 mA, IR max 0.1 uA at 70 V, Ct max 3.5 pF at 6 V/1 MHz, trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.614/0.738/0.948 V); Fig. 'VR-Ct characteristics' (f=1 MHz, single element, unlabelled plot) read at VR=6 V (0.565 pF)",
+  "vf": [
+   [
+    0.001,
+    0.614
+   ],
+   [
+    0.01,
+    0.738
+   ],
+   [
+    0.1,
+    0.948
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.2
+  ],
+  "ct": [
+   5.65e-13,
+   6.0
+  ],
+  "ct_max": [
+   3.5e-12,
+   6.0
+  ],
+  "vrrm": 80,
+  "iave": 0.1,
+  "ir_max": [
+   70,
+   1e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "DAN217"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/dan217t146-e.pdf",
+  "datasheet_rev": "2018/06/06 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual switching diode, two elements in series (pin2 anode -> pin3 -> pin1 cathode); one element modelled. Curves read by pixel measurement of page 2 rendered at 400 dpi. Two Ct curves are given: the unlabelled one (0.565 pF at 6 V) is used as the per-element value; the 'Ct12' curve (pin1-pin2, both elements in series) reads 0.259 pF at 6 V, consistent with half of it. Table Ct max 3.5 pF is footnoted 'b/w 1pin and 2pin' but the table header says 'value per element'; used as the per-element limit. Web search budget was exhausted; datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/switching/<part><taping>-e.pdf), verified as the PDF datasheet. No trr typical, so Tt not set (same treatment as 1SS355VM).",
+  "minutes": 9,
+  "verified": true
+ }
+}

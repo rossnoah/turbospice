@@ -16,7 +16,7 @@
 * check: vbesat1 typ 0.9 0.1 | VBE(sat) at IC = 0.1 A, IB = 0.005 A (typical)
 * LTspice's own BC847B model on the same fixtures (oracle, for comparison): hfe0=327.4, hfe1=322.8, hfe2=171.3, vbe=0.6544, vcesat0=0.05312, vcesat1=0.1935, vbesat0=0.7164, vbesat1=0.8743
 * tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),V(ev),V(cs0),V(bs0),V(cs1),V(bs1)
-.model BC847B NPN(Is=1.672e-14 Bf=345.1 Nf=1 Vaf=63 Ikf=0.09966 Ise=5.843e-14 Ne=1.5 Br=4 Rb=24.16 Rc=2.711 Cje=1.184e-11 Mje=0.33 Vje=0.75 Cjc=4.093e-12 Mjc=0.33 Vjc=0.75 Tf=5.954e-10 Tr=2.977e-8 Xtb=1.5 Vceo=45 Icrating=0.1 mfg=Nexperia)
+.model BC847B NPN(Is=1.672e-14 Bf=345.1 Nf=1 Vaf=63 Ikf=0.09966 Ise=5.843e-14 Ne=1.5 Br=1.163 Rb=24.16 Rc=1.222 Cje=1.184e-11 Mje=0.33 Vje=0.75 Cjc=4.093e-12 Mjc=0.33 Vjc=0.75 Tf=5.954e-10 Tr=2.977e-8 Xtb=1.5 Vceo=45 Icrating=0.1 mfg=Nexperia)
 * hFE and VBE: base held at 0 V, emitter current forced, collector at VCE - 0.66 V
 Vb0 b0 0 0
 Ie0 e0 0 1.007e-5

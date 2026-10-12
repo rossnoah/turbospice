@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAT54CHY",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM BAT54CHY Schottky Barrier Diode data sheet, SOT-23 (SSD3), dual common-cathode, taping code T116 (2020/05/07 Rev.001; file bat54chyt116-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 30 V, IF 200 mA per diode); Characteristics table per diode (VF max 0.24/0.32/0.40/0.50/0.80 V at 0.1/1/10/30/100 mA, IR max 2 uA at 25 V, Ct max 12 pF at 1 V 1 MHz, trr max 50 ns); VF-IF Characteristics Tj=25 C curve (~0.218 V at 0.1 mA, ~0.281 V at 1 mA, ~0.354 V at 10 mA, ~0.487 V at 100 mA); VR-Ct Characteristics (Tj=25 C, ~10.2 pF at 1 V)",
+  "vf": [
+   [
+    0.0001,
+    0.218
+   ],
+   [
+    0.01,
+    0.354
+   ],
+   [
+    0.1,
+    0.487
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.4
+  ],
+  "ct": [
+   1.02e-11,
+   1
+  ],
+  "ct_max": [
+   1.2e-11,
+   1
+  ],
+  "vrrm": 30,
+  "iave": 0.2,
+  "ir_max": [
+   25,
+   2e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "BAT54CHY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/bat54chyt116-e.pdf",
+  "datasheet_rev": "2020/05/07 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky (SOT-23); one diode modelled, all table values are per diode. Typical VF points read off the 25 C curve of the VF-IF figure by pixel measurement of a 600 dpi render (also ~0.256 V at 0.4 mA, ~0.31 V at 2.8 mA, ~0.40 V at 32 mA); typical Ct read from the VR-Ct figure. Table gives only max values. trr (max 50 ns) not used for Schottky entries.",
+  "minutes": 9,
+  "verified": true
+ }
+}

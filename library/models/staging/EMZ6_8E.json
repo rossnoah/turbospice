@@ -1,0 +1,26 @@
+{
+  "family": "zener_families",
+  "entry": {
+    "prefix": "EMZ",
+    "mfg": "Rohm",
+    "ds": "Rohm EMZ6.8E Zener diode datasheet (Rev.B, 2 pp.; also the earlier 2-page edition with the ZZ row); datasheet spells it 'EMZ6.8E', orderable EMZ6.8ET2R; common-anode dual (two zeners) in EMD5",
+    "fig": "Electrical characteristics table (VZ 6.47-7.14 V at IZ = 5 mA, IR max 0.5 uA at VR = 3.5 V, ZZ max 40 ohm at IZ = 5 mA [earlier edition]); Absolute maximum ratings (P = 150 mW, total of 2 elements); 'Vz dispersion map' (IZ = 5 mA, n = 30, AVE 6.954 V); 'Others' table: junction capacitance typ 9 pF at f = 1 MHz, VR = 5 V (Rev.B 'VR-Ct' curve ~18 pF at 0 V, Ct dispersion AVE 19.06 pF at VR = 0 V); 'Zz-Iz characteristics' (typ ~5 ohm at 1 mA, ~3 ohm at 10 mA)",
+    "tol": 0.05,
+    "pd": 0.15,
+    "ct": [9e-12, 5],
+    "cols": ["suffix", "vz", "izt", "zzt", "ir", "vr"],
+    "rows": [
+      ["6_8E", 6.954, 0.005, 40, 5e-7, 3.5]
+    ]
+  },
+  "meta": {
+    "parts": ["EMZ6_8E"],
+    "datasheet_url": "https://datasheet.octopart.com/EMZ6.8ET2R-Rohm-datasheet-68488516.pdf",
+    "datasheet_rev": "Rev.B (plus earlier edition https://media.digikey.com/pdf/Data%20Sheets/Rohm%20PDFs/emz6.8e.pdf for ZZ max and Cj at 5 V)",
+    "status": "partial",
+    "missing": ["vf", "izk", "zzk"],
+    "defaults_used": [],
+    "notes": "Dual common-anode zener array; one element modelled. Neither datasheet edition gives a forward (VF-IF) curve or table, nor a knee impedance ZZK/IZK, so the forward fit and the zzk term cannot be done. VZ is the Rev.B dispersion-map average at 5 mA. pd 0.15 W is the datasheet total for both elements (not split). tol 0.05 from the 6.47-7.14 V window around 6.8 V.",
+    "minutes": 8
+  }
+}

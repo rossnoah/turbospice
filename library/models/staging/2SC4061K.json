@@ -1,0 +1,119 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC4061K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC4061K Chroma amplifier transistor (300V, 100mA), SOT-346/SMT3 (20250729 - Rev.004)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 300 V, IC 100 mA; hFE 56-120 at VCE 10 V, IC 10 mA (rank N); VCE(sat) max 2 V at 50 mA/5 mA; fT 100 MHz typ (50 min) at VCE 30 V, IE -10 mA; Cob 3.0 pF typ (4.5 max) at VCB 30 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 10 V: VBE ~0.63 V at 1 mA, 0.69 V at 10 mA, 0.78 V at 100 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 10 V: 78 at 1 mA, 79 at 10 mA, 78 at 30 mA, 63 at 50 mA, 42 at 70 mA, 26 at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 10: 0.118 V at 10 mA, 0.25 V at 50 mA, ~0.9 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.72 V at 10 mA, 0.79 V at 50 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE = 30 V: ~97 MHz at 10 mA, agrees with the table); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib ~56 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.01,
+    10,
+    79,
+    56,
+    120
+   ],
+   [
+    0.001,
+    10,
+    78,
+    null,
+    null
+   ],
+   [
+    0.03,
+    10,
+    78,
+    null,
+    null
+   ],
+   [
+    0.05,
+    10,
+    63,
+    null,
+    null
+   ],
+   [
+    0.07,
+    10,
+    42,
+    null,
+    null
+   ],
+   [
+    0.1,
+    10,
+    26,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   10,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.25,
+    2
+   ],
+   [
+    0.01,
+    0.001,
+    0.118,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.05,
+    0.005,
+    0.79,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.72,
+    null
+   ]
+  ],
+  "ft": [
+   100000000.0,
+   0.01,
+   30
+  ],
+  "cobo": [
+   3e-12,
+   30
+  ],
+  "cibo": [
+   5.6e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 300,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "2SC4061K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4061kt146n-e.pdf",
+  "datasheet_rev": "20250729 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "High-voltage (300 V) NPN chroma/video amplifier. Datasheet hosted as 2sc4061kt146n-e.pdf (2sc4061k-e.pdf returns 404). hFE anchor typ (79 at 10 mA, 10 V) read off Fig.4; table gives only 56-120 limits. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vaf is the library default 100: Fig.2 output curves give no usable Early slope (IB = 0.5 mA curve is flat at ~40 mA from 12 to 20 V within reading resolution; higher-IB curves are dominated by quasi-saturation). Cob uses the table value 3.0 pF at 30 V; the Fig.9 curve reads lower (~3.1 pF at 10 V, ~2.1 pF at 30 V). hFE drop above 30 mA at VCE 2-5 V (Fig.4) is quasi-saturation and not captured. No switching-time data, so no sw block. mfg written as catalogue 'Rohm'.",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6590A",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6590A 40V N-Channel MOSFET (Rev 2.1, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 40,
+  "id": 300,
+  "vth": [
+   1.3,
+   1.8,
+   2.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00078,
+    0.00099
+   ],
+   [
+    4.5,
+    20,
+    0.00115,
+    0.0015
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    8.32e-09,
+    null
+   ],
+   "coss": [
+    1.438e-09,
+    null
+   ],
+   "crss": [
+    8.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   1.0,
+   0.66,
+   1.0
+  ],
+  "trr": [
+   2.6e-08,
+   8.3e-08,
+   20
+  ],
+  "rg": 1.15,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6590A"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6590A.pdf",
+  "datasheet_rev": "Rev 2.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel, 40V. VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=300A is the TC=25C absolute maximum. RDS(on) 0.78/0.99 mOhm at 10V 20A, 1.15/1.5 mOhm at 4.5V 20A. Rg typ 1.15 ohm (0.5-1.8). Qg(10V) typ 100nC (no max printed) at VDS=20V ID=20A; Qg(4.5V) 45nC, Qgs 25nC, Qgd 7nC. trr 26ns, Qrr 83nC at IF=20A, 400A/us. VSD typ 0.66V max 1V at IS=1A. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOD4504",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOD4504 200V N-Channel MOSFET, TO252 (Rev 1.0, October 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C; Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 200,
+  "id": 6,
+  "vth": [
+   1.7,
+   2.8,
+   3.7,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    3,
+    0.333,
+    0.4
+   ]
+  ],
+  "gfs": [
+   7,
+   null,
+   5,
+   3
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    3.28e-10,
+    null
+   ],
+   "coss": [
+    2.05e-11,
+    null
+   ],
+   "crss": [
+    8e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.2e-08,
+   "max": 1.15e-07,
+   "vgs": 10,
+   "vds": 100,
+   "id": 3,
+   "qgd": 3e-08
+  },
+  "vsd": [
+   1.0,
+   0.75,
+   1.0
+  ],
+  "trr": [
+   3.5e-08,
+   1.5e-07,
+   3
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOD4504"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOD4504.pdf",
+  "datasheet_rev": "Rev 1.0 October 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. Table gives RDS(on) at VGS=10V only (333 typ / 400 max mOhm at ID=3A), so the fit takes Kp from gfs (7 S at VDS=5V, ID=3A); Fig 5 agrees (~330 mOhm at VGS=10V, ~345 mOhm at 6V). ID=6A at TC=25C. Capacitances typ at VGS=0, VDS=100V, f=1MHz. Gate charge Qg(10V) 82 typ / 115 max nC, Qgd 30 nC, Qgs 16 nC at VGS=10V, VDS=100V, ID=3A (Qg is large relative to Ciss but used as printed; Qg(4.5V) 44 typ / 53 max nC). Rg 1/2/3 ohm (typ 2). Body diode VSD 0.75 typ / 1.0 max at IS=1A; trr 35 ns, Qrr 150 nC at IF=3A, di/dt=500A/us. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 4,
+  "verified": true
+ }
+}

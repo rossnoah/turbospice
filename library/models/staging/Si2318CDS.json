@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si2318CDS",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si2318CDS N-Channel 40 V (D-S) MOSFET (Document Number 67030, S10-2250-Rev. A, 04-Oct-10)",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (pages 1-2); page 4 'Threshold Voltage' vs TJ figure (VGS(th) ~1.63 V at 25 C, ID = 250 uA)",
+  "vds": 40,
+  "id": 5.6,
+  "vth": [
+   1.2,
+   1.63,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    4.3,
+    0.035,
+    0.042
+   ],
+   [
+    4.5,
+    3.9,
+    0.041,
+    0.051
+   ]
+  ],
+  "gfs": [
+   17,
+   null,
+   20,
+   4.3
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.4e-10,
+    null
+   ],
+   "coss": [
+    6e-11,
+    null
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.8e-09,
+   "max": 9e-09,
+   "vgs": 10,
+   "vds": 20,
+   "id": 4.3,
+   "qgd": 9e-10
+  },
+  "vsd": [
+   3.5,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   1.5e-08,
+   7e-09,
+   3.5
+  ],
+  "rg": 3.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si2318CDS"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67030/si2318cds.pdf",
+  "datasheet_rev": "S10-2250-Rev. A, 04-Oct-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel SOT-23. VGS(th) 1.2 min / 2.5 max at 250 uA, typ read from the Threshold Voltage vs TJ curve (~1.63 V at 25 C). RDS(on) typ/max 35/42 mOhm at 10 V, 4.3 A and 41/51 mOhm at 4.5 V, 3.9 A. gfs 17 S typ at VDS 20 V, ID 4.3 A. Ciss/Coss/Crss 340/60/30 pF typ at VDS 20 V. Qg 5.8 typ / 9 max nC at VGS 10 V, VDS 20 V, ID 4.3 A (also 2.9 nC typ at 4.5 V); Qgs 1.1, Qgd 0.9 nC (given at the 4.5 V condition). Rg 3.3 ohm typ (0.6-6.6). VSD 0.85 typ / 1.2 max at IS 3.5 A. trr 15 ns, Qrr 7 nC typ at IF 3.5 A, 100 A/us. ID 5.6 A is the TC = 25 C rating (TA = 25 C: 4.3 A).",
+  "minutes": 6,
+  "verified": true
+ }
+}

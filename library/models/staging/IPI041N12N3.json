@@ -1,0 +1,104 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI041N12N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP041N12N3 G / IPI041N12N3 G / IPB038N12N3 G OptiMOS 3 Power-Transistor, 120 V, Rev. 2.3 (2014-04-15); datasheet spells the part 'IPI041N12N3 G' (PG-TO262-3)",
+  "fig": "Maximum ratings; Static characteristics (TO220/TO262 RDS(on) row); Dynamic characteristics; Gate charge characteristics; Reverse diode; Fig. 7 typ. transfer characteristics 25 C",
+  "vds": 120,
+  "id": 120,
+  "vth": [
+   2,
+   3,
+   4,
+   0.00027
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0035,
+    0.0041
+   ]
+  ],
+  "gfs": [
+   165,
+   83,
+   0.82,
+   100
+  ],
+  "transfer": [
+   [
+    4.5,
+    20
+   ],
+   [
+    4.75,
+    50
+   ],
+   [
+    5.0,
+    90
+   ],
+   [
+    5.55,
+    200
+   ],
+   [
+    6.15,
+    300
+   ]
+  ],
+  "caps": {
+   "vds": 60,
+   "ciss": [
+    1.04e-08,
+    1.38e-08
+   ],
+   "coss": [
+    1.32e-09,
+    1.76e-09
+   ],
+   "crss": [
+    6.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.58e-07,
+   "max": 2.11e-07,
+   "vgs": 10,
+   "vds": 60.1,
+   "id": 100,
+   "qgd": 3.7e-08
+  },
+  "vsd": [
+   100,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   1.23e-07,
+   3.56e-07,
+   120
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPI041N12N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp-i-b041n12n3-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2014-04-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared datasheet for IPP041N12N3 G, IPI041N12N3 G (TO-262) and IPB038N12N3 G; same die. Used the generic (TO220/TO262) RDS(on) row 3.5 typ / 4.1 max mOhm at VGS=10 V, ID=100 A (the 3.2/3.8 row is TO263 only). Tables at Tj=25 C. VGS(th) 2/3/4 V at VDS=VGS, ID=270 uA. Transfer points read off Fig. 7 (25 C curve) at 110 dpi: ~20 A at 4.5 V, ~50 A at 4.75 V, ~90 A at 5.0 V, ~200 A at 5.55 V, ~300 A at 6.15 V (approximate; consistent with Fig. 5 saturation ~20/80/165/280 A at 4.5/5/5.5/6 V). gfs 83 min / 165 typ S at ID=100 A, VDS recorded as 0.82 V (2*100 A*4.1 mOhm). ID 120 A bondwire limited (chip 182 A). Caps at VDS=60 V, VGS=0, 1 MHz; Crss 61 pF typ, no max. Qg 158/211 nC VGS 0-10 V, VDD=60.1 V, ID=100 A; Qgd 37 nC, Vplateau 5.0 V. VSD 0.9/1.2 V at IF=100 A. trr 123 ns, Qrr 356 nC at VR=60 V, IF=IS (120 A), 100 A/us; recorded IF=120 A. RG 1.4 ohm typ. Single device.",
+  "minutes": 4,
+  "verified": true
+ }
+}

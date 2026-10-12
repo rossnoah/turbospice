@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQJ910AEP_Q1",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SQJ910AEP Automotive Dual N-Channel 30 V (D-S) 175 C MOSFET, PowerPAK SO-8L Dual (Document Number 63748, S22-0380-Rev. B, 02-May-2022); catalogue name SQJ910AEP_Q1 = one leg (Q1) of the dual",
+  "fig": "Absolute Maximum Ratings p.1; Specifications table (Static, Dynamic, Source-Drain Diode) p.2",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    12,
+    0.0058,
+    0.007
+   ],
+   [
+    4.5,
+    10.7,
+    0.0072,
+    0.0086
+   ]
+  ],
+  "gfs": [
+   72,
+   null,
+   15,
+   12
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.495e-09,
+    1.869e-09
+   ],
+   "coss": [
+    3.13e-10,
+    3.91e-10
+   ],
+   "crss": [
+    1.26e-10,
+    1.58e-10
+   ]
+  },
+  "qg": {
+   "typ": 2.58e-08,
+   "max": 3.9e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 11.3,
+   "qgd": 4.3e-09
+  },
+  "vsd": [
+   7.8,
+   0.77,
+   1.2
+  ],
+  "rg": 1.38,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQJ910AEP_Q1"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/63748/sqj910aep.pdf",
+  "datasheet_rev": "S22-0380-Rev. B, 02-May-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Dual N-channel PowerPAK SO-8L; both legs identical, one leg modelled. All values from the Specifications table (TC=25C). ID 30 A per leg at TC=25C (package limited). VGS(th) 1.5/2/2.5 V at 250 uA. RDS(on) 5.8/7.0 mohm at 10 V, 12 A and 7.2/8.6 mohm at 4.5 V, 10.7 A. gfs 72 S typ at VDS=15 V, ID=12 A. Ciss/Coss/Crss 1495/313/126 pF typ (1869/391/158 max) at VDS=15 V, 1 MHz. Qg 25.8 typ / 39 max nC at VGS=10 V, VDS=15 V, ID=11.3 A; Qgs 4.3, Qgd 4.3 nC. Rg 1.38 ohm typ (0.6-2.10). VSD 0.77 typ / 1.2 max at IF=7.8 A. No trr/Qrr given.",
+  "minutes": 3,
+  "verified": true
+ }
+}

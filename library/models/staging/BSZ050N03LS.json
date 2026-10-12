@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ050N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ050N03LS G OptiMOS 3 Power-MOSFET, 30 V, Final Data Sheet Rev. 2.0, 2021-06-09; datasheet spells the part 'BSZ050N03LS G'",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.70 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 80,
+  "vth": [
+   1.0,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0042,
+    0.005
+   ],
+   [
+    4.5,
+    20,
+    0.0062,
+    0.0078
+   ]
+  ],
+  "gfs": [
+   76,
+   38,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.1e-09,
+    2.8e-09
+   ],
+   "coss": [
+    7.9e-10,
+    1.1e-09
+   ],
+   "crss": [
+    4.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.9e-09
+  },
+  "vsd": [
+   20,
+   0.82,
+   1.1
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ050N03LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz050n03ls-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2021-06-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own Final Data Sheet (PG-TSDSON-8 / S3O8). The PDF has no text layer, so values were read from page renders. VGS(th) table gives only min 1.0 / max 2.2 V at 250 uA; typ ~1.70 V read from Diagram 10 at 25 C. RDS(on) 4.2/5.0 mOhm at VGS=10 V and 6.2/7.8 mOhm at 4.5 V, both ID=20 A. gfs min 38 / typ 76 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ only). Qg 26 typ / 35 max nC at VGS=0..10 V, VDD=15 V, ID=30 A; qgd 2.9 nC typ comes from the VGS=0..4.5 V rows (same VDD/ID); Qg at 4.5 V is 13 nC typ. Rg 0.7/1.4/2.5 ohm (typ used). VSD 0.82 typ / 1.1 max at IF=20 A. Qrr is given only as 15 nC max with no trr, so trr is left out. ID 80 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

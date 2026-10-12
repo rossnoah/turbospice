@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB098BM150",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB098BM150 Schottky Barrier Diode datasheet (2019/05/27_Rev.003; TO-252, taping code TL)",
+  "fig": "Absolute Maximum Ratings (VRM 150 V, VR 150 V, Io 6 A per device / Io/2 per diode at Tc=115 C, IFSM 100 A per diode); Electrical Characteristics table, per diode (VF max 0.83 V at 3 A; IR max 7 uA at 150 V); Fig. 'VF-IF characteristics' (per diode, Tj = 25 C curve: 0.399 V at 10 mA, 0.481 V at 0.1 A, 0.663 V at 1 A, 0.751 V at 3 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C, per diode: ~70 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.399
+   ],
+   [
+    0.1,
+    0.481
+   ],
+   [
+    3.0,
+    0.751
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.83
+  ],
+  "ct": [
+   7e-11,
+   10
+  ],
+  "vrrm": 150,
+  "iave": 3,
+  "ir_max": [
+   150,
+   7e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB098BM150"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb098bm150tl-e.pdf",
+  "datasheet_rev": "2019/05/27_Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 3 A / 150 V) in TO-252; one diode modelled (table values and curves are per diode; iave = Io/2 = 3 A). Datasheet gives only max VF/IR (no typ). VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C left, -25 C right) of the VF-IF figure by pixel scan of a 300 dpi render with frame located (log axis 100 A..1 mA, 140.4 px/decade; linear 0..1800 mV; +/- ~5 mV); 10 A reads 0.868 V. Curve 0.751 V at 3 A is under the table max 0.83 V. Ct read from VR-Ct curve (~106 pF at 4 V, ~70 pF at 10 V, ~50 pF at 20 V, ~42 pF at 30 V). vrrm uses VRM 150 V (same as DC VR). trr dispersion map (avg 9.35 ns at IF=0.5 A, IR=1 A, Irr=0.25 A, n=10) gives no typ/max spec; left out as for other Rohm Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

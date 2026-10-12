@@ -1,0 +1,96 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RQ1A070ZP",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RQ1A070ZP Pch -12V -7A Middle Power MOSFET Datasheet (20150730 - Rev.001)",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~0.67 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~19 S at 7 A, VDS = -6 V); Fig.22 Source Current vs. Source Drain Voltage (25 C: ~0.93 V at 7 A)",
+  "vds": 12,
+  "id": 7.0,
+  "vth": [
+   0.3,
+   0.67,
+   1.0,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    7.0,
+    0.008,
+    0.012
+   ],
+   [
+    2.5,
+    3.5,
+    0.011,
+    0.016
+   ],
+   [
+    1.8,
+    3.5,
+    0.015,
+    0.023
+   ],
+   [
+    1.5,
+    1.4,
+    0.019,
+    0.038
+   ]
+  ],
+  "gfs": [
+   19.0,
+   12.0,
+   6,
+   7.0
+  ],
+  "caps": {
+   "vds": 6,
+   "ciss": [
+    7.4e-09,
+    null
+   ],
+   "coss": [
+    8e-10,
+    null
+   ],
+   "crss": [
+    7.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.8e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 6,
+   "id": 7.0,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   7.0,
+   0.93,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RQ1A070ZP"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rq1a070zptr-e.pdf",
+  "datasheet_rev": "20150730 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; 2 ohm)"
+  ],
+  "notes": "Single P-channel, TSMT8. Magnitudes (signs dropped for pchan). VGS(th) min/max -0.3/-1.0 V at VDS=-6V, ID=-1mA from table; typ 0.67 V read from Fig.9 at 25 C (line 0.79 V at -25 C to 0.60 V at 50 C). RDS(on) typ/max from table at -4.5V/-7A, -2.5V/-3.5A, -1.8V/-3.5A, -1.5V/-1.4A. |Yfs| min 12 S at VDS=-6V, ID=-7A (table); typ ~19 S read from Fig.10 25 C curve at 7 A. Caps typ only at VDS=-6V, VGS=0, 1MHz. Qg 58 nC typ (no max), Qgd 10 nC at VDD~-6V, ID=-7A, VGS=-4.5V. VSD max 1.2 V at IS=-7A (table); typ ~0.93 V read from Fig.22 25 C curve at 7 A. No Rg in datasheet; no trr/Qrr given.",
+  "minutes": 5,
+  "verified": true
+ }
+}

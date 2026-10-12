@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6570A",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDS6570A Single N-Channel 2.5V Specified PowerTrench MOSFET (March 2000, FDS6570A Rev. C)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching/gate charge, Drain-Source Diode), page 2",
+  "vds": 20,
+  "id": 15,
+  "vth": [
+   0.4,
+   0.9,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    15,
+    0.006,
+    0.0075
+   ],
+   [
+    2.5,
+    12,
+    0.008,
+    0.01
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   5,
+   15
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.7e-09,
+    null
+   ],
+   "coss": [
+    8.5e-10,
+    null
+   ],
+   "crss": [
+    3.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.7e-08,
+   "max": 6.6e-08,
+   "vgs": 5,
+   "vds": 10,
+   "id": 15,
+   "qgd": 1.05e-08
+  },
+  "vsd": [
+   2.1,
+   0.65,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS6570A"
+  ],
+  "datasheet_url": "https://pccomponents.com/datasheets/FSC6570.PDF",
+  "datasheet_rev": "March 2000, Rev. C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel, SO-8, VGSS +-8 V. onsemi URLs returned HTML and web.archive.org refused connections; used a mirror copy of the original Fairchild datasheet (PDF verified, Fairchild Rev. C). VGS(th) 0.4/0.9/1.5 V at 250 uA. RDS(on) 6/7.5 mOhm at VGS=4.5V ID=15A, 8/10 mOhm at VGS=2.5V ID=12A (9/13 mOhm at 4.5V TJ=125C). gFS 70 S typ at VDS=5V ID=15A. Ciss/Coss/Crss 4700/850/310 pF at VDS=10V. Qg 47/66 nC, Qgs 7 nC, Qgd 10.5 nC at VDS=10V ID=15A VGS=5V (table lists VGS=5 V). VSD 0.65/1.2 V at IS=2.1A. No Rg and no trr/Qrr given. ID(on) >= 25 A at VGS=4.5V VDS=5V could serve as a test check. Pulsed ID 50 A.",
+  "minutes": 4,
+  "verified": true
+ }
+}

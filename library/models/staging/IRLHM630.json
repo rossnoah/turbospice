@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLHM630",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLHM630PbF HEXFET Power MOSFET, PQFN 3.3x3.3 (September 25, 2015); datasheet names the part IRLHM630PbF / IRLHM630TRPbF",
+  "fig": "Absolute Maximum Ratings, Static, Dynamic and Diode Characteristics tables (pages 1-2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.72 V at 20 A)",
+  "vds": 30,
+  "id": 40,
+  "vth": [
+   0.5,
+   0.8,
+   1.1,
+   5e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0022,
+    0.0032
+   ],
+   [
+    4.5,
+    20,
+    0.0025,
+    0.0035
+   ],
+   [
+    2.5,
+    20,
+    0.0035,
+    0.0045
+   ]
+  ],
+  "gfs": [
+   null,
+   140,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.17e-09,
+    null
+   ],
+   "coss": [
+    3.3e-10,
+    null
+   ],
+   "crss": [
+    2.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.1e-08,
+   "max": 6.2e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.4e-08
+  },
+  "vsd": [
+   20,
+   0.72,
+   1.2
+  ],
+  "trr": [
+   2e-08,
+   3e-08,
+   20
+  ],
+  "rg": 2.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRLHM630"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlhm630pbf.pdf",
+  "datasheet_rev": "September 25, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel 30 V logic-level HEXFET in PQFN 3.3x3.3. VGS(th) 0.5/0.8/1.1 V at ID=50uA. RDS(on) typ/max: 2.2/3.2 mohm @10V, 2.5/3.5 @4.5V, 3.5/4.5 @2.5V, all at 20 A. gfs 140 S min (no typ) at VDS=10V, ID=20A. Ciss/Coss/Crss 3170/330/250 pF typ at VDS=25V, 1 MHz (no max given). Qg 41 typ/62 max nC at VGS=4.5V, VDS=15V, ID=20A, Qgd 14 nC. VSD max 1.2 V at IS=20A (no typ in table); typ 0.72 V read from Fig 7 25C curve at 20 A. trr 20 ns, Qrr 30 nC typ at IF=20A, di/dt=400A/us. Rg 2.6 ohm typ. ID = 40 A at TC(bottom)=25C (package limited); 21 A at TA=25C. lambda 0.005 library default (as IRF1312S).",
+  "minutes": 5,
+  "verified": true
+ }
+}

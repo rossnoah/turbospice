@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ340N08NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ340N08NS3 G OptiMOS 3 Power-Transistor, 80 V, PG-TSDSON-8 (Data Sheet Rev. 2.3, 2013-02-06); datasheet spells the part 'BSZ340N08NS3 G'",
+  "fig": "Maximum ratings (p1); Static characteristics (p2); Dynamic characteristics, Gate charge characteristics, Reverse diode (p3)",
+  "vds": 80,
+  "id": 23,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   1.2e-05
+  ],
+  "ron": [
+   [
+    10,
+    12,
+    0.027,
+    0.034
+   ],
+   [
+    6,
+    6,
+    0.038,
+    0.066
+   ]
+  ],
+  "gfs": [
+   16,
+   8,
+   0.816,
+   12
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    4.7e-10,
+    6.3e-10
+   ],
+   "coss": [
+    1.3e-10,
+    1.7e-10
+   ],
+   "crss": [
+    7e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.8e-09,
+   "max": 9.1e-09,
+   "vgs": 10,
+   "vds": 40,
+   "id": 12,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   12,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   4.3e-08,
+   4.1e-08,
+   12
+  ],
+  "rg": 1.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSZ340N08NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz340n08ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2013-02-06",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet PDF, values from text layer pages 1-3, Tj=25 C. VGS(th) 2/2.8/3.5 V at VDS=VGS, ID=12 uA. RDS(on) 27 typ / 34 max mOhm at VGS=10 V, ID=12 A; 38 typ / 66 max mOhm at VGS=6 V, ID=6 A. gfs 8 min / 16 typ at ID=12 A with |VDS|>2|ID|RDS(on)max (= 0.816 V). Caps at VGS=0, VDS=40 V, f=1 MHz: Ciss 470/630 pF, Coss 130/170 pF, Crss 7 pF typ only. Qg 6.8 typ / 9.1 max nC, VGS 0-10 V, VDD=40 V, ID=12 A; Qgd 1.5 nC; plateau 5.2 V. Rg 1 ohm typ. VSD 0.9 typ / 1.2 max at IF=12 A. trr 43 ns, Qrr 41 nC typ at VR=40 V, IF=12 A, 100 A/us. ID 23 A is the TC=25 C rating.",
+  "minutes": 3,
+  "verified": true
+ }
+}

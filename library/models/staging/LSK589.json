@@ -1,0 +1,22 @@
+{"family": "jfets",
+ "entry": {
+  "name": "LSK589",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LSK589 Low Noise, Low Capacitance Monolithic Dual N-Channel JFET (Doc 201186 07/23/2019 Rev#A6 ECN# LSK589); one device of the dual modelled",
+  "fig": "Electrical Characteristics table p.2 (VDS = 10 V: IDSS 7.0-40 mA at VGS = 0 (no typ); VGS(off) -1.5..-5 V at ID = 1 nA; Gfs 4000 uS min / 10000 uS max at ID = 5 mA, f = 1 kHz (no typ, and not at VGS = 0); Gos 100 uS max at ID = 5 mA, f = 1 kHz (no typ)); p.1 table (VDS = 10 V, ID = 5 mA, f = 1 MHz): Ciss 5 pF max, Crss 1.2 pF max (MAX column, no typ), so Cgs = 5 - 1.2 = 3.8 pF and Cgd = 1.2 pF are maximum-based. The 2-page datasheet has no typical-characteristic curves.",
+  "vds": 10,
+  "idss_lim": [0.007, 0.04],
+  "vgsoff_lim": [-5.0, -1.5],
+  "gfs_lim": [0.004, 0.01],
+  "cgs": 3.8E-12,
+  "cgd": 1.2E-12
+ },
+ "meta": {"parts": ["LSK589"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_c146edec36c54f129db7eba3251427fa.pdf",
+  "datasheet_rev": "Doc 201186 07/23/2019 Rev#A6",
+  "status": "partial",
+  "missing": ["idss", "gfs", "lambda"],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET; one device modelled. The datasheet (2 pages, tables only, no curves) gives no typical IDSS (only 7-40 mA limits) and no typical gfs at VGS = 0 (Gfs 4-10 mS limits are at ID = 5 mA), so Vto/Beta cannot be fitted without inventing a nominal; idss and gfs left out. Output conductance is given only as Gos <= 100 uS at 5 mA (max, no typ), so lambda is not set from it and the no-data default does not strictly apply; left out and listed as missing (coordinator may choose 0.02 = 100 uS / 5 mA as a worst-case bound). Ciss/Crss are MAX values (5 pF / 1.2 pF), used for cgs/cgd and flagged. Datasheet found via the manufacturer product page (linearsystems.com/jfet-amplifiers-duals/lsk589) 'Datasheet' button; the adjacent 'Spice Model' link was not fetched. Web search budget was exhausted, so no other source was searched.",
+  "minutes": 6}}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "NSR20F30NXT5G",
+  "mfg": "OnSemi",
+  "type": "schottky",
+  "ds": "onsemi NSR20F30NXT5G Schottky Barrier Diode, NSR20F30/D Rev. 5 (September 2024)",
+  "fig": "Maximum Ratings (VR 30 V, IF 2.0 A); Electrical Characteristics (VF max 0.42 V @ 1 A, 0.48 V @ 2 A; IR max 20 uA @ 10 V, 150 uA @ 30 V); Fig. 1 Forward Voltage, 25 C curve read at 10 mA/0.23 V, 100 mA/0.30 V, 1 A/0.385 V; Fig. 3 Typical Capacitance read at VR=10 V: 80 pF",
+  "vf": [
+   [
+    0.01,
+    0.23
+   ],
+   [
+    0.1,
+    0.3
+   ],
+   [
+    1.0,
+    0.385
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.48
+  ],
+  "ct": [
+   8e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 2,
+  "ir_max": [
+   30,
+   0.00015
+  ]
+ },
+ "meta": {
+  "parts": [
+   "NSR20F30NXT5G"
+  ],
+  "datasheet_url": "https://www.onsemi.com/pdf/datasheet/nsr20f30-d.pdf",
+  "datasheet_rev": "NSR20F30/D Rev. 5, September 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "onsemi blocks direct curl (Akamai 403); fetched the same onsemi PDF via Wayback Machine (web.archive.org/web/2024id_/...). The text layer prints the IR unit as 'mA' (mu glyph rendered as m); Fig. 2 axis is in uA and its 25 C curve (~40 uA at 30 V) confirms uA, so ir_max = 150 uA @ 30 V. No trr given (Schottky). Curve readings from 200 dpi render of page 3.",
+  "minutes": 6,
+  "verified": true
+ }
+}

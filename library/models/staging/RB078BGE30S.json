@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB078BGE30S",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB078BGE30S Schottky Barrier Diode data sheet, TO-252 (TO-252GE), taping code TL (2026/05/14 Rev.003; file rb078bge30stl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 35 V duty<=0.5, VR 30 V DC, Io 5 A at Tc=140 C, IFSM 50 A, Tj 150 C); Electrical Characteristics table (VF max 0.72 V at IF=5 A, IR max 5 uA at VR=30 V); VF-IF Characteristics Tj=25 C curve (~0.327 V at 2 mA, ~0.372 V at 10 mA, ~0.434 V at 0.1 A, ~0.467 V at 0.3 A, ~0.511 V at 1 A, ~0.547 V at 2 A, ~0.574 V at 3 A, ~0.621 V at 5 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~463 pF at 1 V, ~276 pF at 4 V, ~182 pF at 10 V, ~134 pF at 20 V)",
+  "vf": [
+   [
+    0.002,
+    0.327
+   ],
+   [
+    0.1,
+    0.434
+   ],
+   [
+    5.0,
+    0.621
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.72
+  ],
+  "ct": [
+   1.82e-10,
+   10
+  ],
+  "vrrm": 35,
+  "iave": 5,
+  "ir_max": [
+   30,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB078BGE30S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb078bge30stl-e.pdf",
+  "datasheet_rev": "2026/05/14 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 5 A / 30 V super-low-IR Schottky in TO-252. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left of it, -25 C right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 100 A..1 mA, linear 0..1400 mV). Ct typical read from the VR-Ct figure at 10 V. vrrm uses VRM 35 V (repetitive peak, duty<=0.5) following existing entries; DC VR rating is 30 V. trr dispersion map (avg 16.3 ns at IF=0.5 A, IR=1 A, Irr=0.25 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

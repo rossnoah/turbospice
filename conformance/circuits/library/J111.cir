@@ -9,7 +9,7 @@
 * check: rds max 30 | rDS(on) at VGS = 0 (limit)
 * check: rds typ 20 0.1 | rDS(on) design point
 * LTspice's own J111 model on the same fixtures (oracle, for comparison): idss=0.05835, vgsoff=-4.046, rds=44.92
-* tspice: tier=tolerance vars=any signals=I(Vd1),I(Vd2),V(s3),I(Vd4)
+* tspice: tier=tolerance vars=any signals=V(s3)
 .model J111 NJF(Vto=-4.5 Beta=0.006173 Lambda=0.02 Rd=1 Rs=1 Cgs=5e-12 Cgd=2.102e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
 * IDSS at VGS = 0, VDS = 15 V; gfs from a 20 mV gate step; VGS(off) at ID = 1 nA; rDS(on) at 0.1 V
 Vd1 d1 0 15

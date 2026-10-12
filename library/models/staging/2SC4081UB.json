@@ -1,0 +1,118 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC4081UB",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC5658 / 2SC4617EB / 2SC4617 / 2SC4081UB / 2SC4081 / 2SC2412K General purpose small signal amplifier (50V, 150mA) (20150824 - Rev.003); 2SC4081UB is the SOT-323FL (UMT3F) member",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 150 mA; hFE 120-560 at VCE 6 V, IC 1 mA (ranks Q/R/S); VCE(sat) max 400 mV at 50/5 mA; fT 180 MHz typ at VCE 12 V, IE -2 mA; Cob 2.0 pF typ / 3.5 max at VCB 12 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE 6 V, 25 C: VBE ~0.70 V at 10 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 6 V: ~255 at 1 mA, ~247 at 10 mA, ~232 at 50 mA, ~223 at 100 mA, ~153 at 150 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.037 V at 10 mA, ~0.10 V at 50 mA, ~0.15 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: ~0.73 V at 10 mA, ~0.86 V at 50 mA); Fig.9 Cib vs. VEB (~9.5 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    255,
+    120,
+    560
+   ],
+   [
+    0.01,
+    6,
+    247,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    232,
+    null,
+    null
+   ],
+   [
+    0.1,
+    6,
+    223,
+    null,
+    null
+   ],
+   [
+    0.15,
+    6,
+    153,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   6,
+   0.7,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.1,
+    0.4
+   ],
+   [
+    0.01,
+    0.001,
+    0.037,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.15,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.73,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.86,
+    null
+   ]
+  ],
+  "ft": [
+   180000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   2e-12,
+   12
+  ],
+  "cibo": [
+   9.5e-12,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SC4081UB"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4081t106q-e.pdf",
+  "datasheet_rev": "20150824 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Single NPN. Shared six-part ROHM datasheet (hosted as 2sc4081t106q-e.pdf; 2sc4081ub(-e).pdf returns 404). Catalogue part has no hFE rank suffix, so the full 120-560 range is used with the Fig.4 typical (~255) at the table point. hFE typicals from Fig.4 VCE = 6 V curve; VBE(on) from Fig.1 25 C curve; VCE(sat) table point first (typ from Fig.6 IC/IB = 10), plus Fig.6 readings; VBE(sat) typicals from Fig.7 placed in the min slot as other ROHM entries do; Cib from Fig.9 at 0.5 V; fT and Cob from the table (Fig.8 reads ~200 MHz at -2 mA). vaf is the library default 100 V: Fig.2 output curves are flat at low IB and quasi-saturated/self-heated at higher IB, and the Fig.4 VCE curves coincide at low current, so no Early voltage can be read. No switching-time data, so no sw block. mfg written as catalogue 'Rohm' (existing entries use 'ROHM').",
+  "minutes": 9,
+  "verified": true
+ }
+}

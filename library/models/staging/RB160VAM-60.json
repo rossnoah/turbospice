@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB160VAM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB160VAM-60 Schottky Barrier Diode data sheet, 2017/05/16 Rev.001",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, Io 1 A); Characteristics table (VF typ/max 0.365/0.43 V at 0.1 A, 0.54/0.61 V at 0.7 A, 0.61/0.67 V at 1.0 A; IR max 40 uA at VR=60 V); Fig. 'VF-IF characteristics' Tj=25C curve read at 0.01 A -> 0.286 V (0.1 A reads 0.366 V, matching the table typ); 0.1 A and 1.0 A points are the table typicals; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25C) read 21.7 pF at 10 V (33.6 pF at 4 V)",
+  "vf": [
+   [
+    0.01,
+    0.286
+   ],
+   [
+    0.1,
+    0.365
+   ],
+   [
+    1.0,
+    0.61
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.67
+  ],
+  "ct": [
+   2.17e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 1,
+  "ir_max": [
+   60,
+   4e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB160VAM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb160vam-60tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single SBD, SOD-323HE (TUMD2M). Curve readings by pixel-scanning a 300 dpi render of page 2 (Tj=25C is the 4th curve from left at low current). The trr dispersion map (avg 6.65 ns at IF=IR=0.1 A, Irr=0.01 A) was not entered, consistent with other Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "SQJ422EP",
+    "mfg": "Vishay",
+    "pol": "N",
+    "ds": "Vishay Siliconix SQJ422EP Automotive N-Channel 40 V (D-S) 175 C MOSFET (Document Number 63989, S24-0218-Rev. B, 04-Mar-2024)",
+    "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic, Source-Drain Diode), page 1-2",
+    "vds": 40,
+    "id": 75,
+    "vth": [1.5, 2.0, 2.5, 0.00025],
+    "ron": [[10, 18, 0.0028, 0.0034], [4.5, 16, 0.0035, 0.0043]],
+    "gfs": [117, null, 15, 18],
+    "caps": {"vds": 20, "ciss": [4.616e-09, 5e-09], "coss": [4.2e-10, 6.91e-10], "crss": [1.82e-10, 2.78e-10]},
+    "qg": {"typ": 6.7e-08, "max": 1e-07, "vgs": 10, "vds": 20, "id": 10, "qgd": 1.031e-08},
+    "vsd": [12, 0.75, 1.1],
+    "rg": 0.63,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.vishay.com/docs/63989/sqj422ep.pdf",
+    "datasheet_rev": "S24-0218-Rev. B, 04-Mar-2024",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.005 (library-wide power MOSFET default)"],
+    "notes": "All values from the page-2 Specifications table. Rg = 0.63 ohm typ (0.3 min, 1.1 max) is printed. No trr/Qrr in the datasheet, so no trr field. Ciss/Coss/Crss are Rev. B values (Rev. A had 3730/553/223 pF).",
+    "minutes": 5
+  }
+}

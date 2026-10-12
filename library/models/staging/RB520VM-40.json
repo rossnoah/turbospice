@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB520VM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB520VM-40 Schottky Barrier Diode Data sheet, 2019/07/17_Rev.006 (SOD-323FL / SC-90A / UMD2)",
+  "fig": "Characteristics table (VF1 max 0.39 V at IF = 10 mA, VF2 max 0.55 V at IF = 100 mA; IR1 max 1 uA at VR = 10 V, IR2 max 10 uA at VR = 40 V); Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 200 mA, IFSM 1 A); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read 205 mV at 0.1 mA, 271 mV at 1 mA, 342 mV at 10 mA, 389 mV at 30 mA, 420 mV at 50 mA, 478 mV at 100 mA; Fig. 'VR-Ct CHARACTERISTICS' (f = 1 MHz, Tj = 25 C) read 5.6 pF at 10 V",
+  "vf": [
+   [
+    0.0001,
+    0.205
+   ],
+   [
+    0.01,
+    0.342
+   ],
+   [
+    0.1,
+    0.478
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.39
+  ],
+  "ct": [
+   5.6e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.2,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB520VM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb520vm-40te-17-e.pdf",
+  "datasheet_rev": "2019/07/17_Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Datasheet gives only max VF (0.39 V at 10 mA, 0.55 V at 100 mA), so the three vf points are typical readings off the 25 C VF-IF curve (pixel-measured on a 400 dpi render; 1 mA 271 mV, 30 mA 389 mV and 50 mA 420 mV are spare checks; the 25 C curve is the fourth from the left, below the high-current crossover). Table gives no capacitance; ct read off the VR-Ct curve at 10 V (5.6 pF). vrrm = VRM 40 V. iave = Io 200 mA. Second leakage limit 10 uA at 40 V. No trr given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC120N03LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC120N03LS G OptiMOS 3 Power-MOSFET, 30 V, Data Sheet Rev. 2.1, 2013-05-21; datasheet spells the part 'BSC120N03LS G'",
+  "fig": "Maximum ratings, Static, Dynamic, Gate charge and Reverse diode tables (pages 1-3); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.75 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 39,
+  "vth": [
+   1.0,
+   1.75,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.01,
+    0.012
+   ],
+   [
+    4.5,
+    15,
+    0.0132,
+    0.0165
+   ]
+  ],
+  "gfs": [
+   50,
+   25,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    9.2e-10,
+    1.2e-09
+   ],
+   "coss": [
+    3.9e-10,
+    5.2e-10
+   ],
+   "crss": [
+    1.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": 1.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.3e-09
+  },
+  "vsd": [
+   30,
+   0.91,
+   1.1
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC120N03LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC120N03LS-DS-v02_01-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2013-05-21",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own data sheet for BSC120N03LS G (PG-TDSON-8). VGS(th) table gives only min 1 / max 2.2 V at 250 uA; typ ~1.75 V read from Diagram 10 at 25 C. RDS(on) 10/12 mOhm at VGS=10 V, ID=30 A and 13.2/16.5 mOhm at VGS=4.5 V, ID=15 A. gfs min 25 / typ 50 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ 18 pF only). Qg 11 typ / 15 max nC at VGS=0..10 V, VDD=15 V, ID=30 A; qgd 1.3 nC typ is from the VGS=0..4.5 V rows (same VDD/ID); Qg 5.4 nC typ at 4.5 V. Rg 0.4/0.9/1.8 ohm (typ used). VSD 0.91 typ / 1.1 max at IF=30 A. Qrr only as max 10 nC with no trr, so trr omitted. ID 39 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 3,
+  "verified": true
+ }
+}

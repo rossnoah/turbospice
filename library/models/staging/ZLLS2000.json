@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "ZLLS2000",
+  "mfg": "Zetex",
+  "type": "schottky",
+  "ds": "Diodes Inc. (Zetex) ZLLS2000 40V High Current Low Leakage Schottky Diode (DS32060 Rev. 8-2, October 2022)",
+  "fig": "Maximum Ratings (VRRM 40 V, IF 2.2 A); Electrical Characteristics table (VF typ 285 mV at 50 mA, 365 mV at 500 mA, 461 mV at 2 A; VF max 540 mV at 2 A; IR max 40 uA at 30 V; CD typ 65 pF at 30 V, 1 MHz)",
+  "vf": [
+   [
+    0.05,
+    0.285
+   ],
+   [
+    0.5,
+    0.365
+   ],
+   [
+    2.0,
+    0.461
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.54
+  ],
+  "ct": [
+   6.5e-11,
+   30
+  ],
+  "vrrm": 40,
+  "iave": 2.2,
+  "ir_max": [
+   30,
+   4e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "ZLLS2000"
+  ],
+  "datasheet_url": "https://www.diodes.com/assets/Datasheets/ZLLS2000.pdf",
+  "datasheet_rev": "DS32060 Rev. 8-2 (October 2022)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky in SOT26 (4 cathode pins, 2 anode pins). Forward points are table typicals. Product summary gives IO 2 A; iave uses the Maximum Ratings IF 2.2 A (same convention as ZLLS1000). trr 6 ns typ (IF 500 mA to VR 5.5 V, measured at IR 50 mA) and QRR 685 nC typ not used, as for ZLLS1000.",
+  "minutes": 4,
+  "verified": true
+ }
+}

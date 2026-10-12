@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB578VAM100",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB578VAM100 Schottky Barrier Diode data sheet, 2017/05/16 Rev.001 (SOD-323HE / TUMD2M)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, Io 0.7 A, IFSM 5 A); Characteristics table (VF max 0.85 V at IF=0.7 A, IR max 0.2 uA at VR=100 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/500 mA (0.391/0.464/0.739 V; also 0.603 V at 100 mA, ~0.765 V at 0.7 A, ~0.795 V at 1 A, not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (12.5 pF)",
+  "vf": [
+   [
+    0.001,
+    0.391
+   ],
+   [
+    0.01,
+    0.464
+   ],
+   [
+    0.5,
+    0.739
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   0.85
+  ],
+  "ct": [
+   1.25e-11,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 0.7,
+  "ir_max": [
+   100,
+   2e-07
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10): average 4.35 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB578VAM100"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb578vam100tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky (super-low-IR type). VF-IF and Ct values read from the datasheet curves by pixel measurement of a 400 dpi render (axis gridlines located programmatically; 25 C curve is the fourth of five from the left). Table VF max (0.85 V at 0.7 A) given as vf_max; curve typ at 0.7 A is ~0.765 V. vf keeps 3 points (fit_models.py diode_iv_fit takes exactly three): 1 mA, 10 mA, 0.5 A; the 100 mA reading (0.603 V) is dropped because the 1/100/500 mA set fits Is ~1e-7 A, above the ~8 nA typical 25 C leakage at 100 V, while 1/10/500 mA gives Is ~2.7 nA, N ~1.18, Rs ~0.32 ohm (about 40 mV low at 100 mA).",
+  "minutes": 8,
+  "verified": true
+ }
+}

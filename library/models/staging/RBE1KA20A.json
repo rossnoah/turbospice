@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBE1KA20A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBE1KA20A Schottky Barrier Diode data sheet, TUMD5 (SOT-353T), taping code TR (2017/05/16 Rev.001; file rbe1ka20atr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM 30 V, VR 20 V, Io 1 A total with Io/2 per diode, IFSM 3 A per diode); Characteristics table, per diode (VF max 0.43 V at IF=0.5 A, IR max 200 uA at VR=20 V); VF-IF Characteristics per diode, Tj=25 C curve (~0.096 V at 0.3 mA, ~0.127 V at 1 mA, ~0.157 V at 3 mA, ~0.222 V at 30 mA, ~0.265 V at 0.1 A, ~0.323 V at 0.3 A, ~0.364 V at 0.5 A, ~0.399 V at 0.7 A); VR-Ct Characteristics per diode (f=1 MHz, Tj=25 C: ~35 pF at 1 V, ~20 pF at 4 V, ~13.3 pF at 10 V, ~10 pF at 20 V)",
+  "vf": [
+   [
+    0.001,
+    0.127
+   ],
+   [
+    0.1,
+    0.265
+   ],
+   [
+    0.7,
+    0.399
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.43
+  ],
+  "ct": [
+   1.33e-11,
+   10
+  ],
+  "vrrm": 20,
+  "iave": 0.5,
+  "ir_max": [
+   20,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBE1KA20A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbe1ka20atr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual independent Schottky (two diodes in TUMD5); one diode modelled, all figures are per-diode. iave = Io/2 = 0.5 A per diode (Io 1 A is the package total). vrrm uses the DC reverse rating VR = 20 V (repetitive peak VRM is 30 V, Duty<=0.5). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (third from left) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 10 A..0.1 mA, linear 0..900 mV); above ~0.9 A the temperature curves merge, so the top point is taken at 0.7 A. Ct read from VR-Ct figure at 10 V. trr dispersion map (avg 5.10 ns at IF=IR=0.1 A) not used for Schottky entries. DigiKey lists the part as Not For New Designs.",
+  "minutes": 8,
+  "verified": true
+ }
+}

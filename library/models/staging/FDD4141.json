@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDD4141",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "onsemi (formerly Fairchild) FDD4141 MOSFET P-Channel POWERTRENCH -40 V, -50 A, 12.3 mOhm (FDD4141/D, Rev. 2, December 2023)",
+  "fig": "Maximum Ratings and Electrical Characteristics tables (On, Dynamic, Switching, Drain-Source Diode)",
+  "vds": 40,
+  "id": 50,
+  "vth": [
+   1.0,
+   1.8,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    12.7,
+    0.0101,
+    0.0123
+   ],
+   [
+    4.5,
+    10.4,
+    0.0145,
+    0.018
+   ]
+  ],
+  "gfs": [
+   38,
+   null,
+   5,
+   12.7
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2.085e-09,
+    2.775e-09
+   ],
+   "coss": [
+    3.6e-10,
+    4.8e-10
+   ],
+   "crss": [
+    2.1e-10,
+    3.1e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.6e-08,
+   "max": 5e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 12.7,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   12.7,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.9e-08,
+   2.6e-08,
+   12.7
+  ],
+  "rg": 4.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDD4141"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fdd4141-d.pdf",
+  "datasheet_rev": "FDD4141/D Rev. 2, December 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel DPAK. Official onsemi datasheet PDF (onsemi.com and Mouser returned Access Denied; same document fetched from onsemi.cn). All values from the Electrical Characteristics table at TJ=25C, magnitudes (signs dropped for pchan). VGS(th) 1/1.8/3 V at ID=-250uA (text renders micro as 'm'). RDS(on) typ/max 10.1/12.3 mOhm at VGS=-10V, ID=-12.7A and 14.5/18.0 mOhm at -4.5V, -10.4A (125C point 15.3/18.7 mOhm not entered). gfs 38 S typ at VDS=-5V, ID=-12.7A. Caps at VDS=-20V, VGS=0, 1MHz (typ, max). Qg 36/50 nC at VGS 0 to -10V, VDD=-20V, ID=-12.7A (also 19/27 nC at 0 to -5V); Qgs 7 nC, Qgd 8 nC. VSD 0.8 typ / 1.2 max at IS=-12.7A. trr 29 ns, Qrr 26 nC typ at IF=-12.7A, 100A/us. Rg 4.6 ohm typ at 1MHz. id=50 A is the package-limited continuous rating at TC=25C (silicon limited 58 A). Catalogue mfg Fairchild; the current datasheet is published by onsemi.",
+  "minutes": 4,
+  "verified": true
+ }
+}

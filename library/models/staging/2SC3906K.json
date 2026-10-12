@@ -1,0 +1,117 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC3906K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC4102 / 2SC3906K High-voltage Amplifier Transistor (120V, 50mA) (20170203 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 120 V, IC 50 mA; hFE 180-560 at 2 mA, 6 V; VCE(sat) max 500 mV at 10 mA/1 mA; fT 140 MHz typ at IE -2 mA, VCE 12 V; Cob 2.5 pF typ at VCB 12 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 6 V: VBE 0.52 V at 0.01 mA, 0.64 V at 1 mA, 0.69 V at 10 mA, 0.76 V at 50 mA); Fig.2 'Typical Output Characteristics' (slope between VCE 2 and 10 V on the IB = 10/15/20/25 uA curves: Early voltage about 180/220/250/175 V, taken as 200 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 6 V: 263 at 0.1 mA, 268 at 1-10 mA, 265 at 30 mA, 129 at 50 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.061 V at 10 mA, 0.111 V at 50 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.75 V at 10 mA, 0.83 V at 50 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (about 150 MHz at 2 mA, peak about 340 MHz near 17 mA); Fig.9 'Collector Output Capacitance vs. Collector-Base Voltage' (Cib 13.8 pF at VEB 0.5 V; Cob about 2.7 pF at 12 V, table 2.5 pF used)",
+  "hfe": [
+   [
+    0.002,
+    6,
+    268,
+    180,
+    560
+   ],
+   [
+    0.0001,
+    6,
+    263,
+    null,
+    null
+   ],
+   [
+    0.001,
+    6,
+    268,
+    null,
+    null
+   ],
+   [
+    0.01,
+    6,
+    268,
+    null,
+    null
+   ],
+   [
+    0.03,
+    6,
+    265,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    129,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   6,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.061,
+    0.5
+   ],
+   [
+    0.05,
+    0.005,
+    0.111,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.75,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.83,
+    null
+   ]
+  ],
+  "ft": [
+   140000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   2.5e-12,
+   12
+  ],
+  "cibo": [
+   1.38e-11,
+   0.5
+  ],
+  "vaf": 200,
+  "vceo": 120,
+  "icmax": 0.05
+ },
+ "meta": {
+  "parts": [
+   "2SC3906K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc3906k-e.pdf",
+  "datasheet_rev": "20170203 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Shared datasheet with 2SC4102 (UMT3); 2SC3906K is the SMT3 (SOT-346) version. hFE anchor typ (268 at 2 mA, 6 V) read off Fig.4; table gives only 180-560 limits (R 180-390 / S 270-560 ranks). Fig.4 6 V curve is flat to about 30 mA then falls sharply to 129 at the 50 mA rating. VBE(sat) curve typicals placed in the min slot as in the other ROHM entries. fT uses the table typical (140 MHz at 2 mA, 12 V). No switching-time data, so no sw block. vaf read from Fig.2 output curves (not a default); the reading is coarse (175-250 V across curves).",
+  "minutes": 10,
+  "verified": true
+ }
+}

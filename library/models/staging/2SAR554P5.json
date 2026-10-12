@@ -1,0 +1,141 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR554P5",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR554P5 Middle Power Transistors (-80V / -1.5A), SOT-89/MPT3 datasheet (20150730 - Rev.001); title line misprints '-1.5V' for -1.5A",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -80 V, IC -1.5 A (ICP -3 A); hFE 120-390 at IC=-100 mA, VCE=-3 V; VCE(sat) -200 mV typ / -400 mV max at IC/IB -500 mA/-25 mA; fT 340 MHz typ at VCE=-10 V, IE=200 mA; Cob 15 pF typ at VCB=-10 V; ton 50 ns, tstg 300 ns, tf 50 ns typ at IC=-700 mA, IB1=-70 mA, IB2=70 mA, VCC~-10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE=-3V, 25C: ~217 at 1 mA, ~215 at 10 mA, ~210 at 100 mA, ~193 at 500 mA, ~165 at 1 A, ~90 at 1.5 A); Fig.1 'Ground Emitter Propagation Characteristics' (VCE=-3V, 25C (third curve from left): VBE ~0.565 V at 1 mA, ~0.61 V at 10 mA, ~0.665 V at 100 mA, ~0.77 V at 1 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25C; curves top to bottom IC/IB=50, 20, 10; IC/IB=20: ~0.065 V at 100 mA, ~0.18 V at 500 mA (table typ 0.2 V), ~0.37 V at 1 A; IC/IB=10: ~0.048 V at 100 mA, ~0.25 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB=20, 25C (second line from top): ~0.75 V at 100 mA, ~0.86 V at 1 A); Fig.8 fT vs IE (~330-340 MHz peak at 200 mA, agrees with table); Fig.9 Cib vs VEB (~170 pF at 0.5 V; Cob ~15 pF at 10 V agrees with table); Fig.2 'Typical Output Characteristics' (Early slope: IB=-0.5 mA 0.119 A at 0.5 V -> 0.127 A at 2 V; IB=-1 mA 0.233 -> 0.242 A from 1 to 2 V; IB=-1.5 mA 0.332 -> 0.349 A from 1 to 2 V; VA ~18-25 V)",
+  "hfe": [
+   [
+    0.001,
+    3,
+    217,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    215,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    210,
+    120,
+    390
+   ],
+   [
+    0.5,
+    3,
+    193,
+    null,
+    null
+   ],
+   [
+    1.0,
+    3,
+    165,
+    null,
+    null
+   ],
+   [
+    1.5,
+    3,
+    90,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   1.0,
+   3,
+   0.77,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   3,
+   0.61
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.2,
+    0.4
+   ],
+   [
+    0.1,
+    0.005,
+    0.065,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.37,
+    null
+   ],
+   [
+    1.0,
+    0.1,
+    0.25,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.75,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.86,
+    null
+   ]
+  ],
+  "ft": [
+   340000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.7e-10,
+   0.5
+  ],
+  "vaf": 22,
+  "sw": {
+   "vcc": 10,
+   "ic": 0.7,
+   "ib1": 0.07,
+   "ib2": 0.07,
+   "ts_typ": 3e-07
+  },
+  "vceo": 80,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SAR554P5"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar554p5t100-e.pdf",
+  "datasheet_rev": "20150730 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP 80 V / 1.5 A SOT-89 transistor; magnitudes stored positive as in the other PNP entries. Table gives hFE only as limits (120-390 at 100 mA, 3 V); typicals read from Fig.4 VCE=-3V curve. vbe_low / vbe_on from Fig.1 25C curve. VBE(sat) from Fig.7 25C curve (typicals in the min slot as in other ROHM entries; temperature curves are close together, reading approximate). First VCE(sat) row is the table typ/max; others from Fig.6 (re-read by pixel measurement against the log grid after a checker dispute; earlier readings 0.044/0.28/0.19 V were taken from the wrong curves). Cib from Fig.9 (no table value). vaf 22 V from Fig.2 output-curve slopes (coarse readings, 18-25 V), not a default. fT, Cob and switching times from the table. Note: staging/2SAR544P5.json cites this same 2sar554p5 URL but its values (2.5 A, 32 pF, 280 MHz) are not from this datasheet; coordinator may want to check it.",
+  "minutes": 6,
+  "verified": true
+ }
+}

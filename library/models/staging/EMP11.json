@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "EMP11",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM EMP11 Switching Diode (High speed switching) data sheet, 2018/06/06 Rev.002 (SOT-563/SC-107C/EMD6, 4 elements)",
+  "fig": "Absolute Maximum Ratings (VRM 80 V, VR 80 V, Io 100 mA, IFM 300 mA, IFSM 4 A t=1 us); Characteristics table, per element (VF max 1.2 V at 100 mA, IR max 0.1 uA at 70 V, Ct max 3.5 pF at 6 V/1 MHz, trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.596/0.718/0.892 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=6 V (1.11 pF)",
+  "vf": [
+   [
+    0.001,
+    0.596
+   ],
+   [
+    0.01,
+    0.718
+   ],
+   [
+    0.1,
+    0.892
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.2
+  ],
+  "ct": [
+   1.11e-12,
+   6.0
+  ],
+  "ct_max": [
+   3.5e-12,
+   6.0
+  ],
+  "vrrm": 80,
+  "iave": 0.1,
+  "ir_max": [
+   70,
+   1e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "EMP11"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/emp11t2r-e.pdf",
+  "datasheet_rev": "2018/06/06 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Four-element switching diode array (EMD6); one element modelled, ratings/characteristics are per element (PD 150 mW is the 4-element total). Curves read by pixel measurement of page 2 rendered at 400 dpi (VF-IF Ta=25 C curve, third from left; VR-Ct curve, ~5 pF at 0 V, 1.11 pF at 6 V). Web search budget was exhausted; datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/switching/<part>t2r-e.pdf), verified as PDF datasheet. No trr typical, so Tt not set (same treatment as 1SS355VM).",
+  "minutes": 7,
+  "verified": true
+ }
+}

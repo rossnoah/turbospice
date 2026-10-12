@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RSX101VAM30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RSX101VAM30 Schottky Barrier Diode data sheet, 2017/05/16 Rev.001 (SOD-323HE / TUMD2M)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 1 A, IFSM 5 A); Characteristics table (VF1 0.38 typ / 0.42 max at IF=0.7 A, VF2 0.42 typ / 0.47 max at IF=1.0 A, IR1 40 uA max at 5 V, IR2 40 typ / 200 max uA at VR=30 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1.5 mA / 40 mA / 0.7 A (0.148 / 0.239 / 0.375 V; also 4 mA 0.175, 12 mA 0.204, 120 mA 0.277, 400 mA 0.334 V, not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (32 pF; 49 pF at 4 V)",
+  "vf": [
+   [
+    0.0015,
+    0.148
+   ],
+   [
+    0.04,
+    0.239
+   ],
+   [
+    0.7,
+    0.375
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.47
+  ],
+  "ct": [
+   3.2e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 1,
+  "ir_max": [
+   30,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RSX101VAM30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx101vam30tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read by pixel measurement of a 400 dpi render (25 C curve is the 4th of five from the left; the 0.7 A curve reading 0.375 V agrees with the table typ 0.38 V). Curves converge near 1.8 A so no point above 0.7 A is taken from the curve. Datasheet gives only a trr dispersion map (IF=IR=0.1 A, Irr=0.01 A, average 9.6 ns), no table value; no trr block set, as for the other Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

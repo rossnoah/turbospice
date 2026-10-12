@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS66406",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS66406 40V N-Channel AlphaSGT MOSFET, DFN 5x6 (Rev.1.1, January 2024)",
+  "fig": "Absolute Maximum Ratings (ID at TC=25C) and Electrical Characteristics table (Static, Dynamic, Switching parameters)",
+  "vds": 40,
+  "id": 30,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.005,
+    0.0061
+   ],
+   [
+    4.5,
+    20,
+    0.0074,
+    0.0094
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.48e-09,
+    null
+   ],
+   "coss": [
+    2.45e-10,
+    null
+   ],
+   "crss": [
+    1.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.1e-08,
+   2.1e-08,
+   20
+  ],
+  "rg": 1.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS66406"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS66406.pdf",
+  "datasheet_rev": "Rev.1.1, January 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "40 V N-channel DFN 5x6. All from the Electrical Characteristics table (TJ=25C): VGS(th) 1.5/2.0/2.5 V (test current printed as 250mA, the micro glyph lost in extraction; 250 uA used as in other AOS entries); RDS(on) 5.0/6.1 mOhm at 10 V/20 A, 7.4/9.4 mOhm at 4.5 V/20 A; gFS 70 S at VDS=5 V, ID=20 A; Ciss/Coss/Crss 1480/245/13 pF typ at VDS=20 V; Rg 0.9/1.8/2.7 Ohm (typ used); Qg(10V) 20/30 nC, Qgd 3 nC at VDS=20 V, ID=20 A (Qg(4.5V) 8.5/14 nC not used); VSD 0.7 typ/1 max at IS=1 A; trr 11 ns, Qrr 21 nC at IF=20 A. id = continuous ID at TC=25C (30 A, package limited). lambda 0.005 matches the AOD66406/AONR66406 staging entries (same AlphaSGT 40V family).",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC0906NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC0906NS OptiMOS Power-MOSFET, 30 V (Final Data Sheet Rev. 2.6, 2019-11-12)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode; Diagram 10 (typ VGS(th) at 25 C)",
+  "vds": 30,
+  "id": 63,
+  "vth": [
+   1.2,
+   1.65,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0038,
+    0.0045
+   ],
+   [
+    4.5,
+    30,
+    0.0051,
+    0.0064
+   ]
+  ],
+  "gfs": [
+   80,
+   40,
+   0.27,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    8.7e-10,
+    1.2e-09
+   ],
+   "coss": [
+    3.3e-10,
+    4.4e-10
+   ],
+   "crss": [
+    4.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.7e-09,
+   "max": 8.9e-09,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.2e-09
+  },
+  "vsd": [
+   30,
+   0.89,
+   null
+  ],
+  "trr": [
+   null,
+   5e-09,
+   30
+  ],
+  "rg": 4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC0906NS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc0906ns-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.6, 2019-11-12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Values from tables at Tj=25 C except VGS(th) typ. VGS(th) 1.2 min / 2.0 max at ID=250 uA (no typ in table); typ 1.65 V read off Diagram 10 at Tj=25 C (same 250 uA test current). RDS(on) 3.8/4.5 mOhm at VGS=10 V and 5.1/6.4 mOhm at 4.5 V, ID=30 A. gfs 40 min / 80 typ S at ID=30 A, |VDS|>2*ID*RDS(on)max = 0.27 V. Caps at VDS=15 V: Ciss 870/1200, Coss 330/440, Crss 49 typ (no max) pF. Qg uses the 0-4.5 V row (6.7 typ / 8.9 max nC, VDD=15 V, ID=30 A, Qgd 2.2 nC); the 0-10 V total is 13 typ / 18 max nC. VSD 0.89 V typ at IF=30 A, no max given. Qrr 5 nC at IF=IS (30 A), VR=15 V, 400 A/us; trr not given. Rg 4 ohm typ (2-8). ID 63 A is the VGS=10 V, TC=25 C rating. lambda 0.005 is the library default used by the other Infineon OptiMOS entries.",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "LSK189B",
+    "mfg": "Linear_Systems",
+    "pol": "N",
+    "ds": "Linear Integrated Systems LSK189 Low Noise, Low Capacitance Single N-Channel JFET (Doc 201150, 07/24/2019, Rev A20, ECN LSK189); the datasheet defines no IDSS bins, so no 'B' grade appears in it - values below are for the ungraded LSK189",
+    "fig": "Electrical Characteristics table p.1 (VDS = 15 V: IDSS 2.5 / 5 typ / 15 mA at VGS = 0; VGS(off) -1.5..-3.5 V at ID = 1 nA; Gfs >= 1500 uS at VGS = 0, 1000 min / 1500 typ uS at ID = 500 uA; GOS 40 uS max at VGS = 0; Ciss 4 typ / 8 max pF, Crss 3 pF max at VDS = 15 V, ID = 500 uA); idss = table typ 5 mA; gfs from p.3 Fig. 'Drain Current and Transconductance vs Gate-Source Cutoff Voltage' (IDSS = 5 mA at VGS(off) ~ -1.6 V, where gfs ~ 4.6 mS); cgs from p.3 Fig. 'Common-Source Input Capacitance vs VGS' (Ciss ~ 4.1 pF at VDS = 15 V, VGS = 0) minus p.4 Fig. 'Common-Source Reverse Feedback Capacitance vs VGS' (Crss ~ 1.3 pF at VDS = 15 V, VGS = 0); cgd = Crss ~ 1.2 pF at VDS = 0, VGS = -10 V (p.4 fig); lambda from p.4 Fig. 'On-Resistance and Output Conductance vs VGS(off)' (gos ~ 13 uS at VGS(off) = -1.6 V, VGS = 0) / IDSS 5 mA ~ 0.0026/V",
+    "vds": 15,
+    "idss": 0.005,
+    "gfs": 0.0046,
+    "idss_lim": [0.0025, 0.015],
+    "vgsoff_lim": [-3.5, -1.5],
+    "gfs_lim": [0.0015, null],
+    "cgs": 2.8E-12,
+    "cgd": 1.2E-12,
+    "lambda": 0.0026
+  },
+  "meta": {
+    "parts": ["LSK189B"],
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_1ae8779acc7f46b69949e35893de1bb6.pdf",
+    "datasheet_rev": "Doc 201150 07/24/2019 Rev A20",
+    "status": "partial",
+    "missing": ["idss_lim for the 'B' grade (datasheet and product page define no IDSS bins for LSK189)", "idss typ for the 'B' grade"],
+    "defaults_used": [],
+    "notes": "Datasheet found via the 'Datasheet' button on linearsystems.com/jfetamplifierssingles/lsk189 (file LSK189DSRevA20.pdf); web search budget was exhausted so no wider search for an 'LSK189B' document was possible. The datasheet has no A/B/C grades, so the B-bin cannot be represented; the entry carries ungraded LSK189 values (table typ IDSS 5 mA, typicals read at the matching VGS(off) ~ -1.6 V on the IDSS/gfs-vs-VGS(off) curve) so the coordinator can reuse them as plain LSK189. Typical curves are drawn for a VGS(off) = -3 V sample (Output Characteristics IDSS ~ 16.5 mA) and are not consistent with the table typ IDSS; Transfer Characteristics shows ~6.7 mA at 25 C. Single device (monolithic dual equivalent is LSK489).",
+    "minutes": 7
+  }
+}

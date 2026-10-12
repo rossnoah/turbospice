@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSB012NE2LX",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSB012NE2LX OptiMOS Power-MOSFET, 25 V, CanPAK M MG-WDSON-2 (Data Sheet 2.0, 2011-03-18, Final)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode characteristics; Diagram 10 Typ. gate threshold voltage (25 C: ~1.53 V at 250 uA)",
+  "vds": 25,
+  "id": 170,
+  "vth": [
+   1.0,
+   1.53,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.001,
+    0.0012
+   ],
+   [
+    4.5,
+    25,
+    0.00125,
+    0.0016
+   ]
+  ],
+  "gfs": [
+   180,
+   90,
+   0.072,
+   30
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    4.9e-09,
+    null
+   ],
+   "coss": [
+    1.7e-09,
+    null
+   ],
+   "crss": [
+    1.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.2e-08,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 12,
+   "id": 30,
+   "qgd": 7.2e-09
+  },
+  "vsd": [
+   30,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   null,
+   2e-08,
+   57
+  ],
+  "rg": 0.55,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSB012NE2LX"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/756935/BSB012NE2LX.pdf",
+  "datasheet_rev": "Data Sheet 2.0, 2011-03-18 (Final)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete part; Infineon no longer hosts the datasheet (dgdl URLs need an unknown fileId, product page 404, Wayback offline). Used Infineon's own Data Sheet 2.0 (2011-03-18, Final, 13 pages) from the datasheet4u.com archive mirror (adds a 'Free Datasheet' footer stamp only). A later rev 2.3 (2011-09-16) is reported to exist but was not found. Single N-channel. VGS(th) 1.0 min / 2.2 max at VDS=VGS, ID=250uA, no table typ; typ 1.53 V read off Diagram 10 (VGS(th)=f(Tj), ID=250uA) at Tj=25 C. RDS(on) typ/max 1.0/1.2 mOhm at VGS=10V, ID=30A; 1.25/1.6 mOhm at VGS=4.5V, ID=25A. gfs 90 min / 180 typ at |VDS|>2|ID|RDS(on)max (=0.072 V), ID=30A. Caps typ at VGS=0, VDS=12V, 1MHz: Ciss 4900, Coss 1700, Crss 190 pF (no max). Qg 32 nC typ at VGS=0..4.5V, VDD=12V, ID=30A, Qgd 7.2 nC (Qg 0..10V is 67 nC typ). Rg 0.55 ohm typ. VSD 0.8 typ / 1.0 max at IF=30A. Qrr 20 nC at IF=IS=57A, VR=15V, di/dt=400A/us; trr not given. ID 170 A at TC=25C. lambda library default 0.005 (as sibling BSB013NE2LXI).",
+  "minutes": 10,
+  "verified": true
+ }
+}

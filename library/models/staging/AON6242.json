@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6242",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6242 60V N-Channel MOSFET (Rev 1.0, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C; Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 85,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.003,
+    0.0036
+   ],
+   [
+    4.5,
+    16,
+    0.0036,
+    0.0045
+   ]
+  ],
+  "gfs": [
+   140,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    5.305e-09,
+    6.37e-09
+   ],
+   "coss": [
+    5.4e-10,
+    7.05e-10
+   ],
+   "crss": [
+    2.2e-11,
+    3.8e-11
+   ]
+  },
+  "qg": {
+   "typ": 6e-08,
+   "max": 7.2e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   2.45e-08,
+   1.25e-07,
+   20
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6242"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6242.pdf",
+  "datasheet_rev": "Rev 1.0 September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=85 A at TC=25C (package limited). RDS(on) 3.0/3.6 mohm at VGS=10V ID=20A, 3.6/4.5 mohm at VGS=4.5V ID=16A. Ciss/Coss/Crss typ and max at VDS=30V (min 4240/375/6.5 pF also printed). Rg 0.45/0.9/1.35 ohm. Qg(10V) 48/60/72 nC, Qgd 3 nC typ at VDS=30V ID=20A. Body diode VSD 0.7 typ / 1.0 max at IS=1A; trr 24.5 ns, Qrr 125 nC typ at IF=20A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

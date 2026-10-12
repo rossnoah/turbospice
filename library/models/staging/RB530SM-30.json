@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB530SM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB530SM-30 Schottky Barrier Diode data sheet, 2019/07/16 Rev.005 (SOD-523/SC-79/EMD2)",
+  "fig": "Absolute Maximum Ratings (VR 30 V, Io 200 mA, IFSM 1 A); Characteristics table (VF max 0.45 V at IF=10 mA, IR max 0.5 uA at VR=10 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.284/0.354/0.479 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=1 V (10.1 pF)",
+  "vf": [
+   [
+    0.001,
+    0.284
+   ],
+   [
+    0.01,
+    0.354
+   ],
+   [
+    0.1,
+    0.479
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.45
+  ],
+  "ct": [
+   1.01e-11,
+   1
+  ],
+  "vrrm": 30,
+  "iave": 0.2,
+  "ir_max": [
+   10,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB530SM-30"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/7283/0900766b8156aeb6.pdf",
+  "datasheet_rev": "2019/07/16 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. ROHM datasheet (RS Components mirror), verified as PDF datasheet. Only a reverse (DC) voltage rating of 30 V is given (no separate VRM); used as vrrm. Curves read by pixel tracing of pages 2-3 rendered at 400 dpi: VF-IF Tj=25 C curve (4th from left; at 100 mA order 150/125/75/25/-25 C still resolved, 25 C at 0.479 V), VR-Ct curve at 1 V. Other Ct readings: ~18 pF at 0 V, 6.6 pF at 3 V, 3.9 pF at 10 V, ~2.5 pF at 30 V. No trr (Schottky), no Ct max given.",
+  "minutes": 8,
+  "verified": true
+ }
+}

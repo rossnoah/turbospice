@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS62614",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS62614 60V N-Channel AlphaSGT MOSFET (Rev 3.0, October 2019)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 100,
+  "vth": [
+   1.2,
+   1.6,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0021,
+    0.0025
+   ],
+   [
+    4.5,
+    20,
+    0.0027,
+    0.0034
+   ]
+  ],
+  "gfs": [
+   110,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    3.66e-09,
+    null
+   ],
+   "coss": [
+    1.16e-09,
+    null
+   ],
+   "crss": [
+    1.08e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.4e-08,
+   "max": 9e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 1.15e-08
+  },
+  "vsd": [
+   1.0,
+   0.67,
+   1.0
+  ],
+  "trr": [
+   2.6e-08,
+   9.2e-08,
+   20
+  ],
+  "rg": 0.75,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS62614"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS62614.pdf",
+  "datasheet_rev": "Rev 3.0, October 2019",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel, logic level. VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=100A is the TC=25C absolute maximum (package limited). RDS(on) 2.1/2.5 mohm at 10V, 2.7/3.4 mohm at 4.5V, ID=20A. gFS 110S at VDS=5V ID=20A. Rg typ 0.75 ohm (0.3-1.2). Qg(10V) typ 64nC max 90nC at VDS=30V ID=20A; Qgd 11.5nC. trr 26ns, Qrr 92nC at IF=20A, 500A/us. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

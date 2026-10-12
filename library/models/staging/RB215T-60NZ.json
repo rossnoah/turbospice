@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB215T-60NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB215T-60NZ Schottky barrier diode data sheet, 2016.09 Rev.A (TO-220FN, cathode common dual)",
+  "fig": "Absolute maximum ratings (VRM 60 V, VR 60 V, Io 20 A total = 10 A per diode, IFSM 100 A); Electrical characteristic table (VF max 0.58 V at IF 10 A, IR max 600 uA at VR 60 V); Fig. 'VF-IF characteristics' Ta=25 C curve read at 10 mA / 1 A / 10 A (0.205 / 0.339 / 0.507 V; also 0.222 V at 20 mA, 0.244 V at 50 mA, 0.284 V at 0.2 A, 0.321 V at 0.63 A, 0.378 V at 2.2 A, 0.430 V at 4.9 A, 0.462 V at 7 A); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (360 pF; ~1000 pF at 1 V, ~500 pF at 5 V, ~271 pF at 20 V, ~215 pF at 29 V)",
+  "vf": [
+   [
+    0.01,
+    0.205
+   ],
+   [
+    1.0,
+    0.339
+   ],
+   [
+    10.0,
+    0.507
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.58
+  ],
+  "ct": [
+   3.6e-10,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 10,
+  "ir_max": [
+   60,
+   0.0006
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB215T-60NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb215t-60nz-e.pdf",
+  "datasheet_rev": "2016.09 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky in TO-220FN; one diode modelled (iave = 10 A per diode, from Io 20 A with '1/2 Io per diode'). Curves read by pixel measurement of page 2 rendered at 300 dpi; the Ta=25 C VF-IF curve is the 4th from the left (of 150/125/75/25/-25 C), per the label arrow. 10 A reading 0.507 V is near the VF dispersion-map average (515.0 mV at IF=10 A) and below VF max 0.58 V. Ct curve assumed per diode ('capacitance between terminals'; Ct dispersion map gives 1704.1 pF avg at VR=0 V, consistent with the curve's ~1700 pF at 0 V). No trr block (datasheet gives only a trr dispersion map, 23.3 ns avg at IF=0.5 A/IR=1 A, as for other Schottky entries). Datasheet fetched from Rohm's part-name datasheet URL (same pattern as sibling RB entries), verified as PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

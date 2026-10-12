@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB068M-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB068M-40 Schottky Barrier Diode datasheet (2015.08 Rev.B), PMDU (SOD-123FL)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V DC, Io 2 A, IFSM 30 A); Electrical characteristics (VF max 0.725 V at IF 2.0 A; IR max 0.55 uA at VR 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/10 mA/100 mA/1 A/2 A = 0.308/0.373/0.440/0.558/0.643 V (consistent with VF dispersion map avg 638.9 mV at 2 A); Fig. 'VR-Ct characteristics' (f=1 MHz) read 55 pF at 10 V (236 pF at 0 V, 86 pF at 4 V, 33 pF at 30 V; Ct dispersion map avg 244.4 pF at 0 V)",
+  "vf": [
+   [
+    0.01,
+    0.373
+   ],
+   [
+    0.1,
+    0.44
+   ],
+   [
+    2.0,
+    0.643
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.725
+  ],
+  "ct": [
+   5.5e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 2,
+  "ir_max": [
+   40,
+   5.5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB068M-40"
+  ],
+  "datasheet_url": "http://www.datasheet.hk/download.php?id=2183822&pdfid=07B196F2C5C3ECB276C4D7B01BE8E375&file=0593%5Crb068m-40_9031882.pdf",
+  "datasheet_rev": "2015.08 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 2 A low-IR Schottky (Rohm, Not Recommended for New Designs; successor RB068MM-40). Rohm no longer hosts the PDF (fscdn path 404, product page blocks fetch), so the datasheet is an archived copy of Rohm's own 8-page datasheet (2015.08 Rev.B, (c) 2015 ROHM) from datasheet.hk, linked from search results. Forward points and capacitance read by pixel measurement of a 330 dpi render of the 25 C curves (fourth of five curves in VF-IF). IR unit in the table text renders as 'A' due to a font glyph; it is uA (VR-IR curve: ~0.04 uA at 40 V, 25 C; IR dispersion avg 47.1 nA). trr not given.",
+  "minutes": 9,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFHS8342",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFHS8342PbF HEXFET Power MOSFET, 2mm x 2mm PQFN (December 17, 2013); datasheet spells the part IRFHS8342PbF",
+  "fig": "Absolute Maximum Ratings (p. 1); Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 8.5 A)",
+  "vds": 30,
+  "id": 19,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    8.5,
+    0.013,
+    0.016
+   ],
+   [
+    4.5,
+    6.8,
+    0.02,
+    0.025
+   ]
+  ],
+  "gfs": [
+   null,
+   18,
+   10,
+   8.5
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    6e-10,
+    null
+   ],
+   "coss": [
+    1e-10,
+    null
+   ],
+   "crss": [
+    4.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 8.5,
+   "qgd": 1.3e-09
+  },
+  "vsd": [
+   8.5,
+   0.82,
+   1.0
+  ],
+  "trr": [
+   1.1e-08,
+   1.3e-08,
+   8.5
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFHS8342"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfhs8342pbf.pdf",
+  "datasheet_rev": "December 17, 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 30 V 2x2 mm PQFN HEXFET. RDS(on) typ/max 13/16 mOhm at VGS=10V, ID=8.5A and 20/25 mOhm at VGS=4.5V, ID=6.8A; VGS(th) 1.35/1.8/2.35 V at 25 uA; gfs min 18 S only (VDS=10V, ID=8.5A). Caps typ at VDS=25V. Qg typ 4.2 nC at VGS=4.5V, VDS=15V, ID=8.5A (no max given; 8.7 nC typ at VGS=10V); Qgd 1.3 nC typ, Qgs 1.5 nC. RG typ 1.9 ohm from table. VSD max 1.0 V at 8.5 A; typ ~0.82 V read off Fig 7 (25 C curve). trr/Qrr typ 11 ns / 13 nC at IF=8.5A, di/dt=330A/us. id = 19 A silicon-limited at TC(bottom)=25C (package limit 8.5 A, 8.8 A at TA=25C).",
+  "minutes": 4,
+  "verified": true
+ }
+}

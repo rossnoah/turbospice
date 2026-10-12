@@ -1,0 +1,5 @@
+{"family": "mosfets", "entry": {},
+ "meta": {"parts": ["IPP08CN10L"], "datasheet_url": "", "datasheet_rev": "",
+          "status": "no_datasheet", "missing": [], "defaults_used": [],
+          "notes": "Could not obtain the Infineon IPP08CN10L G (OptiMOS 2, 100 V) datasheet. First pass: Infineon dgdl/ and assets/row/public/documents/24/49/ URL patterns (several name variants incl. IPB/IPI combined-sheet names) and s-manuals.com patterns all returned 404; the Infineon part page 404s (part is discontinued). Retry pass: the shared WebSearch budget (200 calls per turn) was again exhausted before any search ran, so no distributor (Mouser/Digi-Key/LCSC/RS/Farnell/Arrow/TME) or archive (Wayback/alldatasheet/datasheetarchive) copy URL could be located; no URLs were guessed and nothing was downloaded. Retry in a run with search budget available, e.g. search 'IPP08CN10L G datasheet' or 'IPP08CN10LG pdf' for a distributor-hosted copy.",
+          "minutes": 2}}

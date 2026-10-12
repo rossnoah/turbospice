@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB541VM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB541VM-40 Schottky Barrier Diode data sheet, 2019/07/16 Rev.006 (SOD-323FL / SC-90A / UMD2)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 200 mA, IFSM 1 A); Characteristics table (VF max 0.61 V at IF=100 mA; IR max 100 uA at VR=40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.196/0.274/0.485 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (3.06 pF)",
+  "vf": [
+   [
+    0.001,
+    0.196
+   ],
+   [
+    0.01,
+    0.274
+   ],
+   [
+    0.1,
+    0.485
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.61
+  ],
+  "ct": [
+   3.06e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.2,
+  "ir_max": [
+   40,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB541VM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb541vm-40te-17-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read from the datasheet curves by pixel measurement of a 300 dpi grayscale render (axis frame located programmatically; curve crossings averaged over rows 4 px above and below each current gridline). Below the ~100 mA crossover the curve order is 125/75/25/-25 C left to right, so the 25 C curve is the third from the left (1 mA: 53/118/196/266 mV; 10 mA: 151/210/274/333 mV). The 100 mA reading sits at the crossover where all four curves merge, so it is +/-15 mV. Other Ct readings: 4.15 pF at 5 V, 2.34 pF at 20 V. Datasheet gives only one VF limit (0.61 V at 100 mA) and one IR limit (100 uA at 40 V). No trr in the datasheet; no trr/Tt set, as for other Schottky entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

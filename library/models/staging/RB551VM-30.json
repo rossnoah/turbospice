@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB551VM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB551VM-30 Schottky Barrier Diode Data sheet (2017/05/16_Rev.001), SOD-323FL / SC-90A / UMD2",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, VR 20 V, Io 0.5 A, IFSM 2 A); Characteristics table (VF max 0.36 V at IF = 0.1 A, 0.47 V at 0.5 A; IR max 100 uA at VR = 20 V); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read 0.082 V at 0.12 mA, 0.141 V at 1 mA, 0.205 V at 10 mA, 0.239 V at 30 mA, 0.285 V at 0.1 A, 0.352 V at 0.3 A, 0.403 V at 0.5 A; Fig. 'VR-Ct CHARACTERISTICS' (f = 1 MHz, Tj = 25 C) read 12.85 pF at 10 V; 'trr DISPERSION MAP' (Ave 4.85 ns at IF = IR = 0.1 A, Irr = 0.01 A, n = 10)",
+  "vf": [
+   [
+    0.001,
+    0.141
+   ],
+   [
+    0.03,
+    0.239
+   ],
+   [
+    0.5,
+    0.403
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.47
+  ],
+  "ct": [
+   1.285e-11,
+   10
+  ],
+  "trr": {
+   "typ": 4.85e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 30,
+  "iave": 0.5,
+  "ir_max": [
+   20,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB551VM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb551vm-30te-17-e.pdf",
+  "datasheet_rev": "2017/05/16_Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super-low-VF Schottky in SOD-323FL (UMD2). Datasheet gives only max VF, so vf points are typical readings off the 25 C VF-IF curve (3rd curve from left; order left to right is 125/75/25/-25 C below the ~0.6 A crossover), pixel-measured on a 300 dpi grayscale render calibrated on the frame and decade/100 mV gridlines, averaged over rows 2 px either side. 0.12 mA, 10 mA, 0.1 A and 0.3 A readings are spare checks (0.285 V at 0.1 A vs 0.36 V max; 0.403 V at 0.5 A vs 0.47 V max). 0.5 A reading is in the converging region (+/- ~6 mV). Ct read off the VR-Ct curve (also ~37 pF at 1 V, ~9.5 pF at 20 V, 8.2 pF at 30 V); no table value. trr is the average (4.85 ns) of a 10-piece dispersion map, used as typical; no max given. vrrm = VRM 30 V (DC VR rating is only 20 V); iave = Io 0.5 A. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>te-17-e.pdf), verified as the PDF datasheet.",
+  "minutes": 5,
+  "verified": true
+ }
+}

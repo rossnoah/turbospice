@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB500SM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB500SM-30 Schottky Barrier Diode data sheet, 2019/07/16 Rev.005 (SOD-523 / SC-79 / EMD2)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 100 mA, IFSM 1 A); Characteristics table (VF max 0.45 V at IF=10 mA, IR max 0.5 uA at VR=10 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.283/0.354/0.475 V; also 0.093 V at 1 uA, 0.153 V at 10 uA, 0.223 V at 100 uA, not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (3.9 pF)",
+  "vf": [
+   [
+    0.001,
+    0.283
+   ],
+   [
+    0.01,
+    0.354
+   ],
+   [
+    0.1,
+    0.475
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.45
+  ],
+  "ct": [
+   3.9e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB500SM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb500sm-30t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read from the datasheet curves by pixel measurement of a 400 dpi render (axis frame located from gridlines). The 100 mA VF point is interpolated between rows just above/below the 100 mA gridline (0.466 V at ~93 mA, 0.484 V at ~108 mA), where the temperature curves start to converge, so it carries ~+/-10 mV uncertainty. No trr is given in the datasheet; no trr/Tt set, as for other Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

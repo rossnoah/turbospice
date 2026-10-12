@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7234DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7234DP Dual N-Channel 12 V (D-S) MOSFET, PowerPAK SO-8 Dual (Document Number 68700, S-81219-Rev. A, 02-Jun-08)",
+  "fig": "Specifications table (Static: VGS(th), RDS(on), gfs; Dynamic: Ciss/Coss/Crss at VDS = 6 V, Qg/Qgd at VGS = 4.5 V, Rg; Body diode: VSD, trr, Qrr); Absolute maximum ratings (ID)",
+  "vds": 12,
+  "id": 60,
+  "vth": [
+   0.6,
+   null,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    20,
+    0.0028,
+    0.0034
+   ],
+   [
+    2.5,
+    20,
+    0.004,
+    0.005
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   6,
+   20
+  ],
+  "caps": {
+   "vds": 6,
+   "ciss": [
+    5e-09,
+    null
+   ],
+   "coss": [
+    1.5e-09,
+    null
+   ],
+   "crss": [
+    8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.7e-08,
+   "max": 5.6e-08,
+   "vgs": 4.5,
+   "vds": 6,
+   "id": 20,
+   "qgd": 7.2e-09
+  },
+  "vsd": [
+   10,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   4e-08,
+   3e-08,
+   10
+  ],
+  "rg": 2.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7234DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/68700/si7234dp.pdf",
+  "datasheet_rev": "S-81219-Rev. A, 02-Jun-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Vishay datasheet (found via vishay.com part search, /doc?68700). Dual N-channel part with one shared spec table: one channel modelled. VGS(th) only min 0.6 / max 1.5 V at 250 uA (no typ). ID 60 A is TC = 25 C package-limited (TA = 25 C, 10 s: 24.8 A). Qg uses the VGS = 4.5 V row (37 typ / 56 max nC, VDS = 6 V, ID = 20 A); the VGS = 10 V row gives 80/120 nC. Rg 2.5 typ (max 5). trr 40 ns, Qrr 30 nC at IF = 10 A, 100 A/us. Web search budget was exhausted, so no search engine was used.",
+  "minutes": 5,
+  "verified": true
+ }
+}

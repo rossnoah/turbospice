@@ -1,0 +1,117 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1590K",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1590K PNP -15V -1A Low frequency amplifier, Low VCE(sat) (20250729 - Rev.002; file 2sb1590kt146q-e.pdf)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -15 V, IC -1 A; hFE1 120-270 at -50 mA, -2 V; hFE2 min 80 at -800 mA, -2 V; VCE(sat) max -300 mV at -400 mA/-20 mA; fT 200 MHz typ at IE 50 mA, VCE -2 V; Cob 15 pF typ at VCB -10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.68 V at 50 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = -2 V curve: 200 at 1 mA and 10 mA, 191 at 50 mA, 186 at 100 mA, 173 at 300 mA, 153 at 800 mA; VCE = -5 V vs -2 V spread ~6% at 10 mA gives Vaf ~50 V); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20, 25 C: 0.105 V at 400 mA, 0.038 V at 100 mA; cross-checked against Fig.5 25 C curve ~0.105 V at 400 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.77 V at 100 mA, 0.865 V at 500 mA); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib 119 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.05,
+    2,
+    191,
+    120,
+    270
+   ],
+   [
+    0.001,
+    2,
+    200,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    200,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    186,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    173,
+    null,
+    null
+   ],
+   [
+    0.8,
+    2,
+    153,
+    80,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.05,
+   2,
+   0.68,
+   null
+  ],
+  "vcesat": [
+   [
+    0.4,
+    0.02,
+    0.105,
+    0.3
+   ],
+   [
+    0.1,
+    0.005,
+    0.038,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.01,
+    0.77,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.865,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.05,
+   2
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.19e-10,
+   0.5
+  ],
+  "vaf": 50,
+  "vceo": 15,
+  "icmax": 1
+ },
+ "meta": {
+  "parts": [
+   "2SB1590K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1590kt146q-e.pdf",
+  "datasheet_rev": "20250729 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP in SOT-346 (SMT3); magnitudes stored positive. Only the Q rank (hFE 120-270) exists. Table values used for limits, fT and Cob; typicals read off the 25 C curves (Fig.1/4/6/7/9). Fig.9 Cob curve reads ~19 pF at 10 V vs the 15 pF table typical; table value used. Vaf 50 V derived from the VCE = -2 V / -5 V spacing in Fig.4 at 10 mA (Fig.2 output curves at 1-2 mA base current suggest a lower ~15-20 V, likely self-heating/high injection). No switching-time data in the datasheet, so no 'sw'. VCE(sat) typ at 400 mA/20 mA corrected from 0.17 V to 0.105 V after re-reading Fig.6 (0.17 V is where the IC/IB = 20 curve sits near 0.65-0.7 A); Fig.5 agrees.",
+  "minutes": 12,
+  "verified": true
+ }
+}

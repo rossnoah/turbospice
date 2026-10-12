@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5306",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH5306PbF HEXFET Power MOSFET, 30 V, PQFN 5x6 mm (PD-97429, 10/08/09); datasheet spells the part IRFH5306PbF",
+  "fig": "Absolute Maximum Ratings (ID at TC(Bottom) = 25 C); Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.72 V at 15 A)",
+  "vds": 30,
+  "id": 44,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0069,
+    0.0081
+   ],
+   [
+    4.5,
+    15,
+    0.011,
+    0.0133
+   ]
+  ],
+  "gfs": [
+   null,
+   35,
+   15,
+   15
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.125e-09,
+    null
+   ],
+   "coss": [
+    2.3e-10,
+    null
+   ],
+   "crss": [
+    1.02e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.8e-09,
+   "max": 1.2e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 15,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   15,
+   0.72,
+   1.0
+  ],
+  "trr": [
+   1.7e-08,
+   1.8e-08,
+   15
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5306"
+  ],
+  "datasheet_url": "https://nonprod.docs.rs-online.com/7b0d/0900766b80f86ffd.pdf",
+  "datasheet_rev": "PD-97429, 10/08/09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (RS Components archived copy; Infineon direct dgdl URL returned HTML). id = 44 A at TC(Bottom) = 25 C. VGS(th) 1.35/1.8/2.35 V at ID = 25 uA. RDS(on) 6.9/8.1 mOhm at VGS = 10 V and 11/13.3 mOhm at 4.5 V, both at ID = 15 A. gfs table minimum 35 S at VDS = 15 V, ID = 15 A. Qg 7.8 typ/12 max nC at VGS = 4.5 V, VDS = 15 V, ID = 15 A; Qgd 3.0 nC. Caps at VDS = 15 V, 1 MHz. Rg 1.4 ohm typ from table. trr 17 ns / Qrr 18 nC at IF = 15 A, di/dt = 200 A/us. VSD max 1.0 V at 15 A; typ ~0.72 V read from Fig 7 (25 C curve).",
+  "minutes": 5,
+  "verified": true
+ }
+}

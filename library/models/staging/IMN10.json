@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "IMN10",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM IMN10 Switching Diode (High speed switching) data sheet, 2018/06/06 Rev.003 (SOT-457/SC-74/SMD6; three-element array)",
+  "fig": "Absolute Maximum Ratings (VRM 80 V, VR 80 V, Io 100 mA, IFM 300 mA); Characteristics table, per element (VF max 1.2 V at 100 mA, IR max 0.1 uA at 70 V, Ct max 3.5 pF at 6 V/1 MHz, trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.613/0.738/0.953 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=6 V (0.57 pF; 0.73 pF at 0 V)",
+  "vf": [
+   [
+    0.001,
+    0.613
+   ],
+   [
+    0.01,
+    0.738
+   ],
+   [
+    0.1,
+    0.953
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.2
+  ],
+  "ct": [
+   5.7e-13,
+   6.0
+  ],
+  "ct_max": [
+   3.5e-12,
+   6.0
+  ],
+  "vrrm": 80,
+  "iave": 0.1,
+  "ir_max": [
+   70,
+   1e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "IMN10"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/imn10t108-e.pdf",
+  "datasheet_rev": "2018/06/06 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Three-element switching diode array (SMD6); one element modelled, table values are per element (PD 300 mW is the 3-element total). Io 100 mA used as iave. VF and Ct points pixel-read from the 25 C curves on page 2 rendered at 400 dpi (100 mA VF extrapolated from readings at 90/95 mA, 0.941/0.947 V, since 100 mA is the plot's top edge). No typical trr, so Tt left unset. Web search budget was exhausted; datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/switching/<part>t108-e.pdf, T108 is the taping code on the datasheet), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBLQ2VWM10",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBLQ2VWM10 Schottky Barrier Diode data sheet, 2021/06/10 Rev.002 (PMDE, trench MOS structure)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, Io 2 A, IFSM 30 A); Electrical Characteristics table (VF typ 0.71 / max 0.77 V at IF=2 A; IR max 10 uA at VR=100 V; Ct typ 50 pF at VR=4 V, f=1 MHz); Fig. 'Typical VF-IF characteristics' Tj=25 C curve read at 10 mA / 0.5 A / 2 A (0.312 / 0.484 / 0.692 V; also 0.250 V at 1 mA, 0.387 V at 0.1 A, 0.419 V at 0.2 A, not used)",
+  "vf": [
+   [
+    0.01,
+    0.312
+   ],
+   [
+    0.5,
+    0.484
+   ],
+   [
+    2.0,
+    0.692
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.77
+  ],
+  "ct": [
+   5e-11,
+   4
+  ],
+  "vrrm": 100,
+  "iave": 2.0,
+  "ir_max": [
+   100,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBLQ2VWM10"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rblq2vwm10tr-e.pdf",
+  "datasheet_rev": "2021/06/10 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky (trench MOS). VF-IF points read by pixel scan of a 400 dpi render of the page-2 curve. The six temperature curves cross near 1 A; above it the cold curves lie to the right (higher VF). Curve identification at 2 A (hot to cold: 0.553/0.584/0.620/0.655/0.692/0.719 V) matches the table (125 C typ 0.62 V); the 25 C curve reads 0.692 V at 2 A vs table typ 0.71 V. Ct taken from the table typ (no capacitance curve used). No trr given in the datasheet.",
+  "minutes": 10,
+  "verified": true
+ }
+}

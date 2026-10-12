@@ -1,0 +1,126 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2N5550",
+  "mfg": "Fairchild",
+  "pol": "NPN",
+  "ds": "Fairchild 2N5550 NPN Epitaxial Silicon Transistor, TO-92 (2N5550 Rev. 1.4, February 2015; onsemi-hosted copy)",
+  "fig": "Absolute Maximum Ratings (VCEO 140 V, IC 600 mA) and Electrical Characteristics table (hFE min 60 at 1 mA/5 V, 60-250 at 10 mA/5 V, min 20 at 50 mA/5 V; VCE(sat) max 0.15 V at 10 mA/1 mA, 0.25 V at 50 mA/5 mA; VBE(sat) max 1.0 V at 10 mA/1 mA, 1.2 V at 50 mA/5 mA; fT 100-300 MHz at 10 mA, 10 V; Cob max 6 pF at VCB 10 V); Fig.1 'Typical Pulsed Current Gain vs. Collector Current' (25 C, VCE 5 V: 155 at 1 mA, 153 at 10 mA, 138 at 20 mA, 116 at 30 mA, 65 at 50 mA, 28 at 100 mA); Fig.2 'Collector-Emitter Saturation Voltage vs. Collector Current' (beta 10, 25 C: 0.068 V at 10 mA, 0.12 V at 50 mA); Fig.3 'Base-Emitter Saturation Voltage vs. Collector Current' (beta 10, 25 C: 0.74 V at 10 mA, 0.82 V at 50 mA); Fig.4 'Base-Emitter On Voltage vs. Collector Current' (25 C, VCE not printed: 0.645 V at 1 mA, 0.705 V at 10 mA, 0.835 V at 100 mA); Fig.6 'Input and Output Capacitance vs. Reverse Voltage' (Cob 1.9 pF at 10 V, Cib 18.4 pF at 0.5 V); Fig.8 'Small Signal Current Gain vs. Collector Current' (|hfe| = 10 at 10 mA, VCE 10 V, f = 20 MHz -> fT = 200 MHz)",
+  "hfe": [
+   [
+    0.01,
+    5,
+    153,
+    60,
+    250
+   ],
+   [
+    0.001,
+    5,
+    155,
+    60,
+    null
+   ],
+   [
+    0.02,
+    5,
+    138,
+    null,
+    null
+   ],
+   [
+    0.03,
+    5,
+    116,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    65,
+    20,
+    null
+   ],
+   [
+    0.1,
+    5,
+    28,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   null,
+   0.835,
+   null
+  ],
+  "vbe_low": [
+   0.001,
+   null,
+   0.645
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.068,
+    0.15
+   ],
+   [
+    0.05,
+    0.005,
+    0.12,
+    0.25
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.74,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.82,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.01,
+   10
+  ],
+  "cobo": [
+   1.9e-12,
+   10
+  ],
+  "cibo": [
+   1.84e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 140,
+  "icmax": 0.6
+ },
+ "meta": {
+  "parts": [
+   "2N5550"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/2n5550-d.pdf",
+  "datasheet_rev": "2N5550 Rev. 1.4 (February 2015)",
+  "status": "partial",
+  "missing": [
+   "vbe_on[1] (VCE condition of Fig.4 not printed)",
+   "vbe_low[1] (VCE condition of Fig.4 not printed)"
+  ],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Single NPN high-voltage amplifier transistor; Fairchild datasheet (onsemi-hosted copy with the Fairchild cover page, fetched from onsemi.cn since onsemi.com returned Access Denied). Web search budget was exhausted, so the URL came from the onsemi datasheet URL pattern used by other staging entries. hFE points read off Fig.1 25 C curve (VCE 5 V); readings above 30 mA are approximate because the temperature curves cross there. Fig.4 does not print its VCE condition, so the VCE slot of vbe_on/vbe_low is null (not assumed); fit_models.py needs it, hence status partial. VBE(on) at 100 mA plus vbe_low at 1 mA so the ohmic drop goes to Rb/Re. fT from Fig.8 (|hfe| 10 at 20 MHz, 10 mA, 10 V = 200 MHz, within the 100-300 MHz table limits). Cob/Cib are Fig.6 typicals (table gives only Cob max 6 pF). No switching times in the datasheet, so no sw block. vaf = library default 100 (no output-characteristic data). vbesat holds the Fig.3 25 C typicals (0.74 V at 10 mA, 0.82 V at 50 mA, beta 10) in the typical slot with max null, so the fitter targets the typical; the table gives VBE(sat) max only (1.0 V at 10 mA/1 mA, 1.2 V at 50 mA/5 mA, no min), recorded in entry.fig.",
+  "minutes": 10
+ }
+}

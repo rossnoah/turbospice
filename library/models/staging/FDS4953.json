@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS4953",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild FDS4953 Dual 30V P-Channel PowerTrench MOSFET (May 2002, FDS4953 Rev D1(W)); one of the two identical P-channel devices modelled",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 30,
+  "id": 5,
+  "vth": [
+   1.0,
+   1.7,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.046,
+    0.055
+   ],
+   [
+    4.5,
+    3.3,
+    0.07,
+    0.095
+   ]
+  ],
+  "gfs": [
+   10,
+   null,
+   5,
+   5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.28e-10,
+    null
+   ],
+   "coss": [
+    1.32e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6e-09,
+   "max": 9e-09,
+   "vgs": 5,
+   "vds": 15,
+   "id": 5,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   1.3,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS4953"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2007id_/http://www.fairchildsemi.com:80/ds/FD/FDS4953.pdf",
+  "datasheet_rev": "May 2002, Rev D1(W)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Dual P-channel in SO-8 (two identical devices); entry models one device, values as magnitudes per library convention. onsemi URL returned HTML; archived original Fairchild PDF used. VGS(th) 1/1.7/3 V at 250 uA. RDS(on) 46/55 mOhm at VGS=-10V ID=-5A, 70/95 mOhm at VGS=-4.5V ID=-3.3A (63/85 mOhm at TJ=125C). gFS 10 S typ at VDS=-5V ID=-5A. Ciss/Coss/Crss 528/132/70 pF at VDS=-15V. Qg 6/9 nC, Qgs 2.2 nC, Qgd 2 nC at VDS=-15V ID=-5A VGS=-5V (note: gate charge spec at 5 V drive, not 10 V). VSD 0.8/1.2 V at IS=-1.3A. No Rg and no trr/Qrr given (rg left to library default). ID(on) >= 20 A at VGS=-10V VDS=-5V could serve as a test check.",
+  "minutes": 3,
+  "verified": true
+ }
+}

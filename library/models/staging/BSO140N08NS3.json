@@ -1,0 +1,16 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "BSO140N08NS3"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Second attempt; still no manufacturer datasheet PDF for Infineon BSO140N08NS3 G (OptiMOS 3, 80 V, PG-DSO-8; part appears discontinued). Tried: Infineon dgdl patterns Infineon-BSO140N08NS3{_G,G}-DS-v0{1_00,2_00,2_01}-en.pdf and new assets/row/public/documents/24/49/infineon-bso140n08ns3*-datasheet-{en,cn}.pdf (all 404); s-manuals.com bso140n08ns3[g]_infineon.pdf (404); DigiKey media Infineon PDFs/BSO140N08NS3[ _]G.pdf (404); Mouser search (no datasheet link); Octopart search (no datasheet link); radiolocman di ranges 88890-88999 and 144420-144520, which hold the sibling OptiMOS 3 / BSO datasheets but not this part; Wayback CDX (429 rate-limited, then unreachable; availability API: no snapshot). Several web searches returned only sibling parts (BSC047/BSC123/BSZ123/BSZ340N08NS3 G) and a Jotrin listing whose specs belong to a different part. No values extracted. Next options: a Wayback CDX search of infineon.com/dgdl for BSO140 once the rate limit clears, or a distributor (RS/Farnell/LCSC) copy. Retry pass 3: no manufacturer datasheet found. Tried web searches (part name with and without G, quoted part + pdf, 'OptiMOS 3 Power-Transistor' limited to distributor/archive domains). All returned only sibling OptiMOS 3 80 V parts or the Jotrin listing, whose spec table belongs to a 30 V P-channel part. infineon.com/part/BSO140N08NS3-G returns 'Page Not Found'. Jotrin page has no PDF link in its HTML. alldatasheet, datasheetq, datasheets360, DigiKey and TME return 403 even with a browser user agent (WebFetch too). datasheet4u, LCSC, Mouser, Farnell and radiolocman searches have no BSO140 hit, and datasheetarchive returns 404. Wayback CDX stayed 429 rate-limited after 60 s backoffs, and WebFetch is blocked for web.archive.org. Did not try Octopart datasheet ID ranges because guessing document numbers is not allowed.",
+    "minutes": 27
+  }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFZ24",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFZ24 HEXFET Power MOSFET, PD-9.594A (TO-220AB, third-generation; original IRFZ24, not the IRFZ24N)",
+  "fig": "Absolute Maximum Ratings (p. 1); Electrical Characteristics and Source-Drain Ratings tables (p. 2); Fig 6 Typical Gate Charge (ID=17A, VDS=48V: ~19 nC at VGS=10V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~1.2 V at 17 A)",
+  "vds": 60,
+  "id": 17,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    null,
+    0.1
+   ]
+  ],
+  "gfs": [
+   null,
+   5.5,
+   25,
+   10
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    6.4e-10,
+    null
+   ],
+   "coss": [
+    3.6e-10,
+    null
+   ],
+   "crss": [
+    7.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 48,
+   "id": 17,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   17,
+   1.2,
+   1.5
+  ],
+  "trr": [
+   8.8e-08,
+   2.9e-07,
+   17
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFZ24"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20170908123606/http://www.irf.com/product-info/datasheets/data/irfz24.pdf",
+  "datasheet_rev": "PD-9.594A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 60 V / 0.10 ohm / 17 A TO-220AB HEXFET (original IRFZ24). Datasheet is an image-only scan (archived irf.com copy; Infineon no longer hosts it); values read from rendered pages. Table gives RDS(on) max only (0.10 ohm at VGS=10V, ID=10A), VGS(th) min/max only (2.0-4.0 V at 250 uA), gfs min 5.5 S only (VDS=25V, ID=10A). Qg table gives max only (25 nC, Qgs 5.8 nC, Qgd max 11 nC at ID=17A, VDS=48V, VGS=10V); qg.typ ~19 nC read from Fig 6 (VDS=48V curve crossing VGS=10V; plateau ~6.3 V from ~4.5 to ~12.3 nC); qgd recorded is the table max. VSD max 1.5 V at 17 A; typ ~1.2 V read from Fig 7 (25 C curve at 17 A). trr/Qrr typ 88 ns / 0.29 uC (max 180 ns / 0.64 uC) at IF=17A, di/dt=100A/us. Caps typ at VDS=25V, VGS=0, 1 MHz. LD 4.5 nH, LS 7.5 nH typ (not used).",
+  "minutes": 7,
+  "verified": true
+ }
+}

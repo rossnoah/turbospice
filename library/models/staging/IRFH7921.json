@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH7921",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH7921PbF HEXFET Power MOSFET, PQFN 5x6 (August 16, 2013); datasheet spells the part IRFH7921PbF",
+  "fig": "Absolute Maximum Ratings (page 1); Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.80 V at 12 A)",
+  "vds": 30,
+  "id": 34,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0071,
+    0.0085
+   ],
+   [
+    4.5,
+    12,
+    0.0104,
+    0.0125
+   ]
+  ],
+  "gfs": [
+   null,
+   27,
+   15,
+   12
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.21e-09,
+    null
+   ],
+   "coss": [
+    2.4e-10,
+    null
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.3e-09,
+   "max": 1.4e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 12,
+   "qgd": 3.2e-09
+  },
+  "vsd": [
+   12,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   1.2e-08,
+   1.1e-08,
+   12
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH7921"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh7921pbf.pdf?fileId=5546d462533600a40153562b53032065",
+  "datasheet_rev": "August 16, 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (Infineon-hosted). id = 34 A at TC = 25 C (15 A at TA = 25 C). VGS(th) 1.35/1.8/2.35 V at ID = 25 uA. RDS(on) 7.1 typ / 8.5 max mOhm at VGS = 10 V, ID = 15 A; 10.4 typ / 12.5 max mOhm at VGS = 4.5 V, ID = 12 A. gfs table minimum only (27 S at VDS = 15 V, ID = 12 A). Qg 9.3 typ / 14 max nC at VGS = 4.5 V, VDS = 15 V, ID = 12 A; Qgd 3.2 nC. Caps at VDS = 15 V, 1 MHz. RG 1.4 ohm typ. trr 12 ns / Qrr 11 nC typ at IF = 12 A, di/dt = 300 A/us. VSD max 1.0 V at 12 A; typ ~0.80 V read from Fig 7 (25 C curve at 12 A).",
+  "minutes": 4,
+  "verified": true
+ }
+}

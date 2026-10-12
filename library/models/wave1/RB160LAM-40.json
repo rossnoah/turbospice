@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RB160LAM-40",
+    "mfg": "Rohm",
+    "type": "schottky",
+    "ds": "ROHM RB160LAM-40 Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-128/PMDTM)",
+    "fig": "Absolute Maximum Ratings (VRM 40 V, Io 1 A); Characteristics table (VF max 0.55 V at 1 A, IR max 10 uA at 6 V / 100 uA at 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100/1000 mA (0.198/0.260/0.325/0.437 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (57.5 pF)",
+    "vf": [[0.01, 0.26], [0.1, 0.325], [1.0, 0.437]],
+    "vf_max": [1.0, 0.55],
+    "ct": [5.75e-11, 10],
+    "vrrm": 40,
+    "iave": 1,
+    "ir_max": [40, 0.0001],
+    "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10): average 12.4 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set (the recovery of a Schottky is junction-capacitance discharge, not stored charge)"
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb160lam-40tr-e.pdf",
+    "datasheet_rev": "2022/01/18 Rev.003",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Single diode, SOD-128. VF points read by pixel measurement of a 300 dpi render of the 25 C VF-IF curve (log axis 117.6 px/decade, 0.593 px/mV): 1 mA 0.198 V, 10 mA 0.260 V, 100 mA 0.325 V, 1 A 0.437 V (below the 0.55 V max). Ct read off the VR-Ct curve: 57.5 pF at 10 V (about 306 pF at 0 V, about 30 pF at 40 V); no Ct value in the table. vrrm uses VRM 40 V (DC VR also 40 V). trr dispersion-map average 12.4 ns recorded in trr_note only, not as a trr block; the coordinator can add {typ: 12.4e-9, if: 0.1, ir: 0.1, irr: 0.01} if a Tt is wanted. Only the datasheet PDF was downloaded.",
+    "minutes": 10
+  }
+}

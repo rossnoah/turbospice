@@ -1,0 +1,143 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR513R",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR513R PNP -1.0A -50V Middle Power Transistor, SOT-346T/TSMT3 datasheet (20160107 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -50 V, IC -1 A; hFE 180-450 at IC -50 mA, VCE -2 V; VCE(sat) typ -200 mV / max -400 mV at IC/IB -500/-25 mA; fT 400 MHz typ at IE 200 mA, VCE -10 V; Cob 12 pF typ at VCB -10 V; ton/tstg/tf 40/250/35 ns typ at IC -500 mA, IB1 -50 mA, IB2 50 mA, VCC ~-10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -2 V, 25 C: VBE ~0.577 V at 1 mA, ~0.638 V at 10 mA, ~0.687 V at 50 mA, ~0.708 V at 100 mA, ~0.787 V at 500 mA, ~0.853 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope 1.0 -> 1.8 V: IB -0.5 mA 0.1074 -> 0.1100 A, IB -1.0 mA 0.2029 -> 0.2081 A, VA ~30-32 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -2 V: ~285 at 1 mA, ~281 at 10 mA, ~271 at 50 mA, ~262 at 100 mA, ~244 at 200 mA, ~207 at 500 mA, ~177 at 700 mA, ~98 at 1 A (not used, quasi-saturation knee); VCE -5 V curve 5-13% higher, ratio 1.05-1.07 below 100 mA, VA ~44-55 V); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.060 V at 100 mA, ~0.205 V at 500 mA; IC/IB = 10: ~0.30 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.77 V at 100 mA, ~0.84 V at 500 mA, ~0.89 V at 1 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (~400 MHz at 200 mA, consistent with table); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib ~103 pF at VEB 0.5 V; Cob ~13 pF at VCB 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.05,
+    2,
+    271,
+    180,
+    450
+   ],
+   [
+    0.001,
+    2,
+    285,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    281,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    262,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    244,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    207,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    177,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.05,
+   2,
+   0.687,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.2,
+    0.4
+   ],
+   [
+    0.1,
+    0.005,
+    0.06,
+    null
+   ],
+   [
+    1.0,
+    0.1,
+    0.3,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.77,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.84,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.89,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   1.03e-10,
+   0.5
+  ],
+  "vaf": 40,
+  "sw": {
+   "vcc": 10,
+   "ic": 0.5,
+   "ib1": 0.05,
+   "ib2": 0.05,
+   "ts_typ": 2.5e-07
+  },
+  "vceo": 50,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR513R"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar513rtl-e.pdf",
+  "datasheet_rev": "20160107 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP; magnitudes stored positive as in other PNP entries. Table gives hFE limits at 50 mA/2 V, VCE(sat), fT, Cob and switching times; the hFE typicals, VBE(on), VBE(sat), Cib and VA are curve readings (Fig.1/2/4/6/7/9, pixel-measured from a 300 dpi render). vbe_on max not given (null). vcesat lists the table point first (typ 200 mV, max 400 mV) so the Rc fit anchors on it. vaf=40 lies between the Fig.2 output-slope estimate (~30-32 V) and the Fig.4 -5 V/-2 V gain-ratio estimate (~44-55 V); not a library default. hFE 1 A point (~98 at -2 V) omitted (quasi-saturation knee).",
+  "minutes": 14,
+  "verified": true
+ }
+}

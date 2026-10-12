@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "STW11NM80",
+  "mfg": "STMicroelectronics",
+  "pol": "N",
+  "ds": "STMicroelectronics STB11NM80, STF11NM80, STI11NM80, STP11NM80, STW11NM80 N-channel 800 V, 0.35 Ohm, 11 A MDmesh Power MOSFET (Doc ID 9241 Rev 11, September 2011)",
+  "fig": "Table 2 Absolute maximum ratings; Table 5 On/off states; Table 6 Dynamic; Table 7 Source drain diode; Figure 14 source-drain diode forward characteristics (VSD typ)",
+  "vds": 800,
+  "id": 11,
+  "vth": [
+   3,
+   4,
+   5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5.5,
+    0.35,
+    0.4
+   ]
+  ],
+  "gfs": [
+   8,
+   null,
+   null,
+   7.5
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.63e-09,
+    null
+   ],
+   "coss": [
+    7.5e-10,
+    null
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.36e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 640,
+   "id": 11,
+   "qgd": 2.1e-08
+  },
+  "vsd": [
+   11,
+   0.86,
+   0.86
+  ],
+  "trr": [
+   6.12e-07,
+   7.22e-06,
+   11
+  ],
+  "rg": 2.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "STW11NM80"
+  ],
+  "datasheet_url": "https://cdn.components.ru/media/PDF/2181945.pdf",
+  "datasheet_rev": "Doc ID 9241 Rev 11, September 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "st.com and the Arrow mirror of the newer DS3013 Rev 12 (2025, quotes 380 mOhm typ) timed out; used an archived copy of ST's own Rev 11 datasheet (multi-package family, TO-247 = STW). RDS(on) 0.35 typ / 0.40 max at VGS=10 V, ID=5.5 A (Fig. 13 curve reads ~375 mOhm at 5.5 A; table used). VGS(th) 3/4/5 V at 250 uA. gfs 8 S typ at ID=7.5 A, VDS > ID(on)*RDS(on)max (no VDS number given; vds slot left null). Caps at VDS=25 V typ only: Ciss 1630, Coss 750, Crss 30 pF. Qg 43.6 nC typ (no max) at VDD=640 V, ID=11 A, VGS=10 V; Qgd 21 nC. Rg 2.7 Ohm typ. Body diode: table gives only VSD 0.86 V (max column) at ISD=11 A; Fig. 14 25 C curve reads ~0.86 V at 11 A, used as typ. trr 612 ns, Qrr 7.22 uC at ISD=11 A, di/dt=100 A/us (25 C).",
+  "minutes": 8,
+  "verified": true
+ }
+}

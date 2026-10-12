@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB080LAM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB080LAM-30 Schottky Barrier Diode data sheet, SOD-128 (PMDTM), taping code TR (2022/01/18 Rev.003; file rb080lam-30tr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 30 V, Io 5 A, IFSM 100 A); Characteristics table (VF max 0.51 V at IF=5 A, IR max 150 uA at VR=30 V); VF-IF Characteristics Tj=25 C curve (~0.162 V at 1.0 mA, ~0.168 V at 1.2 mA, ~0.235 V at 15 mA, ~0.284 V at 0.10 A, ~0.356 V at 1.0 A, ~0.402 V at 3.0 A, ~0.442 V at 5.4 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~700 pF at 1 V, ~510 pF at 2 V, ~368 pF at 4 V, ~227 pF at 10 V, ~160 pF at 20 V, ~131 pF at 30 V)",
+  "vf": [
+   [
+    0.0012,
+    0.168
+   ],
+   [
+    0.1,
+    0.284
+   ],
+   [
+    3.0,
+    0.402
+   ]
+  ],
+  "vf_max": [
+   5,
+   0.51
+  ],
+  "ct": [
+   2.28e-10,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 5,
+  "ir_max": [
+   30,
+   0.00015
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB080LAM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb080lam-30tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 5 A / 30 V Schottky in SOD-128. Table gives only max VF and IR; typical VF points traced off the Tj=25 C curve (fourth from left; 150/125/75 C to its left, -25 C to its right) of the VF-IF figure by pixel tracing of a 300 dpi render (log axis 100 A..0.1 mA, linear 0..1200 mV). Ct typical read from the VR-Ct figure at 10 V. The VF-IF and VR-Ct curves are practically identical to those in the RB050LAM-30 datasheet (same die family; RB080LAM-30 is rated Io 5 A vs 3 A). trr dispersion map (avg 50.4 ns at IF=IR=0.1 A) not used for Schottky entries. Above ~10 A the curves merge, so no point was taken there.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPF050N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD050N03L G / IPF050N03L G / IPS050N03L G / IPU050N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 2.0, 2013-10-28); IPF050N03L G is the PG-TO252-3-23 variant; datasheet spells the part 'IPF050N03L G'",
+  "fig": "Maximum ratings (ID 50 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge characteristics (Qg 0-10 V, Qgd); Reverse diode (VSD)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0042,
+    0.005
+   ],
+   [
+    4.5,
+    30,
+    0.0058,
+    0.0073
+   ]
+  ],
+  "gfs": [
+   77,
+   38,
+   0.438,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.4e-09,
+    3.2e-09
+   ],
+   "coss": [
+    9.2e-10,
+    1.2e-09
+   ],
+   "crss": [
+    4.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   30,
+   0.86,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPF050N03L"
+  ],
+  "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2005292036_Infineon-Technologies-IPD050N03L-G_C536717.pdf",
+  "datasheet_rev": "Rev. 2.0, 2013-10-28",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy (LCSC-hosted) of the Infineon multi-part datasheet covering IPD/IPF/IPS/IPU050N03L G; the current Infineon-hosted Rev. 2.1 lists only IPD050N03L G, and the official IPF URL patterns returned HTML. Values from the text-layer tables at Tj=25 C, shared by all four package variants and identical to the IPD050N03L entry. VGS(th) min 1 / max 2.2 V at 250 uA (no typ). RDS(on) 4.2/5.0 mOhm at VGS=10 V and 5.8/7.3 mOhm at VGS=4.5 V, ID=30 A. gfs 38 min / 77 typ at ID=30 A, |VDS|>2|ID|RDS(on)max recorded as 0.438 V. Caps at VDS=15 V; Crss has no max. Qg 31 nC typ for VGS 0-10 V (VDD=15 V, ID=30 A, no max); Qgd 3.5 nC from the 0-4.5 V rows. Qrr max 15 nC given but no trr, so 'trr' omitted. RG typ 1.5 ohm.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFML8244",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFML8244TRPbF HEXFET Power MOSFET, Micro3 (SOT-23) (PD-97587A, 02/29/12); datasheet spells the part IRFML8244TRPbF",
+  "fig": "Absolute Maximum Ratings (page 1); Electric Characteristics and Source-Drain Ratings tables (page 2); Fig 6 Typical Gate Charge (VDS = 13 V reaches VGS = 10 V at ~5.4 nC, consistent with table); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.85 V at 5.8 A)",
+  "vds": 25,
+  "id": 5.8,
+  "vth": [
+   1.35,
+   1.7,
+   2.35,
+   1e-05
+  ],
+  "ron": [
+   [
+    10,
+    5.8,
+    0.02,
+    0.024
+   ],
+   [
+    4.5,
+    4.6,
+    0.032,
+    0.041
+   ]
+  ],
+  "gfs": [
+   null,
+   10,
+   10,
+   5.8
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.3e-10,
+    null
+   ],
+   "coss": [
+    1.1e-10,
+    null
+   ],
+   "crss": [
+    4.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.4e-09,
+   "max": null,
+   "vgs": 10,
+   "vds": 13,
+   "id": 5.8,
+   "qgd": 8.1e-10
+  },
+  "vsd": [
+   5.8,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   1.1e-08,
+   4.2e-09,
+   5.8
+  ],
+  "rg": 1.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFML8244"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfml8244pbf.pdf",
+  "datasheet_rev": "PD-97587A, 02/29/12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR (Infineon-hosted) datasheet. id = 5.8 A at TA = 25 C (VGS = 10 V). VGS(th) 1.35/1.7/2.35 V at ID = 10 uA. RDS(on) 20 typ / 24 max mOhm at VGS = 10 V, ID = 5.8 A; 32 typ / 41 max mOhm at VGS = 4.5 V, ID = 4.6 A. gfs is a table minimum only (10 S at VDS = 10 V, ID = 5.8 A). Qg 5.4 nC typ (no max) at ID = 5.8 A, VDS = 13 V, VGS = 10 V; Qgs 1.0 nC, Qgd 0.81 nC. Caps at VDS = 10 V, 1 MHz. RG 1.6 ohm typ from table. trr 11 ns / Qrr 4.2 nC typ at IF = 5.8 A, di/dt = 100 A/us. VSD max 1.2 V at 5.8 A; typ ~0.85 V read from Fig 7 (25 C curve at 5.8 A).",
+  "minutes": 5,
+  "verified": true
+ }
+}

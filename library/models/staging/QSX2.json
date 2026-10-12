@@ -1,0 +1,130 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "QSX2",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM QSX2 General purpose amplification (30V, 5A), NPN, SOT-457T/TSMT6 (20190527 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 5 A; hFE 270-680 at VCE 2 V, IC 500 mA; VCE(sat) 110/250 mV typ/max at IC 2 A, IB 40 mA; fT 200 MHz typ at VCE 2 V, IE -500 mA; Cob 60 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.518 V at 1 mA, 0.577 V at 10 mA, 0.640 V at 100 mA, 0.692 V at 500 mA, 0.724 V at 1 A, 0.768 V at 2 A); Fig.3/Fig.4 'DC Current Gain vs. Collector Current' (25 C, VCE = 2 V: 436 at 1 mA, 452 at 10 mA, 459 at 100 mA, 454 at 500 mA, 454 at 1 A, 455 at 3 A, 380 at 4 A, 249 at 5 A); Fig.2 'Typical Output Characteristics' (IB 2 mA: IC 0.855 A at VCE 1 V, 0.870 A at 1.9 V; IB 3 mA: 1.255 A at 1 V, 1.277 A at 1.9 V: VA about 50 V); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 50, 25 C: 0.705 V at 500 mA, 0.757 V at 1 A); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 690 pF at VEB 0.5 V)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    454,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    436,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    452,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    459,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    454,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    455,
+    null,
+    null
+   ],
+   [
+    4.0,
+    2,
+    380,
+    null,
+    null
+   ],
+   [
+    5.0,
+    2,
+    249,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.692,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.577
+  ],
+  "vcesat": [
+   [
+    2.0,
+    0.04,
+    0.11,
+    0.25
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.01,
+    0.705,
+    null
+   ],
+   [
+    1.0,
+    0.02,
+    0.757,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.5,
+   2
+  ],
+  "cobo": [
+   6e-11,
+   10
+  ],
+  "cibo": [
+   6.9e-10,
+   0.5
+  ],
+  "vaf": 50,
+  "vceo": 30,
+  "icmax": 5.0
+ },
+ "meta": {
+  "parts": [
+   "QSX2"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/qsx2tr-e.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN in a 6-pin TSMT6 (pins 1,2,5,6 collector, 3 base, 4 emitter). Curve values read by pixel-tracing 220 dpi renders. hFE from Fig.3 25 C curve, cross-checked with Fig.4 VCE = 2 V curve (they agree; 3-5 A points from Fig.4). VBE(on) at 500 mA (table hFE condition) and vbe_low at 10 mA from Fig.1 25 C curve. vaf from Fig.2 output-curve slopes at IB 2-3 mA (about 50 V; Fig.4 shows the 6 V and 2 V curves nearly overlapping, so this is an estimate). Table Cob (60 pF at 10 V) used; Fig.9 reads about 49 pF at 10 V. Cib from Fig.9 at 0.5 V. ft from the table (Fig.8 peak about 170 MHz). No switching-time data in the datasheet, so sw is omitted.",
+  "minutes": 15,
+  "verified": true
+ }
+}

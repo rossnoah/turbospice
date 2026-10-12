@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI037N06L3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB034N06L3 G / IPI037N06L3 G / IPP037N06L3 G OptiMOS 3 Power-Transistor, 60 V logic level, PG-TO262-3 (Data Sheet Rev. 2.7, 2009-12-16); datasheet name carries the ' G' suffix",
+  "fig": "Maximum ratings; Static characteristics (non-SMD RDS(on) rows); Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables (pages 1-3)",
+  "vds": 60,
+  "id": 90,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   9.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    90,
+    0.003,
+    0.0037
+   ],
+   [
+    4.5,
+    45,
+    0.0039,
+    0.0057
+   ]
+  ],
+  "gfs": [
+   153,
+   77,
+   0.666,
+   90
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1e-08,
+    1.3e-08
+   ],
+   "coss": [
+    1.7e-09,
+    2.3e-09
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.9e-08,
+   "max": 7.9e-08,
+   "vgs": 4.5,
+   "vds": 30,
+   "id": 90,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   90,
+   0.95,
+   1.2
+  ],
+  "trr": [
+   4.4e-08,
+   6.6e-08,
+   90
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI037N06L3"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IPP037N06L3-DS-v02_07-en.pdf?fileId=db3a30431b3e89eb011b4561341f7d38",
+  "datasheet_rev": "Rev. 2.7, 2009-12-16",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values Tj=25C from the shared IPB034N06L3 G / IPI037N06L3 G / IPP037N06L3 G datasheet tables, read from rendered pages 1-3. IPI (TO-262, through-hole) uses the non-SMD RDS(on) rows: 3.0 typ / 3.7 max mOhm at VGS=10V, ID=90A; 3.9 typ / 5.7 max mOhm at VGS=4.5V, ID=45A. VGS(th) 1.2/1.7/2.2 V at ID=93uA. gfs 153 typ / 77 min S at ID=90A, |VDS|>2|ID|RDS(on)max = 2*90*3.7m = 0.666 V. id = 90 A continuous (TC=25C, bondwire limited; chip 164 A). Caps at VDS=30V, VGS=0, 1 MHz: Ciss 10000/13000 pF, Coss 1700/2300 pF, Crss 70 pF typ. Qg 59 typ / 79 max nC, Qgd 11 nC, VDD=30V, ID=90A, VGS=0-4.5V. VSD 0.95 typ / 1.2 max V at IF=90A. trr 44 ns, Qrr 66 nC at VR=30V, IF=IS=90A, 100A/us. Rg typ 1.3 ohm. lambda 0.005 is the library default for Infineon power MOSFETs.",
+  "minutes": 3,
+  "verified": true
+ }
+}

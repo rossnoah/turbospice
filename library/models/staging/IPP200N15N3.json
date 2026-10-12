@@ -1,0 +1,114 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP200N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB200N15N3 G / IPD200N15N3 G / IPI200N15N3 G / IPP200N15N3 G OptiMOS 3 Power-Transistor, 150 V (Rev. 2.07, 2014-01-09); datasheet spells the part 'IPP200N15N3 G' (PG-TO220-3)",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3); Fig. 7 Typ. transfer characteristics (25 C curve, page 5)",
+  "vds": 150,
+  "id": 50,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.016,
+    0.02
+   ],
+   [
+    8,
+    25,
+    0.016,
+    0.02
+   ]
+  ],
+  "transfer": [
+   [
+    4.79,
+    10
+   ],
+   [
+    5.06,
+    20
+   ],
+   [
+    5.54,
+    40
+   ],
+   [
+    5.89,
+    60
+   ],
+   [
+    6.18,
+    80
+   ],
+   [
+    6.46,
+    100
+   ]
+  ],
+  "gfs": [
+   57,
+   29,
+   2.0,
+   50
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    1.82e-09,
+    null
+   ],
+   "coss": [
+    2.14e-10,
+    null
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.1e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 50,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   50,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.06e-07,
+   3.32e-07,
+   50
+  ],
+  "rg": 2.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP200N15N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb200n15n3-g-ds-en.pdf",
+  "datasheet_rev": "Rev. 2.07, 2014-01-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet shared by IPB/IPD/IPI/IPP200N15N3 G (one table for all packages; ID 50 A at TC=25 C). All at Tj=25C. VGS(th) 2/3/4 V at VDS=VGS, ID=90uA. RDS(on) 16 typ / 20 max mOhm at both VGS=10V, ID=50A and VGS=8V, ID=25A; equal typ values make the two-point triode fit degenerate (rb-ra=0), so a transfer list is included and the fit takes that branch. Transfer points read off Fig. 7 25 C curve (rendered at 300 dpi; the steeper curve above the ~5.2 V / 28 A crossing): 10 A @ 4.79 V, 20 A @ 5.06 V, 40 A @ 5.54 V, 60 A @ 5.89 V, 80 A @ 6.18 V, 100 A @ 6.46 V. gfs 29 min / 57 typ S at ID=50A, |VDS|>2|ID|RDS(on)max recorded as 2.0 V (2*50 A*20 mOhm). Ciss 1820, Coss 214, Crss 5 pF typ at VGS=0, VDS=75V, f=1MHz (no max). Qg 23 typ / 31 max nC, VDD=75V, ID=50A, VGS 0-10V; Qgd 4 nC, Qgs 10 nC, Vplateau 5.7 V, Qoss 60/79 nC. VSD 1.0 typ / 1.2 max at IF=50A. trr 106 ns, Qrr 332 nC at VR=75V, IF=IS=50 A, di/dt=100A/us. RG 2.4 ohm typ. lambda is the library default for Infineon power MOSFETs (0.005). Same die and values as staging IPB/IPD/IPI200N15N3.",
+  "minutes": 5,
+  "verified": true
+ }
+}

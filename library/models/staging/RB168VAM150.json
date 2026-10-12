@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB168VAM150",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB168VAM150 Schottky Barrier Diode data sheet, SOD-323HE (TUMD2M), taping code TR (2017/05/16 Rev.001; file rb168vam150tr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 150 V, Io 1 A, IFSM 5 A); Characteristics table (VF max 0.89 V at IF=1 A, IR max 1 uA at VR=150 V); VF-IF Characteristics Tj=25 C curve (~0.360 V at 0.94 mA, ~0.445 V at 12.9 mA, ~0.567 V at 78.5 mA, ~0.667 V at 0.21 A, ~0.775 V at 0.78 A, ~0.822 V at 1.27 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~34 pF at 1 V, ~20.3 pF at 4 V, ~13.6 pF at 10 V, ~10.1 pF at 20 V, ~8.6 pF at 30 V, ~7.7 pF at 40 V)",
+  "vf": [
+   [
+    0.000943,
+    0.36
+   ],
+   [
+    0.0785,
+    0.567
+   ],
+   [
+    0.777,
+    0.775
+   ]
+  ],
+  "vf_max": [
+   1,
+   0.89
+  ],
+  "ct": [
+   1.36e-11,
+   10
+  ],
+  "vrrm": 150,
+  "iave": 1,
+  "ir_max": [
+   150,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB168VAM150"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb168vam150tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A / 150 V low-IR Schottky in SOD-323HE. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C to the left, -25 C to the right) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 10 A..0.1 mA, linear 0..1200 mV). The 25 C curve has a visible bend near 0.1 A (series resistance region begins), hence the middle point at 78.5 mA. Ct typical read from the VR-Ct figure at 10 V. trr dispersion map (avg 4.80 ns at IF=IR=0.1 A, Irr=0.01 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

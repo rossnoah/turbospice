@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7461DP",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si7461DP P-Channel 60 V (D-S) MOSFET (Document Number 72567, S13-2282-Rev. H, 04-Nov-13)",
+  "fig": "Specifications table (Static, Dynamic: VGS(th) min/max, RDS(on), gfs, VSD, Qg/Qgd, Rg); 'Capacitance' figure read at VDS = 30 V (Ciss ~5550 pF, Coss ~480 pF, Crss ~410 pF); no capacitance table and the 'Threshold Voltage' figure gives only variance, so VGS(th) typ is left null",
+  "vds": 60,
+  "id": 14.4,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    14.4,
+    0.0115,
+    0.0145
+   ],
+   [
+    4.5,
+    12.6,
+    0.015,
+    0.019
+   ]
+  ],
+  "gfs": [
+   31,
+   null,
+   15,
+   14.4
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    5.55e-09,
+    null
+   ],
+   "coss": [
+    4.8e-10,
+    null
+   ],
+   "crss": [
+    4.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.21e-07,
+   "max": 1.9e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 14.4,
+   "qgd": 3.2e-08
+  },
+  "vsd": [
+   4.5,
+   0.8,
+   1.2
+  ],
+  "rg": 3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7461DP"
+  ],
+  "datasheet_url": "https://www.farnell.com/datasheets/1866524.pdf",
+  "datasheet_rev": "S13-2282-Rev. H, 04-Nov-13 (Document Number 72567)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: found the Vishay Siliconix datasheet via a Farnell distributor copy (web search 'Si7461DP datasheet pdf mouser OR digikey OR farnell'); avoided the vishay.com/docs/72624 SPICE-model link that search also returned. P-channel values stored as magnitudes. Capacitances read off the Capacitance figure at VDS = 30 V (same VDS as the Qg test). trr = 45 ns typ is given but no Qrr, so trr is omitted. Gate-charge figure uses ID = 17 A; table conditions (ID = 14.4 A) used for qg.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC160N10NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC160N10NS3 G OptiMOS 3 Power-Transistor 100 V, PG-TDSON-8, Data Sheet Rev. 2.4 (2009-10-30); datasheet spells the part 'BSC160N10NS3 G'",
+  "fig": "Maximum ratings (p.1); Static characteristics (p.2); Dynamic characteristics, Gate charge characteristics, Reverse diode (p.3)",
+  "vds": 100,
+  "id": 42,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   3.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    33,
+    0.0139,
+    0.016
+   ],
+   [
+    6,
+    16,
+    0.0176,
+    0.033
+   ]
+  ],
+  "gfs": [
+   42,
+   21,
+   1.056,
+   33
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.3e-09,
+    1.7e-09
+   ],
+   "coss": [
+    2.4e-10,
+    3.2e-10
+   ],
+   "crss": [
+    1.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 16,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   33,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5.3e-08,
+   8.3e-08,
+   16
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC160N10NS3"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/566/DOC010566287.pdf",
+  "datasheet_rev": "Rev. 2.4, 2009-10-30",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy (distributor-hosted) of the Infineon datasheet Rev. 2.4; Infineon's own URL was not reachable by direct link. All values from tables. VGS(th) 2/2.7/3.5 V at 33 uA. RDS(on) 13.9 typ/16 max mOhm at VGS=10 V, ID=33 A; 17.6 typ/33 max mOhm at VGS=6 V, ID=16 A. gfs 21 min / 42 typ S at ID=33 A, |VDS|>2*ID*RDS(on)max = 1.056 V. Caps at VDS=50 V: Ciss 1300/1700, Coss 240/320, Crss 11 pF (no max). Qg 19 typ / 25 max nC, Qgd 3 nC at VDD=50 V, ID=16 A, VGS 0-10 V. VSD 1.0 typ / 1.2 max at IF=33 A. trr 53 ns, Qrr 83 nC at IF=16 A, di/dt=100 A/us. Rg 1.4 ohm typ. ID 42 A is the TC=25 C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

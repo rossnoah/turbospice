@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "BSO070N08NS3"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No Infineon datasheet found. infineon.com/part/BSO070N08NS3 and BSO070N08NS3-G return 404, and the datasheet asset URL patterns (infineon-bso070n08ns3[-g]-datasheet-en.pdf, dgdl/Infineon-BSO070N08NS3-DS-v02_0x) return 404 or empty files. The same patterns work for other parts. Two web searches turned up no datasheet or distributor listing for this part number; only related OptiMOS 3 80 V parts in other packages (BSC057N08NS3 G, BSC047N08NS3 G) appeared. The part may be discontinued or misnamed. Retry pass: still no datasheet. Searches for \"BSO070N08NS3\", \"BSO070N08NS3\" Infineon and \"BSO070N08NS3 G\" found only other parts (BSC057N08NS3 G, BSC047N08NS3 G, BSC123N08NS3 G, BSO080P03NS3 G). datasheetarchive.com: 'no results found'. findchips.com: no results. alldatasheet: Cloudflare challenge, no listing reached. Digi-Key/Mouser/LCSC searches show no listing. Wayback CDX prefix searches of infineon.com/dgdl/Infineon-BSO* list only 30 V BSO parts (BSO033N03MS, BSO040N03MS, BSO110N03MS, BSO150N03MD, BSO220N03MD), with no 80 V BSO datasheet. No Infineon product page or ordering code was found for this part number, so it may not exist as written.",
+  "minutes": 14
+ }
+}

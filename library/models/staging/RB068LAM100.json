@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB068LAM100",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB068LAM100TF Schottky Barrier Diode datasheet (2022/01/18 Rev.003); datasheet name carries the TF suffix",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, Io 2 A); Characteristics table (VF max 0.81 V at 2 A, IR max 1.5 uA at 100 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.344 V at 1 mA, 0.485 V at 0.1 A, 0.710 V at 2 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 64 pF at 10 V); 'trr dispersion map' (Ave 14.65 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.001,
+    0.344
+   ],
+   [
+    0.1,
+    0.485
+   ],
+   [
+    2.0,
+    0.71
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.81
+  ],
+  "ct": [
+   6.4e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.465e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 100,
+  "iave": 2,
+  "ir_max": [
+   100,
+   1.5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB068LAM100"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb068lam100tftr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 100 V / 2 A super-low-IR Schottky (AEC-Q101) in SOD-128 (PMDTM). Datasheet is titled RB068LAM100TF (TF = packaging/qualification suffix). Curves read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame and major gridlines. Additional 25 C forward readings: 0.374 V at 3 mA, 0.408 V at 10 mA, 0.441 V at 30 mA, 0.544 V at 0.3 A, 0.586 V at 0.5 A, 0.744 V at 3 A, 0.793 V at 5 A, 0.975 V at 20 A (2 A typ 0.710 V under the 0.81 V max). Additional Ct readings: ~180 pF at 1 V, ~136 pF at 2 V, ~100 pF at 4 V, ~46 pF at 20 V, ~38 pF at 30 V, ~34 pF at 39 V. trr is the average (14.65 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern, verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

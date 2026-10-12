@@ -1,0 +1,137 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2702",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2702 General purpose amplification (12V, 1.5A), SOT-323T/TUMT3 (20190527 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 1.5 A; hFE 270-680 at 200 mA, VCE 2 V; VCE(sat) 85/200 mV typ/max at 500 mA/25 mA; fT 400 MHz typ at VCE 2 V, IE -200 mA; Cob 12 pF typ at VCB 10 V); Fig.1 'Grounded emitter propagation characteristics' (25 C, VCE = 2 V: VBE 0.605 V at 3 mA, 0.632 V at 10 mA, 0.705 V at 100 mA, 0.80 V at 500 mA, 0.867 V at 1 A); Fig.3 'DC current gain vs. collector current (I)' (25 C, VCE = 2 V: 412 at 3 mA, 410 at 10 mA, 394 at 100 mA, about 380 at 200 mA, 375 at 300 mA, 358 at 500 mA, 347 at 700 mA, 326 at 1 A, 311 at 1.2 A); Fig.4 'DC current gain vs. collector current (II)' (VCE 5 V vs 2 V gain ratio 1.029-1.040 from 2 mA to 100 mA: VA about 85 V); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: 0.766 V at 100 mA, 0.88 V at 500 mA); Fig.9 'Emitter input capacitance vs. emitter-base voltage' (Cib 77 pF at 0.5 V; Cob 11.6 pF at 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    380,
+    270,
+    680
+   ],
+   [
+    0.003,
+    2,
+    412,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    410,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    394,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    375,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    358,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    347,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    326,
+    null,
+    null
+   ],
+   [
+    1.2,
+    2,
+    311,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.8,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.632
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.085,
+    0.2
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.766,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   7.7e-11,
+   0.5
+  ],
+  "vaf": 85,
+  "vceo": 12,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SD2702"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2702tl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN low-VCE(sat) transistor in TUMT3. hFE points from Fig.3 25 C curve at VCE = 2 V (table test condition); the 200 mA typical (anchor) read off Fig.3 where the table gives only min/max. VBE(on) at 500 mA plus vbe_low at 10 mA from Fig.1. vaf from the Fig.4 5 V/2 V gain spacing (curves close together, reading approximate; not a default). Cib read off Fig.9 at 0.5 V. Datasheet gives no switching times, so no 'sw' block (fit uses its Tr fallback).",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1695K",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1695K General purpose amplification (-30V, -1.5A), SOT-346/SMT3 (20250729 Rev.004)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -1.5 A DC; hFE 270-680 at -100 mA, -2 V; VCE(sat) typ -200 / max -370 mV at -1 A/-50 mA; fT 280 MHz typ at VCE -2 V, IE 100 mA; Cob 13 pF typ at VCB -10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (Ta 25 C, VCE = -2 V curve: 443 at 1 mA, 439 at 10 mA, 423 at 50 mA, 410 at 100 mA, 392 at 200 mA, 364 at 300 mA, 327 at 500 mA, 286 at 700 mA, 192 at 1 A, 120 at 1.25 A, 75 at 1.5 A); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = -2 V, 25 C curve: VBE 0.554 V at 1 mA, 0.615 V at 10 mA, 0.682 V at 100 mA, 0.80 V at 1 A); Fig.2 'Typical Output Characteristics' (IB -0.5 mA: 0.190 A at 2.5 V -> 0.231 A at 8.5 V; IB -1.0 mA: 0.347 A -> 0.426 A; Early-voltage intercept about 24-25 V); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: VBE(sat) 0.88 V at 1 A); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 126 pF at 0.5 V; Cob curve 13.8 pF at 10 V agrees with table)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    410,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    443,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    439,
+    null,
+    null
+   ],
+   [
+    0.05,
+    2,
+    423,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    392,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    327,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    192,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    75,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.682,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.37
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   1.3e-11,
+   10
+  ],
+  "cibo": [
+   1.26e-10,
+   0.5
+  ],
+  "vaf": 25,
+  "vceo": 30,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SB1695K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1695kt146-e.pdf",
+  "datasheet_rev": "20250729 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP in SOT-346 (SMT3/SC-59). Table values plus 25 C curves digitized at 400 dpi (pixel tracing on axis-calibrated crops). vaf=25 V derived from Fig.2 output characteristics (IB -0.5/-1.0/-1.5 mA give 25.3/23.9/22.6 V intercepts); note Fig.4 shows little VCE dependence of hFE at low current (VCE -1/-2/-5 V curves overlap below 50 mA), which suggests a larger Early voltage, so the two figures are not fully consistent. sw omitted: datasheet has no switching-time data. icmax uses the DC rating 1.5 A (3 A pulsed). Rev.003 (20161028) has the same table values. The URL 2sb1695k.pdf returns 404; the -e.pdf files are the datasheet.",
+  "minutes": 12,
+  "verified": true
+ }
+}

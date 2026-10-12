@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR3MM60B",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR3MM60B Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-123FL / PMDU)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 3 A, IFSM 30 A); Characteristics table (VF max 0.61 V at 3 A, IR max 120 uA at 60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA/30 mA/100 mA/300 mA/1 A (0.251/0.280/0.316/0.356/0.425 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=1/2/4/10/20/40 V (~169/128/94/61/44/33 pF)",
+  "vf": [
+   [
+    0.01,
+    0.251
+   ],
+   [
+    0.1,
+    0.316
+   ],
+   [
+    1.0,
+    0.425
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.61
+  ],
+  "ct": [
+   9.4e-11,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 3,
+  "ir_max": [
+   60,
+   0.00012
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 14.15 ns (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RBR3MM60B"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr3mm60btr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Datasheet fetched from Rohm's datasheet path (orderable part RBR3MM60BTR), verified as PDF datasheet. Curves read by pixel measurement of page 2 rendered at 400 dpi, calibrated to frame/gridlines (VF-IF: 4th of five temperature curves from the left at low current is Tj=25 C per its label arrow; readings approx +/-5 mV). Above ~1.5 A the five temperature curves converge and cross, so the 25 C curve cannot be told apart reliably there; highest forward point used is 1 A, and the 3 A table max (0.61 V) is given as vf_max. Ct table value not given, so ct comes from the typical curve and no ct_max.",
+  "minutes": 8,
+  "verified": true
+ }
+}

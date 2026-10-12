@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RK7002BM",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RK7002BM Nch 60V 250mA Small Signal MOSFET (20221214 - Rev.003)",
+  "fig": "Electrical characteristics and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.78 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (~0.43 S at 0.25 A, 25 C, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.86 V at 0.25 A)",
+  "vds": 60,
+  "id": 0.25,
+  "vth": [
+   1.0,
+   1.78,
+   2.3,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    0.25,
+    1.7,
+    2.4
+   ],
+   [
+    4.5,
+    0.25,
+    2.1,
+    3.0
+   ],
+   [
+    4.0,
+    0.25,
+    2.3,
+    3.2
+   ],
+   [
+    2.5,
+    0.01,
+    3.0,
+    12.0
+   ]
+  ],
+  "gfs": [
+   0.43,
+   0.25,
+   10,
+   0.25
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.5e-11,
+    null
+   ],
+   "coss": [
+    4.5e-12,
+    null
+   ],
+   "crss": [
+    2e-12,
+    null
+   ]
+  },
+  "vsd": [
+   0.25,
+   0.86,
+   1.2
+  ],
+  "rg": 5,
+  "lambda": 0.02
+ },
+ "meta": {
+  "parts": [
+   "RK7002BM"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rk7002bmt116-e.pdf",
+  "datasheet_rev": "20221214 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 5 ohm as the 2N7000/BS170 small-signal entries)",
+   "lambda (0.02, as the 2N7000/BS170 small-signal entries)"
+  ],
+  "notes": "Table: V(BR)DSS 60 V; ID 250 mA (Ta=25C); VGS(th) 1.0 min / 2.3 max at VDS=10V ID=1mA, no typ printed, typ 1.78 V read from Fig.9 at 25 C. RDS(on) typ/max: 1.7/2.4 ohm at 10V/250mA, 2.1/3.0 at 4.5V/250mA, 2.3/3.2 at 4.0V/250mA, 3.0/12.0 at 2.5V/10mA. |Yfs| 250 mS min at VDS=10V ID=250mA; typ 0.43 S read from Fig.10. Caps typ at VDS=25V VGS=0 f=1MHz: Ciss 15 pF, Coss 4.5 pF, Crss 2 pF (Fig.19 agrees). No gate charge, Rg or trr/Qrr in the datasheet (qg omitted, as other small-signal entries). VSD 1.2 V max at IS=250mA; typ 0.86 V read from Fig.21 (25 C curve at 0.25 A). Package SOT-23 (SST3); ESD-protected gate.",
+  "minutes": 4,
+  "verified": true
+ }
+}

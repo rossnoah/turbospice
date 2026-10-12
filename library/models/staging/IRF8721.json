@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF8721",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF8721PbF HEXFET Power MOSFET (PD-97119, 07/30/07); datasheet spells the part IRF8721PbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.74 V at 11 A)",
+  "vds": 30,
+  "id": 14,
+  "vth": [
+   1.35,
+   null,
+   2.35,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    14,
+    0.0069,
+    0.0085
+   ],
+   [
+    4.5,
+    11,
+    0.0106,
+    0.0125
+   ]
+  ],
+  "gfs": [
+   null,
+   27,
+   15,
+   11
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.04e-09,
+    null
+   ],
+   "coss": [
+    2.29e-10,
+    null
+   ],
+   "crss": [
+    1.14e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.3e-09,
+   "max": 1.2e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 11,
+   "qgd": 3.2e-09
+  },
+  "vsd": [
+   11,
+   0.74,
+   1.0
+  ],
+  "trr": [
+   1.4e-08,
+   1.5e-08,
+   11
+  ],
+  "rg": 1.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF8721"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IRF8721-DataSheet-v01_01-EN.pdf",
+  "datasheet_rev": "PD-97119, 07/30/07",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR datasheet (SO-8, single N-channel). id = 14 A continuous at TA = 25 C, VGS = 10 V. VGS(th) 1.35 min / 2.35 max V (no typ) at VDS = VGS, ID = 25 uA. RDS(on) 6.9/8.5 mOhm at VGS = 10 V, ID = 14 A and 10.6/12.5 mOhm at VGS = 4.5 V, ID = 11 A. gfs is a table minimum only (27 S at VDS = 15 V, ID = 11 A). Qg 8.3 typ/12 max nC at VDS = 15 V, VGS = 4.5 V, ID = 11 A; Qgd 3.2 nC. RG 1.8 typ / 3.0 max ohm (table typ used for rg). Caps at VDS = 15 V, f = 1 MHz. trr 14 ns / Qrr 15 nC typ at IF = 11 A, di/dt = 300 A/us. VSD max 1.0 V at 11 A (table); typ ~0.74 V read from Fig 7 at 25 C, 11 A.",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD320N20N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD320N20N3 G OptiMOS 3 Power-Transistor, 200 V, PG-TO252-3 (Data Sheet Rev. 2.3, 2015-03-30); datasheet spells the part 'IPD320N20N3 G'",
+  "fig": "Static characteristics table (p.2); Dynamic characteristics, Gate charge characteristics, Reverse diode tables (p.3)",
+  "vds": 200,
+  "id": 34,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    34,
+    0.027,
+    0.032
+   ]
+  ],
+  "gfs": [
+   55,
+   28,
+   2.176,
+   34
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    1.77e-09,
+    2.35e-09
+   ],
+   "coss": [
+    1.35e-10,
+    1.8e-10
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": 2.9e-08,
+   "vgs": 10,
+   "vds": 100,
+   "id": 17,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   34,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   1.1e-07,
+   5e-07,
+   17
+  ],
+  "rg": 2.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD320N20N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd320n20n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.3, 2015-03-30",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Infineon datasheet tables at Tj=25C (pdftotext). VGS(th) 2/3/4 V at ID=90uA. RDS(on) 27 typ / 32 max mOhm at VGS=10V, ID=34A (only one RDS(on) condition in the table). gfs 28 min / 55 typ at ID=34A, |VDS|>2|ID|RDS(on)max = 2.176 V (same convention as other OptiMOS entries). Caps at VDS=100V, f=1MHz: Ciss 1770/2350, Coss 135/180, Crss 4 typ pF (no max given). Qg 22 typ / 29 max nC, VDD=100V, ID=17A, VGS 0-10V; Qgd 3 nC typ. VSD 0.9 typ / 1.2 max at IF=34A. trr 110 ns, Qrr 500 nC at IF=17A, VR=100V, di/dt=100A/us. Rg 2.5 ohm typ given. ID 34 A continuous (TC=25C). lambda uses the library default for Infineon power MOSFETs (0.005). DPAK, normal level.",
+  "minutes": 3,
+  "verified": true
+ }
+}

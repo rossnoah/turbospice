@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBLQ10RSM10",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBLQ10RSM10TF Schottky Barrier Diode data sheet (AEC-Q101), TO-277A (TO-277GE), taping code TL1 (2022/05/09 Rev.001; file rblq10rsm10tftl-e.pdf); datasheet titles the part RBLQ10RSM10TF, marking RBLQ10RSM10",
+  "fig": "Absolute maximum ratings (VRM/VR 100 V, Io 10 A, IFSM 200 A); Electrical characteristics (VF typ 0.61 V / max 0.67 V at IF=10 A, Tj=25 C; IR max 80 uA at VR=100 V); Typical VF-IF characteristics Tj=25 C curve (~0.216 V at 2 mA, ~0.240 V at 5 mA, ~0.276 V at 20 mA, ~0.319 V at 0.1 A, ~0.369 V at 0.5 A, ~0.432 V at 2 A, ~0.46 V at 3 A, ~0.61 V at 10 A, matching the table typ); Typical VR-Ct characteristics (f=1 MHz, Tj=25 C: ~870 pF at 1 V, ~410 pF at 4 V, ~215 pF at 10 V, ~152 pF at 20 V, ~130 pF at 30 V, ~101 pF at 95 V)",
+  "vf": [
+   [
+    0.002,
+    0.216
+   ],
+   [
+    0.1,
+    0.319
+   ],
+   [
+    10,
+    0.61
+   ]
+  ],
+  "vf_max": [
+   10,
+   0.67
+  ],
+  "ct": [
+   2.15e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 10,
+  "ir_max": [
+   100,
+   8e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBLQ10RSM10"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rblq10rsm10tftl-e.pdf",
+  "datasheet_rev": "2022/05/09 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 10 A / 100 V trench-MOS Schottky in TO-277A. Datasheet is for the RBLQ10RSM10TF (TL1 taping) orderable; electrical data is the catalogue part RBLQ10RSM10. VF points: low-current points read off the Tj=25 C curve (fourth from left below the ~5 A crossover; -40 C is to its right) of the typical VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.001..100 A, linear 0..1200 mV); the 10 A point is the table typical 0.61 V, which agrees with the curve reading (~0.607 V at 9.8 A). Ct read from the VR-Ct figure at 10 V (interpolated between 222 pF at 9.5 V and 210 pF at 10.5 V). No trr given (Schottky).",
+  "minutes": 10,
+  "verified": true
+ }
+}

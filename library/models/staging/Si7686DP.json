@@ -1,0 +1,14 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": ["Si7686DP"],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": ["datasheet"],
+    "defaults_used": [],
+    "notes": "Retry pass: still no datasheet located. First attempt: the shared WebSearch budget was exhausted on the first query. Retry attempt: WebSearch again refused (per-turn budget of 200 searches shared across agents used up), and the tool forbids working around it with curl to search engines, third-party readers, proxies or archive services. The Vishay Siliconix document number for Si7686DP is not recorded anywhere in the library, and the brief forbids guessing vishay.com/docs/<number> URLs (SPICE and thermal models share that scheme), so no Wayback/distributor URL could be formed without a search. Retry again in a turn with search budget available: search for the Si7686DP datasheet PDF (vishay.com part page, or Mouser/Digi-Key hosted copy).",
+    "minutes": 2
+  }
+}

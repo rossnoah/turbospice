@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS21309C",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AONS21309C 30V P-Channel MOSFET, DFN 5x6 (Rev.2.2, July 2024)",
+  "fig": "Absolute Maximum Ratings (ID at TC=25C) and Electrical Characteristics table (Static, Dynamic, Switching parameters)",
+  "vds": 30,
+  "id": 70,
+  "vth": [
+   1.3,
+   1.8,
+   2.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0031,
+    0.0038
+   ],
+   [
+    4.5,
+    20,
+    0.0045,
+    0.0057
+   ]
+  ],
+  "gfs": [
+   73,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.3e-09,
+    null
+   ],
+   "coss": [
+    8.3e-10,
+    null
+   ],
+   "crss": [
+    7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-07,
+   "max": 2e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2.4e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.8e-08,
+   4.8e-08,
+   20
+  ],
+  "rg": 2.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONS21309C"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS21309C.pdf",
+  "datasheet_rev": "Rev.2.2, July 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "-30 V P-channel DFN 5x6. Magnitudes (P-channel signs dropped), all from the Electrical Characteristics table: VGS(th) -1.3/-1.8/-2.3 V (test current printed as -250mA, an obvious typo for -250 uA, used 250 uA as in other AOS sheets); RDS(on) 3.1/3.8 mOhm at -10 V/-20 A, 4.5/5.7 mOhm at -4.5 V/-20 A; gFS 73 S typ at VDS=-5 V, ID=-20 A; Ciss/Coss/Crss 7300/830/700 pF typ only at VDS=-15 V; Rg 2.3 typ/4.6 max Ohm; Qg(10V) 130 typ/200 max nC, Qgd 24 nC at VGS=-10 V, VDS=-15 V, ID=-20 A (Qg(4.5V) 60/90 nC not used); VSD 0.7 typ/1 max at IS=-1 A; trr 18 ns, Qrr 48 nC at IF=-20 A. id = continuous ID at TC=25C (70 A, package limited).",
+  "minutes": 2,
+  "verified": true
+ }
+}

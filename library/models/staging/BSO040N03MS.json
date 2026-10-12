@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSO040N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSO040N03MS G OptiMOS 3 M-Series Power-MOSFET, 30 V, PG-DSO-8 (Rev. 1.1, 2009-11-19); datasheet spells the part 'BSO040N03MS G'",
+  "fig": "Maximum ratings (ID 20 A at VGS=10 V, TA=25 C, t<=10 s); Static characteristics (VGS(th) 1/2 V at 250 uA, RDS(on) at 10 V/20 A and 4.5 V/18 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.49 V)",
+  "vds": 30,
+  "id": 20,
+  "vth": [
+   1.0,
+   1.49,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0033,
+    0.004
+   ],
+   [
+    4.5,
+    18,
+    0.0039,
+    0.0049
+   ]
+  ],
+  "gfs": [
+   75,
+   38,
+   0.16,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.3e-09,
+    5.7e-09
+   ],
+   "coss": [
+    1.2e-09,
+    1.6e-09
+   ],
+   "crss": [
+    8.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.5e-08,
+   "max": 7.3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 5.8e-09
+  },
+  "vsd": [
+   20,
+   0.83,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSO040N03MS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bso040n03ms-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.1, 2009-11-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All table values at Tj=25 C. VGS(th) table gives only min 1.0 / max 2.0 V (no typ); typ 1.49 V read from Diagram 10 at 25 C. gfs 38 min / 75 typ at ID=20 A, |VDS|>2|ID|RDS(on)max, recorded as VDS=0.16 V (2*20 A*4 mOhm); the fit does not use that field. Qg uses the VGS=0..10 V row (55/73 nC, VDD=15 V, ID=20 A); Qgd 5.8 nC typ comes from the 0..4.5 V rows (Vplateau 2.7 V). Also given: Qg 27/36 nC at 0..4.5 V. Qrr is 18 nC max with no trr, so 'trr' is left out. RG 0.7/1.5/2.6 ohm. Crss has no max. ID 20 A is the 10 s rating at TA=25 C on 6 cm2 PCB (16 A steady state); no TC rating in this SO-8 datasheet.",
+  "minutes": 4,
+  "verified": true
+ }
+}

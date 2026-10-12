@@ -1,0 +1,96 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSH114",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Philips Semiconductors BSH114 N-channel enhancement mode field effect transistor (9397 750 07708, Rev. 01, 09 November 2000; Nexperia-hosted copy with NXP/Nexperia notice)",
+  "fig": "Table 5 Characteristics (Static, Dynamic, Source-drain diode); Fig 6 'Transfer characteristic' (Tj = 25 C, VDS > ID x RDSon: ID 1.0 A at VGS = 4.94 V, 2.0 A at 5.43 V, 3.0 A at 5.88 V; read from the PDF vector path of the 25 C curve, the right-hand curve below ~2.8 A)",
+  "vds": 100,
+  "id": 0.85,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    0.5,
+    0.4,
+    0.5
+   ]
+  ],
+  "gfs": [
+   1.2,
+   0.5,
+   20,
+   0.5
+  ],
+  "transfer": [
+   [
+    4.94,
+    1.0
+   ],
+   [
+    5.43,
+    2.0
+   ],
+   [
+    5.88,
+    3.0
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.38e-10,
+    null
+   ],
+   "coss": [
+    2.1e-11,
+    null
+   ],
+   "crss": [
+    1.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.6e-09,
+   "max": null,
+   "vgs": 10,
+   "vds": 80,
+   "id": 0.5,
+   "qgd": 2.1e-09
+  },
+  "vsd": [
+   0.85,
+   0.84,
+   1.0
+  ],
+  "trr": [
+   2.4e-08,
+   3.7e-08,
+   0.5
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSH114"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BSH114.pdf",
+  "datasheet_rev": "Rev. 01, 09 November 2000",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Original Philips/NXP product specification, hosted by Nexperia (NXP standard products became Nexperia in 2017); nxp.com URL no longer serves it. SOT23, 100 V. Table 5 gives only one RDS(on) point (VGS=10 V, ID=0.5 A: 400 typ / 500 max mOhm), so ron has one row and the gfs path/transfer points carry Kp. gfs 1.2 S typ / 0.5 min at VDS=20 V, ID=0.5 A. VGS(th) 2/3/4 V at ID=1 mA. Qg(tot) 4.6 nC typ (no max) at VGS=10 V, VDD=80 V, ID=0.5 A; Qgd 2.1 nC. Ciss/Coss/Crss 138/21/12 pF at VDD=25 V, VGS=0. VSD 0.84 typ / 1 max at IS=0.85 A. trr 24 ns, Qr 37 nC at IS=0.5 A. Transfer points taken from the Fig 6 25 C curve's vector path data (axes 0-8 V, 0-3 A); the 25 C and 150 C curves cross near 2.8 A, and the 25 C curve is the right-hand curve below that. An earlier reading (5.05/5.5/5.93 V) was off and partly taken from the 150 C curve. No Rg in datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

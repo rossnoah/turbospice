@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB017N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB017N06N3 G OptiMOS 3 Power-Transistor, 60 V, PG-TO263-7 (Data Sheet Rev. 2.2, 2009-11-16); datasheet name carries the ' G' suffix",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 60,
+  "id": 180,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.000196
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0013,
+    0.0017
+   ]
+  ],
+  "gfs": [
+   198,
+   99,
+   0.34,
+   100
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1.7e-08,
+    2.3e-08
+   ],
+   "coss": [
+    3.7e-09,
+    4.9e-09
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.06e-07,
+   "max": 2.75e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 100,
+   "qgd": 1.7e-08
+  },
+  "vsd": [
+   100,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   6.7e-08,
+   8.3e-08,
+   100
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB017N06N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb017n06n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2009-11-16",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values Tj=25C from the Infineon datasheet tables (PDF text layer is font-scrambled; values read from rendered pages 1-3). VGS(th) 2/3/4 V at ID=196uA. RDS(on) 1.3 typ / 1.7 max mOhm at VGS=10V, ID=100A (only one RDS(on) condition given). gfs 198 typ / 99 min S at ID=100A, |VDS|>2|ID|RDS(on)max = 0.34 V. id = 180 A continuous (TC=25C, bondwire limited; chip 284 A). Caps at VDS=30V, VGS=0, 1 MHz. Qg 206 typ / 275 max nC, Qgd 17 nC, VDD=30V, ID=100A, VGS=0-10V. VSD 0.9 typ / 1.2 max V at IF=100A. trr 67 ns, Qrr 83 nC at VR=30V, IF=100A, 100A/us. Rg typ 1.3 ohm given. lambda 0.005 is the library default used for other Infineon power MOSFETs.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTR025P02",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RTR025P02 2.5V drive Pch MOS FET, TSMT3 (Japanese-language datasheet rtr025p02-j.pdf, Rev.A; no English edition is hosted any more)",
+  "fig": "Absolute maximum ratings (VDSS -20 V, ID +-2.5 A); Electrical characteristics table (VGS(th) -0.7/-2.0 V at VDS=-10 V, ID=-1 mA; RDS(on) typ/max at VGS=-4.5/-4.0/-2.5 V; Yfs min 2.3 S at VDS=-10 V, ID=-1.2 A; Ciss/Coss/Crss typ at VDS=-10 V, VGS=0, 1 MHz; Qg/Qgs/Qgd at VDD=-15 V, VGS=-4.5 V, ID=-2.5 A); Body diode table (VSD max -1.2 V at IS=-0.8 A); Fig.1 Typical Transfer Characteristics (VDS=-10 V, 25 C curve crosses -ID=1 mA at -VGS ~1.36 V, used as VGS(th) typ); Fig.6 Reverse Drain Current vs. Source-Drain Voltage (25 C: -VSD ~0.85 V at 0.8 A)",
+  "vds": 20,
+  "id": 2.5,
+  "vth": [
+   0.7,
+   1.36,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    2.5,
+    0.07,
+    0.095
+   ],
+   [
+    4.0,
+    2.5,
+    0.075,
+    0.105
+   ],
+   [
+    2.5,
+    1.25,
+    0.115,
+    0.16
+   ]
+  ],
+  "gfs": [
+   null,
+   2.3,
+   10,
+   1.2
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    6.3e-10,
+    null
+   ],
+   "coss": [
+    1.1e-10,
+    null
+   ],
+   "crss": [
+    7.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 2.5,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   0.8,
+   0.85,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTR025P02"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/jp/products/databook/datasheet/discrete/transistor/mosfet/rtr025p02-j.pdf",
+  "datasheet_rev": "Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no RG in datasheet, library default 2 ohm)",
+   "lambda 0.01"
+  ],
+  "notes": "Single P-channel, TSMT3, magnitudes stored positive. Only the Japanese datasheet is hosted (English rtr025p02-e.pdf and FRA/HZG variants return 404); table columns and symbols are in English. VGS(th) 0.7-2.0 V at ID=-1mA with no typ: typ read from Fig.1 25 C curve at 1 mA (~1.36 V). RDS(on) typ/max 70/95 mOhm @-4.5V,-2.5A; 75/105 @-4.0V,-2.5A; 115/160 @-2.5V,-1.25A. Yfs min 2.3 S at VDS=-10V, ID=-1.2A (no typ). Caps typ 630/110/75 pF at VDS=-10V. Qg 7.0 nC typ (Qgs 1.5, Qgd 2.0) at VDD=-15V, VGS=-4.5V, ID=-2.5A; no max. VSD max 1.2 V at IS=-0.8A, typ from Fig.6. No trr given. Gate ESD protection diode not modelled.",
+  "minutes": 6,
+  "verified": true
+ }
+}

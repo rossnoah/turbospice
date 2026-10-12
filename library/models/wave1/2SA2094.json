@@ -1,0 +1,29 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SA2094",
+    "mfg": "ROHM",
+    "pol": "PNP",
+    "ds": "ROHM 2SA2094 PNP -2A -60V Middle Power Transistor (2013.05 - Rev.B), TSMT3 (SC-96)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 120-270 at -100 mA, -2 V, rank Q; VCE(sat) typ -200 / max -500 mV at -1 A/-0.1 A; fT 300 MHz at VCE -10 V, IE 100 mA; Cob 25 pF at VCB -10 V; ton 25 ns, tstg 100 ns, tf 30 ns typ at IC -2 A, IB1 -200 mA, IB2 200 mA, VCC -25 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.676 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope of IB = -1/-2/-3 mA curves between VCE -1.8 and -3.3 V, VA about 38-44 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C curve, VCE = -2 V: 208/207/199/178/136/76/39 at 1.5 mA/10 mA/100 mA/0.5 A/1 A/1.5 A/2 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.94 V at 1 A)",
+    "hfe": [[0.1, 2, 199, 120, 270], [0.0015, 2, 208, null, null], [0.01, 2, 207, null, null], [0.5, 2, 178, null, null], [1.0, 2, 136, null, null], [1.5, 2, 76, null, null], [2.0, 2, 39, null, null]],
+    "vbe_on": [0.1, 2, 0.676, null],
+    "vcesat": [[1.0, 0.1, 0.2, 0.5]],
+    "vbesat": [[1.0, 0.1, 0.94, null]],
+    "ft": [300000000.0, 0.1, 10],
+    "cobo": [2.5e-11, 10],
+    "vaf": 40,
+    "sw": {"vcc": 25, "ic": 2.0, "ib1": 0.2, "ib2": 0.2, "ts_typ": 1e-07},
+    "vceo": 60,
+    "icmax": 2.0
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa2094.pdf",
+    "datasheet_rev": "2013.05 - Rev.B",
+    "status": "partial",
+    "missing": ["cibo"],
+    "defaults_used": [],
+    "notes": "Datasheet has no emitter input capacitance (no Cib in the table and no Cib-VEB figure; Fig.9 is Cob only), and fit_models.py bjt_fit reads b['cibo'] unconditionally, so cibo is left out and the part is partial. Everything else is from the datasheet: hFE typicals read by pixel measurement of a 300 dpi render of Fig.3 (25 C curve, VCE = -2 V, the table's test condition); note Fig.4 (VCE = -2/-3/-5 V, 25 C) draws hFE about 300 flat, above the 270 table max and inconsistent with Fig.3, so Fig.3 was used. The 1 A point sits where the 125 C and 25 C curves cross (reading 136, +-10). vaf = 40 V is measured from Fig.2 Early slope (IB -1/-2/-3 mA give 44/38/41 V; only ~4-9 px of rise, so coarse), not the library default. VCE(sat) uses the table typ 200 mV (Fig.5 25 C curve reads ~250 mV at 1 A, IC/IB = 10). VBE(sat) 0.94 V at 1 A/0.1 A from Fig.7 where all three temperature curves converge. fT 300 MHz from table (Fig.8 reads ~306 MHz at IE 0.1 A). Switching block uses table tstg typ 100 ns. mfg written as ROHM to match existing ROHM bjts entries (catalogue says Rohm). No SPICE model was downloaded or opened.",
+    "minutes": 15
+  }
+}

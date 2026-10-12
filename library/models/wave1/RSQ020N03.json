@@ -1,0 +1,29 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "RSQ020N03",
+    "mfg": "Rohm",
+    "pol": "N",
+    "ds": "ROHM RSQ020N03 Nch 30V 2A Small Signal MOSFET datasheet (20180702 - Rev.003)",
+    "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.75 V at 25 C, ID = 1 mA); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.83 V at 1.0 A)",
+    "vds": 30,
+    "id": 2.0,
+    "vth": [1.0, 1.75, 2.5, 0.001],
+    "ron": [[10, 2.0, 0.096, 0.134], [4.5, 2.0, 0.148, 0.207], [4.0, 2.0, 0.168, 0.235]],
+    "gfs": [null, 1.5, 10, 2.0],
+    "caps": {"vds": 10, "ciss": [1.1e-10, null], "coss": [4.0e-11, null], "crss": [2.2e-11, null]},
+    "qg": {"typ": 2.2e-09, "max": 3.1e-09, "vgs": 5, "vds": 15, "id": 2.0, "qgd": 6.0e-10},
+    "vsd": [1.0, 0.83, 1.2],
+    "rg": 9.2,
+    "lambda": 0.01
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsq020n03tr-e.pdf",
+    "datasheet_rev": "20180702 - Rev.003",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda = 0.01 (library default for small-signal/low-voltage parts; no output-conductance data in tables)"],
+    "notes": "All table values from the datasheet. VGS(th) typ read from Fig.9 at 25 C (~1.75 V); VSD typ read from Fig.21 25 C curve at IS = 1 A (~0.83 V). Rg 9.2 ohm typ from table. Part has a built-in G-S protection diode (not modelled). Part is NRND at Rohm.",
+    "minutes": 6
+  }
+}

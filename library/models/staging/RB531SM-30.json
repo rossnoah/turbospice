@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB531SM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB531SM-30 Schottky Barrier Diode datasheet (2019/07/16 Rev.005)",
+  "fig": "Absolute Maximum Ratings (VR 30 V, Io 200 mA, IFSM 1 A); Characteristics table (VF max 0.35 V at IF 10 mA; IR max 10 uA at VR 10 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA 0.192 V, 10 mA 0.261 V, 100 mA 0.384 V (also 0.1 mA 0.125 V, 2 mA 0.212 V, 50 mA 0.332 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 3.9 pF at VR 10 V (about 9.7 pF at 1 V)",
+  "vf": [
+   [
+    0.001,
+    0.192
+   ],
+   [
+    0.01,
+    0.261
+   ],
+   [
+    0.1,
+    0.384
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.35
+  ],
+  "ct": [
+   3.9e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.2,
+  "ir_max": [
+   10,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB531SM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb531sm-30t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Small-signal super-low-VF Schottky, SOD-523 (EMD2). Curve points read by pixel-scanning the 300 dpi rendered figures against their frame/major grid lines (25 C is the third curve from the left in VF-IF). No trr given, so no Tt. Io 200 mA used as iave.",
+  "minutes": 6,
+  "verified": true
+ }
+}

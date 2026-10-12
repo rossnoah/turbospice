@@ -1,0 +1,29 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "BC857A",
+    "mfg": "NXP",
+    "pol": "PNP",
+    "ds": "Nexperia (ex-NXP) BC856; BC857; BC858 65 V, 100 mA PNP general-purpose transistors, product data sheet BC856_BC857_BC858 Rev. 9 (1 July 2022); hFE group A = BC857A",
+    "fig": "Table 6 limiting values (VCEO -45 V, IC -100 mA); Table 8 characteristics (hFE BC857A 125-250 at IC -2 mA, VCE -5 V; VCEsat typ/max -75/-300 mV at -10/-0.5 mA and -250/-650 mV at -100/-5 mA; VBEsat typ -700 mV at -10/-0.5 mA and -850 mV at -100/-5 mA; VBE typ -650 mV (min -600, max -750) at -2 mA, -5 V; fT min 100 MHz at -10 mA, -5 V; Cc typ 4.5 pF at VCB -10 V); Fig. 2 'BC856A; BC857A: DC current gain vs collector current; typical values' (VCE -5 V, 25 C curve: 186 at 0.1 mA, 190 at 1 mA, 189 at 2 mA, 182 at 10 mA, 171 at 20 mA, 142 at 50 mA, 103 at 100 mA, 44 at 200 mA); Fig. 3 VBE vs IC (25 C: ~0.64 V at 1 mA, ~0.71 V at 10 mA, consistent with table)",
+    "hfe": [[0.002, 5, 189, 125, 250], [0.0001, 5, 186, null, null], [0.001, 5, 190, null, null], [0.01, 5, 182, null, null], [0.02, 5, 171, null, null], [0.05, 5, 142, null, null], [0.1, 5, 103, null, null], [0.2, 5, 44, null, null]],
+    "vbe_on": [0.002, 5, 0.65, 0.75],
+    "vcesat": [[0.01, 0.0005, 0.075, 0.3], [0.1, 0.005, 0.25, 0.65]],
+    "vbesat": [[0.01, 0.0005, 0.7, null], [0.1, 0.005, 0.85, null]],
+    "ft": [100000000.0, 0.01, 5],
+    "cobo": [4.5e-12, 10],
+    "vaf": 100,
+    "vceo": 45,
+    "icmax": 0.1
+  },
+  "meta": {
+    "parts": ["BC857A"],
+    "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BC856_BC857_BC858.pdf",
+    "datasheet_rev": "Rev. 9, 1 July 2022",
+    "status": "partial",
+    "missing": ["cibo (no emitter/input capacitance Ce/Cib in the table or figures; only Cc = 4.5 pF is given; the 2004 NXP edition of the same series sheet also lacks it)"],
+    "defaults_used": ["vaf=100 (no output-characteristics / Early-voltage data in datasheet)"],
+    "notes": "Single PNP in SOT23 (complement BC847A). Catalogue mfg NXP; current datasheet is Nexperia's (former NXP discretes); the old BC857_SER URL is gone, the series is now documented as BC856_BC857_BC858. Cross-checked against the NXP 2004 Jan 16 edition (same table values, no input capacitance). Curve readings by pixel measurement of a 400 dpi render of page 6 (Fig. 2, 25 C curve). hFE anchor at 2 mA uses the Fig. 2 typical (189) with table limits 125-250. VCEsat/VBEsat use table typicals. fT is the table minimum (100 MHz, no typical). No switching-time data. Partial because cibo is not given.",
+    "minutes": 9
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IPP052NE7N3",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon IPP052NE7N3 G / IPI052NE7N3 G OptiMOS 3 Power-Transistor, 75 V (Rev. 2.01, 2009-11-11); datasheet spells the part IPP052NE7N3 G",
+    "fig": "Static characteristics table (page 2); Dynamic characteristics, Gate charge characteristics and Reverse diode tables (page 3)",
+    "vds": 75,
+    "id": 80,
+    "vth": [2.3, 3.1, 3.8, 9.1e-05],
+    "ron": [[10, 80, 0.0047, 0.0052]],
+    "gfs": [103, 52, 0.832, 80],
+    "caps": {"vds": 37.5, "ciss": [3.57e-09, 4.75e-09], "coss": [8.05e-10, 1.07e-09], "crss": [4e-11, 6e-11]},
+    "qg": {"typ": 5.1e-08, "max": 6.8e-08, "vgs": 10, "vds": 37.5, "id": 80, "qgd": 1.1e-08},
+    "vsd": [80, 1.0, 1.2],
+    "trr": [4.8e-08, 8.7e-08, 80],
+    "rg": 2.2,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp052ne7n3-g-datasheet-en.pdf",
+    "datasheet_rev": "Rev. 2.01, 2009-11-11",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.005 (library default for power MOSFETs)"],
+    "notes": "Infineon-hosted datasheet (scanned PDF, text layer scrambled; values read from rendered pages 1-3). ID=80 A at TC=25 C (package-limited, also 80 A at 100 C). VGS(th) 2.3/3.1/3.8 V at VDS=VGS, ID=91 uA. Normal-level part: only one RDS(on) point, 4.7 typ/5.2 max mOhm at VGS=10 V, ID=80 A, so the fit uses gfs. gfs 52 min/103 typ at ID=80 A, |VDS|>2|ID|RDS(on)max = 0.832 V. Caps at VDS=37.5 V, 1 MHz: Ciss 3570/4750, Coss 805/1070, Crss 40/60 pF. Qg(0-10 V) 51 typ/68 max nC at VDD=37.5 V, ID=80 A; Qgd 11 nC. RG 2.2 ohm typ. VSD 1.0 typ/1.2 max at IF=80 A. trr 48 ns, Qrr 87 nC at VR=37.5 V, IF=IS (80 A), di/dt=100 A/us. Product page model links were not opened.",
+    "minutes": 6
+  }
+}

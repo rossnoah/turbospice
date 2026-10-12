@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTR030P02",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RTR030P02 2.5V Drive Pch MOS FET, TSMT3 (Rev.A, marked Not Recommended for New Designs)",
+  "fig": "Absolute maximum ratings, Electrical characteristics and Body diode tables p.1-2; Fig.1 Typical Transfer Characteristics (VDS = -10 V, 25 C curve: -VGS ~1.27 V at -ID = 1 mA, used as VGS(th) typ); Fig.6 Reverse Drain Current vs. Source-Drain Voltage (25 C curve: VSD ~0.80 V at 0.8 A, used as VSD typ)",
+  "vds": 20,
+  "id": 3.0,
+  "vth": [
+   0.7,
+   1.27,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    3.0,
+    0.055,
+    0.075
+   ],
+   [
+    4.0,
+    3.0,
+    0.06,
+    0.085
+   ],
+   [
+    2.5,
+    1.5,
+    0.09,
+    0.125
+   ]
+  ],
+  "gfs": [
+   null,
+   2.5,
+   10,
+   1.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    8.4e-10,
+    null
+   ],
+   "coss": [
+    1.4e-10,
+    null
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.3e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 3.0,
+   "qgd": 2.6e-09
+  },
+  "vsd": [
+   0.8,
+   0.8,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTR030P02"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/378/DOC019378417.pdf",
+  "datasheet_rev": "Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no RG in datasheet, library default 2 ohm)",
+   "lambda 0.01"
+  ],
+  "notes": "ROHM's own PDF URL patterns returned HTML (part is EOL); used a distributor-hosted copy of the ROHM Rev.A datasheet (PDF verified, ROHM title/footer). Single P-channel, TSMT3; magnitudes stored positive. VGS(th) 0.7-2.0 V at VDS=-10V, ID=-1mA, no typ in table: typ read from Fig.1 25 C curve at 1 mA (~1.27 V). RDS(on) typ/max 55/75 mOhm @-4.5V,-3A; 60/85 @-4V,-3A; 90/125 @-2.5V,-1.5A. Yfs min 2.5 S at VDS=-10V, ID=-1.5A (no typ). Caps typ at VDS=-10V, VGS=0, 1MHz: Ciss 840, Coss 140, Crss 100 pF. Qg 9.3 nC typ (Qgs 1.6, Qgd 2.6) at VDD=-15V, VGS=-4.5V, ID=-3A; no max. VSD max 1.2 V at IS=-0.8A; typ ~0.80 V from Fig.6. No trr given. Gate ESD protection diode not modelled.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AO6408",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AO6408, AO6408L N-Channel Enhancement Mode Field Effect Transistor (Rev3, August 2005)",
+  "fig": "Electrical Characteristics table (VGS(th), RDS(ON), gFS, VSD, Ciss/Coss/Crss, Rg, Qg, trr/Qrr)",
+  "vds": 20,
+  "id": 8.8,
+  "vth": [
+   0.5,
+   0.75,
+   1.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    8.8,
+    0.0144,
+    0.018
+   ],
+   [
+    4.5,
+    8,
+    0.016,
+    0.02
+   ],
+   [
+    2.5,
+    6,
+    0.0205,
+    0.025
+   ],
+   [
+    1.8,
+    4,
+    0.0256,
+    0.032
+   ]
+  ],
+  "gfs": [
+   33,
+   null,
+   5,
+   8.8
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.81e-09,
+    2.2e-09
+   ],
+   "coss": [
+    2.32e-10,
+    null
+   ],
+   "crss": [
+    2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.79e-08,
+   "max": 2.2e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 8.8,
+   "qgd": 4.7e-09
+  },
+  "vsd": [
+   1.0,
+   0.72,
+   1.0
+  ],
+  "trr": [
+   2.2e-08,
+   9.8e-09,
+   8.8
+  ],
+  "rg": 1.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AO6408"
+  ],
+  "datasheet_url": "https://pdf.jiepei.com/pdf/download/?id=4884472_710312",
+  "datasheet_rev": "Rev3, August 2005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is obsolete; aosmd.com no longer hosts the datasheet (404 on res/datasheets and res/data_sheets) and the Wayback Machine was offline, so the original AOS datasheet PDF (Alpha & Omega Semiconductor, Rev3 Aug 2005, covers AO6408 and AO6408L) was taken from the pdf.jiepei.com archive mirror (page https://pdf.jiepei.com/ao6408l-13773360.html). All values from the Electrical Characteristics table at TJ=25C. Rg typ 1.6 ohm given (max 2.2). Qg 17.9 nC typ / 22 max is at VGS=4.5V, VDS=10V, ID=8.8A. VGS=1.8V RDS(ON) row included as a fourth ron point. ESD-protected gate (not modelled).",
+  "minutes": 6,
+  "verified": true
+ }
+}

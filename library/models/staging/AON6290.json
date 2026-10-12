@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6290",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6290 100V N-Channel MOSFET (Rev.3.1, December 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C, package limited)",
+  "vds": 100,
+  "id": 85,
+  "vth": [
+   2.2,
+   2.8,
+   3.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0038,
+    0.0046
+   ],
+   [
+    6,
+    20,
+    0.0047,
+    0.0062
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    4.6e-09,
+    null
+   ],
+   "coss": [
+    4.15e-10,
+    null
+   ],
+   "crss": [
+    2.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.3e-08,
+   "max": 9e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 20,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   4e-08,
+   2.3e-07,
+   20
+  ],
+  "rg": 0.75,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6290"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6290.pdf",
+  "datasheet_rev": "Rev.3.1, December 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel. VGS(th) test current printed as 'ID=250mA' is the usual AOS symbol-font rendering of 250uA; used 250uA. RDS(on) units 'mW' = mOhm. ID=85A is the package-limited TC=25C rating. Rg typ 0.75 ohm (0.3-1.2). Qg(10V) typ 63nC max 90nC at VDS=50V ID=20A; Qgd 10nC. trr 40ns, Qrr 230nC at IF=20A. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 2,
+  "verified": true
+ }
+}

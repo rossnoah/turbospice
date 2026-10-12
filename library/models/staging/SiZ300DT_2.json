@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiZ300DT_2",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiZ300DT Dual N-Channel 30 V (D-S) MOSFETs, PowerPAIR 3 x 3 (Document Number 67715, S12-1361-Rev. D, 11-Jun-12); catalogue name SiZ300DT_2 = Channel-2 (low-side die, 11 mOhm max at 10 V)",
+  "fig": "Absolute Maximum Ratings p.1 (VDS 30 V, Channel-2 ID 28 A at TC = 25 C, package limited); Specifications tables p.2-3, Ch-2 rows (VGS(th), RDS(on) at 10/4.5 V, gfs, Ciss/Coss/Crss at VDS = 15 V, Qg/Qgd at VGS = 4.5 V VDS = 15 V ID = 15 A, Rg, VSD, trr/Qrr)",
+  "vds": 30,
+  "id": 28,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.009,
+    0.011
+   ],
+   [
+    4.5,
+    12,
+    0.0135,
+    0.0165
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   15,
+   15
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.3e-10,
+    null
+   ],
+   "coss": [
+    1.55e-10,
+    null
+   ],
+   "crss": [
+    6.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.8e-09,
+   "max": 1.1e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 15,
+   "qgd": 2.3e-09
+  },
+  "vsd": [
+   10,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   2e-08,
+   1.4e-08,
+   10
+  ],
+  "rg": 2.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SiZ300DT_2"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/67715/siz300dt.pdf",
+  "datasheet_rev": "S12-1361-Rev. D, 11-Jun-12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: datasheet URL found directly in web search results (vishay.com/docs/67715/siz300dt.pdf, not guessed); verified as the Vishay Siliconix SiZ300DT datasheet. Dual N-channel 30 V half-bridge (S1/D2 common node); Channel-2 (low side) modelled only. VGS(th) 1.0 min / 2.2 max at 250 uA, no typ. RDS(on) typ/max 9.0/11 mOhm at 10 V, 15 A; 13.5/16.5 mOhm at 4.5 V, 12 A. gfs 30 S typ at VDS = 15 V, ID = 15 A. Ciss/Coss/Crss 730/155/65 pF typ at VDS = 15 V, 1 MHz. Qg 6.8 typ / 11 max nC at VGS = 4.5 V, VDS = 15 V, ID = 15 A (also 14.2/22 nC at 10 V); Qgs 2.2, Qgd 2.3 nC. Rg 0.5/2.6/5.2 ohm. VSD 0.82 typ / 1.2 max at IS = 10 A. trr 20 ns typ, Qrr 14 nC typ at IF = 10 A, 100 A/us. ID 28 A is TC = 25 C package limited (14.9 A at TA = 25 C, 1 in2 FR4, 10 s).",
+  "minutes": 4,
+  "verified": true
+ }
+}

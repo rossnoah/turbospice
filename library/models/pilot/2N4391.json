@@ -1,0 +1,26 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "2N4391",
+    "mfg": "Vishay",
+    "pol": "N",
+    "ds": "Vishay Siliconix 2N/PN/SST4391 Series (Document 70241, S-04028 Rev. F, 04-Jan-01)",
+    "fig": "Specifications table (VGS(off) -4..-10 V, IDSS 50-150 mA at VDS = 20 V, rDS(on) <= 30 ohm, Crss 2N typ 2.8-3.3 pF at VDS = 0); typ curves p.7-4 On-Resistance and IDSS vs VGS(off), On-Resistance vs ID, Capacitance vs VGS; p.7-5 gfs/gos vs VGS(off)",
+    "vds": 20,
+    "vto": -6.0,
+    "rds": 21,
+    "idss_lim": [0.05, 0.15],
+    "vgsoff_lim": [-10, -4],
+    "rds_max": 30,
+    "cgs": 1.3e-11,
+    "cgd": 3e-12,
+    "lambda": 0.003
+  },
+  "meta": {
+    "datasheet_url": "https://xdevs.com/doc/Keithley/2182A/doc/2N%2CPN%2CSST4391.pdf",
+    "datasheet_rev": "Vishay Document 70241, S-04028 Rev. F, 04-Jan-01 (archived copy; Linear Systems copy not located)",
+    "status": "ok",
+    "notes": "A switch type, so it takes the vto + rds path like J111. vto = -6 V is the mid-range of the 4391 VGS(off) window; rds = 21 ohm is the typical rDS at VGS(off) = -6 V, read from the 'On-Resistance and Drain Current vs VGS(off)' curve (On-Resistance vs ID gives 31 ohm at -4 V and 17 ohm at -8 V, which interpolates to ~22). At -6 V the same curve gives IDSS ~105 mA (not consumed by this path); the square law with these values predicts ~140 mA. lambda: the gfs/gos vs VGS(off) curve gives gos ~310 uS at VGS = 0, VDS = 20 V for a -6 V part (IDSS ~105 mA), so lambda ~0.003/V. Note that the table's typ gos of 25 uS at ID = 1 mA would imply 0.025/V at low current. The gos axis labels on that figure are misprinted (0,100,200,200,400,500); I read it as 0-500 uS. cgs = Ciss(0) - Crss(0) = 22 - 9 = 13 pF, zero bias, from the Capacitance vs VGS curve at VDS = 0. cgd = Crss ~3.0 pF at VGS = -10 V, VDS = 0 (curve; the table's 2N typ is 3.2 pF at -7 V and 2.8 pF at -12 V). The datasheet is the 2N (TO-18) column; PN/SST share the die.",
+    "minutes": 10
+  }
+}

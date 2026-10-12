@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC240N12NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC240N12NS3 G OptiMOS 3 Power-Transistor, 120 V, PG-TDSON-8 (Rev. 2.0, 2010-07-08); datasheet spells the name 'BSC240N12NS3 G'",
+  "fig": "Maximum ratings table p.1; Static characteristics p.2; Dynamic characteristics, Gate charge characteristics, Reverse diode p.3",
+  "vds": 120,
+  "id": 37,
+  "vth": [
+   2,
+   3,
+   4,
+   3.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    31,
+    0.021,
+    0.024
+   ]
+  ],
+  "gfs": [
+   35,
+   18,
+   1.488,
+   31
+  ],
+  "caps": {
+   "vds": 60,
+   "ciss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "coss": [
+    1.7e-10,
+    2.3e-10
+   ],
+   "crss": [
+    1.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 2.7e-08,
+   "vgs": 10,
+   "vds": 60,
+   "id": 19,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   31,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7e-08,
+   2.08e-07,
+   19
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC240N12NS3"
+  ],
+  "datasheet_url": "https://www.datasheet4u.com/pdf/700343/BSC240N12NS3G.pdf",
+  "datasheet_rev": "Rev. 2.0, 2010-07-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is obsolete; Infineon no longer hosts the datasheet (all infineon.com URL patterns returned HTML). Used an archived copy of the original Infineon Rev. 2.0 datasheet from datasheet4u (PDF text layer scrambled, values read from rendered pages). All values from tables. VGS(th) 2/3/4 V at ID=35 uA. RDS(on) 21 typ / 24 max mOhm at VGS=10 V, ID=31 A (only RDS(on) row). gfs 18 min / 35 typ S at ID=31 A, |VDS|>2|ID|RDS(on)max (= 1.488 V). Caps at VDS=60 V, f=1 MHz: Ciss 1400/1900, Coss 170/230, Crss 11 typ (no max) pF. Qg 20 typ / 27 max nC, VGS 0-10 V, VDD=60 V, ID=19 A; Qgd 5 nC, Qgs 7 nC; plateau 5.2 V. RG 1.4 typ ohm. VSD 1.0 typ / 1.2 max at IF=31 A. trr 70 ns, Qrr 208 nC at IF=19 A, VR=60 V, 100 A/us. ID 37 A is the TC=25 C rating. lambda 0.005 is the library default used by other 100 V+ entries (e.g. BSC077N12NS3).",
+  "minutes": 8,
+  "verified": true
+ }
+}

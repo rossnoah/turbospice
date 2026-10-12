@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN4R230MLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN4R2-30MLD N-channel 30 V, 4.2 mOhm logic level MOSFET in LFPAK33 using NextPowerS3 Technology (product data sheet, 11 August 2015; (c) Nexperia 2017 copy) (catalog name PSMN4R230MLD, maker NXP -> Nexperia)",
+  "fig": "Table 5 Limiting values (ID 70 A); Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 70,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00345,
+    0.0043
+   ],
+   [
+    4.5,
+    20,
+    0.0045,
+    0.0057
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.197e-09,
+    1.795e-09
+   ],
+   "coss": [
+    8.48e-10,
+    1.272e-09
+   ],
+   "crss": [
+    8.7e-11,
+    1.3e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.96e-08,
+   "max": 2.93e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 3.1e-09
+  },
+  "vsd": [
+   15,
+   0.81,
+   1.2
+  ],
+  "trr": [
+   2.6e-08,
+   1.5e-08,
+   25
+  ],
+  "rg": 0.48,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN4R230MLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN4R2-30MLD.pdf",
+  "datasheet_rev": "Product data sheet, 11 August 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet, spelled PSMN4R2-30MLD; catalogue mfg NXP kept. LFPAK33, 30 V, ID 70 A (VGS=10 V, Tmb=25 C). VGS(th) 1.2/1.7/2.2 V at ID=1 mA. RDS(on) Tj=25 C: 3.45 typ/4.3 max mOhm (VGS=10 V, ID=25 A), 4.5/5.7 mOhm (VGS=4.5 V, ID=20 A). RG 0.48 typ/0.95 max ohm. Ciss/Coss/Crss 1197/848/87 pF typ (1795/1272/130 max) at VDS=15 V. QG(tot) 19.6 typ/29.3 max nC at VGS=10 V, VDS=15 V, ID=25 A (9.2 nC at 4.5 V); QGD 3.1 typ nC (given at VGS=4.5 V conditions). VSD 0.81 typ/1.2 max at IS=15 A. trr 26 ns, Qr 15 nC typ (includes capacitive recovery) at IS=25 A, dIS/dt=-100 A/us. No gfs in table; two RDS(on) points set Kp (as sibling PSMN2R430MLD). lambda library default 0.005.",
+  "minutes": 3,
+  "verified": true
+ }
+}

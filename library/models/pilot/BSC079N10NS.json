@@ -1,0 +1,74 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "BSC079N10NS",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon BSC079N10NS G OptiMOS 2 Power-Transistor (Rev. 1.05, 2009-11-03)",
+    "fig": "Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 2-3)",
+    "vds": 100,
+    "id": 100,
+    "vth": [
+      2.0,
+      3.0,
+      4.0,
+      0.00011
+    ],
+    "ron": [
+      [
+        10,
+        50,
+        0.0066,
+        0.0079
+      ]
+    ],
+    "gfs": [
+      80,
+      40,
+      0.79,
+      50
+    ],
+    "caps": {
+      "vds": 50,
+      "ciss": [
+        4.4e-09,
+        5.9e-09
+      ],
+      "coss": [
+        6.6e-10,
+        8.8e-10
+      ],
+      "crss": [
+        3.8e-11,
+        5.7e-11
+      ]
+    },
+    "qg": {
+      "typ": 6.6e-08,
+      "max": 8.7e-08,
+      "vgs": 10,
+      "vds": 50,
+      "id": 50,
+      "qgd": 1.5e-08
+    },
+    "vsd": [
+      50,
+      0.9,
+      1.2
+    ],
+    "trr": [
+      1.07e-07,
+      2.31e-07,
+      50
+    ],
+    "rg": 1,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc079n10ns-g-datasheet-en.pdf",
+    "datasheet_rev": "Rev. 1.05, 2009-11-03",
+    "status": "ok",
+    "notes": "Part is BSC079N10NS G (OptiMOS 2). Text layer garbled; values read visually from rendered pages 1-3. Single RDS(on) point, Kp from gfs (80 S typ at 50 A). gfs VDS = 2*ID*RDS(on)max = 0.79 V. trr/Qrr measured at VR=15 V, IF=50 A, di/dt=400 A/us (faster than the usual 100 A/us). id = 100 A at TC=25 C.",
+    "minutes": 5
+  }
+}

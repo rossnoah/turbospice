@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTQ020N05",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTQ020N05 Nch 45V 2A Small Signal MOSFET, TSMT6 (Datasheet 20190527 - Rev.005)",
+  "fig": "Absolute maximum ratings (VDSS 45 V, ID 2 A); Electrical characteristics table (VGS(th) 0.5/1.5 V at VDS=10 V, ID=1 mA; RDS(on) 140/190, 150/210, 200/280 mOhm at VGS=4.5 V, 4.0 V, 2.5 V, ID=2 A; RG 10 ohm typ; |Yfs| min 1.6 S at VDS=10 V, ID=2 A; Ciss/Coss/Crss 150/40/15 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 2.3 nC, Qgs 0.8 nC, Qgd 0.5 nC at VDD=25 V, ID=2 A, VGS=4.5 V); Body diode table (VSD max 1.2 V at IS=2 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.19 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve: ~3.5 S at 2 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.84 V at 2 A)",
+  "vds": 45,
+  "id": 2,
+  "vth": [
+   0.5,
+   1.19,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    2,
+    0.14,
+    0.19
+   ],
+   [
+    4.0,
+    2,
+    0.15,
+    0.21
+   ],
+   [
+    2.5,
+    2,
+    0.2,
+    0.28
+   ]
+  ],
+  "gfs": [
+   3.5,
+   1.6,
+   10,
+   2
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.5e-10,
+    null
+   ],
+   "coss": [
+    4e-11,
+    null
+   ],
+   "crss": [
+    1.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 25,
+   "id": 2,
+   "qgd": 5e-10
+  },
+  "vsd": [
+   2,
+   0.84,
+   1.2
+  ],
+  "rg": 10,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTQ020N05"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rtq020n05tr-e.pdf",
+  "datasheet_rev": "20190527 - Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (TSMT6/SOT-457T). Datasheet URL is the TR (taping code) variant filename; document title is RTQ020N05. VGS(th) typ (Fig.9, 25 C, on the line from ~1.38 V at -25 C to ~0.8 V at 125 C), gfs typ (Fig.10, 25 C curve, second from top, at 2 A; curves span ~2.9-3.9 S) and VSD typ (Fig.21, 25 C curve at 2 A) are curve readings; all other values are table figures. Qg given only at VGS=4.5 V (typ only). Capacitances typ only.",
+  "minutes": 4,
+  "verified": true
+ }
+}

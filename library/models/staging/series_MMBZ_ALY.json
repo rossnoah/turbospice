@@ -1,0 +1,238 @@
+{
+ "family": "tvs",
+ "entry": [
+  {
+   "name": "MMBZ6V8ALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ6V8ALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ6V8ALYT116",
+   "fig": "Characteristic table (VRWM 4.5 V, VZ 6.46-7.14 V at IZ = 1 mA, IR max 0.3 uA at VR = 4.5 V, IPP max 2.50 A 10/1000 us, VCL max 9.6 V at IPP, VF max 0.9 V at 10 mA, Ct typ 165 pF at VR = 0 V); Absolute maximum ratings (PPP 24 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 4.5,
+   "vbr": [
+    6.46,
+    7.14
+   ],
+   "it": 0.001,
+   "ir": 3e-07,
+   "ipp": 2.5,
+   "vc": 9.6,
+   "cj": 1.65e-10
+  },
+  {
+   "name": "MMBZ9V1ALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ9V1ALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ9V1ALYT116",
+   "fig": "Characteristic table (VRWM 6 V, VZ 8.65-9.56 V at IZ = 1 mA, IR max 0.1 uA at VR = 6 V, IPP max 1.70 A 10/1000 us, VCL max 14 V at IPP, VF max 0.9 V at 10 mA, Ct typ 120 pF at VR = 0 V); Absolute maximum ratings (PPP 24 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 6.0,
+   "vbr": [
+    8.65,
+    9.56
+   ],
+   "it": 0.001,
+   "ir": 1e-07,
+   "ipp": 1.7,
+   "vc": 14,
+   "cj": 1.2e-10
+  },
+  {
+   "name": "MMBZ10VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ10VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.002); orderable MMBZ10VALYT116",
+   "fig": "Characteristic table (VRWM 6.5 V, VZ 9.50-10.50 V at IZ = 1 mA, IR max 0.02 uA at VR = 6.5 V, IPP max 1.70 A 10/1000 us, VCL max 14.2 V at IPP, VF max 0.9 V at 10 mA, Ct typ 105 pF at VR = 0 V); Absolute maximum ratings (PPP 24 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 6.5,
+   "vbr": [
+    9.5,
+    10.5
+   ],
+   "it": 0.001,
+   "ir": 2e-08,
+   "ipp": 1.7,
+   "vc": 14.2,
+   "cj": 1.05e-10
+  },
+  {
+   "name": "MMBZ12VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ12VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ12VALYT116",
+   "fig": "Characteristic table (VRWM 8.5 V, VZ 11.40-12.60 V at IZ = 1 mA, IR max 0.005 uA at VR = 8.5 V, IPP max 2.35 A 10/1000 us, VCL max 17 V at IPP, VF max 0.9 V at 10 mA, Ct typ 85 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 8.5,
+   "vbr": [
+    11.4,
+    12.6
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 2.35,
+   "vc": 17,
+   "cj": 8.5e-11
+  },
+  {
+   "name": "MMBZ15VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ15VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ15VALYT116",
+   "fig": "Characteristic table (VRWM 12 V, VZ 14.25-15.75 V at IZ = 1 mA, IR max 0.005 uA at VR = 12 V, IPP max 1.90 A 10/1000 us, VCL max 21 V at IPP, VF max 0.9 V at 10 mA, Ct typ 75 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 12.0,
+   "vbr": [
+    14.25,
+    15.75
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 1.9,
+   "vc": 21,
+   "cj": 7.5e-11
+  },
+  {
+   "name": "MMBZ16VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ16VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ16VALYT116",
+   "fig": "Characteristic table (VRWM 13 V, VZ 15.20-16.80 V at IZ = 1 mA, IR max 0.005 uA at VR = 13 V, IPP max 1.70 A 10/1000 us, VCL max 23 V at IPP, VF max 0.9 V at 10 mA, Ct typ 70 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 13.0,
+   "vbr": [
+    15.2,
+    16.8
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 1.7,
+   "vc": 23,
+   "cj": 7e-11
+  },
+  {
+   "name": "MMBZ18VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ18VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ18VALYT116",
+   "fig": "Characteristic table (VRWM 14.5 V, VZ 17.10-18.90 V at IZ = 1 mA, IR max 0.005 uA at VR = 14.5 V, IPP max 1.60 A 10/1000 us, VCL max 25 V at IPP, VF max 0.9 V at 10 mA, Ct typ 60 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 14.5,
+   "vbr": [
+    17.1,
+    18.9
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 1.6,
+   "vc": 25,
+   "cj": 6e-11
+  },
+  {
+   "name": "MMBZ20VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ20VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ20VALYT116",
+   "fig": "Characteristic table (VRWM 17 V, VZ 19.00-21.00 V at IZ = 1 mA, IR max 0.005 uA at VR = 17 V, IPP max 1.40 A 10/1000 us, VCL max 28 V at IPP, VF max 0.9 V at 10 mA, Ct typ 55 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 17.0,
+   "vbr": [
+    19.0,
+    21.0
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 1.4,
+   "vc": 28,
+   "cj": 5.5e-11
+  },
+  {
+   "name": "MMBZ24VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ24VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ24VALYT116",
+   "fig": "Characteristic table (VRWM 20 V, VZ 22.80-25.20 V at IZ = 1 mA, IR max 0.005 uA at VR = 20 V, IPP max 1.25 A 10/1000 us, VCL max 32 V at IPP, VF max 0.9 V at 10 mA, Ct typ 46 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 20.0,
+   "vbr": [
+    22.8,
+    25.2
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 1.25,
+   "vc": 32,
+   "cj": 4.6e-11
+  },
+  {
+   "name": "MMBZ27VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ27VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ27VALYT116",
+   "fig": "Characteristic table (VRWM 22 V, VZ 25.65-28.35 V at IZ = 1 mA, IR max 0.005 uA at VR = 22 V, IPP max 1.00 A 10/1000 us, VCL max 40 V at IPP, VF max 0.9 V at 10 mA, Ct typ 42 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 22.0,
+   "vbr": [
+    25.65,
+    28.35
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 1.0,
+   "vc": 40,
+   "cj": 4.2e-11
+  },
+  {
+   "name": "MMBZ30VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ30VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ30VALYT116",
+   "fig": "Characteristic table (VRWM 24 V, VZ 28.50-31.50 V at IZ = 1 mA, IR max 0.005 uA at VR = 24 V, IPP max 0.95 A 10/1000 us, VCL max 43 V at IPP, VF max 0.9 V at 10 mA, Ct typ 38 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 24.0,
+   "vbr": [
+    28.5,
+    31.5
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 0.95,
+   "vc": 43,
+   "cj": 3.8e-11
+  },
+  {
+   "name": "MMBZ33VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ33VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.003); orderable MMBZ33VALYT116",
+   "fig": "Characteristic table (VRWM 26 V, VZ 31.35-34.65 V at IZ = 1 mA, IR max 0.005 uA at VR = 26 V, IPP max 0.87 A 10/1000 us, VCL max 46 V at IPP, VF max 0.9 V at 10 mA, Ct typ 34 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 26.0,
+   "vbr": [
+    31.35,
+    34.65
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 0.87,
+   "vc": 46,
+   "cj": 3.4e-11
+  },
+  {
+   "name": "MMBZ36VALY",
+   "mfg": "Rohm",
+   "ds": "Rohm MMBZ36VALY Transient Voltage Suppressor data sheet (2020/05/19 Rev.002); orderable MMBZ36VALYT116",
+   "fig": "Characteristic table (VRWM 28 V, VZ 34.20-37.80 V at IZ = 1 mA, IR max 0.005 uA at VR = 28 V, IPP max 0.78 A 10/1000 us, VCL max 51 V at IPP, VF max 0.9 V at 10 mA, Ct typ 32 pF at VR = 0 V); Absolute maximum ratings (PPP 40 W 10/1000 us, PD 225 mW glass-epoxy)",
+   "vrwm": 28.0,
+   "vbr": [
+    34.2,
+    37.8
+   ],
+   "it": 0.001,
+   "ir": 5e-09,
+   "ipp": 0.78,
+   "vc": 51,
+   "cj": 3.2e-11
+  }
+ ],
+ "meta": {
+  "parts": [
+   "MMBZ6V8ALY",
+   "MMBZ9V1ALY",
+   "MMBZ10VALY",
+   "MMBZ12VALY",
+   "MMBZ15VALY",
+   "MMBZ16VALY",
+   "MMBZ18VALY",
+   "MMBZ20VALY",
+   "MMBZ24VALY",
+   "MMBZ27VALY",
+   "MMBZ30VALY",
+   "MMBZ33VALY",
+   "MMBZ36VALY"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz6v8alyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz9v1alyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz10valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz12valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz15valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz16valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz18valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz20valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz24valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz27valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz30valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz33valyt116-e.pdf https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/mmbz36valyt116-e.pdf",
+  "datasheet_rev": "2020/05/19 Rev.002 (MMBZ10VALY, MMBZ36VALY) / Rev.003 (others)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Batch listed family 'zener_families' (kind Zener series), but Rohm sells these as Transient Voltage Suppressors (SOT-23 dual line, common anode). The datasheets give no zener fields (no ZZT, IZK/ZZK) but give every TVS field, so, like the precedent MMBZ27VCLY, they are written to the 'tvs' list. Because there is no tvs 'series' form, 'entry' is a LIST of 13 tvs entries (one per part, each with its own per-part datasheet); the coordinator should append each to 'tvs'. One of the two diodes is modelled. VBR window is the datasheet 'Zener voltage' VZ min/max at IZ = 1 mA (used as vbr/it). cj is the table's typical Ct at VR = 0 V (no curve reading). Datasheet URLs follow Rohm's part-name scheme (search returned sibling fscdn links); all 13 files verified as PDF datasheets.",
+  "minutes": 6,
+  "verified": true
+ }
+}

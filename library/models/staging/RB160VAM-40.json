@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB160VAM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB160VAM-40 Schottky Barrier Diode datasheet (2017/05/16 Rev.001), SOD-323HE (TUMD2M)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 1 A, IFSM 10 A); Characteristics table (VF typ 0.49 V / max 0.55 V at IF 0.7 A; IR typ 4 uA / max 50 uA at VR 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/10 mA/100 mA/300 mA/0.7 A/1 A = 0.218/0.281/0.354/0.407/0.48/0.522 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 27.4 pF at 10 V (42.5 pF at 4 V, 20.1 pF at 20 V)",
+  "vf": [
+   [
+    0.01,
+    0.281
+   ],
+   [
+    0.1,
+    0.354
+   ],
+   [
+    1.0,
+    0.522
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   0.55
+  ],
+  "ct": [
+   2.74e-11,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 1,
+  "ir_max": [
+   40,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB160VAM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb160vam-40tr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A Schottky. Forward points and capacitance read by pixel measurement of a 330 dpi render of the 25 C curves (fourth of five curves in VF-IF, ordered 150/125/75/25/-25 C at low current). Curve 0.7 A reading (0.48 V) agrees with the table typ 0.49 V. Highest fit point is 1 A because above ~1 A the temperature curves cross and bunch, making the 25 C trace ambiguous. Datasheet also gives a trr dispersion map (avg 7.40 ns at IF=IR=0.1 A, Irr=0.01 A); omitted, consistent with the other Schottky entries. Datasheet URL from Rohm's standard datasheet path (file name from the TR taping code).",
+  "minutes": 6,
+  "verified": true
+ }
+}

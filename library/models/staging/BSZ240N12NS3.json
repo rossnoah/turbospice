@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ240N12NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ240N12NS3 G OptiMOS 3 Power-Transistor, 120 V, PG-TSDSON-8 (Rev. 2.0, 2010-07-08); datasheet spells the part 'BSZ240N12NS3 G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 120,
+  "id": 37,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   3.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.021,
+    0.024
+   ]
+  ],
+  "gfs": [
+   29,
+   15,
+   0.96,
+   20
+  ],
+  "caps": {
+   "vds": 60,
+   "ciss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "coss": [
+    1.7e-10,
+    2.3e-10
+   ],
+   "crss": [
+    1.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 2.7e-08,
+   "vgs": 10,
+   "vds": 60,
+   "id": 19,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   20,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   7e-08,
+   2.08e-07,
+   19
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSZ240N12NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz240n12ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2010-07-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet PDF (9 pages); text layer scrambled, values read from rendered pages 1-3. Values at Tj=25 C. VGS(th) 2/3/4 V at VDS=VGS, ID=35 uA. RDS(on) 21 typ / 24 max mOhm at VGS=10 V, ID=20 A (only one table point). gfs 15 min / 29 typ at ID=20 A with |VDS|>2|ID|RDS(on)max (= 0.96 V). Caps at VGS=0, VDS=60 V, f=1 MHz: Ciss 1400/1900 pF, Coss 170/230 pF, Crss 11 pF typ only. Qg 20 typ / 27 max nC, VGS 0-10 V, VDD=60 V, ID=19 A; Qgd 5 nC typ; Qgs 7 nC; plateau 5.2 V. Rg 1.4 ohm typ. VSD 0.9 typ / 1.2 max at IF=20 A. trr 70 ns, Qrr 208 nC typ at VR=60 V, IF=19 A, 100 A/us. ID 37 A is the TC=25 C rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

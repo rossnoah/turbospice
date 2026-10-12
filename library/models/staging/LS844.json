@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LS844",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS844 Series (LS843/LS844/LS845) Low Noise, Low Capacitance, Monolithic Dual N-Channel JFET Amplifier (Doc 201144 05/13/2022 Rev# A16, archived manufacturer copy)",
+  "fig": "Electrical Characteristics table p.2 (common to LS843/4/5, VDS = 15 V: IDSS 1.5-15 mA, 5 mA typ at VGS = 0; Gfss >= 1500 uS at VGS = 0; Gfs 1500 uS typ at ID = 500 uA; VGS(off) -1..-3.5 V; GOS 2.0 uS typ at ID = 200 uA); LS844 column: offset 5 mV max, drift 10 uV/C max; gfs typ from p.4 Fig. 'Drain Current and Transconductance vs. Gate-Source Cutoff Voltage' (IDSS = 5 mA at VGS(off) ~ -1.55 V, where gfs ~ 4.0 mS); cgs from p.5 Fig. 'Common-Source Input Capacitance vs VGS' (Ciss ~ 4.1 pF at VDS = 15 V, VGS = 0) minus p.7 Fig. 'Common-Source Reverse Feedback Capacitance vs VGS' (Crss ~ 1.3 pF at VDS = 15 V, VGS = 0); cgd = Crss ~ 1.2 pF at VDS = 0, VGS = -10 V (p.7 fig); lambda = GOS/ID from table typ (2.0 uS / 200 uA)",
+  "vds": 15,
+  "idss": 0.005,
+  "gfs": 0.004,
+  "idss_lim": [
+   0.0015,
+   0.015
+  ],
+  "vgsoff_lim": [
+   -3.5,
+   -1.0
+  ],
+  "gfs_lim": [
+   0.0015,
+   null
+  ],
+  "cgs": 2.8e-12,
+  "cgd": 1.2e-12,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "LS844"
+  ],
+  "datasheet_url": "http://web.archive.org/web/20220805223943id_/https://www.linearsystems.com/lsdata/datasheets/LS843SeriesDSRevA14.pdf",
+  "datasheet_rev": "Doc 201144 05/13/2022 Rev# A16 (file name says RevA14; content is Rev A16)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual monolithic part: one device modeled. LS844 is the middle matching grade (5 mV offset, 10 uV/C drift) of the LS844 Series; all non-matching parameters are shared with LS843/LS845, so the entry carries the same figures as the existing LS843 entry (re-verified against the PDF pages 2, 4, 5, 7). Mouser copy (Rev A14 link) returned HTML, so the Wayback copy of the linearsystems.com datasheet was used. Fit anchor: idss 5 mA (table typ), gfs 4.0 mS from the p.4 figure -> Vto = -2.5 V, inside limits. Caveat: typical curves look generic and not fully consistent with the table (p.7 gfs vs ID ~3 mS at 500 uA vs table 1.5 mS typ). No spice model links fetched.",
+  "minutes": 6,
+  "verified": true
+ }
+}

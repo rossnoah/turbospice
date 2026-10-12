@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFV15TJ6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RFV15TJ6S Super Fast Recovery Diode datasheet (2014.10 - Rev.A), TO-220ACFP",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 15 A at Tc = 30 C, IFSM 150 A); Electrical Characteristics table (VF min/typ/max 1.6/2.3/2.8 V at 15 A, Tj = 25 C; IR typ/max 0.03/10 uA at 600 V; trr typ/max 20/30 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1 A (0.64 V) and 1 A (1.03 V), 15 A point from the table typ (curve reads ~2.30 V there); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (52 pF)",
+  "vf": [
+   [
+    0.1,
+    0.64
+   ],
+   [
+    1.0,
+    1.03
+   ],
+   [
+    15.0,
+    2.3
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   2.8
+  ],
+  "ct": [
+   5.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 15,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFV15TJ6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfv15tj6s.pdf",
+  "datasheet_rev": "2014.10 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in TO-220ACFP (hyper fast / hard recovery type for CCM PFC). Forward points read off the 25 C VF-IF curve by pixel measurement (log IF, linear VF in mV; 200 dpi render) at 0.1 A and 1 A; the 15 A point is the table typ, which the curve confirms (~2.30 V). Ct read off the VR-Ct curve at 10 V (log axis, ~52 pF). Table also gives trr typ/max 30/50 ns at IF = 15 A, VR = 400 V, dIF/dt = -200 A/us, plus IRp 6.5 A, Qrr 200 nC (Tj = 125 C), tfr 150 ns, VFp 5.5 V (not used; the 0.5 A/1 A condition is the series convention). Text-extracted IR and dIF/dt units garbled ('mA', 'A/ms'); these are uA and A/us, as in the siblings.",
+  "minutes": 6,
+  "verified": true
+ }
+}

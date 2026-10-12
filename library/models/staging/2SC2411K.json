@@ -1,0 +1,124 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC2411K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC2411K Medium Power Transistor (32V, 500mA), SMT3/SOT-346 (20150507 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 32 V, IC 500 mA; hFE 82-390 at 100 mA, 3 V; VCE(sat) max 600 mV at 500 mA/50 mA; fT 250 MHz typ at IE = -20 mA, VCE = 5 V; Cob 6.5 pF typ at VCB = 10 V); Fig.1 'Grounded emitter propagation characteristics' (25 C, VCE = 3 V: VBE ~0.60 V at 1 mA, 0.65 V at 10 mA, 0.72 V at 100 mA, 0.82 V at 500 mA); Fig.2 'Typical output characteristics' (Early slope 1 -> 5 V on IB = 0.2/0.3/0.5/0.7 mA curves: VA about 98/101/118/97 V, median ~100 V); Fig.4 'DC current gain vs. collector current (II)' (25 C, VCE = 3 V: 221 at 0.1 mA, 227 at 1 mA, 236 at 10 mA, 225 at 100 mA, 214 at 200 mA, 191 at 300 mA, 155 at 500 mA); Fig.6 'Collector-emitter saturation voltage vs. collector current (II)' (IC/IB = 10, 25 C: 0.06 V at 100 mA, 0.21 V at 500 mA); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 10, 25 C: 0.83 V at 100 mA, 0.92 V at 500 mA); Fig.8 'Gain bandwidth product vs. emitter current' (~260 MHz at -20 mA, agrees with table); Fig.9 capacitance curves (Cib ~58 pF at VEB = 0.5 V; Cob curve ~6 pF at 10 V, table 6.5 pF used)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    225,
+    82,
+    390
+   ],
+   [
+    0.0001,
+    3,
+    221,
+    null,
+    null
+   ],
+   [
+    0.001,
+    3,
+    227,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    236,
+    null,
+    null
+   ],
+   [
+    0.2,
+    3,
+    214,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    191,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    155,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.72,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.21,
+    0.6
+   ],
+   [
+    0.1,
+    0.01,
+    0.06,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.05,
+    0.92,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.83,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   6.5e-12,
+   10
+  ],
+  "cibo": [
+   5.8e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 32,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SC2411K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc2411k.pdf",
+  "datasheet_rev": "20150507 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NPN. hFE anchor typ (225 at 100 mA, 3 V) read off Fig.4; table gives only 82-390 limits (P 82-180 / Q 120-270 / R 180-390 ranks). VBE(sat) curve typicals placed in the min slot as in other ROHM entries. fT and Cob from the table typicals; Cib from Fig.9 curve at 0.5 V. vaf read from Fig.2 output curves (not a default). No switching-time data in the datasheet, so no sw block. The '-e' URL variant returns 404; the plain 2sc2411k.pdf is the official ROHM datasheet.",
+  "minutes": 15,
+  "verified": true
+ }
+}

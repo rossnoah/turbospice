@@ -1,0 +1,124 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SC4102U3",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SC4102 / 2SC3906K High-voltage Amplifier Transistor (120V, 50mA) (20170203 - Rev.002); the datasheet names the part 2SC4102 (UMT3/SOT-323), U3 is the catalogue package suffix",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 120 V, IC 50 mA; hFE 180-560 at VCE 6 V, IC 2 mA; VCE(sat) max 500 mV at IC/IB = 10 mA/1 mA; fT 140 MHz typ at VCE 12 V, IE -2 mA; Cob 2.5 pF typ at VCB 12 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 6 V: VBE about 0.65 V at 2 mA, 0.52 V at 10 uA); Fig.2 'Typical Output Characteristics' (Early slope between VCE 2 and 10 V: IB = 10/15/20/25/30 uA give about 310/280/190/175/180 V, median about 190 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 6 V: 263 at 0.1 mA, 267 at 1-2 mA, 268 at 10 mA, about 260 at 30 mA, 178 at 40 mA, 128 at 50 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.060 V at 10 mA, 0.072 V at 20 mA, 0.109 V at 50 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.75 V at 10 mA, 0.83 V at 50 mA); Fig.8 fT vs. emitter current (about 150 MHz at 2 mA, peak about 340 MHz near 15 mA); Fig.9 Cob/Cib vs. reverse voltage (Cib about 13.7 pF at VEB 0.5 V; Cob curve reads about 3 pF at 12 V, table typical 2.5 pF used)",
+  "hfe": [
+   [
+    0.002,
+    6,
+    267,
+    180,
+    560
+   ],
+   [
+    0.0001,
+    6,
+    263,
+    null,
+    null
+   ],
+   [
+    0.001,
+    6,
+    267,
+    null,
+    null
+   ],
+   [
+    0.01,
+    6,
+    268,
+    null,
+    null
+   ],
+   [
+    0.03,
+    6,
+    260,
+    null,
+    null
+   ],
+   [
+    0.04,
+    6,
+    178,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    128,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.002,
+   6,
+   0.65,
+   null
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.06,
+    0.5
+   ],
+   [
+    0.05,
+    0.005,
+    0.109,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.75,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.83,
+    null
+   ]
+  ],
+  "ft": [
+   140000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   2.5e-12,
+   12
+  ],
+  "cibo": [
+   1.37e-11,
+   0.5
+  ],
+  "vaf": 190,
+  "vceo": 120,
+  "icmax": 0.05
+ },
+ "meta": {
+  "parts": [
+   "2SC4102U3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4102-e.pdf",
+  "datasheet_rev": "20170203 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "High-voltage small-signal NPN, UMT3 (SOT-323), shared datasheet with 2SC3906K (SMT3); 2sc4102.pdf / 2sc4102u3.pdf return 404 HTML, the -e.pdf is the datasheet. hFE anchor typ (267 at 2 mA, 6 V) read off Fig.4; table gives only 180-560 limits (R 180-390 / S 270-560 ranks). VBE(sat) curve typicals placed in the min slot as in other ROHM entries. fT uses the table typical. vaf read from Fig.2 output curves (not a default). No switching-time data, so no sw block.",
+  "minutes": 10,
+  "verified": true
+ }
+}

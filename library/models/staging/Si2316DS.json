@@ -1,0 +1,43 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si2316DS",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si2316DS N-Channel 30-V (D-S) MOSFET, Document Number 71798, S-80642-Rev. C, 24-Mar-08",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (pages 1-2)",
+  "vds": 30,
+  "id": 3.4,
+  "ron": [
+   [10, 3.4, 0.042, 0.050],
+   [4.5, 2.6, 0.068, 0.085]
+  ],
+  "gfs": [6.0, null, 4.5, 3.4],
+  "caps": {
+   "vds": 15,
+   "ciss": [2.15e-10, null],
+   "coss": [9.0e-11, null],
+   "crss": [5.5e-11, null]
+  },
+  "qg": {
+   "typ": 4.3e-09,
+   "max": 7e-09,
+   "vgs": 10,
+   "vds": 15,
+   "id": 3.4,
+   "qgd": 1.2e-09
+  },
+  "vsd": [0.8, 0.8, 1.2],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si2316DS"],
+  "datasheet_url": "https://static.chipdip.ru/lib/466/DOC011466940.pdf",
+  "datasheet_rev": "Document Number 71798, S-80642-Rev. C, 24-Mar-08",
+  "status": "partial",
+  "missing": ["vth"],
+  "defaults_used": ["lambda", "rg"],
+  "notes": "Single N-channel SOT-23 (original Si2316DS, not the later Si2316BDS). Copy of Vishay doc 71798 Rev. C (vishay.com/docs/71798 no longer serves the PDF). VGS(th) is specified only as min 0.8 V at ID=250uA (VDS=VGS) with no typ or max in the table, and the page-4 threshold figure plots only variance vs temperature, so vth cannot be filled without inventing a value: status partial, vth left out. Everything else from the Specifications table: RDS(on) 0.042/0.050 ohm at 10 V/3.4 A and 0.068/0.085 ohm at 4.5 V/2.6 A; gfs 6.0 S typ at VDS=4.5 V, ID=3.4 A; VSD 0.8 typ / 1.2 max at IS=0.8 A; Qg 4.3 typ / 7 max nC, Qgs 0.65, Qgd 1.2 nC at VDS=15 V, VGS=10 V, ID=3.4 A; Ciss 215, Coss 90, Crss 55 pF at VDS=15 V. ID 3.4 A (TA=25C, 5 s; 2.9 A steady state). No Rg, trr or Qrr given.",
+  "minutes": 6
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN3R525MLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN3R5-25MLD N-channel 25 V, 3.72 mOhm logic level MOSFET in LFPAK33 using NextPowerS3 Technology (Product data sheet, 6 April 2016); datasheet spells the part PSMN3R5-25MLD",
+  "fig": "Table 7 Characteristics (Static, Dynamic, Source-drain diode) at Tj=25C; Ciss/Coss/Crss at VDS=12 V from Table 7 (Fig. 14); ID from Table 3 Limiting values",
+  "vds": 25,
+  "id": 70,
+  "vth": [
+   1.2,
+   1.73,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00326,
+    0.00372
+   ],
+   [
+    4.5,
+    20,
+    0.00446,
+    0.00541
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    1.334e-09,
+    null
+   ],
+   "coss": [
+    8.63e-10,
+    null
+   ],
+   "crss": [
+    8.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.89e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 2.1e-09
+  },
+  "vsd": [
+   25,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   2.44e-08,
+   1.35e-08,
+   25
+  ],
+  "rg": 0.73,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN3R525MLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN3R5-25MLD.pdf",
+  "datasheet_rev": "Product data sheet, 6 April 2016",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) part; catalogue mfg NXP kept. All values from Table 7 at Tj=25C. No gfs printed, so the two RDSon points (10 V at ID=25 A: 3.26/3.72 mOhm; 4.5 V at ID=20 A: 4.46/5.41 mOhm) set Kp/Rx; gfs omitted. VGS(th) 1.2/1.73/2.2 V at ID=1 mA. QG(tot) 18.9 nC typ at VGS=10 V, VDS=12 V, ID=25 A (8.7 nC at 4.5 V); QGD 2.1 nC (listed under the 4.5 V condition). RG 0.73 ohm typ at 1 MHz. Ciss 1334 / Coss 863 / Crss 89 pF typ at VDS=12 V. VSD 0.82 typ/1.2 max at IS=25 A; trr 24.4 ns, Qr 13.5 nC at IS=25 A, dIS/dt=-100 A/us, VDS=12 V. ID 70 A at VGS=10 V, Tmb=25C. Fig. 9 transfer curve not used.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB051MM-2Y",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB051MM-2Y Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 20 V, Io 3 A); Characteristics table (VF max 0.33 V at 0.8 A, 0.35 V at 1 A, 0.46 V at 3 A; IR max 0.9 mA at 20 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.163 V at 10 mA, 0.264 V at 0.3 A, 0.397 V at 3 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 83 pF at 10 V); 'trr dispersion map' (Ave 18.6 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.163
+   ],
+   [
+    0.3,
+    0.264
+   ],
+   [
+    3.0,
+    0.397
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.35
+  ],
+  "ct": [
+   8.3e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.86e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 20,
+  "iave": 3,
+  "ir_max": [
+   20,
+   0.0009
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB051MM-2Y"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb051mm-2ytr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 20 V / 3 A low-VF Schottky in SOD-123FL (PMDU). Curves read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the gridlines. Additional 25 C forward readings: 0.098 V at 1 mA, 0.229 V at 0.1 A, 0.317 V at 1 A (all under the table maxima). Additional Ct readings: ~228 pF at 1 V, ~125 pF at 4 V. trr is the average (18.6 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as the PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

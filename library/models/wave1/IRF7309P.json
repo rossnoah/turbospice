@@ -1,0 +1,31 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IRF7309P",
+    "mfg": "International_Rectifier",
+    "pol": "P",
+    "ds": "International Rectifier IRF7309PbF HEXFET Power MOSFET, dual N and P channel SO-8 (PD-95014A, 04/06/07); IRF7309P is the P-channel half of the IRF7309PbF",
+    "fig": "Absolute Maximum Ratings; Electrical Characteristics and Source-Drain tables (P-Ch rows); Fig 14 typical transfer (VDS=-15V, 25C: ~6.5 A at 4 V, ~13 A at 5 V, ~21 A at 6 V); Fig 17 typical gate charge (ID=-3A, VDS=-24V: Qg ~9.5 nC at 4.5 V, Miller plateau ~2..8 nC); Fig 18 typical diode forward (25C: VSD ~0.85 V at 1.8 A)",
+    "vds": 30,
+    "id": 3.0,
+    "vth": [1.0, null, null, 0.00025],
+    "ron": [[10, 1.8, null, 0.10], [4.5, 1.5, null, 0.16]],
+    "gfs": [null, 2.5, 24, 1.8],
+    "transfer": [[4.0, 6.5], [5.0, 13], [6.0, 21]],
+    "caps": {"vds": 15, "ciss": [4.4e-10, null], "coss": [2.0e-10, null], "crss": [9.3e-11, null]},
+    "qg": {"typ": 9.5e-09, "max": 2.5e-08, "vgs": 4.5, "vds": 24, "id": 3.0, "qgd": 6e-09},
+    "vsd": [1.8, 0.85, 1.0],
+    "trr": [5.3e-08, 6.6e-08, 2.2],
+    "rg": 2,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/dgdl/irf7309pbf.pdf?fileId=5546d462533600a4015355fa8bb41b8a",
+    "datasheet_rev": "PD-95014A, 04/06/07",
+    "status": "partial",
+    "missing": ["vth typ", "vth max"],
+    "defaults_used": ["rg = 2 (library default, no Rg in datasheet)", "lambda = 0.005 (library default for IR power MOSFETs)"],
+    "notes": "Dual N+P part: models the P-channel device only. Magnitudes given, as for other P entries. The datasheet gives only VGS(th) min (-1.0 V at -250 uA). There is no typ, no max and no VGS(th)-vs-temperature figure, so mosfet_fit cannot get vth_typ: partial. RDS(on) is max only (0.10 ohm at -10 V/-1.8 A, 0.16 ohm at -4.5 V/-1.5 A). gfs is min only (2.5 S at VDS=-24 V, ID=-1.8 A). id = 3.0 A is continuous at TA=25C. Caps are table typ at VDS=-15 V (Fig 16 reads somewhat higher: Ciss ~470 pF at 15 V). Qg: the table gives only max 25 nC (VGS=-4.5 V, VDS=-16 V, ID=-2.2 A) and Qgd max 9.0 nC. Typ 9.5 nC at 4.5 V and Qgd ~6 nC are read off Fig 17 at its own conditions (VDS=-24 V, ID=-3 A), so vds/id in qg are Fig 17's. The table max is far above the curve, so 0.75*max would overstate Qg. VSD typ is read off Fig 18 at 1.8 A. trr/Qrr typ 53 ns / 66 nC at IF=-2.2 A, di/dt=100 A/us. Transfer points are rough log-scale readings of Fig 14.",
+    "minutes": 10
+  }
+}

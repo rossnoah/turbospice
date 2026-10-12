@@ -1,0 +1,22 @@
+{
+  "family": "zener_families",
+  "entry": {
+    "prefix": "1N",
+    "mfg": "onsemi",
+    "ds": "Fairchild (now onsemi) Zeners 1N746A - 1N759A, 1N746A-1N759A Rev. C (2001); datasheet spells the part 1N750A (5% tolerance), catalogue name is 1N750",
+    "fig": "Absolute Maximum Ratings (PD = 500 mW); Electrical Characteristics table (VZ = 4.7 V, ZZ <= 19 ohm at IZ = 20 mA, IR1 <= 2.0 uA at VR = 1.0 V, IZRM 75 mA); Tolerance A = 5%",
+    "tol": 0.05,
+    "pd": 0.5,
+    "cols": ["suffix", "vz", "izt", "zzt", "ir", "vr"],
+    "rows": [["750", 4.7, 0.02, 19, 2e-06, 1.0]]
+  },
+  "meta": {
+    "datasheet_url": "https://ee6131b.mit.edu/document/1n746a.pdf",
+    "datasheet_rev": "1N746A-1N759A Rev. C (Fairchild Semiconductor, 2001)",
+    "status": "partial",
+    "missing": ["vf", "izk", "zzk", "ct"],
+    "defaults_used": [],
+    "notes": "onsemi.com blocks downloads (Akamai Access Denied) and the Wayback Machine has no capture of 1n746a-d.pdf, so the datasheet used is the Fairchild Rev. C original (onsemi acquired Fairchild), in a Jameco-distributed copy hosted at MIT. It gives only VZ, ZZT at IZT, IR at VR, PD and IZRM. There is no forward-voltage spec or curve, no knee impedance ZZK/IZK, and no capacitance. The typical ZZ-vs-IZ curve covers only VZ = 3.3, 5.1, 12 and 33 V, not 4.7 V, so it was not used. fit_models.zener() needs vf (3 points), izk and zzk, so this entry is incomplete. Third-party sheets (Central Semiconductor, which gives VF <= 1.5 V at 200 mA, and an NTE-style RS sheet) were looked at but not used because they come from other manufacturers. If the current onsemi 1N746A/D can be fetched in a browser, check it for VF and ZZK.",
+    "minutes": 15
+  }
+}

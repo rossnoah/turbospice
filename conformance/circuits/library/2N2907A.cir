@@ -17,7 +17,7 @@
 * check: vbesat1 max 2.6 | VBE(sat) at IC = 0.5 A, IB = 0.05 A (limit)
 * check: ts max 8e-8 | storage time ts (limit), VCC = 6 V, IC = 0.15 A, IB1 = IB2 = 0.015 A
 * LTspice's own 2N2907 model on the same fixtures (oracle, for comparison): hfe0=269, hfe1=268.2, hfe2=261, hfe3=183.7, hfe4=105.6, vbe=0.8306, vcesat0=0.1302, vcesat1=0.3275, vbesat0=0.9865, vbesat1=1.458, ts=1.873e-7
-* tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),I(Vce3),I(Vb3),I(Vce4),I(Vb4),V(ev),V(cs0),V(bs0),V(cs1),V(bs1),V(sw),V(cw)
+* tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),I(Vce3),I(Vb3),I(Vce4),I(Vb4),V(ev),V(cs0),V(bs0),V(cs1),V(bs1),V(sw),V(cw) edge_level=0 edge_signals=V(cw)
 .model 2N2907A PNP(Is=8.325e-16 Bf=200 Nf=1 Vaf=100 Ikf=1.832 Ise=7.231e-15 Ne=1.5 Br=4 Rb=29.07 Rc=1.097 Cje=4.606e-11 Mje=0.33 Vje=0.75 Cjc=1.926e-11 Mjc=0.33 Vjc=0.75 Tf=7.62e-10 Tr=1.82e-8 Xtb=1.5 Vceo=60 Icrating=0.6 mfg=onsemi)
 * hFE and VBE: base held at 0 V, emitter current forced, collector at VCE - 0.85 V
 Vb0 b0 0 0

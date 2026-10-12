@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AO4614B_N",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AO4614B 40V Dual P + N-Channel MOSFET (Rev.3.1, August 2023); this entry is the N-channel device (catalogue name AO4614B_N)",
+  "fig": "N Channel Electrical Characteristics table p.2 (Static, Dynamic, Switching parameters); Absolute Maximum Ratings p.1 (VDS 40 V, ID 6 A n-channel)",
+  "vds": 40,
+  "id": 6,
+  "vth": [
+   1.7,
+   2.5,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6,
+    0.024,
+    0.03
+   ],
+   [
+    4.5,
+    5,
+    0.03,
+    0.038
+   ]
+  ],
+  "gfs": [
+   19,
+   null,
+   5,
+   6
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    5.16e-10,
+    6.5e-10
+   ],
+   "coss": [
+    8.2e-11,
+    null
+   ],
+   "crss": [
+    4.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.9e-09,
+   "max": 1.08e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 6,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   1.0,
+   0.76,
+   1.0
+  ],
+  "trr": [
+   1.8e-08,
+   1e-08,
+   6
+  ],
+  "rg": 4.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AO4614B_N"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4614B.pdf",
+  "datasheet_rev": "Rev.3.1, August 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual P+N part; modelled the N-channel device only. All values from the N-channel electrical characteristics table (Ciss min 410/typ 516/max 650 pF; Rg 4.6 ohm typ; Qg(10V) 8.9 typ/10.8 max nC at VDS=20 V, ID=6 A; trr 18 ns, Qrr 10 nC at IF=6 A). No curves needed.",
+  "minutes": 4,
+  "verified": true
+ }
+}

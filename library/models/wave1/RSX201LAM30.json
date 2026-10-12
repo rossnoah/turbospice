@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RSX201LAM30",
+    "mfg": "Rohm",
+    "type": "schottky",
+    "ds": "ROHM RSX201LAM30 Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-128/PMDTM)",
+    "fig": "Absolute Maximum Ratings (VRM 30 V, Io 2 A); Characteristics table (VF max 0.44 V at 2 A, IR max 150 uA at 30 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/10 mA/100 mA/1 A/2 A (0.123/0.185/0.249/0.332/0.373 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (119 pF)",
+    "vf": [[0.01, 0.185], [0.1, 0.249], [2.0, 0.373]],
+    "vf_max": [2.0, 0.44],
+    "ct": [1.19e-10, 10],
+    "vrrm": 30,
+    "iave": 2,
+    "ir_max": [30, 0.00015],
+    "trr_note": "datasheet gives only a trr dispersion map (Ave. 25.4 ns at IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10); not used, consistent with other Schottky entries (no Tt for a majority-carrier diode)"
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx201lam30tr-e.pdf",
+    "datasheet_rev": "2022/01/18 Rev.003",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Single diode, SOD-128 (PMDTM). VF points read by pixel measurement of a 300 dpi render of the VF-IF figure (25 C is the 4th curve from the left; 1 mA reads 0.123 V, 1 A 0.332 V, slope ~62 mV/decade at low current). Ct read off VR-Ct curve at 10 V = 119 pF (curve ~183 pF at 4 V, ~100 pF at 15 V, ~85 pF at 30 V); table gives no Ct. IR curve at 25 C/30 V reads ~60 uA vs 150 uA max, so leakage is significant (coordinator may consider ct_leak_sub). Datasheet URL is the TR (taping) orderable code; product title is RSX201LAM30.",
+    "minutes": 10
+  }
+}

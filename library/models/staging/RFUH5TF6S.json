@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFUH5TF6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RFUH5TF6S Super Fast Recovery Diode datasheet (2016.09 - Rev.A)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 5 A at Tc = 90 C, IFSM 30 A); Electrical Characteristics table (VF typ/max 2.0/2.8 V at 5 A; IR max 10 uA at 600 V; trr typ/max 12/25 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.57 V at 10 mA, 1.36 V at 1 A, 2.10 V at 5 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C: 25 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.57
+   ],
+   [
+    1.0,
+    1.36
+   ],
+   [
+    5.0,
+    2.1
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   2.8
+  ],
+  "ct": [
+   2.5e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.2e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 5,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFUH5TF6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfuh5tf6s-e.pdf",
+  "datasheet_rev": "2016.09 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in TO220NFM (2-pin). Forward points read off the VF-IF figure by pixel measurement (log IF axis, linear VF in mV); the Tj = 25 C curve is the fourth of five curves from the left (150, 125, 75, 25, -40 C). The 5 A reading of 2.10 V agrees with the table typ 2.0 V. Ct read off the VR-Ct curve at 10 V (curve: ~61 pF at 1 V, ~34 pF at 5 V, ~18 pF at 20 V, ~15 pF at 30 V). pdftotext renders the IR unit as 'mA'; the rendered page shows uA.",
+  "minutes": 8,
+  "verified": true
+ }
+}

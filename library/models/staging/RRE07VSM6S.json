@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RRE07VSM6S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RRE07VSM6S Rectifier Diode (Standard Rectifier) datasheet, 2015.04 Rev.B (TUMD2SM)",
+  "fig": "Absolute maximum ratings (VRM 600 V, VR 600 V DC, Io 0.7 A, IFSM 2 A); Electrical characteristics table (VF typ 1.0 V / max 1.1 V at IF=0.7 A, IR typ 0.01 uA / max 1 uA at VR=600 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA / 0.7 A (0.735 / 0.850 / 0.999 V; matches table typ 1.0 V at 0.7 A); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (1.8 pF)",
+  "vf": [
+   [
+    0.01,
+    0.735
+   ],
+   [
+    0.1,
+    0.85
+   ],
+   [
+    0.7,
+    0.999
+   ]
+  ],
+  "vf_max": [
+   0.7,
+   1.1
+  ],
+  "ct": [
+   1.8e-12,
+   10
+  ],
+  "vrrm": 600,
+  "iave": 0.7,
+  "ir_max": [
+   600,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RRE07VSM6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rre07vsm6s.pdf",
+  "datasheet_rev": "2015.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single standard rectifier (silicon epitaxial planar), 600 V / 0.7 A in TUMD2SM (SOD-323HE). No trr given, so no transit time. Curves read by pixel measurement of page 2 rendered at 200 dpi, calibrated on the gridlines (VF-IF: Tj=25 C is the rightmost curve, line centre taken; additional readings 0.617 V at 1 mA, 0.92 V at 0.3 A, ~1.05 V at 1 A. VR-Ct: linear 0-30 V, log C; ~6.3 pF at 0 V, 2.3 pF at 5 V, 1.2 pF at 30 V). pdftotext drops the IR unit; rendered table reads uA. Datasheet URL found via web search on Rohm's fscdn host; verified as the 4-page PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

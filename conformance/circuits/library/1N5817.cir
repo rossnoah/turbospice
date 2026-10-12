@@ -41,6 +41,7 @@ Dct 0 ct 1N5817
 .meas tran ir find I(Vlk) at=0.5u
 .meas tran irv param abs(ir)
 .meas tran ict find I(Vct) when V(ct)=4
-.meas tran ct param abs(ict)/1e6
+.meas tran ict0 find I(Vct) at=0.5u
+.meas tran ct param abs(ict-ict0)/1e6
 .options numdgt=16 plotwinsize=0
 .end

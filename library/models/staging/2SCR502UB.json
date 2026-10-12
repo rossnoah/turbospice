@@ -1,0 +1,128 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR502UB",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR502EB / 2SCR502UB NPN 500mA 30V General purpose transistors, UMT3F (SOT-323FL) datasheet (20150730 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 0.5 A; hFE 200-500 at IC 100 mA, VCE 2 V; VCE(sat) typ 100 mV / max 300 mV at IC/IB 200/10 mA; fT 360 MHz typ at IE -100 mA, VCE 10 V; Cob 3 pF typ at VCB 10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE 2 V, 25 C: VBE ~0.60 V at 1 mA, ~0.66 V at 10 mA, ~0.71 V at 100 mA); Fig.2 'Typical Output Characteristics' (Early slope: IB 0.2 mA 0.0667 -> 0.0685 A from 0.4 to 1.0 V (VA ~22 V), IB 0.4 mA 0.1218 -> 0.1247 A from 0.6 to 1.0 V (VA ~16 V, still curving); 0.2 mA from 0.6 to 1.0 V gives ~50 V; VA taken ~25 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE 2 V: ~383 at 1 mA, ~393 at 10 mA, ~337 at 100 mA, ~275 at 300 mA, ~132 at 500 mA (not used, sharp quasi-saturation drop); VCE 5 V: ~223 at 500 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.020 V at 10 mA, ~0.064 V at 100 mA, ~0.11 V at 200 mA (consistent with table), ~0.24 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.68 V at 10 mA, ~0.77 V at 100 mA, ~0.93 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 10 V: ~360 MHz at -100 mA, consistent with table); Fig.9 'Emitter input capacitance / Collector output capacitance' (Cib ~25 pF at VEB 0.5 V; Cob ~3.1 pF at VCB 10 V)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    337,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    383,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    393,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    275,
+    null,
+    null
+   ],
+   [
+    0.5,
+    5,
+    223,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.71,
+   null
+  ],
+  "vcesat": [
+   [
+    0.2,
+    0.01,
+    0.1,
+    0.3
+   ],
+   [
+    0.01,
+    0.0005,
+    0.02,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.064,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.24,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.68,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.77,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   3e-12,
+   10
+  ],
+  "cibo": [
+   2.5e-11,
+   0.5
+  ],
+  "vaf": 25,
+  "vceo": 30,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SCR502UB"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr502ubtl-e.pdf",
+  "datasheet_rev": "20150730 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN; datasheet covers 2SCR502EB (EMT3F) and 2SCR502UB (UMT3F), same electrical data. Table gives hFE limits at 100 mA/2 V, VCE(sat) at 200/10 mA, fT, Cob; other hFE points, VBE(on), VBE(sat), Cib and VA are curve readings (Fig.1/2/4/6/7/9). vcesat lists the table point first so the Rc fit anchors on it. vaf=25 is from Fig.2 output-curve slopes (VCE <= 1 V only, imprecise: 16-50 V depending on segment), not a default. No switching-time data in datasheet, so no sw block. hFE 500 mA / 2 V point (~132) omitted (quasi-saturation knee); 5 V reading used instead. mfg written as catalogue 'Rohm' (older entries use 'ROHM').",
+  "minutes": 10,
+  "verified": true
+ }
+}

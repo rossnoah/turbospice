@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSR020P05",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSR020P05FRA Pch -45V -2A Small Signal MOSFET, AEC-Q101, TSMT3 (Datasheet 20160808 - Rev.001); the datasheet spells the part 'RSR020P05FRA' (automotive grade of RSR020P05; the plain rsr020p05-e.pdf URL is no longer hosted)",
+  "fig": "Absolute maximum ratings (VDSS -45 V, ID -2.0 A); Electrical characteristics table (VGS(th) -1.0/-3.0 V at -1 mA, RDS(on) typ/max at VGS=-10/-4.5/-4 V and ID=-2 A, RG 21 ohm typ, |Yfs| 1.2 min / 4.0 typ at VDS=-10 V, ID=-2 A, Ciss/Coss/Crss at VDS=-10 V, Qg/Qgs/Qgd at VDD=-25 V, ID=-2 A, VGS=-4.5 V); Body diode table (VSD max -1.2 V at IS=-2 A); Fig.8 Typical Transfer Characteristics (25 C curve crosses -ID = 1 mA at -VGS ~2.0 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.84 V at 2 A)",
+  "vds": 45,
+  "id": 2.0,
+  "vth": [
+   1.0,
+   2.0,
+   3.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2.0,
+    0.13,
+    0.19
+   ],
+   [
+    4.5,
+    2.0,
+    0.18,
+    0.26
+   ],
+   [
+    4.0,
+    2.0,
+    0.2,
+    0.28
+   ]
+  ],
+  "gfs": [
+   4.0,
+   1.2,
+   10,
+   2.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5e-10,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.5e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 25,
+   "id": 2.0,
+   "qgd": 1.2e-09
+  },
+  "vsd": [
+   2.0,
+   0.84,
+   1.2
+  ],
+  "rg": 21,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSR020P05"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsr020p05fra-e.pdf",
+  "datasheet_rev": "20160808 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single P-channel MOSFET with built-in G-S protection diode; magnitudes stored per library convention. Only the RSR020P05FRA (AEC-Q101) datasheet is hosted by ROHM; rsr020p05-e.pdf and rsr020p05tl-e.pdf return 404. VGS(th) typ (Fig.8) and VSD typ (Fig.21) are 25 C curve readings; all other values are table figures. Rg is the datasheet's 21 ohm typ. Gate charge is specified at VGS=-4.5 V (not 10 V).",
+  "minutes": 6,
+  "verified": true
+ }
+}

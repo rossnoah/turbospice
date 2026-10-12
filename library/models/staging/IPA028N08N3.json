@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPA028N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPA028N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO-220-FP, Data Sheet Rev. 2.0 (2009-02-23); datasheet spells the part 'IPA028N08N3 G'",
+  "fig": "Maximum ratings (ID 89 A at TC=25 C, package limited); Static characteristics (VGS(th) 2/2.8/3.5 V at 270 uA, RDS(on) at VGS=10 V and 6 V, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=40 V, 1 MHz); Gate Charge Characteristics (Qg 0-10 V, Qgd); Reverse Diode (VSD, trr, Qrr)",
+  "vds": 80,
+  "id": 89,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   0.00027
+  ],
+  "ron": [
+   [
+    10,
+    89,
+    0.0024,
+    0.0028
+   ],
+   [
+    6,
+    44,
+    0.0028,
+    0.0042
+   ]
+  ],
+  "gfs": [
+   178,
+   89,
+   0.4984,
+   89
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.07e-08,
+    1.42e-08
+   ],
+   "coss": [
+    2.89e-09,
+    3.84e-09
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-07,
+   "max": 2.06e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 89,
+   "qgd": 3e-08
+  },
+  "vsd": [
+   89,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   7.8e-08,
+   1.81e-07,
+   89
+  ],
+  "rg": 2.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPA028N08N3"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/IPA028N08N3GXKSA1-Infineon-datasheet-8434287.pdf",
+  "datasheet_rev": "Rev. 2.0, 2009-02-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of Infineon's own datasheet (Rev. 2.0, 2009-02-23) on Octopart's datasheet host; infineon.com and Mouser refused scripted download. All values from the tables at Tj=25 C; no curves needed. gfs 89 min / 178 typ at |VDS|>2|ID|RDS(on)max, ID=89 A, recorded as VDS=0.4984 V (2*89 A*2.8 mOhm). Qg 155/206 nC VGS 0-10 V, VDD=40 V, ID=89 A; Qgd 30 nC, Qgs 50 nC, Vplateau 4.6 V. Crss 100 pF typ, no max. VSD 0.9/1.2 V at IF=89 A. trr 78 ns, Qrr 181 nC at VR=40 V, IF=IS (IS rating 89 A), 100 A/us; recorded IF=89 A. ID 89 A is package limited (chip 251 A in TO-220). RG 2.7 ohm typ.",
+  "minutes": 6,
+  "verified": true
+ }
+}

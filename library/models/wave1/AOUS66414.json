@@ -1,0 +1,45 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "AOUS66414",
+    "mfg": "AOS",
+    "pol": "N",
+    "ds": "Alpha & Omega AOUS66414 40V N-Channel AlphaSGT (Rev 1.0, May 2019)",
+    "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters)",
+    "vds": 40,
+    "id": 92,
+    "vth": [1.3, 1.8, 2.3, 0.00025],
+    "ron": [
+      [10, 20, 0.0018, 0.0022],
+      [4.5, 20, 0.0025, 0.0032]
+    ],
+    "gfs": [100, null, 5, 20],
+    "caps": {
+      "vds": 20,
+      "ciss": [4.35e-09, null],
+      "coss": [7.3e-10, null],
+      "crss": [4e-11, null]
+    },
+    "qg": {
+      "typ": 5.5e-08,
+      "max": 8e-08,
+      "vgs": 10,
+      "vds": 20,
+      "id": 20,
+      "qgd": 3.6e-09
+    },
+    "vsd": [1.0, 0.7, 1.0],
+    "trr": [1.8e-08, 4.5e-08, 20],
+    "rg": 1.6,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AOUS66414.pdf",
+    "datasheet_rev": "Rev 1.0, May 2019",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda=0.005 (library default for power MOSFETs)"],
+    "notes": "All values from the page-2 Electrical Characteristics table (Ultra SO-8). ID=92 A is the TC=25C package-limited rating. VGS(th) 1.3/1.8/2.3 V at 250 uA (PDF text renders the micro sign as 'm'). RDS(on) 1.8/2.2 mOhm at 10 V/20 A and 2.5/3.2 mOhm at 4.5 V/20 A. gFS 100 S at VDS=5 V, ID=20 A. Caps at VDS=20 V, 1 MHz: Ciss 4350, Coss 730, Crss 40 pF. Qg(10V) 55 typ/80 max nC at VDS=20 V, ID=20 A; Qgd 3.6 nC. Rg 1.6 ohm typ (0.8-2.4). Body diode VSD 0.7 typ/1.0 max at IS=1 A; trr 18 ns, Qrr 45 nC at IF=20 A, di/dt=500 A/us.",
+    "minutes": 3
+  }
+}

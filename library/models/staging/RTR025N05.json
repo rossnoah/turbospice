@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTR025N05",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RTR025N05 Nch 4.5V 2.5A Middle Power MOSFET, TSMT3 / SOT-346T (Datasheet 20150918 - Rev.001)",
+  "fig": "Absolute maximum ratings (VDSS 45 V, ID 2.5 A); Electrical characteristics table (VGS(th) 0.5/1.5 V at VDS=10 V, ID=1 mA; RDS(on) 95/130, 100/140, 125/175 mOhm at VGS=4.5 V, 4 V, 2.5 V, ID=2.5 A; RG 9.2 ohm typ; |Yfs| min 2.0 S at VDS=10 V, ID=2.5 A; Ciss/Coss/Crss 250/60/30 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 3.2 nC, Qgs 0.9 nC, Qgd 0.7 nC at VDD=25 V, ID=2.5 A, VGS=4.5 V); Body diode table (VSD max 1.2 V at IS=2.5 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.12 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve: ~4.3 S at 2.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.85 V at 2.5 A)",
+  "vds": 45,
+  "id": 2.5,
+  "vth": [
+   0.5,
+   1.12,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    2.5,
+    0.095,
+    0.13
+   ],
+   [
+    4.0,
+    2.5,
+    0.1,
+    0.14
+   ],
+   [
+    2.5,
+    2.5,
+    0.125,
+    0.175
+   ]
+  ],
+  "gfs": [
+   4.3,
+   2.0,
+   10,
+   2.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.5e-10,
+    null
+   ],
+   "coss": [
+    6e-11,
+    null
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.2e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 25,
+   "id": 2.5,
+   "qgd": 7e-10
+  },
+  "vsd": [
+   2.5,
+   0.85,
+   1.2
+  ],
+  "rg": 9.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTR025N05"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/1ec5/0900766b815399c4.pdf",
+  "datasheet_rev": "20150918 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (TSMT3). ROHM no longer hosts the RTR025N05 datasheet (fscdn rtr025n05tl-e.pdf 404s); used the unmodified ROHM datasheet PDF archived by RS Components. VGS(th) typ (Fig.9, 25 C, on the line from ~1.2 V at -25 C to ~0.82 V at 125 C), gfs typ (Fig.10, 25 C curve, second from top, at 2.5 A; curves span ~3.6-4.8 S) and VSD typ (Fig.21, 25 C curve at 2.5 A; ~0.74/0.81/0.85/0.91 V for 125/75/25/-25 C) are curve readings; all other values are table figures. Qg given only at VGS=4.5 V (typ only). Capacitances typ only.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSS060P05",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSS060P05HZG Pch -45V -6A Power MOSFET Datasheet (20190909 - Rev.001); marking RSS060P05 (catalogue name RSS060P05 is the marking / base part of RSS060P05HZG)",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~2.02 V at 25 C, ID = -1 mA); Fig.20 Source Current vs. Source Drain Voltage (25 C: ~0.82 V at 6 A)",
+  "vds": 45,
+  "id": 6.0,
+  "vth": [
+   1.0,
+   2.02,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    6.0,
+    0.026,
+    0.036
+   ],
+   [
+    4.5,
+    6.0,
+    0.035,
+    0.049
+   ],
+   [
+    4.0,
+    6.0,
+    0.038,
+    0.053
+   ]
+  ],
+  "gfs": [
+   null,
+   8.0,
+   10,
+   6.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.7e-09,
+    null
+   ],
+   "coss": [
+    3.6e-10,
+    null
+   ],
+   "crss": [
+    2.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.22e-08,
+   "vgs": 5,
+   "vds": 25,
+   "id": 6.0,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   6.0,
+   0.82,
+   1.2
+  ],
+  "rg": 3.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSS060P05"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rss060p05hzgtb-e.pdf",
+  "datasheet_rev": "20190909 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel, SOP8. No standalone RSS060P05 datasheet found at Rohm's URL patterns; the RSS060P05HZG (AEC-Q101) datasheet lists marking 'RSS060P05' and was used. Magnitudes (signs dropped for pchan). VGS(th) min/max -1.0/-2.5 V at VDS=-10V, ID=-1mA (table); typ 2.02 V read from Fig.9 at 25 C (line 2.18 V at -25 C to 1.69 V at 125 C). RDS(on) typ/max from table at -10V, -4.5V, -4.0V, all at ID=-6A. |Yfs| min 8 S at VDS=-10V, ID=-6A (table); no typ and no |Yfs| figure, so gfs typ left null. Rg 3.6 ohm typ (table, f=1MHz open drain). Caps typ only at VDS=-10V, VGS=0, 1MHz. Qg 23.0 nC typ / 32.2 nC max, Qgs 6.6 nC, Qgd 8.0 nC at VDD~-25V, ID=-6A, VGS=-5V. VSD max 1.2 V at IS=-6A (table); typ ~0.82 V read from Fig.20 25 C curve at 6 A. No trr/Qrr given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5255",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH5255PbF HEXFET Power MOSFET, PQFN 5x6 (March 17, 2015); datasheet spells the part IRFH5255PbF",
+  "fig": "Absolute Maximum Ratings (page 1); Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.77 V at 15 A)",
+  "vds": 25,
+  "id": 51,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.005,
+    0.006
+   ],
+   [
+    4.5,
+    15,
+    0.0088,
+    0.0109
+   ]
+  ],
+  "gfs": [
+   null,
+   48,
+   13,
+   15
+  ],
+  "caps": {
+   "vds": 13,
+   "ciss": [
+    9.88e-10,
+    null
+   ],
+   "coss": [
+    2.89e-10,
+    null
+   ],
+   "crss": [
+    1.27e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.45e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 13,
+   "id": 15,
+   "qgd": 2.7e-09
+  },
+  "vsd": [
+   15,
+   0.77,
+   1.0
+  ],
+  "trr": [
+   1.1e-08,
+   7.8e-09,
+   15
+  ],
+  "rg": 0.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5255"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh5255pbf.pdf",
+  "datasheet_rev": "March 17, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR/Infineon datasheet. id = 51 A at TC(bottom) = 25 C (15 A at TA = 25 C). RDS(on) 5.0/6.0 mOhm at VGS = 10 V and 8.8/10.9 mOhm at VGS = 4.5 V, both ID = 15 A. VGS(th) 1.35/1.80/2.35 V at ID = 25 uA. gfs table minimum only (48 S at VDS = 13 V, ID = 15 A). Qg 14.5 nC typ at VGS = 10 V (no max at 10 V); at VGS = 4.5 V Qg is 7.0 typ / 11 max nC, Qgd 2.7 nC (VDS = 13 V, ID = 15 A). Caps at VDS = 13 V, f = 1 MHz. Rg 0.6 ohm typ from table. trr 11 ns / Qrr 7.8 nC typ at IF = 15 A, di/dt = 300 A/us. VSD max 1.0 V at 15 A; typ 0.77 V read from Fig 7 (25 C curve).",
+  "minutes": 4,
+  "verified": true
+ }
+}

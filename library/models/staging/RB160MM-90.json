@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB160MM-90",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB160MM-90 Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 90 V, Io 1 A); Characteristics table (VF max 0.73 V at 1 A; IR max 100 uA at 90 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.269 V at 10 mA, 0.442 V at 0.3 A, 0.654 V at 1 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 29 pF at 10 V); 'trr dispersion map' (Ave 8.10 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.269
+   ],
+   [
+    0.3,
+    0.442
+   ],
+   [
+    1.0,
+    0.654
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.73
+  ],
+  "ct": [
+   2.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 8.1e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 90,
+  "iave": 1,
+  "ir_max": [
+   90,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB160MM-90"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb160mm-90tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 90 V / 1 A Schottky in SOD-123FL (PMDU). Curves read by pixel measurement of page 2 rendered at 300/600 dpi, calibrated on the major gridlines; the 25 C forward curve was traced through the region near 0.5-0.7 A where the 75/25/-25 C curves converge (ordering 150>125>75>25>-25 C in current holds both below and above the convergence; at 1200 mV the 25 C curve ends at ~3.7 A, -25 C at ~2.7 A). Additional 25 C forward readings: 0.226 V at 2 mA, 0.357 V at 0.1 A, 0.401 V at 0.2 A, 0.832 V at 2 A (1 A typ 0.654 V is under the 0.73 V table max). Additional Ct readings: ~82 pF at 1 V, ~45 pF at 4 V, ~21 pF at 20 V. trr is the average (8.10 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as the PDF datasheet.",
+  "minutes": 12,
+  "verified": true
+ }
+}

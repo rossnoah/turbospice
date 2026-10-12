@@ -1,0 +1,29 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "LS3250C",
+    "mfg": "Linear_Systems",
+    "pol": "NPN",
+    "ds": "Linear Integrated Systems LS3250A/B/C Monolithic Dual Matched NPN Transistor, Doc 201128 11/23/2020 Rev# A8 ECN# LS3250",
+    "fig": "Absolute Maximum Ratings (IC 50 mA); Electrical Characteristics table, LS3250C column (BVCEO min 20 V at 10 mA; hFE min 50 at 1 mA, 40 at 10 mA, 30 at 35 mA, all VCE 5 V; VCE(sat) max 1.2 V at IC 10 mA / IB 1 mA; COBO 2 pF max at VCB 10 V; fT 600 MHz at IC 1 mA, VCE 5 V, printed in the MAX column). Shared A/B/C typical curves: Fig-5 hFE vs IC at VCB 5 V (150 at 1 mA, 148 at 10 mA, 131 at 35 mA); Fig-7/Fig-8 VCE(sat) at 25 C (0.15 V at 10 mA/1 mA, 0.275 V at 20 mA/2 mA); Fig-9/Fig-10 VBE at VCB 5 V, 25 C (0.69 V at 1 mA).",
+    "hfe": [[0.001, 5, 150, 50, null], [0.01, 5, 148, 40, null], [0.035, 5, 131, 30, null]],
+    "vbe_on": [0.001, 5, 0.69, null],
+    "vcesat": [[0.01, 0.001, 0.15, 1.2], [0.02, 0.002, 0.275, null]],
+    "vbesat": [],
+    "ft": [600000000.0, 0.001, 5],
+    "cobo": [2e-12, 10],
+    "vaf": 100,
+    "vceo": 20,
+    "icmax": 0.05
+  },
+  "meta": {
+    "parts": ["LS3250C"],
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_88c74da0975541359eea9fe86d5bd590.pdf",
+    "datasheet_rev": "Doc 201128 11/23/2020 Rev# A8",
+    "status": "partial",
+    "missing": ["cibo"],
+    "defaults_used": ["vaf=100 (no Early-voltage / output-characteristic data in the datasheet)"],
+    "notes": "Monolithic dual matched NPN; one device modelled. The datasheet gives no input capacitance (Cibo/Ceb), so cibo is missing and the part is partial. It gives no VBE(sat) either, so vbesat is empty. The typical-characteristic figures (pp. 3-5) cover all three grades. Their hFE (~150 at 1 mA) matches the A grade, while the C-grade minimums are much lower (50/40/30), so the typ values in the hfe rows are the shared series curve and not C-specific. Fig-5 and Fig-10 are taken at VCB 5 V (VCE about 5.7 V), recorded as VCE 5 V. fT 600 MHz is printed in the MAX column (the description says 'up to 600MHz'); recorded as the fT point. The C grade's BVCEO (20 V min) is used as vceo. VCE(sat) curve readings come from Fig-8 at 25 C.",
+    "minutes": 7
+  }
+}

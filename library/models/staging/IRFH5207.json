@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5207",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH5207PbF HEXFET Power MOSFET, 75 V, PQFN 5x6 mm (March 12, 2015); datasheet spells the part IRFH5207PbF",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.84 V at 43 A); Fig 10 Threshold Voltage vs Temperature (ID=100uA: ~2.97 V at 25 C)",
+  "vds": 75,
+  "id": 71,
+  "vth": [
+   2.0,
+   2.97,
+   4.0,
+   0.0001
+  ],
+  "ron": [
+   [
+    10,
+    43,
+    0.008,
+    0.0096
+   ]
+  ],
+  "gfs": [
+   null,
+   51,
+   25,
+   43
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.474e-09,
+    null
+   ],
+   "coss": [
+    3.13e-10,
+    null
+   ],
+   "crss": [
+    1.33e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4e-08,
+   "max": 6e-08,
+   "vgs": 10,
+   "vds": 38,
+   "id": 43,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   43,
+   0.84,
+   1.3
+  ],
+  "trr": [
+   2.6e-08,
+   1.3e-07,
+   43
+  ],
+  "rg": 1.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5207"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh5207pbf.pdf",
+  "datasheet_rev": "March 12, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 75 V PQFN 5x6 HEXFET. ID 71 A at TC(bottom)=25C (13 A at TA=25C). RDS(on) typ/max 8.0/9.6 mOhm at VGS=10V ID=43A (only one RDS(on) table point). VGS(th) 2.0-4.0 V at 100 uA (no typ in table); typ ~2.97 V read from Fig 10 100 uA curve at 25 C. gfs min 51 S at VDS=25V ID=43A (no typ). Caps typ at VDS=25V, VGS=0, 1 MHz. Qg typ/max 40/60 nC at VDS=38V VGS=10V ID=43A, Qgd typ 12 nC. RG typ 1.7 ohm. VSD max 1.3 V at 43 A; typ ~0.84 V read from Fig 7 (25 C curve). trr/Qrr typ 26 ns / 130 nC at IF=43A, di/dt=500A/us.",
+  "minutes": 5,
+  "verified": true
+ }
+}

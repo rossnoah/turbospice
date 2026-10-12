@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQJ840EP",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SQJ840EP Automotive N-Channel 30 V (D-S) 175 C MOSFET, PowerPAK SO-8L (Document Number 70325, S15-1878-Rev. C, 17-Aug-15)",
+  "fig": "Absolute Maximum Ratings (VDS, ID at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at 10 V and 4.5 V, gfs, Ciss/Coss/Crss at VDS=15 V, Qg/Qgd at VGS=10 V, VSD)",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10.3,
+    0.0075,
+    0.0093
+   ],
+   [
+    4.5,
+    8.7,
+    0.011,
+    0.0138
+   ]
+  ],
+  "gfs": [
+   38,
+   null,
+   15,
+   16
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.55e-09,
+    1.9e-09
+   ],
+   "coss": [
+    5.75e-10,
+    6.9e-10
+   ],
+   "crss": [
+    2.1e-10,
+    2.6e-10
+   ]
+  },
+  "qg": {
+   "typ": 2.53e-08,
+   "max": 3.8e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 16.5,
+   "qgd": 5.4e-09
+  },
+  "vsd": [
+   10,
+   0.8,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQJ840EP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/70325/sqj840ep.pdf",
+  "datasheet_rev": "S15-1878-Rev. C, 17-Aug-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel PowerPAK SO-8L. All values from the Specifications table at TC=25C. VGS(th) 1.2/1.7/2.2 V at ID=250uA. RDS(on) typ/max 7.5/9.3 mOhm at 10V,10.3A; 11.0/13.8 mOhm at 4.5V,8.7A. gfs 38 S typ at VDS=15V, ID=16A. Caps typ/max at VGS=0, VDS=15V, 1MHz: Ciss 1550/1900, Coss 575/690, Crss 210/260 pF. Qg 25.3 typ/38 max nC at VGS=10V, VDS=15V, ID=16.5A; Qgd 5.4 nC. VSD 0.8 typ/1.2 max at IF=10A. id=30 A is package-limited TC=25C rating. Rg given only as min 0.4 / max 1.5 ohm (no typ); rg field omitted so fit_models uses its default 2 ohm, which lies above the datasheet range -- coordinator may prefer a value inside 0.4-1.5 ohm. No trr/Qrr given (trr omitted). No SPICE model fetched.",
+  "minutes": 4,
+  "verified": true
+ }
+}

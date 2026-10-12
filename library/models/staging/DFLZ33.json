@@ -1,0 +1,22 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "DFLZ",
+  "mfg": "Diodes_Inc.",
+  "ds": "Diodes Incorporated DFLZ5V1 - DFLZ39 1.0W Surface Mount Power Zener Diode (PowerDI123), DS30464 Rev. 15 - 2, June 2023",
+  "fig": "Electrical Characteristics table (DFLZ33: VZ nom 33 V, min 31 V, max 35 V at IZT = 25 mA; ZZT typ 5 ohm / max 15 ohm at IZT; IR max 1 uA at VR = 24 V); Maximum Ratings (VF <= 1.2 V at IF = 200 mA); Thermal Characteristics (PD = 1.0 W, Note 5); Figure 2 Typical Forward Characteristics (read: ~0.635 V at 1 mA, ~0.70 V at 10 mA, ~0.76 V at 100 mA); Figure 3 Typical Total Capacitance vs. Nominal Zener Voltage (f = 1 MHz, VR = 1 V curve read at VZ = 33 V: ~190 pF). tol = (35-31)/2/33 from table min/max. No IZK/ZZK (knee) data in the datasheet.",
+  "tol": 0.06,
+  "vf": [[0.001, 0.635], [0.01, 0.70], [0.1, 0.76]],
+  "vf_max": [0.2, 1.2],
+  "pd": 1.0,
+  "ct": [1.9e-10, 1],
+  "cols": ["suffix", "vz", "izt", "zzt", "ir", "vr"],
+  "rows": [["33", 33, 0.025, 15, 1e-06, 24]]
+ },
+ "meta": {"parts": ["DFLZ33"],
+  "datasheet_url": "https://www.diodes.com/assets/Datasheets/DFLZ5V1-DFLZ39.pdf",
+  "datasheet_rev": "DS30464 Rev. 15 - 2 (June 2023)",
+  "status": "partial",
+  "missing": ["izk", "zzk"],
+  "defaults_used": [],
+  "notes": "Datasheet table gives VZ/IZT, ZZT (typ 5, max 15 ohm; max used, like other entries), IR/VR and temperature coefficient only; no knee impedance ZZK at IZK and no Zz-Iz curve, which fit_models.zener() requires. Forward curve and capacitance (Fig. 3, VR = 1 V) are series-wide typical curves; Fig. 2 readings taken from a 200 dpi render. Only the DFLZ33 row is included (the one catalogue part for this unit). Not to be confused with the MCC part of the same name.",
+  "minutes": 6}}

@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSJ689A",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems LSJ689 Low Noise Low Capacitance Monolithic Dual P-Channel JFET Amplifier (Doc 201180, 07/23/19, Rev A9, ECN LSJ689); the datasheet lists only 'LSJ689' (no A grade/bin is defined), so LSJ689A uses the LSJ689 figures; one device of the dual modelled",
+  "fig": "Electrical Characteristics table p.2 (VDS = -15 V: IDSS -2.5..-30 mA, VGS(off) 1.5..5.0 V, Gfs >= 1500 uS full conductance at VGS = 0, GOS 38 uS typ full conductance at VGS = 0); Matching table p.2 (Ciss 8 pF typ, Crss 3 pF typ at VDS = -15 V, ID = -200 uA, f = 1 MHz, so Cgs = 8 - 3 = 5 pF, Cgd = 3 pF); IDSS typ from Fig. 'Drain Current vs Gate-to-Source Voltage' p.4 (VDS = -10 V, ~-14 mA at VGS = 0, ~0 near VGS = 2.7 V), consistent with p.4 'Output Characteristics' (VGS = 0 ~-14 mA); gfs typ from Fig. 'Forward Transconductance vs Drain-to-Source Current' p.4 (VDS = -10 V, ~9000 uS at IDSS = -14 mA), cross-checked with p.6 'Square root of Drain Current vs VGS' (extrapolated cutoff ~2.85 V vs 2*IDSS/gfs = 3.1 V); lambda from table p.2 GOS 38 uS typ full output conductance (VDS = -15 V, VGS = 0) / IDSS ~14 mA ~ 0.0027/V; NOT confirmed by the curves: p.5 'Output Conductance vs Drain Current' (VDS = -15 V) shows only ~4.8 uS at ID = -10 mA (~0.0004-0.0005/V) and the p.4 VGS = 0 output characteristic is nearly flat, so the table and curves disagree by ~8x (see meta.notes)",
+  "vds": -10,
+  "idss": 0.014,
+  "gfs": 0.009,
+  "idss_lim": [
+   0.0025,
+   0.03
+  ],
+  "vgsoff_lim": [
+   1.5,
+   5.0
+  ],
+  "gfs_lim": [
+   0.0015,
+   null
+  ],
+  "cgs": 5e-12,
+  "cgd": 3e-12,
+  "lambda": 0.0027
+ },
+ "meta": {
+  "parts": [
+   "LSJ689A"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_c7beb68b5002430093ba1bc42da19bec.pdf",
+  "datasheet_rev": "Doc 201180 Rev A9 07/23/19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual P-channel JFET; one device modelled. Datasheet defines no 'A' suffix grade, so LSJ689 figures were used for LSJ689A (coordinator may want to confirm the catalogue A suffix is not an IDSS bin). The datasheet page 2 prints a vendor SPICE .MODEL block; it was NOT used (only tables and typical curves). Table Ciss/Crss (8/3 pF at ID = -200 uA) used; note the p.5 curves at VGS = 0 show much larger values (Ciss ~20 pF at VDS = -15 V, Crss ~4 pF at VGD = 15 V). Table Gfs 1500 uS min at VGS = 0 is far below the typical curve (~9 mS at 14 mA), so gfs typ comes from the curve. Output conductance conflict: table p.2 GOS 38 uS typ (VGS = 0, VDS = -15 V) gives lambda ~0.0027/V and was used as the tabulated typ figure, but the p.5 'Output Conductance vs Drain Current' curve (~4.8 uS at -10 mA, ~5-6 uS extrapolated to -14 mA) and the p.5 Gos-vs-VGS(off) curve (~5 uS) imply lambda ~0.0004/V; the table's low-current row (3 uS at ID = -200 uA) also disagrees with the curve (~0.2 uS there). The datasheet is internally inconsistent; lambda is uncertain within ~0.0004-0.0027/V.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF2001NS3D",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF2001NS3D Super Fast Recovery Diode data sheet (2011.10 - Rev.A), TO263S/LPDS, cathode-common dual",
+  "fig": "Absolute maximum ratings (VRM 350 V, VR 300 V, Io 20 A total with 1/2 Io per diode); Electrical characteristics per diode (VF 1.2 typ / 1.3 max V at IF=10 A, IR 0.03 typ / 10 max uA at 300 V, trr 17 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/10 A (0.596/0.786/1.18 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (54 pF); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.1,
+    0.596
+   ],
+   [
+    1.0,
+    0.786
+   ],
+   [
+    10.0,
+    1.18
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   1.3
+  ],
+  "ct": [
+   5.4e-11,
+   10
+  ],
+  "vrrm": 350,
+  "iave": 10,
+  "ir_max": [
+   300,
+   1e-05
+  ],
+  "trr": {
+   "typ": 1.7e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  }
+ },
+ "meta": {
+  "parts": [
+   "RF2001NS3D"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/2d4e/0900766b81616623.pdf",
+  "datasheet_rev": "2011.10 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual super fast recovery rectifier; one diode modelled (all table values are per diode; iave = 1/2 of Io 20 A). VF curve digitised from the 25 C trace (10 A reading 1.18 V agrees with typ 1.2 V and the dispersion-map average 1.163 V). Ct curve also gives ~197 pF at 0 V (dispersion map average 207.8 pF at VR=0). vrrm uses the repetitive peak VRM 350 V (DC VR is 300 V).",
+  "minutes": 8,
+  "verified": true
+ }
+}

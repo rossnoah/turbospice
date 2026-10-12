@@ -1,0 +1,100 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN3R7-100BSE",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN3R7-100BSE N-channel 100 V, 3.95 mOhm, standard level MOSFET in D2PAK (product data sheet, 3 September 2018) (catalog maker NXP -> Nexperia)",
+  "fig": "Table 6 Characteristics (static, dynamic, source-drain diode); Fig. 6 'Output characteristics' (Tj = 25 C, read at VDS = 4 V where the curves are flat: ID ~15 A at VGS = 4.5 V, ~33 A at 5 V, ~60 A at 5.5 V, ~93 A at 6 V; consistent with Fig. 9 transfer curve at VDS = 8 V); Fig. 8 'Forward transconductance' (Tj = 25 C, VDS = 8 V: gfs ~36 S at ID = 25 A)",
+  "vds": 100,
+  "id": 120,
+  "vth": [
+   2.0,
+   2.66,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00336,
+    0.00395
+   ]
+  ],
+  "gfs": [
+   36,
+   null,
+   8,
+   25
+  ],
+  "transfer": [
+   [
+    4.5,
+    15.0
+   ],
+   [
+    5.0,
+    33.0
+   ],
+   [
+    5.5,
+    60.0
+   ],
+   [
+    6.0,
+    93.0
+   ]
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.1692e-08,
+    1.637e-08
+   ],
+   "coss": [
+    6.57e-10,
+    8.87e-10
+   ],
+   "crss": [
+    3.53e-10,
+    4.94e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.76e-07,
+   "max": 2.46e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 4.52e-08
+  },
+  "vsd": [
+   25,
+   0.79,
+   1.2
+  ],
+  "trr": [
+   7e-08,
+   1.95e-07,
+   25
+  ],
+  "rg": 0.98,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN3R7-100BSE"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN3R7-100BSE.pdf",
+  "datasheet_rev": "Product data sheet, 3 September 2018",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia. D2PAK (SOT404), 100 V, standard level, NextPower Live (linear-mode/hot-swap). Only one RDS(on) table point (VGS=10 V, ID=25 A); saturation points taken from Fig. 6 output curves at VDS=4 V (Fig. 9 transfer curve at VDS=8 V agrees but is harder to read), gfs ~36 S at 25 A from Fig. 8. ID 120 A is package-limited (25 and 100 C). Caps at VDS=50 V (typ and max). Rg typ 0.98 ohm from table. trr/Qr at IS=25 A, dIS/dt=-100 A/us, VDS=50 V. Plain curl got Access Denied; downloaded with a browser user agent.",
+  "minutes": 6,
+  "verified": true
+ }
+}

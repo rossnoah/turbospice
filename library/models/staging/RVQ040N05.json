@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RVQ040N05",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RVQ040N05 Nch 45V 4A Small Signal MOSFET, TSMT6 (Datasheet 20190527 - Rev.004)",
+  "fig": "Absolute maximum ratings (VDSS 45 V, ID 4.0 A); Electrical characteristics table (VGS(th) 1.0/2.5 V at VDS=10 V, ID=1 mA; RDS(on) 38/53, 47/66, 53/74 mOhm at VGS=10 V, 4.5 V, 4.0 V, ID=4 A; RG 7 ohm typ; |Yfs| min 3.0 S at VDS=10 V, ID=4 A; Ciss/Coss/Crss 530/120/65 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 6.3/8.8 nC, Qgs 2.0 nC, Qgd 2.6 nC at VDD=25 V, ID=4 A, VGS=5 V); Body diode table (VSD max 1.2 V at IS=4 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.73 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve: ~6.0 S at 4 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.83 V at 4 A)",
+  "vds": 45,
+  "id": 4.0,
+  "vth": [
+   1.0,
+   1.73,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4,
+    0.038,
+    0.053
+   ],
+   [
+    4.5,
+    4,
+    0.047,
+    0.066
+   ],
+   [
+    4.0,
+    4,
+    0.053,
+    0.074
+   ]
+  ],
+  "gfs": [
+   6.0,
+   3.0,
+   10,
+   4
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.3e-10,
+    null
+   ],
+   "coss": [
+    1.2e-10,
+    null
+   ],
+   "crss": [
+    6.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.3e-09,
+   "max": 8.8e-09,
+   "vgs": 5,
+   "vds": 25,
+   "id": 4,
+   "qgd": 2.6e-09
+  },
+  "vsd": [
+   4,
+   0.83,
+   1.2
+  ],
+  "rg": 7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RVQ040N05"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rvq040n05tr-e.pdf",
+  "datasheet_rev": "20190527 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (TSMT6/SOT-457T). Datasheet URL is the TR (taping code) variant filename; document title is RVQ040N05. VGS(th) typ (Fig.9 at 25 C, between ~1.8 V at 0 C and ~1.65 V at 50 C), gfs typ (Fig.10, 25 C curve, second from top, at 4 A; curves span ~5-6.8 S) and VSD typ (Fig.21, 25 C curve at 4 A) are curve readings; all other values are table figures. Qg given only at VGS=5 V. Capacitances typ only.",
+  "minutes": 5,
+  "verified": true
+ }
+}

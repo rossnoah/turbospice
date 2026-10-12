@@ -1,0 +1,136 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1731",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1731 General purpose amplification (-30V, -1.5A) Datasheet (20190527 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -1.5 A; hFE 270-680 at -100 mA, -2 V; VCE(sat) typ -200 mV / max -370 mV at -1 A/-50 mA; fT 280 MHz typ at IE 100 mA, VCE -2 V; Cob 13 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.557 V at 1 mA, 0.617 V at 10 mA, 0.684 V at 100 mA, 0.80 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope between VCE -2 and -8 V on the IB = 0.5/1.0/1.5 mA curves: about 29/27/26 V, median 27 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = -2 V curve: 442 at 1 mA, 439 at 10 mA, 415 at 100 mA, 365 at 300 mA, 328 at 500 mA, 286 at 700 mA, 201 at 1 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 20: 0.19 V at 1 A, 0.10 V at 500 mA, 0.037 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.89 V at 1 A, 0.83 V at 500 mA, 0.74 V at 100 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE -2 V: about 300 MHz at 100 mA, table typ used); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 127 pF at 0.5 V; Cob curve about 14 pF at 10 V, table 13 pF used)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    415,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    442,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    439,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    365,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    328,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    286,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    201,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.684,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.37
+   ],
+   [
+    0.5,
+    0.025,
+    0.1,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.037,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.89,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.83,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.74,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   1.3e-11,
+   10
+  ],
+  "cibo": [
+   1.27e-10,
+   0.5
+  ],
+  "vaf": 27,
+  "vceo": 30,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SB1731"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1731tl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "PNP, magnitudes stored positive like the other ROHM PNP entries. Datasheet URL uses the 2sb1731tl-e.pdf name (2sb1731-e.pdf is 404); the document is the 2SB1731 datasheet (TUMT3/SOT-323T, taping code TL). hFE anchor typ (415 at 100 mA, -2 V) read off the Fig.4 VCE = -2 V curve (pixel-measured at 400 dpi); table gives only 270-680 limits. hFE points stop at 1 A (curve falls to about 91 at 1.4 A, quasi-saturation). VCE(sat) first row uses the table typ/max at 1 A/50 mA (Fig.6 IC/IB=20 curve reads 0.19 V there, consistent). VBE(sat) curve typicals placed in the min slot as in existing ROHM entries. No switching-time data in the datasheet, so no sw block. vaf read from Fig.2 output curves (not a default).",
+  "minutes": 15,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB228NS-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB228NS-40 Schottky Barrier Diode data sheet, TO-263S (SC-83), taping code TL, cathode-common dual (2019/05/27 Rev.003; file rb228ns-40tl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 30 A per device = 15 A per diode, IFSM 100 A per diode); Electrical Characteristics table, per diode (VF max 0.77 V at IF=15 A, IR max 10 uA at VR=40 V); VF-IF Characteristics per diode, Tj=25 C curve (~0.287 V at 2 mA, ~0.330 V at 10 mA, ~0.392 V at 0.1 A, ~0.463 V at 1 A, ~0.512 V at 3 A, ~0.673 V at 15 A, ~0.818 V at 30 A); VR-Ct Characteristics per diode (f=1 MHz, Tj=25 C: ~1060 pF at 1 V, ~610 pF at 4 V, ~392 pF at 10 V, ~281 pF at 20 V, ~232 pF at 30 V, ~205 pF at 40 V)",
+  "vf": [
+   [
+    0.01,
+    0.33
+   ],
+   [
+    1.0,
+    0.463
+   ],
+   [
+    15.0,
+    0.673
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.77
+  ],
+  "ct": [
+   3.92e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 15,
+  "ir_max": [
+   40,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB228NS-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb228ns-40tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky; one diode modelled (all table values and curves are per diode). iave = 15 A per diode (Io 30 A per device, Io/2 per diode). vrrm uses VR = 40 V (repetitive peak VRM is 45 V at duty <= 0.5). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (4th from left) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.001..100 A, linear 0..1200 mV). Ct read from the VR-Ct figure at 10 V. trr dispersion map (avg 28.7 ns at IF=0.5 A, IR=1 A) not used for Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

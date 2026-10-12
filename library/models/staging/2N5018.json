@@ -1,0 +1,21 @@
+{"family": "jfets",
+ "entry": {
+  "name": "2N5018",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems 2N5018 Series Single P-Channel JFET Switch (Doc 201153 07/24/2019 Rev#A5 ECN# 2N5018); direct replacement for Siliconix 2N5018",
+  "fig": "Static Electrical Characteristics table p.1, 2N5018 column (min/max only, TYP column empty): VGS(off) <= 10 V at VDS = -15 V, ID = -1 uA (no min); IDSS >= -10 mA at VDS = -20 V, VGS = 0 (no max); VDS(on) <= -0.5 V at ID = -6 mA; rDS(on) <= 75 ohm at ID = -1 mA, VGS = 0. Dynamic table p.2: rds(on) <= 75 ohm (ID = -100 uA, f = 1 kHz); Ciss <= 45 pF at VDS = -15 V, VGS = 0; Crss <= 10 pF at VDS = 0, VGS = 12 V. No typical-characteristics figures in the 2-page datasheet",
+  "vds": -20,
+  "idss_lim": [0.01, null],
+  "vgsoff_lim": [null, 10],
+  "rds_max": 75,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["2N5018"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_d3ba6c02e495406887f9377cfd8b00c1.pdf",
+  "datasheet_rev": "Doc 201153 07/24/2019 Rev#A5",
+  "status": "partial",
+  "missing": ["vto", "rds", "cgs", "cgd"],
+  "defaults_used": ["lambda"],
+  "notes": "Switch-type JFET (fit path vto + rds). Datasheet gives only limits: VGS(off) max 10 V with no min or typical, rDS(on) max 75 ohm with no typical, and capacitances only as maxima (Ciss <= 45 pF, Crss <= 10 pF), with no curves. No typical Vto, rDS(on) or capacitance exists, so they are left out rather than invented. Found via the Linear Systems product page jfetswitches/2n5018-series 'Datasheet' button (the 'Spice Model' button was not followed).",
+  "minutes": 5}}

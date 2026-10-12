@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "30BQ060",
+  "mfg": "International_Rectifier",
+  "type": "schottky",
+  "ds": "International Rectifier 30BQ060 Schottky Rectifier, Bulletin PD-2.440 rev. L 07/04",
+  "fig": "Electrical Specifications table (VFM max 0.58 V at 3 A / 0.76 V at 6 A, 25 C; IRM max 0.5 mA at rated VR, 25 C; CT max 180 pF at 5 V); Fig. 1 'Max. Forward Voltage Drop Characteristics' 25 C curve read at 0.1 A = 0.33 V, 1 A = 0.455 V (3 A curve reading 0.59 V agrees with table 0.58 V, table value used); Fig. 3 'Typical Junction Capacitance' read 180 pF at 5 V (25 C)",
+  "vf": [
+   [
+    0.1,
+    0.33
+   ],
+   [
+    1.0,
+    0.455
+   ],
+   [
+    3.0,
+    0.58
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.58
+  ],
+  "ct": [
+   1.8e-10,
+   5
+  ],
+  "vrrm": 60,
+  "iave": 3,
+  "ir_max": [
+   60,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "30BQ060"
+  ],
+  "datasheet_url": "http://web.archive.org/web/2010id_/http://www.irf.com/product-info/datasheets/data/30bq060.pdf",
+  "datasheet_rev": "PD-2.440 rev. L 07/04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Fig. 1 is a maximum (not typical) forward curve, so the vf points are max-curve readings, consistent with the VFM table. Archived copy of IR's own datasheet (irf.com no longer hosts it). Single diode, SMC package.",
+  "minutes": 6,
+  "verified": true
+ }
+}

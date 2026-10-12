@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI086N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPI086N10N3 G OptiMOS 3 Power-Transistor, 100 V, PG-TO 262-3 (Final Data Sheet Rev. 2.7, 2019-02-08); datasheet spells the type 'IPI086N10N3 G'",
+  "fig": "Table 2 Maximum ratings (ID 82 A at TC=25 C); Table 4 Static characteristics (VGS(th) 2/2.7/3.5 V at 75 uA, RDS(on) at VGS=10 V/73 A and 6 V/36 A, RG, gfs); Table 5 Dynamic characteristics (Ciss/Coss/Crss at VDS=50 V); Table 6 Gate charge characteristics (Qg 0-10 V, Qgd); Table 7 Reverse diode (VSD, trr, Qrr) (pages 3-4)",
+  "vds": 100,
+  "id": 82,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   7.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    73,
+    0.0074,
+    0.0086
+   ],
+   [
+    6,
+    36,
+    0.0093,
+    0.0154
+   ]
+  ],
+  "gfs": [
+   89,
+   45,
+   1.376,
+   80
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    2.99e-09,
+    3.98e-09
+   ],
+   "coss": [
+    5.23e-10,
+    6.96e-10
+   ],
+   "crss": [
+    2.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 73,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   80,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7.1e-08,
+   1.23e-07,
+   73
+  ],
+  "rg": 1.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI086N10N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipi086n10n3-g-ds-en.pdf",
+  "datasheet_rev": "Final Data Sheet Rev. 2.7, 2019-02-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (17 pages), I2-PAK (TO-262). All table values at Tj=25 C. gfs condition |VDS|>2|ID|RDS(on)max at ID=80 A, recorded as VDS=1.376 V (2*80 A*8.6 mOhm). RDS(on) 6 V row is labelled TO262. Qg row is VDD=50 V, ID=73 A, VGS=0..10 V. VSD at IF=80 A. trr 71 ns / Qrr 123 nC at VR=50 V, IF=73 A, diF/dt=100 A/us. Crss has no max. RG typ 1 Ohm from table. lambda 0.005 is the library default.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "SST403",
+    "mfg": "Linear_Systems",
+    "pol": "N",
+    "ds": "Linear Integrated Systems SST/U401 - SST/U406 Low Noise Low Drift Monolithic Dual N-Channel JFET Amplifier (Doc 201123, 07/24/2019, Rev A9); one device of the dual modelled",
+    "fig": "Electrical Characteristics table p.1-2 (IDSS 0.5-10 mA at VDG = 10 V, VGS = 0; Gfss 2-7 mS at VDG = 10 V, VGS = 0; VGS(off) -0.5..-2.5 V; GOS typ 2 uS at VDS = 15 V, ID = 200 uA; Ciss 4 pF typ, Crss 1.5 pF typ at VDS = 15 V, ID = 200 uA). No typical-characteristic figures in this datasheet.",
+    "vds": 10,
+    "idss_lim": [0.0005, 0.01],
+    "vgsoff_lim": [-2.5, -0.5],
+    "gfs_lim": [0.002, 0.007],
+    "cgs": 2.5e-12,
+    "cgd": 1.5e-12,
+    "lambda": 0.01
+  },
+  "meta": {
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_308e63da37984f968ba300664e2937fd.pdf",
+    "datasheet_rev": "Doc 201123 07/24/2019 Rev A9",
+    "status": "partial",
+    "missing": ["idss", "gfs"],
+    "defaults_used": [],
+    "notes": "Monolithic dual; one device modelled. The datasheet covers SST/U401-406 with shared electrical specs; only matching specs (offset 10 mV, drift 25 uV/C for 403) differ. It gives IDSS (0.5-10 mA) and Gfss (2-7 mS) only as min/max and VGS(off) only as -0.5..-2.5 V, with no typical values and no typical-characteristic curves, so neither the IDSS+gfs nor the Vto+IDSS fit path in fit_models.py can be filled without inventing a value. cgs = Ciss - Crss = 4 - 1.5 = 2.5 pF typ; cgd = Crss 1.5 pF typ (both at VDS = 15 V, ID = 200 uA). lambda = GOS/ID = 2 uS / 200 uA = 0.01 /V (typ, VDS = 15 V). The Linear Systems product page also links a SPICE model, which was NOT opened.",
+    "minutes": 8
+  }
+}

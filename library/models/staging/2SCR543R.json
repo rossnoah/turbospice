@@ -1,0 +1,162 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR543R",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR543R NPN 3.0A 50V Middle Power Transistor, TSMT3/SOT-346T (20240821 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 3 A; hFE 180-450 at IC 100 mA, VCE 3 V; VCE(sat) 130/350 mV typ/max at 2 A/100 mA; fT 300 MHz typ at IE -500 mA, VCE 10 V; Cob 20 pF typ at VCB 10 V; ton/tstg/tf 50/450/85 ns typ at IC 2 A, IB1 200 mA, IB2 -200 mA, VCC 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE 3 V, 25 C curve: VBE ~0.55 V at 1 mA, ~0.61 V at 10 mA, ~0.67 V at 100 mA, ~0.75 V at 1 A, ~0.79 V at 2 A); Fig.2 'Typical Output Characteristics' (VCE 1.0 -> 1.9 V: IB 1 mA 0.314 -> 0.316 A, IB 1.5 mA 0.464 -> 0.469 A, IB 2 mA 0.610 -> 0.617 A; VA ~80-130 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE 3 V, 25 C: ~245 at 1 mA, ~254 at 10 mA, ~257 at 100 mA, ~244 at 1 A, ~237 at 1.5 A, ~228 at 2 A, ~200 at 2.5 A, ~180 at 3 A; 5 V and 3 V curves coincide below ~500 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.012 V at 10 mA, ~0.016 V at 100 mA, ~0.078 V at 1 A, ~0.139 V at 2 A, consistent with table); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.64 V at 10 mA, ~0.72 V at 100 mA, ~0.82 V at 1 A, ~0.88 V at 2 A); Fig.9 capacitance (Cib ~413 pF at VEB 0.5 V; Cob ~20.5 pF at VCB 10 V, table 20 pF used)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    257,
+    180,
+    450
+   ],
+   [
+    0.001,
+    3,
+    245,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    254,
+    null,
+    null
+   ],
+   [
+    1.0,
+    3,
+    244,
+    null,
+    null
+   ],
+   [
+    1.5,
+    3,
+    237,
+    null,
+    null
+   ],
+   [
+    2.0,
+    3,
+    228,
+    null,
+    null
+   ],
+   [
+    2.5,
+    3,
+    200,
+    null,
+    null
+   ],
+   [
+    3.0,
+    3,
+    180,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.67,
+   null
+  ],
+  "vcesat": [
+   [
+    2.0,
+    0.1,
+    0.13,
+    0.35
+   ],
+   [
+    0.01,
+    0.0005,
+    0.012,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.016,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.078,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.64,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.72,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.82,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   300000000.0,
+   0.5,
+   10
+  ],
+  "cobo": [
+   2e-11,
+   10
+  ],
+  "cibo": [
+   4.13e-10,
+   0.5
+  ],
+  "vaf": 90,
+  "sw": {
+   "vcc": 10,
+   "ic": 2.0,
+   "ib1": 0.2,
+   "ib2": 0.2,
+   "ts_typ": 4.5e-07
+  },
+  "vceo": 50,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR543R"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr543r-e.pdf",
+  "datasheet_rev": "20240821 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN middle-power transistor (complement 2SAR543R). Table gives hFE limits at 100 mA, VCE(sat) at 2 A/100 mA, fT, Cob and switching times; other hFE points, VBE(on), extra VCE(sat)/VBE(sat) points, Cib and Early voltage are 25 C curve readings (Fig.1/2/4/6/7/9), digitized from 400 dpi renders. hFE anchor typ 257 read from Fig.4 VCE 3 V curve (table gives only limits). VBE(on) 0.67 V at 100 mA from Fig.1 25 C curve (no table value). vaf 90 V from Fig.2 output-curve slopes between VCE 1.0 and 1.9 V (IB 1-2 mA give ~80-130 V; readings are near pixel resolution). mfg as catalogue 'Rohm'.",
+  "minutes": 10,
+  "verified": true
+ }
+}

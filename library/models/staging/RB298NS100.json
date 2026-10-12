@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB298NS100",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB298NS100 Schottky Barrier Diode data sheet, TO-263S (SC-83), taping code TL (2019/05/27 Rev.003; file rb298ns100tl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 110 V duty<=0.5, VR 100 V, Io 30 A per device with Io/2 = 15 A per diode at Tc=100 C, IFSM 100 A per diode); Electrical Characteristics per diode (VF max 0.87 V at IF=15 A, IR max 10 uA at VR=100 V); VF-IF Characteristics Tj=25 C curve, per diode (~0.307 V at 3.19 mA, ~0.370 V at 31.4 mA, ~0.442 V at 0.314 A, ~0.601 V at 3.14 A, ~0.791 V at 19.8 A, ~0.848 V at 31.9 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C, per diode: ~355 pF at 5 V, ~253 pF at 10 V, ~147 pF at 30 V)",
+  "vf": [
+   [
+    0.00319,
+    0.307
+   ],
+   [
+    0.314,
+    0.442
+   ],
+   [
+    19.8,
+    0.791
+   ]
+  ],
+  "vf_max": [
+   15,
+   0.87
+  ],
+  "ct": [
+   2.53e-10,
+   10
+  ],
+  "vrrm": 100,
+  "iave": 15,
+  "ir_max": [
+   100,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB298NS100"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb298ns100tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (30 A per device, 100 V) in TO-263S; one diode modelled (iave = Io/2 = 15 A per diode, all table and curve data are per diode). vrrm uses VR 100 V (VRM 110 V at duty<=0.5), matching RB238NS100. Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (4th from left; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 300 dpi render (log axis 0.001..100 A at 140 px/decade, linear 0..1200 mV). Ct read from the VR-Ct figure at 10 V. trr dispersion map (avg 20.3 ns at IF=0.5 A, IR=1 A) not used for Schottky entries. A second ROHM file rb298ns100fhtl-e.pdf (FH automotive grade) was downloaded but not used.",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "uPA1706",
+  "mfg": "NEC",
+  "pol": "N",
+  "ds": "NEC uPA1706 Switching N-Channel Power MOS FET, Power SOP8 (Data Sheet G13083EJ2V0DS00, 2nd edition, April 2001; Renesas-hosted copy) (datasheet spells it \u00b5PA1706, ordering code \u00b5PA1706G)",
+  "fig": "Electrical Characteristics table p.2 (RDS(on), VGS(off), |yfs|, Ciss/Coss/Crss, QG/QGD, VF(S-D), trr/Qrr); Absolute Maximum Ratings p.1 (VDSS 30 V, ID(DC) 13 A)",
+  "vds": 30,
+  "id": 13,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7.0,
+    0.0058,
+    0.0078
+   ],
+   [
+    4.5,
+    7.0,
+    0.007,
+    0.01
+   ],
+   [
+    4.0,
+    7.0,
+    0.008,
+    0.012
+   ]
+  ],
+  "gfs": [
+   22,
+   10,
+   10,
+   7.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3e-09,
+    null
+   ],
+   "coss": [
+    9.5e-10,
+    null
+   ],
+   "crss": [
+    3.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.6e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 24,
+   "id": 13,
+   "qgd": 1.4e-08
+  },
+  "vsd": [
+   13,
+   0.8,
+   null
+  ],
+  "trr": [
+   4.3e-08,
+   5e-08,
+   13
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "uPA1706"
+  ],
+  "datasheet_url": "https://www.renesas.com/en/document/dst/upa1706-data-sheet-g13083ej2v0ds00",
+  "datasheet_rev": "G13083EJ2V0DS00 (2nd edition), April 2001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "All values from the Electrical Characteristics table (TA=25C). Threshold given as VGS(off) 1.5/2.0/2.5 V at VDS=10 V, ID=1 mA. RDS(on) at ID=7 A: 5.8/7.8 mOhm (10 V), 7.0/10.0 (4.5 V), 8.0/12.0 (4.0 V). |yfs| 10 min / 22 typ S at VDS=10 V, ID=7 A. Capacitances typ only at VDS=10 V, VGS=0, 1 MHz. QG 56 nC typ (no max), QGD 14 nC at ID=13 A, VDD=24 V, VGS=10 V. VF(S-D) 0.8 V typ at IF=13 A (no max). trr 43 ns, Qrr 50 nC at IF=13 A, di/dt 100 A/us. Built-in G-S protection zener not modelled. Datasheet found via Renesas name-based URL (web search budget was exhausted).",
+  "minutes": 5,
+  "verified": true
+ }
+}

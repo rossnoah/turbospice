@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOT66616L",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOT66616L/AOB66616L 60V N-Channel AlphaSGT (Rev 2.0, April 2019)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 60,
+  "id": 140,
+  "vth": [
+   2.4,
+   2.9,
+   3.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0025,
+    0.0032
+   ],
+   [
+    6,
+    20,
+    0.0034,
+    0.0046
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    2.87e-09,
+    null
+   ],
+   "coss": [
+    9.4e-10,
+    null
+   ],
+   "crss": [
+    3.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.25e-08,
+   "max": 6e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   2.6e-08,
+   8.7e-08,
+   20
+  ],
+  "rg": 1.25,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOT66616L"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOT66616L.pdf",
+  "datasheet_rev": "Rev.2.0 April 2019",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=140 A at TC=25C (package limited). VGS(th) 2.4/2.9/3.4 V at ID=250uA (datasheet text renders 'mA', the usual AOS 250uA). RDS(on) 2.5/3.2 mOhm at 10V/20A, 3.4/4.6 mOhm at 6V/20A. Rg 0.6/1.25/1.9 ohm. Body diode VSD 0.7 typ / 1.0 max at IS=1A; trr 26 ns, Qrr 87 nC at IF=20A, di/dt=500A/us. Datasheet shared with AOB66616L (TO-263).",
+  "minutes": 3,
+  "verified": true
+ }
+}

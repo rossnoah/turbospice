@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP260N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB260N06N3 G / IPP260N06N3 G OptiMOS 3 Power-Transistor, 60 V, PG-TO220-3 (Rev. 2.2, 2010-01-22); datasheet spells the part 'IPP260N06N3 G'",
+  "fig": "Maximum ratings, Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 1-3)",
+  "vds": 60,
+  "id": 27,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   1.1e-05
+  ],
+  "ron": [
+   [
+    10,
+    27,
+    0.0218,
+    0.026
+   ]
+  ],
+  "gfs": [
+   24,
+   12,
+   1.4,
+   27
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    9.2e-10,
+    1.2e-09
+   ],
+   "coss": [
+    2e-10,
+    2.7e-10
+   ],
+   "crss": [
+    9e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": 1.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 27,
+   "qgd": 1e-09
+  },
+  "vsd": [
+   27,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   3.2e-08,
+   2.9e-08,
+   27
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP260N06N3"
+  ],
+  "datasheet_url": "https://www.datasheetarchive.com/datasheet/IPB260N06N3GATMA1/Infineon-Technologies?version=1 (archived DigiKey-hosted copy of the shared Infineon IPB/IPP260N06N3 G datasheet; Infineon URLs for this obsolete part return 404)",
+  "datasheet_rev": "Rev. 2.2, 2010-01-22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared IPB260N06N3 G / IPP260N06N3 G datasheet; PDF text layer is font-scrambled, values read from rendered pages 1-3 (Tj=25C). ID=27 A at TC=25C. RDS(on) used the non-SMD (TO-220) row: VGS=10V, ID=27A, 21.8 typ / 26 max mohm (SMD row 21.5/25.7 is the TO-263 IPB). VGS(th) 2/3/4 V at VDS=VGS, ID=11uA. gfs 12 min / 24 typ at ID=27A, |VDS|>2|ID|RDS(on)max ~= 1.4 V. Caps at VGS=0, VDS=30V, 1MHz: Ciss 920/1200, Coss 200/270, Crss 9 typ (no max) pF. Qg 11 typ / 15 max nC, Qgd 1 nC at VDD=30V, ID=27A, VGS 0-10V. VSD 1.0/1.2 V at IF=27A. trr 32 ns, Qrr 29 nC at IF=27A, VR=30V, 100A/us. Rg 0.9 ohm typ. lambda library default (0.005).",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "SST2907A",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM UMT2907A / SST2907A / MMST2907A PNP Medium Power Transistor (Switching) combined datasheet, Rev.B (PDF 2007; distributor-hosted copy of ROHM's own sheet). Current ROHM sst2907a-e.pdf 20160610 Rev.003 has the identical electrical table but no curves",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 60 V, IC 0.6 A; hFE min 75/100/100 at 0.1/1/10 mA, 100-300 at 150 mA, min 50 at 500 mA, all VCE 10 V; VCE(sat) max 0.4/1.6 V at 150/15 and 500/50 mA; VBE(sat) max 1.3/2.6 V at 150/15 and 500/50 mA; fT min 200 MHz at VCE 20 V, IE 50 mA; Cob max 8 pF at VCB 10 V; Cib max 30 pF at VEB 2 V; tstg max 80 ns at VCC 30 V, IC 150 mA, IB1 = IB2 = 15 mA); Fig.3 'DC current gain vs. collector current (I)' (25 C, VCE = 10 V: 91 at 0.1 mA, 127 at 1 mA, 155 at 10 mA, 147 at 150 mA, 128 at 300 mA, 92 at 500 mA; VCE = 1 V: 107 at 150 mA, 27 at 500 mA); Fig.6 'Collector-emitter saturation voltage vs. collector current' (IC/IB = 10: 0.13 V at 150 mA, 0.29 V at 500 mA); Fig.7 'Grounded emitter propagation characteristics' (VCE = 10 V: VBE(on) 0.63 V at 1 mA, 0.66 V at 10 mA, 0.79 V at 150 mA); Fig.8 'Gain bandwidth product vs. collector current' (VCE = 10 V: 222 MHz at 10 mA, 289 MHz at 20 mA, 345 MHz at 50 mA); Fig.10 'Input/output capacitance vs. voltage' (f = 1 MHz: Cob 5.9 pF at 10 V, 14.4 pF at 0.5 V; Cib 19.3 pF at 2 V, 24.7 pF at 0.5 V); Fig.13 'Storage time vs. collector current' (VCC 30 V, IC = 10 IB1 = 10 IB2: 127 ns at 150 mA); Fig.1 'Grounded emitter output characteristics' (Early intercept from VCE 2.0 to 8.9 V on the IB = 100..600 uA curves: 13/18/23/26/35/31 V, median 24 V)",
+  "hfe": [
+   [
+    0.15,
+    10,
+    147,
+    100,
+    300
+   ],
+   [
+    0.0001,
+    10,
+    91,
+    75,
+    null
+   ],
+   [
+    0.001,
+    10,
+    127,
+    100,
+    null
+   ],
+   [
+    0.01,
+    10,
+    155,
+    100,
+    null
+   ],
+   [
+    0.3,
+    10,
+    128,
+    null,
+    null
+   ],
+   [
+    0.5,
+    10,
+    92,
+    50,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.15,
+   10,
+   0.79,
+   null
+  ],
+  "vcesat": [
+   [
+    0.15,
+    0.015,
+    0.13,
+    0.4
+   ],
+   [
+    0.5,
+    0.05,
+    0.29,
+    1.6
+   ]
+  ],
+  "vbesat": [
+   [
+    0.15,
+    0.015,
+    null,
+    1.3
+   ],
+   [
+    0.5,
+    0.05,
+    null,
+    2.6
+   ]
+  ],
+  "ft": [
+   345000000.0,
+   0.05,
+   10
+  ],
+  "cobo": [
+   5.9e-12,
+   10
+  ],
+  "cibo": [
+   1.93e-11,
+   2
+  ],
+  "vaf": 24,
+  "sw": {
+   "vcc": 30,
+   "ic": 0.15,
+   "ib1": 0.015,
+   "ib2": 0.015,
+   "ts_max": 8e-08
+  },
+  "vceo": 60,
+  "icmax": 0.6
+ },
+ "meta": {
+  "parts": [
+   "SST2907A"
+  ],
+  "datasheet_url": "https://store.comet.bg/download-file.php?id=7493",
+  "datasheet_rev": "ROHM UMT2907A/SST2907A/MMST2907A Rev.B (PDF created 2007-10-18); cross-checked against ROHM-hosted https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/sst2907a-e.pdf (20160610 Rev.003, tables only)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP, SST3 (SOT-23), marking R2F, code T116. Magnitudes stored positive as in other PNP entries. The current ROHM sheet has no characteristic curves, so typicals come from ROHM's older combined UMT/SST/MMST2907A Rev.B sheet (same electrical table, explicitly lists SST2907A); it is hosted by a distributor (store.comet.bg), file verified as the ROHM PDF. All curve values digitised pixel-wise from 300 dpi renders. hFE typicals from the Fig.3 VCE = 10 V (dashed) curve (1 mA point re-read as 127; 111 was the solid VCE = 1 V curve); 150 mA row first as anchor. VBE(sat): both rows keep only the table max (1.3/2.6 V); the table gives no min, and the Fig.2 typicals (about 0.91 V at 150 mA, 0.99 V at 500 mA) are not stored because the vbesat third slot is a min, not a typical. VCE(sat) typicals from Fig.6. fT is the Fig.8 peak typical at 50 mA, VCE 10 V (table gives only min 200 MHz at VCE 20 V, IE 50 mA). Capacitances are Fig.10 typicals at 1 MHz (table: Cob max 8 pF, Cib max 30 pF at 100 kHz). Storage time: Fig.13 typical reads 127 ns at 150 mA, which exceeds the table maximum of 80 ns under the same conditions; the table maximum is used (ts_max) and the curve value is not. vaf read from Fig.1 output curves (not a default). The previous staging version (tables only, status partial) is superseded.",
+  "minutes": 25,
+  "verified": true
+ }
+}

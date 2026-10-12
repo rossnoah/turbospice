@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSB017N03LX3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSB017N03LX3 G OptiMOS Power-MOSFET, 30 V, MG-WDSON-2 (CanPAK) (Final Data Sheet Rev. 2.2, 2011-05-27); datasheet spells the part 'BSB017N03LX3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics (VGS 0-4.5 V row); Table 7 Reverse diode; Fig. 10 'Typ. gate threshold voltage' (VGS(th) ~1.66 V at Tj=25 C, ID=250 uA)",
+  "vds": 30,
+  "id": 147,
+  "vth": [
+   1.0,
+   1.66,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0014,
+    0.0017
+   ],
+   [
+    4.5,
+    25,
+    0.002,
+    0.0025
+   ]
+  ],
+  "gfs": [
+   130,
+   65,
+   0.102,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.9e-09,
+    7.8e-09
+   ],
+   "coss": [
+    2.3e-09,
+    3.1e-09
+   ],
+   "crss": [
+    1.2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.7e-08,
+   "max": 4.9e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 30,
+   "qgd": 8.2e-09
+  },
+  "vsd": [
+   30,
+   0.79,
+   1.1
+  ],
+  "trr": [
+   null,
+   5e-08,
+   52
+  ],
+  "rg": 0.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSB017N03LX3"
+  ],
+  "datasheet_url": "https://www.micro-semiconductor.com/datasheet/8e-BSB017N03LX3-G.pdf",
+  "datasheet_rev": "Rev. 2.2, 2011-05-27",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is obsolete and infineon.com no longer serves its datasheet (dgdl and assets URL patterns 404; Wayback Machine offline). The original Infineon Final Data Sheet PDF (FrameMaker/Distiller, Rev. 2.2 2011-05-27, 9 pages) was taken from the micro-semiconductor.com distributor datasheet mirror. Values at Tj=25 C. VGS(th) table gives only min 1.0 / max 2.2 V at 250 uA; typ 1.66 V read off Fig. 10 at 25 C. gfs 130 typ / 65 min at ID=30 A, VDS condition |VDS|>2*ID*RDS(on)max = 0.102 V. Rg typ 0.5 ohm (0.2-0.8). Qg uses the VGS 0-4.5 V row (typ 37 nC, max 49 nC, Qgd 8.2 nC, VDD 15 V, ID 30 A); the 0-10 V row gives Qg 77 typ / 102 max nC. Qrr is a max-only figure (50 nC at IF=Is=52 A, VR 15 V, 400 A/us), no trr given. VSD 0.79 typ / 1.1 max at IF=30 A.",
+  "minutes": 12,
+  "verified": true
+ }
+}

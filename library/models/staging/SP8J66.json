@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8J66",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8J66FRA -30V Pch+Pch Power MOSFET datasheet (20190527 - Rev.002); catalogue name SP8J66 (ordering code SP8J66FRATB, marking SP8J66); one transistor of the dual modelled",
+  "fig": "Absolute maximum ratings; Electrical characteristics, Gate charge and Body diode tables (pages 2-3); Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.70 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (|Yfs| ~20 S at 9 A, 25 C, VDS = -10 V); Fig.20 Dynamic Input Characteristics (Qg 35 nC at -5 V confirmed); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.83 V at 9 A)",
+  "vds": 30,
+  "id": 9.0,
+  "vth": [
+   1.0,
+   1.7,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    9.0,
+    0.0135,
+    0.0185
+   ],
+   [
+    4.5,
+    4.5,
+    0.0175,
+    0.0236
+   ],
+   [
+    4.0,
+    4.5,
+    0.019,
+    0.0247
+   ]
+  ],
+  "gfs": [
+   20,
+   11,
+   null,
+   9.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3e-09,
+    null
+   ],
+   "coss": [
+    4e-10,
+    null
+   ],
+   "crss": [
+    4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.5e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 9.0,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   9.0,
+   0.83,
+   1.2
+  ],
+  "rg": 4.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8J66"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8j66fratb-e.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual P-channel (SOP8, Tr1 = Tr2); one device modelled, magnitudes per library convention. Only the AEC-Q101 SP8J66FRA datasheet is hosted by ROHM (marked Not Recommended for New Designs); marking is SP8J66. VGS(th) min/max 1.0/2.5 V at 1 mA, typ 1.70 V read from Fig.9. RDS(on) typ/max 13.5/18.5 mOhm @10V 9A, 17.5/23.6 @4.5V 4.5A, 19.0/24.7 @4.0V 4.5A. |Yfs| min 11 S at 9 A (table); typ ~20 S read from Fig.10 25 C curve at 9 A (curves 18-25 S across temperature, reading approximate). Caps at VDS=-10V: 3000/400/400 pF typ. Qg 35 nC typ at VGS=-5V, VDD=-15V, ID=-9A, Qgs 9, Qgd 12 nC; no max given. VSD max 1.2 V at 9 A, typ ~0.83 V from Fig.21. Rg 4.9 Ohm typ. No trr/Qrr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

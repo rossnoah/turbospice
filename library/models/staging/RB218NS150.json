@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB218NS150",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB218NS150 Schottky Barrier Diode data sheet, 2019/05/27 Rev.003 (TO-263S, cathode-common dual)",
+  "fig": "Absolute Maximum Ratings (VRM 150 V, VR 150 V, Io 20 A with Io/2 per diode, IFSM 100 A per diode); Electrical Characteristics table, per diode (VF max 0.88 V at 10 A, IR max 20 uA at 150 V); Fig. 'VF-IF characteristics' (per diode) Tj=25 C curve read at 10 mA/100 mA/1 A/10 A (0.366/0.435/0.564/0.771 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at VR=10 V (169 pF)",
+  "vf": [
+   [
+    0.01,
+    0.366
+   ],
+   [
+    0.1,
+    0.435
+   ],
+   [
+    10.0,
+    0.771
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.88
+  ],
+  "ct": [
+   1.69e-10,
+   10
+  ],
+  "vrrm": 150,
+  "iave": 10,
+  "ir_max": [
+   150,
+   2e-05
+  ],
+  "trr_note": "datasheet gives only a trr dispersion map (Tj=25 C, IF=0.5 A, IR=1 A, Irr=0.25 A, n=10): average 15.3 ns, no typ/max table value; as with the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB218NS150"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb218ns150tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 10 A / 150 V) in TO-263S; one diode modelled (table values and curves are per diode; iave = Io/2 = 10 A). Table gives only max VF and IR; typical VF points read off the Tj=25 C curve (fourth from left; 150/125/75 C lie left, -25 C right) of the VF-IF figure by pixel measurement of a 400 dpi grayscale render (frame and decade gridlines located; log axis 100 A..1 mA, linear 0..1200 mV; readings averaged over rows either side of each decade line, +/- ~3 mV). Typical 0.771 V at 10 A vs table max 0.88 V. Ct read from the VR-Ct figure at 10 V (167.6-170.1 pF either side of the gridline); the curve also reads ~260 pF at 4 V, 120 pF at 20 V, 99.5 pF at 30 V. PDF fetched from Rohm's part-name datasheet URL pattern (taping code TL per the datasheet) and verified as the PDF datasheet with file/pdftotext.",
+  "minutes": 8,
+  "verified": true
+ }
+}

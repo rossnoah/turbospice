@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR2MM40A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBR2MM40A Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, Io 2 A, IFSM 20 A); Characteristics table (VF max 0.62 V at 2 A; IR max 50 uA at 40 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.201 V at 1 mA, 0.331 V at 0.1 A, 0.447 V at 1 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 39 pF at 10 V); 'trr dispersion map' (Ave 10.90 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.001,
+    0.201
+   ],
+   [
+    0.1,
+    0.331
+   ],
+   [
+    1.0,
+    0.447
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.62
+  ],
+  "ct": [
+   3.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.09e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 2,
+  "ir_max": [
+   40,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR2MM40A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr2mm40atr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 40 V / 2 A low-IR Schottky in SOD-123FL (PMDU). Curves read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the major gridlines (VF axis 0-1200 mV, IF axis 1e-4..100 A; Ct axis 10-1000 pF log, VR 0-40 V). Additional 25 C forward readings: 0.151 V at 0.15 mA, 0.169 V at 0.3 mA, 0.232 V at 3 mA, 0.298 V at 30 mA, 0.372 V at 0.3 A (curves of all temperatures converge/cross near 2-3 A, so no 2 A reading was taken; table max 0.62 V at 2 A). Additional Ct readings: ~110 pF at 1 V, ~59 pF at 4 V, ~25 pF at 40 V. trr is the average (10.90 ns) of a 10-piece dispersion map, used as the typical; no max given. No typical VF/IR in the table (max only). Datasheet fetched from Rohm's part-name datasheet URL (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

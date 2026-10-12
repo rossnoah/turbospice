@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONX36322_Q1",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONX36322 30V Dual Asymmetric N-Channel MOSFET, Q1 (Rev.1.1, April 2021)",
+  "fig": "Q1 Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C, Q1)",
+  "vds": 30,
+  "id": 55,
+  "vth": [
+   1.3,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0035,
+    0.00495
+   ],
+   [
+    4.5,
+    20,
+    0.0052,
+    0.00795
+   ]
+  ],
+  "gfs": [
+   57,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.145e-09,
+    null
+   ],
+   "coss": [
+    3.75e-10,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.6e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.15e-08,
+   2e-08,
+   20
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONX36322_Q1"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONX36322.pdf",
+  "datasheet_rev": "Rev.1.1, April 2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AONX36322 is a dual asymmetric N-channel half-bridge in DFN5x6E; this entry models Q1 only (catalogue name AONX36322_Q1), from the separate 'Q1 Electrical Characteristics' table. VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=55A is the Q1 TC=25C rating (package limited). RDS(on) 10V: typ 3.5 max 4.95 mohm; 4.5V: typ 5.2 max 7.95 mohm, both at ID=20A (TJ=125C 5/7 mohm not used). gFS 57 S typ at VDS=5V ID=20A. Ciss/Coss/Crss 1145/375/55 pF typ at VDS=15V (no max given). Rg 0.6/1.2/1.9 ohm. Qg(10V) typ 16nC max 25nC at VDS=15V ID=20A, Qgd 3nC; Qg(4.5V) 7.5 typ/15 max nC. VSD 0.7 typ / 1 max at IS=1A. trr 11.5ns, Qrr 20nC at IF=20A, di/dt=500A/us. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

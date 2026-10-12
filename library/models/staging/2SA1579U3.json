@@ -1,0 +1,116 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA1579U3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SARA41C / 2SA1579U3 High-voltage Amplifier Transistor (-120V, -50mA) datasheet (20181227 - Rev.002); 2SA1579U3 in UMT3 (SOT-323)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -120 V, IC -50 mA; hFE 180-560 at VCE -6 V, IC -2 mA (R 180-390, S 270-560); VCE(sat) max -500 mV at IC -10 mA, IB -1 mA; fT 140 MHz typ at VCE -12 V, IE 2 mA; Cob 3.2 pF typ at VCB -12 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -6 V, 25 C: VBE ~0.56 V at 0.1 mA, ~0.69 V at 12 mA, interpolated ~0.64 V at 2 mA); Fig.2 'Typical Output Characteristics' (IB -20 uA: 5.5 -> 6.15 mA, IB -40 uA: 10.7 -> 11.9 mA, IB -60 uA: 15.5 -> 17.4 mA from 5 to 20 V; VA ~116-123 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -6 V: ~291 at 0.1 mA, ~287 at 1 mA, ~284 at 2 mA, ~273 at 10 mA, ~255 at 20 mA, then a sharp drop to ~53 at 50 mA (not used); Fig.3 25 C curve agrees, ~295); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.086 V at 1 mA, ~0.107 V at 10 mA, ~0.34 V at 50 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.77 V at 10 mA, ~0.85 V at 50 mA); Fig.8 fT vs. emitter current (~130 MHz at 2 mA, consistent with table); Fig.9 Cob/Cib vs. reverse voltage (Cib ~15.5 pF at VEB 0.5 V; Cob ~3.3 pF at 12 V, table 3.2 pF used)",
+  "hfe": [
+   [
+    0.002,
+    6,
+    284,
+    180,
+    560
+   ],
+   [
+    0.0001,
+    6,
+    291,
+    null,
+    null
+   ],
+   [
+    0.001,
+    6,
+    287,
+    null,
+    null
+   ],
+   [
+    0.01,
+    6,
+    273,
+    null,
+    null
+   ],
+   [
+    0.02,
+    6,
+    255,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.002,
+   6,
+   0.64,
+   null
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.107,
+    0.5
+   ],
+   [
+    0.001,
+    0.0001,
+    0.086,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.34,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.77,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.85,
+    null
+   ]
+  ],
+  "ft": [
+   140000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   3.2e-12,
+   12
+  ],
+  "cibo": [
+   1.55e-11,
+   0.5
+  ],
+  "vaf": 120,
+  "vceo": 120,
+  "icmax": 0.05
+ },
+ "meta": {
+  "parts": [
+   "2SA1579U3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa1579u3t106r-e.pdf",
+  "datasheet_rev": "20181227 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP; shared datasheet with 2SARA41C (SST3), same die, 2SA1579U3 PD 200 mW. Magnitudes stored positive as in other PNP entries. Table gives hFE limits at 2 mA (R+S ranks span 180-560), VCE(sat) max, fT, Cob; hFE typicals, VBE(on), VCE(sat)/VBE(sat) typicals, Cib and VA are curve readings (Fig.1/2/4/6/7/9). hFE drop above ~20 mA (quasi-saturation knee, ~53 at 50 mA) omitted. vaf=120 from Fig.2 output-curve slopes, not a default. No switching-time data, so no sw block. mfg written as catalogue 'Rohm'.",
+  "minutes": 9,
+  "verified": true
+ }
+}

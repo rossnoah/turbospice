@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "DAOTL66810UT",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOTL66810 80V N-Channel AlphaSGT (Rev.1.1, September 2023); catalogue name DAOTL66810UT is not printed in this datasheet, which lists only AOTL66810 (TOLLA)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 80,
+  "id": 420,
+  "vth": [
+   2.4,
+   3.0,
+   3.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.001,
+    0.00125
+   ],
+   [
+    8,
+    20,
+    0.0011,
+    0.00145
+   ]
+  ],
+  "gfs": [
+   81,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.3e-08,
+    null
+   ],
+   "coss": [
+    3.3e-09,
+    null
+   ],
+   "crss": [
+    9.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.75e-07,
+   "max": 2.45e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 20,
+   "qgd": 3.5e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   5.2e-08,
+   3.4e-07,
+   20
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "DAOTL66810UT"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOTL66810.pdf",
+  "datasheet_rev": "Rev.1.1 September 2023",
+  "status": "partial",
+  "missing": [
+   "part_identity"
+  ],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "No datasheet found under the name DAOTL66810UT: aosmd.com/res/datasheets/DAOTL66810UT.pdf and DAOTL66810.pdf return 404, and the aosmd product page for DAOTL66810UT is a 404. A second pass (2026-10-10) checked again: there is still no DAOTL66810UT datasheet at aosmd.com, the DAOTL66810UT product page is rendered by JavaScript and shows no datasheet link, and a web search for 'DAOTL66810UT datasheet' turns up only AOTL66810 and AOTL66810Q (AEC-Q101). The orderable part number printed in the AOTL66810 datasheet is AOTL66810 only. The entry uses the base part AOTL66810 datasheet (80V, TOLLA), assuming DAOTL66810UT is an ordering/variant name of the same die. Every value is from that datasheet's Electrical Characteristics table: VGS(th) 2.4/3/3.6 V at ID=250uA (the PDF text prints 'mA' because of a mu-glyph font quirk, as in other AOS sheets); RDS(on) 1.0/1.25 mohm at 10V/20A and 1.1/1.45 mohm at 8V/20A; gFS 81 S at VDS=5V, ID=20A; Ciss/Coss/Crss 13000/3300/95 pF at VDS=40V; Rg 1/2/3 ohm; Qg 175/245 nC, Qgd 35 nC at 10V/40V/20A; VSD 0.7/1.0 V at IS=1A; trr 52 ns, Qrr 340 nC at IF=20A, di/dt=500A/us. ID=420 A at TC=25C. Marked partial until someone confirms that DAOTL66810UT is AOTL66810; change the status to ok if it is.",
+  "minutes": 9
+ }
+}

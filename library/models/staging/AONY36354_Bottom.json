@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONY36354_Bottom",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONY36354 30V Dual Asymmetric N-Channel MOSFET (Rev.1.0, September 2018); this entry is Q2, the low-side (bottom) FET (catalogue name AONY36354_Bottom)",
+  "fig": "Q2 Electrical Characteristics table p.6 (Static, Dynamic, Switching parameters); Absolute Maximum Ratings p.1 (VDS 30 V, ID 85 A at TC=25C, Q2 column, package limited)",
+  "vds": 30,
+  "id": 85,
+  "vth": [
+   1.1,
+   1.5,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0021,
+    0.0026
+   ],
+   [
+    4.5,
+    20,
+    0.0026,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   165,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.89e-09,
+    null
+   ],
+   "coss": [
+    3.95e-10,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.75e-08,
+   "max": 4e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.2e-08,
+   2.1e-08,
+   20
+  ],
+  "rg": 2.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONY36354_Bottom"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONY36354.pdf",
+  "datasheet_rev": "Rev.1.0, September 2018",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual asymmetric half-bridge part (DFN 5x6D); modelled Q2 only (low-side/bottom FET: source S2, drain on S1/D2 phase node; larger die, 85 A vs Q1 49 A). All values from the Q2 table: VGS(th) 1.1/1.5/1.9 V at 250uA (printed 'ID=250mA', the usual AOS font rendering of uA); RDS(on) 2.1/2.6 mohm at 10V and 2.6/3.5 mohm at 4.5V, ID=20A; gFS 165 S at VDS=5V ID=20A; Ciss 1890/Coss 395/Crss 55 pF at 15 V; Qg(10V) 27.5 typ / 40 max nC, Qgd 2.5 nC; Rg 2.3 ohm typ (1.2-3.6); VSD 0.7 typ / 1 max at IS=1A; trr 12 ns, Qrr 21 nC at IF=20 A. VGS max is +/-12 V for Q2. No curves needed. lambda 0.005 as other AON entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

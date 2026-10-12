@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFUH10NS4S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFUH10NS4S Super Fast Recovery Diode data sheet, 2012.06 - Rev.A (LPDS / JEITA TO263S; file rfuh10ns4s.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 430 V, VR 430 V, Io 10 A at Tc=70 C, IFSM 80 A); Electrical Characteristics table (VF 1.4 typ / 1.7 max V at IF=10 A, IR 0.05 typ / 10 max uA at 430 V, trr 15 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.2 A (0.71 V) and 1 A (0.89 V) (10 A reads 1.35 V vs table typ 1.4 V; table typ used); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (37 pF)",
+  "vf": [
+   [
+    0.2,
+    0.71
+   ],
+   [
+    1.0,
+    0.89
+   ],
+   [
+    10.0,
+    1.4
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   1.7
+  ],
+  "ct": [
+   3.7e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.5e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 430,
+  "iave": 10,
+  "ir_max": [
+   430,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFUH10NS4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfuh10ns4s.pdf",
+  "datasheet_rev": "2012.06 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery rectifier (pins 1 and 3 common, one junction). Type 'fastrecovery' as for the other Rohm RF*/RFU* super fast recovery entries. Curves read by pixel measurement of page 2 rendered at 300 dpi, axes calibrated from the plot frame (VF axis 0.2404 px/mV, 200 px/decade). Tj=25 C is the rightmost curve: 0.68 V at 0.15 A, 0.71 V at 0.2 A, 0.80 V at 0.5 A, 0.89 V at 1 A, 1.17 V at 5 A, 1.35 V at 10 A (table typ 1.4 V used; VF dispersion map average 1371 mV). Ct curve: 91 pF at 1 V, 50 pF at 5 V, 37 pF at 10 V, 23 pF at 30 V; Ct dispersion map average 150 pF at VR=0 V. trr dispersion map average 15.1 ns; IR dispersion map average 17.6 nA at 430 V. Datasheet fetched from Rohm's fscdn part-name URL (same pattern as the RFN10NS4S entry), verified as PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

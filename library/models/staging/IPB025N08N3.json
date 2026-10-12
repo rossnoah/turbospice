@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB025N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB025N08N3 G OptiMOS 3 Power-Transistor, 80 V, D2PAK (PG-TO263), Final Data Sheet Rev. 2.1 (2016-03-31); datasheet spells the part 'IPB025N08N3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 80,
+  "id": 120,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   0.00027
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.002,
+    0.0025
+   ],
+   [
+    6,
+    50,
+    0.0024,
+    0.0039
+   ]
+  ],
+  "gfs": [
+   187,
+   94,
+   0.5,
+   100
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.07e-08,
+    1.42e-08
+   ],
+   "coss": [
+    2.89e-09,
+    3.84e-09
+   ],
+   "crss": [
+    1e-10,
+    1.5e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.55e-07,
+   "max": 2.06e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 100,
+   "qgd": 3e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.13e-07,
+   3.17e-07,
+   100
+  ],
+  "rg": 2.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB025N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb025n08n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2016-03-31",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the datasheet tables at Tj=25 C; no curves needed. VGS(th) 2/2.8/3.5 V at VDS=VGS, ID=270 uA. RDS(on) 2.0 typ / 2.5 max mOhm at VGS=10 V, ID=100 A and 2.4 / 3.9 mOhm at VGS=6 V, ID=50 A. gfs 94 min / 187 typ S at |VDS|>2|ID|RDS(on)max, ID=100 A, recorded as VDS=0.5 V (2*100 A*2.5 mOhm). ID 120 A continuous at TC=25 C. Caps at VDS=40 V, VGS=0, 1 MHz. Qg 155/206 nC VGS 0-10 V, VDD=40 V, ID=100 A; Qgd 30 nC, Qgs 50 nC, Vplateau 4.7 V. VSD 1.0/1.2 V at IF=100 A. trr 113 ns, Qrr 317 nC at VR=40 V, IF=IS (IS rating 100 A), 100 A/us; recorded IF=100 A. RG 2.7 ohm typ.",
+  "minutes": 3,
+  "verified": true
+ }
+}

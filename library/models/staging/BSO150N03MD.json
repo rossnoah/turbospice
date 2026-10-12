@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSO150N03MD",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSO150N03MD G OptiMOS 3 M-Series Power-MOSFET (dual N-channel), 30 V, PG-DSO-8 (Rev. 1.1, 2009-11-19); datasheet spells the part 'BSO150N03MD G'",
+  "fig": "Maximum ratings (ID 9.3 A at VGS=10 V, TA=25 C, 10 s); Static characteristics (VGS(th) 1/2 V at 250 uA, RDS(on) at 10 V/9.3 A and 4.5 V/8.4 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.59 V)",
+  "vds": 30,
+  "id": 9.3,
+  "vth": [
+   1.0,
+   1.59,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    9.3,
+    0.0125,
+    0.015
+   ],
+   [
+    4.5,
+    8.4,
+    0.0146,
+    0.0182
+   ]
+  ],
+  "gfs": [
+   24,
+   12,
+   0.28,
+   9.3
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    9.7e-10,
+    1.3e-09
+   ],
+   "coss": [
+    3.4e-10,
+    4.5e-10
+   ],
+   "crss": [
+    2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.26e-08,
+   "max": 1.7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 9.3,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   9.3,
+   0.87,
+   1.1
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSO150N03MD"
+  ],
+  "datasheet_url": "https://www.farnell.com/datasheets/491077.pdf",
+  "datasheet_rev": "Rev. 1.1, 2009-11-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own data sheet (9 pages, Infineon headers) mirrored by Farnell. Dual N-channel part: one of the two identical MOSFETs is modelled. All table values at Tj=25 C. VGS(th) table gives only min 1.0 / max 2.0 V; typ 1.59 V read from Diagram 10 at 25 C. RDS(on) 12.5/15 mOhm at 10 V, 9.3 A and 14.6/18.2 mOhm at 4.5 V, 8.4 A. gfs 12 min / 24 typ at ID=9.3 A, |VDS|>2|ID|RDS(on)max, recorded as VDS=0.28 V (2*9.3 A*15 mOhm); the fit does not use that field. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ 20 pF only). Qg 12.6 typ / 17 max nC at VGS=0..10 V, VDD=15 V, ID=9.3 A; Qgd 1.4 nC typ is from the 0..4.5 V rows (Vplateau 2.9 V; Qg 6.1/8 nC at 4.5 V). RG 0.5/1.1/1.9 ohm (typ used). VSD 0.87 typ / 1.1 max at IF=9.3 A. Qrr only 10 nC max with no trr, so 'trr' left out. ID 9.3 A is the 10 s rating at TA=25 C on 6 cm2 PCB (8 A steady state); no TC rating in this SO-8 datasheet.",
+  "minutes": 4,
+  "verified": true
+ }
+}

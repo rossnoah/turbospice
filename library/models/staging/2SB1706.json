@@ -1,0 +1,127 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1706",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1706 Low frequency amplifier, TSMT3 (20190527-Rev.E; file 2sb1706-e.pdf)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -2 A DC (-4 A pulsed); hFE 270-680 at -200 mA, -2 V; VCE(sat) typ -180 / max -370 mV at -1.5 A/-75 mA; fT 280 MHz typ at VCE -2 V, IE 200 mA; Cob 20 pF typ at VCB -10 V); Fig.1 'DC current gain vs. collector current' (VCE = -2 V, 25 C curve: 339 at 1 mA, 334 at 10 mA, 319 at 100 mA, 308 at 200 mA, 296 at 500 mA, 254 at 1 A, 210 at 1.25 A, ~105 at 2 A); Fig.4 'Grounded emitter propagation characteristics' (VCE = -2 V, 25 C: VBE 0.70 V at 200 mA); Fig.2 'Collector-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: 0.08 V at 500 mA); Fig.3 'Base-emitter saturation voltage vs. collector current' (IC/IB = 20 curve, 25 C: 0.86 V at 1 A); Fig.7 'Emitter input capacitance vs. emitter-base voltage' (Cib 245 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    308,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    339,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    334,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    319,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    296,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    254,
+    null,
+    null
+   ],
+   [
+    1.25,
+    2,
+    210,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    105,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.7,
+   null
+  ],
+  "vcesat": [
+   [
+    1.5,
+    0.075,
+    0.18,
+    0.37
+   ],
+   [
+    0.5,
+    0.025,
+    0.08,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.86,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   2e-11,
+   10
+  ],
+  "cibo": [
+   2.45e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SB1706"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1706-e.pdf",
+  "datasheet_rev": "20190527-Rev.E",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet)"
+  ],
+  "notes": "Single PNP in TSMT3; magnitudes stored positive. Table values for limits, fT, Cob and VCE(sat) at 1.5 A; typicals read off the 25 C curves (page 2 rendered at 300 dpi, pixel-measured). The typical hFE curve sits near the low end of the 270-680 range (308 at 200 mA). Fig.3 labels look swapped (the curve labelled IC/IB=50/1 is the highest VBE(sat)); only the middle curve, labelled 20/1 either way, was used. Fig.7 Cob reads ~23 pF at 10 V vs the 20 pF table typical; table used. sw omitted: Fig.6 gives tstg ~180 ns at IC 1 A (VCE = -12 V, IC/IB = 20) but IB2 is not stated. icmax uses the DC rating 2 A.",
+  "minutes": 10,
+  "verified": true
+ }
+}

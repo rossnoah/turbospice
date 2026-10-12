@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONR21311C",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AONR21311C 30V P-Channel MOSFET (Rev 1.1, October 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 30,
+  "id": 12,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7,
+    0.033,
+    0.04
+   ],
+   [
+    4.5,
+    5.7,
+    0.048,
+    0.061
+   ]
+  ],
+  "gfs": [
+   20,
+   null,
+   5,
+   7
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.2e-10,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.25e-08,
+   "max": 2.3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 7,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   1e-08,
+   1.3e-08,
+   7
+  ],
+  "rg": 15,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONR21311C"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONR21311C.pdf",
+  "datasheet_rev": "Rev 1.1, October 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel DFN 3x3 EP, VGS max +-20V, ESD-protected gate (HBM 1C). All values from the Electrical Characteristics table (magnitudes; signs dropped for pchan). VGS(th) 1.2/1.7/2.2 V at ID=-250uA (micro sign renders as 'm'). RDS(on) 33/40 mohm at VGS=-10V, ID=-7A; 48/61 mohm at VGS=-4.5V, ID=-5.7A. gfs 20 S at VDS=-5V, ID=-7A. Caps typ at VGS=0, VDS=-15V, 1MHz: 720/80/70 pF. Qg(10V) 12.5/23 nC at VGS=-10V, VDS=-15V, ID=-7A (Qg(4.5V) 6/12 nC); Qgd 3 nC. VSD 0.8 typ / 1 max at IS=-1A. trr 10 ns, Qrr 13 nC at IF=-7A, 500A/us. Rg 15 ohm typ (25 max). ID = 12 A at TC=25C (IDSM 7 A at TA=25C).",
+  "minutes": 2,
+  "verified": true
+ }
+}

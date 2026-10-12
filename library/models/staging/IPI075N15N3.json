@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPI075N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB072N15N3 G / IPP075N15N3 G / IPI075N15N3 G OptiMOS 3 Power-Transistor, 150 V (Rev. 2.06, 2010-04-19); datasheet spells the part 'IPI075N15N3 G' (PG-TO262-3)",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2, TO220/TO262 rows); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3)",
+  "vds": 150,
+  "id": 100,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.00027
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0062,
+    0.0075
+   ],
+   [
+    8,
+    50,
+    0.0064,
+    0.0077
+   ]
+  ],
+  "gfs": [
+   130,
+   65,
+   1.5,
+   100
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    5.47e-09,
+    null
+   ],
+   "coss": [
+    6.38e-10,
+    null
+   ],
+   "crss": [
+    1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7e-08,
+   "max": 9.3e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 100,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.46e-07,
+   4.78e-07,
+   100
+  ],
+  "rg": 2.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPI075N15N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp075n15n3-g-ds-en.pdf",
+  "datasheet_rev": "Rev. 2.06, 2010-04-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared datasheet for IPB072N15N3 G (TO263), IPP075N15N3 G (TO220) and IPI075N15N3 G (TO262); values read from rendered pages 1-3. All at Tj=25C. VGS(th) 2/3/4 V at ID=270uA. RDS(on) TO220/TO262 rows: 6.2/7.5 mOhm at VGS=10V, ID=100A and 6.4/7.7 mOhm at VGS=8V, ID=50A. gfs 65 min / 130 typ at ID=100A, |VDS|>2|ID|RDS(on)max = 1.5 V. Ciss 5470, Coss 638, Crss 10 pF typ at VDS=75V (no max). Qg 70 typ / 93 max nC at VDD=75V, ID=100A, VGS 0-10V; Qgd 11 nC. VSD 1.0 typ / 1.2 max at IF=100A. trr 146 ns, Qrr 478 nC at VR=75V, IF=100A, di/dt=100A/us. Rg 2.3 ohm typ given. lambda is the library default for Infineon power MOSFETs (0.005).",
+  "minutes": 3,
+  "verified": true
+ }
+}

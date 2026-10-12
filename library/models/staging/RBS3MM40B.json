@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBS3MM40B",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBS3MM40B Schottky Barrier Diode datasheet (2022/01/18 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 20 V, Io 3 A, IFSM 45 A); Characteristics table (VF 0.40 typ / 0.45 max at 3 A; IR 300 typ / 600 max uA at 20 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.137 V at 10 mA, 0.239 V at 0.3 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 69 pF at 10 V); 'trr dispersion map' (Ave 14.65 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.137
+   ],
+   [
+    0.3,
+    0.239
+   ],
+   [
+    3.0,
+    0.4
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.45
+  ],
+  "ct": [
+   6.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.465e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 40,
+  "iave": 3,
+  "ir_max": [
+   20,
+   0.0006
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBS3MM40B"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbs3mm40btr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super-low-VF Schottky in SOD-123FL (PMDU), 3 A. vrrm is the repetitive peak reverse voltage VRM = 40 V (duty <= 0.5); the continuous reverse rating VR is only 20 V and IR is specified at 20 V. Curves read by pixel measurement of page 2 rendered at 600 dpi, calibrated on the frame/gridlines. Third vf point is the table typical VF at 3 A (curve reads ~0.37-0.39 V there, curves bunch together). Additional 25 C forward readings: 0.167 V at 30 mA, 0.202 V at 0.1 A, ~0.297 V at 1 A, ~0.373 V at 2.5 A. Additional Ct reading: ~148 pF at 2 V. trr is the average (14.65 ns) of a 10-piece dispersion map, used as typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern (.../schottky_barrier/<part>tr-e.pdf), verified as the PDF datasheet.",
+  "minutes": 9,
+  "verified": true
+ }
+}

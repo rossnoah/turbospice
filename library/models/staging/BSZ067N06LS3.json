@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ067N06LS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ067N06LS3 G OptiMOS 3 Power-Transistor, 60 V, Final Data Sheet Rev. 2.4, 2021-04-12; datasheet spells the part 'BSZ067N06LS3 G'",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode)",
+  "vds": 60,
+  "id": 79,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   3.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0053,
+    0.0067
+   ],
+   [
+    4.5,
+    20,
+    0.0078,
+    0.0121
+   ]
+  ],
+  "gfs": [
+   50,
+   25,
+   null,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    3.8e-09,
+    5.1e-09
+   ],
+   "coss": [
+    7.1e-10,
+    9.4e-10
+   ],
+   "crss": [
+    3.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.1e-08,
+   "max": 6.7e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   20,
+   0.83,
+   1.2
+  ],
+  "trr": [
+   4e-08,
+   3.9e-08,
+   20
+  ],
+  "rg": 1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ067N06LS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz067n06ls3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2021-04-12",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own Final Data Sheet (PG-TSDSON-8 / S3O8). The PDF has no text layer, so values were read from page renders of the tables. VGS(th) 1.2/1.7/2.2 V at VDS=VGS, ID=35 uA. RDS(on) 5.3/6.7 mOhm at VGS=10 V and 7.8/12.1 mOhm at 4.5 V, both ID=20 A. gfs min 25 / typ 50 S at ID=20 A (VDS > 2 ID RDS(on)max, no fixed VDS). Caps at VDS=30 V, VGS=0, 1 MHz (Crss typ only). Qg 51 typ / 67 max nC at VGS=0..10 V, VDD=30 V, ID=20 A; qgd 4 nC typ comes from the VGS=0..4.5 V rows (same VDD/ID); Qg at 4.5 V is 23/30 nC. Rg 1 ohm typ. VSD 0.83 typ / 1.2 max at IF=20 A. trr 40 ns, Qrr 39 nC typ at IF=20 A, VR=30 V, di/dt=100 A/us. ID 79 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

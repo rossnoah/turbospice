@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6264E",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6264E 60V N-Channel AlphaSGT (Rev.1.1, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 28,
+  "vth": [
+   1.4,
+   1.8,
+   2.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0077,
+    0.0095
+   ],
+   [
+    4.5,
+    20,
+    0.0103,
+    0.0133
+   ]
+  ],
+  "gfs": [
+   52,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1.1e-09,
+    null
+   ],
+   "coss": [
+    3e-10,
+    null
+   ],
+   "crss": [
+    2.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.45e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.72,
+   1.0
+  ],
+  "trr": [
+   1.9e-08,
+   6.5e-08,
+   20
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6264E"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6264E.pdf",
+  "datasheet_rev": "Rev.1.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel, ESD-protected gate. VGS(th) test current printed as 'ID=250mA' is the usual AOS symbol-font rendering of 250uA; used 250uA. ID=28A is the TC=25C rating. Rg typ 1.2 ohm (0.6-2.0). Qg(10V) typ 14.5nC max 25nC at VDS=30V ID=20A; Qgd 3.5nC. trr 19ns / Qrr 65nC at IF=20A. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

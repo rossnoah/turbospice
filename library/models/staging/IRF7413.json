@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF7413",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF7413PbF HEXFET Power MOSFET (PD-95017C, 02/11/08); datasheet spells the part IRF7413PbF",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics and Source-Drain Ratings tables (page 2). RDS(on), VSD and Qg given as max only (typ RDS(on)/VSD not printed)",
+  "vds": 30,
+  "id": 13,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.3,
+    null,
+    0.011
+   ],
+   [
+    4.5,
+    3.7,
+    null,
+    0.018
+   ]
+  ],
+  "gfs": [
+   null,
+   10,
+   10,
+   3.7
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.8e-09,
+    null
+   ],
+   "coss": [
+    6.8e-10,
+    null
+   ],
+   "crss": [
+    2.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.2e-08,
+   "max": 7.9e-08,
+   "vgs": 10,
+   "vds": 24,
+   "id": 7.3,
+   "qgd": 1.6e-08
+  },
+  "vsd": [
+   7.3,
+   null,
+   1.0
+  ],
+  "trr": [
+   7.4e-08,
+   2e-07,
+   7.3
+  ],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF7413"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irf7413pbf.pdf",
+  "datasheet_rev": "PD-95017C, 02/11/08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Original International Rectifier datasheet served by Infineon. Single N-channel SO-8. ID 13 A is at TA=25C, VGS=10V. VGS(th) 1.0-3.0 V at 250 uA (no typ). RDS(on) max only: 11 mOhm at 10 V/7.3 A, 18 mOhm at 4.5 V/3.7 A. gfs min 10 S at VDS=10 V, ID=3.7 A. Caps typ at VDS=25 V. Qg 52 typ/79 max nC at VGS=10 V, VDS=24 V, ID=7.3 A; Qgd 16 nC. Only RG max (3.7 ohm) is printed, so rg is left at the library default. VSD max 1.0 V at 7.3 A. trr 74 ns, Qrr 200 nC typ at IF=7.3 A, 100 A/us. Fig 3 transfer curve (VDS=10 V, 25 C: ~4.7 A at 3.0 V, ~19 A at 3.5 V, ~40 A at 4.0 V) was not entered, to stay consistent with the other IR entries that fit from RDS(on).",
+  "minutes": 6,
+  "verified": true
+ }
+}

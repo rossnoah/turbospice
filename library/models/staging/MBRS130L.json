@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MBRS130L",
+  "mfg": "onsemi",
+  "type": "schottky",
+  "ds": "onsemi MBRS130LT3G, SBRS8130LT3G, SBRS8130LN Schottky Power Rectifier (MBRS130LT3/D, Rev. 11, October 2019); catalogue name MBRS130L, datasheet orderable MBRS130LT3G",
+  "fig": "Electrical Characteristics table (VF max 0.395 V at 1 A and 0.445 V at 2 A, IR max 1.0 mA at rated 30 V, 25 C); Fig. 1 'Typical Forward Voltage' 25 C curve read at 0.1 A = 0.30 V, 1 A = 0.345 V, 2 A = 0.40 V; Fig. 7 'Typical Capacitance' read at VR = 4 V = 100 pF (note: 290 pF at 0 V)",
+  "vf": [
+   [
+    0.1,
+    0.3
+   ],
+   [
+    1.0,
+    0.345
+   ],
+   [
+    2.0,
+    0.4
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.395
+  ],
+  "ct": [
+   1e-10,
+   4
+  ],
+  "ct_leak_sub": true,
+  "vrrm": 30,
+  "iave": 1.0,
+  "ir_max": [
+   30,
+   0.001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "MBRS130L"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/mbrs130lt3-d.pdf",
+  "datasheet_rev": "MBRS130LT3/D Rev. 11 (October 2019)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, SMB (1 A at TL = 120 C, 30 V). Fetched from onsemi.cn (onsemi datasheet URL pattern). An older Fairchild MBRS130L Rev. B datasheet (onsemi.cn mbrs130l-d.pdf) gives the same table limits (0.395 V at 1 A, 0.445 V at 2 A, 1 mA at 30 V) but its capacitance figure differs (Fairchild Fig. 3, ~30-130 pF scale); the current onsemi document was used for all values. Fig. 3 typical leakage at 30 V, 25 C reads ~0.18 mA (not used by the fit). Fig. 1 curves read at 300 dpi; the 25 C curve ends near 5 A / 0.52 V.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SC4725",
+    "mfg": "Rohm",
+    "pol": "NPN",
+    "ds": "ROHM 2SC5661 / 2SC4725 / 2SC4082 / 2SC3837K High-Frequency Amplifier Transistor (20V, 50mA, 1.5GHz) (2009.12 - Rev.C)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 20 V, IC 50 mA; hFE 82-180 at VCE 10 V, IC 10 mA; VCE(sat) max 0.5 V at IC/IB = 20 mA/4 mA; fT 1500 MHz typ (600 min) at VCE 10 V, IE -10 mA; Cob 0.9 pF typ at VCB 10 V); Fig.1 'DC current gain vs. collector current' (25 C, VCE = 10 V: about 92 flat from 0.1 to 10 mA, 88 at 20 mA, 63 at 50 mA); Fig.2 'Collector-emitter saturation voltage vs. collector current' (IC/IB = 5, 25 C: about 0.095 V at 20 mA); Fig.3 Cob/Cre vs. VCB (Cob about 0.9 pF at 10 V, agrees with the table); Fig.4 fT vs. emitter current (peak about 1.6 GHz near 10 mA)",
+    "hfe": [
+      [
+        0.01,
+        10,
+        92,
+        82,
+        180
+      ],
+      [
+        0.0001,
+        10,
+        92,
+        null,
+        null
+      ],
+      [
+        0.001,
+        10,
+        92,
+        null,
+        null
+      ],
+      [
+        0.02,
+        10,
+        88,
+        null,
+        null
+      ],
+      [
+        0.05,
+        10,
+        63,
+        null,
+        null
+      ]
+    ],
+    "vbe_on": [
+      0.01,
+      10,
+      null,
+      null
+    ],
+    "vcesat": [
+      [
+        0.02,
+        0.004,
+        0.095,
+        0.5
+      ]
+    ],
+    "ft": [
+      1500000000.0,
+      0.01,
+      10
+    ],
+    "cobo": [
+      9e-13,
+      10
+    ],
+    "vceo": 20,
+    "icmax": 0.05
+  },
+  "meta": {
+    "parts": [
+      "2SC4725"
+    ],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc4725.pdf",
+    "datasheet_rev": "2009.12 - Rev.C",
+    "status": "partial",
+    "missing": [
+      "cibo (no emitter input capacitance in table or figures)",
+      "vbe_on typ (no VBE / base-emitter voltage data at all)",
+      "vaf (no output-characteristic figure; library default not applied since the part is partial anyway)"
+    ],
+    "defaults_used": [],
+    "notes": "RF NPN, EMT3 (SC-75A) package, marking AC*, PC 0.15 W. Shared four-part ROHM datasheet (2SC5661/2SC4725/2SC4082/2SC3837K) hosted as 2sc4725.pdf (2sc4725-e.pdf returns 404); the product is Last Time Buy/EOL. Datasheet gives no Cib/Cie and no VBE(on)/VBE(sat), so fit_models.py's required cibo and a VBE typical are absent: status partial. vbe_on kept with the hFE test condition and null values (as 2SC3837K/2SC4082 do). hFE typicals read off Fig.1 (about 92 flat 0.1-10 mA, 88 at 20 mA, 63 at 50 mA); VCE(sat) typ about 95 mV at 20 mA, IC/IB=5 off Fig.2. No switching-time data, so no sw block. vaf omitted (no output curves). Electrically identical entry to 2SC4082/2SC3837K (same die, different package).",
+    "minutes": 4
+  }
+}

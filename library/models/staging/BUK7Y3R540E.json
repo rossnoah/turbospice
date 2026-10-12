@@ -1,0 +1,100 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK7Y3R540E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia BUK7Y3R5-40E N-channel 40 V, 3.5 mOhm standard level MOSFET in LFPAK56 (product data sheet, 19 June 2015; (c) Nexperia 2017 copy) (catalog name BUK7Y3R540E, maker NXP -> Nexperia)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 11 RDSon vs ID (VGS=6 V, ID=25 A point ~4.9 mOhm); Fig. 8 transfer characteristics (VDS = 10 V, Tj = 25 C: ID 18 A at VGS ~5.0 V, 36 A at ~5.27 V, 72 A at ~5.75 V, 108 A at ~6.03 V)",
+  "vds": 40,
+  "id": 100,
+  "vth": [
+   2.4,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0025,
+    0.0035
+   ],
+   [
+    6,
+    25,
+    0.0049,
+    null
+   ]
+  ],
+  "transfer": [
+   [
+    5.0,
+    18.0
+   ],
+   [
+    5.27,
+    36.0
+   ],
+   [
+    5.75,
+    72.0
+   ],
+   [
+    6.03,
+    108.0
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.688e-09,
+    3.583e-09
+   ],
+   "coss": [
+    5.14e-10,
+    6.17e-10
+   ],
+   "crss": [
+    3.13e-10,
+    4.29e-10
+   ]
+  },
+  "qg": {
+   "typ": 4.94e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 32,
+   "id": 25,
+   "qgd": 1.62e-08
+  },
+  "vsd": [
+   25,
+   0.83,
+   1.2
+  ],
+  "trr": [
+   2.96e-08,
+   2.54e-08,
+   20
+  ],
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BUK7Y3R540E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK7Y3R5-40E.pdf",
+  "datasheet_rev": "Product data sheet, 19 June 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it BUK7Y3R5-40E). LFPAK56, AEC-Q101, 40 V. id = 100 A continuous at VGS=10 V, Tmb=25 C (package limited). Table gives RDSon only at VGS=10 V, ID=25 A (2.5 typ / 3.5 max mOhm); second point 4.9 mOhm at VGS=6 V, ID=25 A read off Fig. 11 (approximate; the 10 V curve there reads ~2.8 mOhm vs table 2.5, and Fig. 7 RDSon-vs-VGS reads ~4.55 mOhm at 6 V, ~2.8 at 10 V). No max for the 6 V point (null). No gfs in the datasheet; transfer points read off Fig. 8 25 C curve at VDS=10 V (approximate). Caps [typ, max] at VDS=25 V. Qg 49.4 nC typ at VGS=10 V, VDS=32 V, ID=25 A; QGS 13.5 nC, QGD 16.2 nC. trr 29.6 ns, Qr 25.4 nC at IS=20 A, dIS/dt=-100 A/us, VDS=25 V. Datasheet fetched with a browser User-Agent (plain curl got Access Denied); previous no_datasheet attempt superseded.",
+  "minutes": 7,
+  "verified": true
+ }
+}

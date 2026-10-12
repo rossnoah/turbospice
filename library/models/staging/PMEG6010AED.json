@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PMEG6010AED",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "NXP PMEG6010AED Low VF (MEGA) Schottky barrier diode, Product data sheet, 2003 Jun 27 (NXP Semiconductors reissue, served from assets.nexperia.com)",
+  "fig": "Electrical characteristics table (Tamb = 25 C): VF max 400 mV at IF = 0.1 A, 650 mV at IF = 1 A; IR max 350 uA at VR = 60 V; Cd max 60 pF at VR = 4 V, f = 1 MHz. Limiting values: VR 60 V, IF 1 A (Tamb <= 25 C, 6 cm2 pad), IFSM 17.5 A. vf points read off Fig.2 (IF vs VF, typical, curve (4) Tamb = 25 C): 0.193 V at 1 mA, 0.317 V at 100 mA, 0.547 V at 1 A (also 0.252 V at 10 mA). ct read off Fig.4 (Cd vs VR, typical, 25 C): ~35 pF at 10 V (~55 pF at 4 V, ~49 pF at 5 V, ~20 pF flat from 35 V). Fig.3 typical IR at 25 C: ~1.8e-5 A at 60 V.",
+  "vf": [
+   [
+    0.001,
+    0.193
+   ],
+   [
+    0.1,
+    0.317
+   ],
+   [
+    1.0,
+    0.547
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.65
+  ],
+  "ct": [
+   3.5e-11,
+   10
+  ],
+  "ct_max": [
+   6e-11,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 1.0,
+  "ir_max": [
+   60,
+   0.00035
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PMEG6010AED"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PMEG6010AED.pdf",
+  "datasheet_rev": "Product data sheet, 2003 Jun 27",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue maker NXP (part now under Nexperia; the PDF is the NXP-branded 2003 sheet). The SOT457 (SC-74) package holds a single Schottky with pins 1,2,5,6 cathode and 3,4 anode, so one device is modelled. Datasheet gives only maximum VF/IR/Cd in the table, so typical forward points and capacitance come from Fig.2 and Fig.4 (readings at 400 dpi, about +/-5 mV and +/-3 pF). Typical ct taken at 10 V where the curve is flat enough to read reliably; the 4 V reading (~55 pF) sits just under the 60 pF max. Second VF max point (0.4 V at 0.1 A) available for checks.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRS090P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRS090P03HZG Pch -30V -9A Power MOSFET, SOP8, AEC-Q101 (20190809 - Rev.001; file rrs090p03hzgtb-e.pdf). Catalogue part RRS090P03 is the device marking; the datasheet title spells it RRS090P03HZG (taping code TB)",
+  "fig": "Absolute maximum ratings (VDSS -30 V, ID 9 A); Electrical characteristics table (VGS(th) 1.0/2.5 V at 1 mA, RDS(on) at VGS=10/4.5/4.0 V, RG 2.7 ohm, |Yfs| min 10 S at VDS=10 V ID=9 A, Ciss/Coss/Crss 3000/360/360 pF at VDS=10 V 1 MHz); Gate charge table (Qg 30 nC, Qgd 11 nC at VDD 15 V, ID 9 A, VGS 5 V); Body diode table (VSD max 1.2 V at 9 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.70 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~20 S at 9 A); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.82 V at 9 A)",
+  "vds": 30,
+  "id": 9.0,
+  "vth": [
+   1.0,
+   1.7,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    9.0,
+    0.011,
+    0.0154
+   ],
+   [
+    4.5,
+    4.5,
+    0.015,
+    0.021
+   ],
+   [
+    4.0,
+    4.5,
+    0.017,
+    0.024
+   ]
+  ],
+  "gfs": [
+   20,
+   10,
+   10,
+   9.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3e-09,
+    null
+   ],
+   "coss": [
+    3.6e-10,
+    null
+   ],
+   "crss": [
+    3.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 9.0,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   9.0,
+   0.82,
+   1.2
+  ],
+  "rg": 2.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRS090P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrs090p03hzgtb-e.pdf",
+  "datasheet_rev": "20190809 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single P-channel SOP8; magnitudes stored (signs dropped for pchan). Only the RRS090P03HZG (AEC-Q101) datasheet is hosted by ROHM; marking is RRS090P03. rrs090p03-e.pdf and rrs090p03hzg-e.pdf URLs are not hosted. VGS(th) typ, gfs typ and VSD typ are curve readings (Fig.9, Fig.10, Fig.21 at 25 C); all other values are table figures. Note that the table gives Coss = Crss = 360 pF at VDS=10 V (Fig.18 agrees: the curves nearly coincide there). Qg is specified at VGS=5 V (Fig.20 reaches 30 nC at 5 V). No trr/Qrr given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR2VWM60A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR2VWM60A Schottky Barrier Diode data sheet, 2020/09/16 Rev.003 (PMDE)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 2 A at Tc=70 C, IFSM 20 A); Characteristics table (VF max 0.65 V at IF=2 A, IR max 75 uA at VR=60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/10 mA/0.1 A/0.3 A/0.7 A (0.201/0.263/0.334/0.383/0.443 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=2/4/10 V (~71/53/34 pF)",
+  "vf": [
+   [
+    0.01,
+    0.263
+   ],
+   [
+    0.1,
+    0.334
+   ],
+   [
+    0.7,
+    0.443
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.65
+  ],
+  "ct": [
+   5.3e-11,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 2,
+  "ir_max": [
+   60,
+   7.5e-05
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 8.9 ns (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RBR2VWM60A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr2vwm60atr-e.pdf",
+  "datasheet_rev": "2020/09/16 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky in PMDE. Datasheet PDF found by web search (Rohm fscdn link for orderable RBR2VWM60ATR) and verified as the datasheet. Curves read by pixel tracing of page 2 rendered at 400 dpi, calibrated to the plot frame/decade gridlines (VF-IF: Tj=25 C is the 4th of five curves from the left per its label arrow; readings approx +/-5 mV). Above ~1 A the five curves cross and bunch, so the highest point taken is 0.7 A (0.443 V), well under the 2 A table max of 0.65 V. No Ct table value, so ct is the typical curve at 4 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

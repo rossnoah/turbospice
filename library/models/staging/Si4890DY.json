@@ -1,0 +1,98 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4890DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4890DY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 70855, S09-0869-Rev. B, 18-May-09)",
+  "fig": "Absolute Maximum Ratings and MOSFET Specifications table (Static, Dynamic), pages 1-2; Capacitance figure (p3) read at VDS = 15 V; Transfer Characteristics figure (p3, 25 C curve)",
+  "vds": 30,
+  "id": 11,
+  "vth": [
+   0.8,
+   null,
+   null,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    11,
+    0.0098,
+    0.012
+   ],
+   [
+    4.5,
+    9,
+    0.0164,
+    0.02
+   ]
+  ],
+  "gfs": [
+   21,
+   null,
+   15,
+   11
+  ],
+  "transfer": [
+   [
+    2.7,
+    10
+   ],
+   [
+    3.05,
+    20
+   ],
+   [
+    3.4,
+    30
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.08e-09,
+    null
+   ],
+   "coss": [
+    3.95e-10,
+    null
+   ],
+   "crss": [
+    2.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.42e-08,
+   "max": 2e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 11,
+   "qgd": 6.6e-09
+  },
+  "vsd": [
+   2.3,
+   0.71,
+   1.1
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4890DY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/70855/si4890dy.pdf",
+  "datasheet_rev": "S09-0869-Rev. B, 18-May-09",
+  "status": "partial",
+  "missing": [
+   "vth (typ and max VGS(th))"
+  ],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel 30 V SO-8. The datasheet gives VGS(th) as 0.8 V min only (VDS=VGS, ID=250uA): no typ, no max. The Threshold Voltage figure (p4) only shows the variance vs TJ, so fit_models.py cannot get vth_typ, hence partial. Table values: ID 11 A (TA=25C); RDS(on) 9.8/12 mohm at 10V/11A and 16.4/20 mohm at 4.5V/9A; gfs 21 S typ at VDS=15V ID=11A; VSD 0.71 typ/1.1 max at IS=2.3A; Qg 14.2 typ/20 max nC at VGS=5V VDS=15V ID=11A; Qgs 3.3 nC; Qgd 6.6 nC. trr is 35 ns typ/70 ns max at IF=2.3A, but there is no Qrr, so the trr field is left out. No Rg is given (default used). There are no table values for capacitance: read from the Capacitance figure (p3) at VDS=15V (Ciss ~1080 pF, Coss ~395 pF, Crss ~260 pF). Transfer points read from the 25 C curve (p3): ~10 A at 2.7 V, ~20 A at 3.05 V, ~30 A at 3.4 V. Sourcing redone: web search identified the Si4890DY datasheet as Document Number 70855 Rev. B (Mouser mirror, which served an HTML block page). The PDF was fetched from vishay.com/docs/70855/si4890dy.pdf, the only URL tried, and checked as a 7-page PDF datasheet. No document numbers were probed, and no model or thermal R-C file was opened in this pass.",
+  "minutes": 6
+ }
+}

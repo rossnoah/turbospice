@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD040N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD040N03L G / IPS040N03L G OptiMOS 3 Power-Transistor (Rev. 1.02, 2008-04-15); datasheet spells the part 'IPD040N03L G'",
+  "fig": "Maximum ratings and Electrical characteristics tables (Static, Dynamic, Gate Charge, Reverse Diode); Fig. 10 'Typ. gate threshold voltage' (VGS(th) typ read at Tj=25 C)",
+  "vds": 30,
+  "id": 90,
+  "vth": [
+   1.0,
+   1.65,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0033,
+    0.004
+   ],
+   [
+    4.5,
+    30,
+    0.0047,
+    0.0059
+   ]
+  ],
+  "gfs": [
+   89,
+   44,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.9e-09,
+    3.9e-09
+   ],
+   "coss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.8e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 4.2e-09
+  },
+  "vsd": [
+   30,
+   0.83,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPD040N03L"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd040n03l-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.02, 2008-04-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet for IPD040N03L G (PG-TO252-3-11; shared with IPS040N03L G). PDF text layer is font-scrambled, values read from rendered pages. Table gives VGS(th) only as min 1 / max 2.2 V at 250 uA; typ ~1.65 V read from Fig. 10 at Tj=25 C. RDS(on) 3.3/4.0 mOhm at VGS=10 V and 4.7/5.9 mOhm at 4.5 V, both ID=30 A. gfs min 44 / typ 89 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ only). Qg at VGS=0..10 V, VDD=15 V, ID=30 A: 38 nC typ (no max); qgd 4.2 nC is from the VGS=0..4.5 V test row (same VDD/ID); Qg(4.5 V) 18 typ / 24 max nC. Rg typ 1.5 ohm. VSD 0.83 typ / 1.1 max at IF=30 A. Qrr given only as max 20 nC with no trr, so trr omitted. ID 90 A at VGS=10 V, TC=25 C. lambda=0.01 library default as other Infineon OptiMOS staging entries. A newer Rev. 2.1 (2010) reportedly exists; Infineon hosts Rev. 1.02 at this URL.",
+  "minutes": 4,
+  "verified": true
+ }
+}

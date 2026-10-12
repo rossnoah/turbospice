@@ -1,0 +1,26 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "J177",
+    "mfg": "Vishay",
+    "pol": "P",
+    "ds": "Vishay Siliconix J/SST174/175/176/177 Series (Document 70257, S-04030 Rev. E, 04-Jun-01)",
+    "fig": "Specifications for J/SST176 and J/SST177 table (VGS(off) 0.8..2.25 V, IDSS -1.5..-20 mA at VDS = -15 V, rDS(on) <= 300 ohm, Crss 5 pF typ at VGS = 10 V, VDS = 0); typ curves p.9-4 On-Resistance and IDSS vs VGS(off), gfs/gos vs VGS(off), On-Resistance vs ID; p.9-5 Capacitance vs VGS",
+    "vds": -15,
+    "vto": 1.5,
+    "rds": 130,
+    "idss_lim": [0.0015, 0.02],
+    "vgsoff_lim": [0.8, 2.25],
+    "rds_max": 300,
+    "cgs": 1.4e-11,
+    "cgd": 5e-12,
+    "lambda": 0.007
+  },
+  "meta": {
+    "datasheet_url": "https://www.farnell.com/datasheets/47521.pdf",
+    "datasheet_rev": "Vishay Document 70257, S-04030 Rev. E, 04-Jun-01",
+    "status": "ok",
+    "notes": "I could not get an onsemi or Linear Systems J177 datasheet. onsemi.com blocks curl, and onsemi's current J175/D appears to cover only J175/J176/MMBFJ177, not the TO-92 J177, so I used the original Siliconix/Vishay family sheet. It is a switch type, so it takes the vto + rds path (sign convention as the existing J175 entry). vto = 1.5 V is the mid-range of the 0.8-2.25 V window; rds = 130 ohm is the typical rDS at VGS(off) = 1.5 V, from On-Resistance vs ID (~125 ohm at low ID) and On-Resistance vs VGS(off) (~150 ohm near 1.2-1.5 V). The IDSS curve gives ~7-9 mA at that VGS(off) (not consumed); the square law predicts ~6 mA. lambda = 0.007/V: the gos curve gives ~60 uS at VGS = 0, VDS = -15 V for VGS(off) ~1.5 V, with IDSS ~9 mA. cgs = Ciss(0) - Crss(0) = 27 - 13 = 14 pF from the Capacitance vs VGS curve at VDS = 0. The table's Ciss typ of 20 pF at 0/0 is lower than that curve, so cgs could reasonably be 7-14 pF. cgd = Crss 5 pF typ at VGS = 10 V, VDS = 0 (the curve reads ~5.5 pF).",
+    "minutes": 12
+  }
+}

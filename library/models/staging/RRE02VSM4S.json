@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RRE02VSM4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RRE02VSM4S Rectifier Diode data sheet, 2015.04 Rev.B (TUMD2SM)",
+  "fig": "Absolute Maximum Ratings (VRM 400 V, VR 400 V, Io 0.2 A, IFSM 1 A); Electrical characteristics table (VF 0.95 typ / 1.1 max V at 0.2 A, IR 0.01 typ / 1 max uA at 400 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/10 mA/200 mA (0.68/0.79/0.96 V); Fig. 'VR-Ct characteristics' (Ta=25 C, f=1 MHz) read at VR=10 V (1.24 pF)",
+  "vf": [
+   [
+    0.001,
+    0.68
+   ],
+   [
+    0.01,
+    0.79
+   ],
+   [
+    0.2,
+    0.96
+   ]
+  ],
+  "vf_max": [
+   0.2,
+   1.1
+  ],
+  "ct": [
+   1.24e-12,
+   10
+  ],
+  "vrrm": 400,
+  "iave": 0.2,
+  "ir_max": [
+   400,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RRE02VSM4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rre02vsm4s.pdf",
+  "datasheet_rev": "2015.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single standard rectifier (silicon epitaxial planar), TUMD2SM. Verified PDF datasheet (4 pages). Curves read by pixel measurement of page 2 rendered at 300 dpi: Tj=25 C VF-IF trace (rightmost curve) gives 0.682 V at 1 mA, 0.791 V at 10 mA, 0.906 V at 100 mA, 0.961 V at 200 mA (consistent with the 0.95 V typ table value). VR-Ct curve (log axis calibrated on the 10/1/0.1 pF gridlines at y=1928/2304/2680 px, 376 px/decade): 2.19 pF at 1 V, 1.49 pF at 5 V, 1.24 pF at 10 V, 1.04 pF at 20 V (re-measured; an earlier reading of 1.44 pF at 10 V was mis-calibrated about 16% high). Standard rectifier: the datasheet gives no trr, so no trr field.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M21_P",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM SP8M21HZG 45V Nch+Pch Power MOSFET (20190902 - Rev.001); this entry is the P-channel device Tr2 of the complementary dual (catalogue name SP8M21_P; datasheet names the part SP8M21HZG, marking SP8M21)",
+  "fig": "Absolute maximum ratings p.1; Electrical characteristics tables p.2-4 (Tr2 rows); Tr2 Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~2.12 V at 25 C, ID = -1 mA); Tr2 Fig.20 Source Current vs. Source Drain Voltage (25 C: ~0.80 V at 4 A)",
+  "vds": 45,
+  "id": 4.0,
+  "vth": [
+   1.0,
+   2.12,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.0,
+    0.033,
+    0.046
+   ],
+   [
+    4.5,
+    4.0,
+    0.043,
+    0.06
+   ],
+   [
+    4.0,
+    4.0,
+    0.047,
+    0.065
+   ]
+  ],
+  "gfs": [
+   null,
+   6.0,
+   10,
+   4.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.4e-09,
+    null
+   ],
+   "coss": [
+    3.2e-10,
+    null
+   ],
+   "crss": [
+    2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 2.8e-08,
+   "vgs": 5,
+   "vds": 25,
+   "id": 4.0,
+   "qgd": 7.5e-09
+  },
+  "vsd": [
+   4.0,
+   0.8,
+   1.2
+  ],
+  "rg": 3.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M21_P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m21hzgtb-e.pdf",
+  "datasheet_rev": "20190902 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary N+P part (SOP8); only the P-channel Tr2 is modelled, values as magnitudes. Only datasheet found on ROHM's CDN is the AEC-Q101 SP8M21HZG (marking SP8M21). VGS(th) 1.0/2.5 V min/max at 1 mA, typ 2.12 V read off Tr2 Fig.9. RDS(on) typ/max 33/46, 43/60, 47/65 mOhm at VGS -10/-4.5/-4 V, ID -4 A. |Yfs| min 6.0 S only (no typ) at VDS -10 V, ID -4 A. Caps at VDS -10 V: 2400/320/200 pF. Qg 20/28 nC at VGS -5 V, VDD -25 V, ID -4 A; Qgd 7.5 nC. VSD max 1.2 V at IS -4 A, typ ~0.80 V from Fig.20. RG 3.4 Ohm typ. No trr/Qrr given, so trr omitted.",
+  "minutes": 6,
+  "verified": true
+ }
+}

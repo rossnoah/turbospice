@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4336DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4336DY N-Channel 30-V (D-S) MOSFET (Document Number 72417, S-41795-Rev. B, 04-Oct-04)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2",
+  "vds": 30,
+  "id": 25,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0026,
+    0.00325
+   ],
+   [
+    4.5,
+    22,
+    0.0033,
+    0.0042
+   ]
+  ],
+  "gfs": [
+   110,
+   null,
+   15,
+   25
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.6e-09,
+    null
+   ],
+   "coss": [
+    8.6e-10,
+    null
+   ],
+   "crss": [
+    4.15e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.6e-08,
+   "max": 5e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   2.9,
+   0.72,
+   1.1
+  ],
+  "rg": 1.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4336DY"
+  ],
+  "datasheet_url": "https://atta.szlcsc.com/upload/public/pdf/source/20220519/ACC4944F168022B872805E450407C0CC.pdf",
+  "datasheet_rev": "S-41795-Rev. B, 04-Oct-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy of the Vishay Siliconix datasheet (Document 72417); vishay.com/docs/72417/si4336dy.pdf now returns an HTML page (part appears discontinued). All values from the Specifications table (TJ=25C). ID=25 A is the TA=25C 10-second rating, which is also the product-summary value (steady state 17 A). VGS(th) 1.0 min / 3.0 max at ID=250uA, no typ given. RDS(on) 2.6/3.25 mohm at 10V/25A, 3.3/4.2 mohm at 4.5V/22A. gfs 110 S typ at VDS=15V ID=25A. Caps typ at VDS=15V f=1MHz. Qg 36 typ/50 max nC at VGS=4.5V VDS=15V ID=20A; Qgs 18, Qgd 10 nC typ. Rg 0.8/1.3/2.0 ohm. VSD 0.72 typ/1.1 max at IS=2.9A. trr 45 ns typ at IF=2.9A but no Qrr given, so trr is left out.",
+  "minutes": 4,
+  "verified": true
+ }
+}

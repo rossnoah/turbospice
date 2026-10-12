@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONR66924",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONR66924 100V N-Channel AlphaSGT MOSFET (Rev 1.1, November 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 100,
+  "id": 32,
+  "vth": [
+   1.6,
+   2.1,
+   2.6,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0107,
+    0.0135
+   ],
+   [
+    4.5,
+    20,
+    0.014,
+    0.018
+   ]
+  ],
+  "gfs": [
+   53,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.45e-09,
+    null
+   ],
+   "coss": [
+    3.65e-10,
+    null
+   ],
+   "crss": [
+    1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.08e-08,
+   "max": 4e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 20,
+   "qgd": 4.4e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3.4e-08,
+   1.48e-07,
+   20
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONR66924"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONR66924.pdf",
+  "datasheet_rev": "Rev 1.1 November 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=32 A at TC=25C (package limited). VGS(th) 1.6/2.1/2.6 V at ID=250uA (pdftotext renders uA as mA). RDS(on) 10.7/13.5 mohm at 10V/20A, 14/18 mohm at 4.5V/20A. gFS 53 S at VDS=5V ID=20A. Caps typ only at VDS=50V f=1MHz: Ciss 1450 pF, Coss 365 pF, Crss 10 pF. Qg(10V) 20.8 typ/40 max at VDS=50V ID=20A; Qgd 4.4 nC typ. Rg 1.4 ohm typ (0.7-2.1). Body diode VSD 0.7 typ / 1 max at IS=1A; trr 34 ns, Qrr 148 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

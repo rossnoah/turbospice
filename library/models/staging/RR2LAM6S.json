@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR2LAM6S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR2LAM6S Rectifying Diode (Standard Rectifier, PMDTM/SOD-128) datasheet, 2017.04 Rev.B",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 600 V, Io 2 A at Tl=88 C, IFSM 50 A); Electrical Characteristics table (VF 0.75 min / 0.9 typ / 1.1 max V at IF=2 A, IR max 10 uA at 600 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.01/0.1/2 A (0.646/0.749/0.913 V); Fig. 'VR-Ct characteristics' (Ta=25 C, f=1 MHz) read at VR=10 V (12.9 pF)",
+  "vf": [
+   [
+    0.01,
+    0.646
+   ],
+   [
+    0.1,
+    0.749
+   ],
+   [
+    2.0,
+    0.913
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   1.1
+  ],
+  "ct": [
+   1.29e-11,
+   10
+  ],
+  "vrrm": 600,
+  "iave": 2,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RR2LAM6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr2lam6s-e.pdf",
+  "datasheet_rev": "2017.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single standard-recovery rectifier (silicon diffused junction), PMDTM. Verified PDF datasheet (4 pages). No trr is specified (standard rectifier), so no trr/tt field. Curves read by pixel measurement of page 2 rendered at 300 dpi: Tj=25 C VF-IF curve (4th of 5 curves from the left) gives 0.646 V at 10 mA, 0.749 V at 100 mA, 0.862 V at 1 A, 0.913 V at 2 A (table typ 0.9 V at 2 A). VR-Ct curve: 12.9 pF at 10 V (about 42 pF near 0 V, 10 pF at 20 V). VR-IR curve at 25 C: about 20 nA at 600 V (table max 10 uA used for ir_max). pdftotext renders the IR unit as 'mA'; the rendered page shows uA.",
+  "minutes": 8,
+  "verified": true
+ }
+}

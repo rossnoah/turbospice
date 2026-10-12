@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "STB120NF10",
+  "mfg": "STMicroelectronics",
+  "pol": "N",
+  "ds": "STMicroelectronics STB120NF10T4/STP120NF10/STW120NF10 N-channel 100 V STripFET II (DocID9522 Rev 8, November 2017); catalogue name STB120NF10 = datasheet order code STB120NF10T4",
+  "fig": "Tables 2, 4, 5, 7; Fig. 5 'Transfer characteristics' (VDS = 25 V: ~60 A at VGS = 4.55 V, ~109 A at 5.0 V, ~210 A at 6.0 V); Fig. 12 'Source-drain diode forward characteristics' (25 C: VSD ~1.0 V at ISD = 120 A)",
+  "vds": 100,
+  "id": 110,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    60,
+    0.009,
+    0.0105
+   ]
+  ],
+  "transfer": [
+   [
+    4.55,
+    60
+   ],
+   [
+    5.0,
+    109
+   ],
+   [
+    6.0,
+    210
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    5.2e-09,
+    null
+   ],
+   "coss": [
+    7.85e-10,
+    null
+   ],
+   "crss": [
+    3.25e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.72e-07,
+   "max": 2.33e-07,
+   "vgs": 10,
+   "vds": 80,
+   "id": 120,
+   "qgd": 6.4e-08
+  },
+  "vsd": [
+   120,
+   1.0,
+   1.3
+  ],
+  "trr": [
+   1.52e-07,
+   7.6e-07,
+   120
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "STB120NF10"
+  ],
+  "datasheet_url": "https://cdn.components.ru/media/PDF/2332699.pdf",
+  "datasheet_rev": "DocID9522 Rev 8, November 2017",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel D2PAK (ST official datasheet, mirrored copy; st.com refused curl). VGS(th) 2-4 V at 250 uA, no typ printed (left null). RDS(on) 9.0/10.5 mOhm at VGS=10 V, ID=60 A (only one point). No gfs in the datasheet; transfer points read off Fig. 5 (VDS=25 V) instead. Caps typ only at VDS=25 V, 1 MHz. Qg 172 typ / 233 max nC at VDD=80 V, ID=120 A, VGS=0-10 V; Qgd 64 nC. VSD max 1.3 V at ISD=120 A (table), typ ~1.0 V read from Fig. 12 at 25 C. trr 152 ns, Qrr 760 nC at ISD=120 A, Tj=150 C (only condition given). No Rg given (default). ID=110 A at TC=25 C.",
+  "minutes": 8,
+  "verified": true
+ }
+}

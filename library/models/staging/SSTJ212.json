@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SSTJ212",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems J210, J211, J212 / SSTJ210, SSTJ211, SSTJ212 Low Noise N-Channel JFET General Purpose Amplifier (Doc 201113 07/25/2019 Rev A8, ECN# JS210_211_212); SSTJ212 is the SOT-23 version",
+  "fig": "Electrical Characteristics table p.1, SSTJ212 column (DC limits are min/max only, no typicals): VGS(off) -4..-6 V at VDS = 15 V, ID = 1 nA; IDSS 15-40 mA at VDS = 15 V, VGS = 0 (pulsed); gfs 7000-12000 umho and gos <= 200 umho at f = 1 kHz; Ciss 4 pF typ, Crss 1 pF typ at VDS = 15 V, VGS = 0, f = 1 MHz, so Cgs = Ciss - Crss = 3 pF, Cgd = Crss = 1 pF. The 1-page datasheet has no typical-characteristics figures",
+  "vds": 15,
+  "idss_lim": [0.015, 0.04],
+  "vgsoff_lim": [-6, -4],
+  "gfs_lim": [0.007, 0.012],
+  "cgs": 3e-12,
+  "cgd": 1e-12,
+  "lambda": 0.02
+ },
+ "meta": {"parts": ["SSTJ212"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_85c5ef3e4e9844d3843d54412cb97b74.pdf",
+  "datasheet_rev": "Doc 201113 07/25/2019 Rev A8",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto"],
+  "defaults_used": ["lambda"],
+  "notes": "Same datasheet and electrical table as J212 (SOT-23 package variant). The datasheet gives IDSS, VGS(off) and gfs only as min/max limits, with no typical values and no curves. That leaves no typical IDSS, gfs or VGS(off) to fit Vto/Beta, so those fields are left out rather than invented. Capacitances are table typicals. gos is only a max (200 umho) with no ID given, so the library JFET lambda default of 0.02 is used.",
+  "minutes": 3}}

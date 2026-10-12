@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB510VM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB510VM-30 Schottky Barrier Diode datasheet (2019/07/16 Rev.006)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 100 mA); Characteristics table (VF max 0.46 V at IF = 10 mA; IR max 0.3 uA at VR = 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.254 V at 0.1 mA, 0.404 V at 10 mA, 0.72 V at 200 mA); Fig. 'VR-Ct characteristics' (1 MHz, Tj = 25 C: 1.85 pF at 10 V)",
+  "vf": [
+   [
+    0.0001,
+    0.254
+   ],
+   [
+    0.01,
+    0.404
+   ],
+   [
+    0.2,
+    0.72
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.46
+  ],
+  "ct": [
+   1.85e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   3e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB510VM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb510vm-30te-17-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 V / 100 mA small-signal Schottky in SOD-323FL (UMD2). Curves read by pixel measurement of pages 2-3 rendered at 400 dpi, calibrated on the major gridlines (VF axis 1.459 mV/px, 158 px/decade; Ct 474 px/decade). The Tj = 25 C VF curve is the 4th from the left at low current (arrow-labelled); the curves cross near 70 mA and above the crossing the 25 C curve is 2nd from the left (positive tempco from series resistance), traced continuously. Additional 25 C forward readings: 0.223 V at 35 uA, 0.353 V at 2.8 mA, 0.464 V at 25 mA, 0.652 V at 124 mA, 0.87 V at 458 mA. Additional Ct readings: ~1.9 pF at 8.8 V, ~1.4 pF at 25 V, ~6.5 pF near 0 V. No trr given in the datasheet, so no trr field (optional in fit_models.py). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>te-17-e.pdf, taping code TE-17 from the datasheet), verified as the PDF datasheet.",
+  "minutes": 8,
+  "verified": true
+ }
+}

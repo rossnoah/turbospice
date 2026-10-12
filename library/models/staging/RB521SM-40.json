@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB521SM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB521SM-40 Schottky Barrier Diode datasheet (2019/07/18 Rev.006)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 200 mA); Characteristics table (VF typ/max 0.26/0.30 V at 10 mA, 0.39/0.45 V at 100 mA, 0.49/0.54 V at 200 mA; IR typ/max 3.5/20 uA at 10 V, 13/90 uA at 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA 0.174 V, 10 mA 0.241 V, 100 mA 0.370 V; Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 5.8 pF at VR 10 V",
+  "vf": [
+   [
+    0.001,
+    0.174
+   ],
+   [
+    0.01,
+    0.241
+   ],
+   [
+    0.1,
+    0.37
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.3
+  ],
+  "ct": [
+   5.8e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.2,
+  "ir_max": [
+   10,
+   2e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB521SM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb521sm-40t2r-e.pdf",
+  "datasheet_rev": "2019/07/18 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Small-signal Schottky, SOD-523 (EMD2). Curve points read by pixel-scanning the 300 dpi render against the decade/major grid lines (VF plot 0.71 px/mV, 118 px/decade). The 100 mA point is extrapolated from 82-91 mA readings where the temperature curves start to merge (+/- ~10 mV). The Tj=25 C curve sits about 20 mV below the table's typical VF (0.26 V at 10 mA, 0.39 V at 100 mA, 0.49 V at 200 mA); the curve was used for a consistent shape. vrrm uses the 40 V DC reverse rating (VRM 45 V repetitive). No trr given, so no Tt. Io 200 mA used as iave.",
+  "minutes": 7,
+  "verified": true
+ }
+}

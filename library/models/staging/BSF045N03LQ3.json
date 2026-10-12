@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSF045N03LQ3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSF045N03LQ3 G OptiMOS 3 Power-MOSFET, 30 V, MG-WDSON-2 (CanPAK), Rev. 1.1, 2008-11-10; datasheet spells the part 'BSF045N03LQ3 G'",
+  "fig": "Maximum ratings, Static, Dynamic, Gate charge and Reverse diode tables (pages 1-3); Diagram 10 'Typ. gate threshold voltage' (VGS(th) typ ~1.7 V read at Tj=25 C)",
+  "vds": 30,
+  "id": 63,
+  "vth": [
+   1.0,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0038,
+    0.0045
+   ],
+   [
+    4.5,
+    20,
+    0.0058,
+    0.0072
+   ]
+  ],
+  "gfs": [
+   77,
+   38,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2e-09,
+    null
+   ],
+   "coss": [
+    7.8e-10,
+    null
+   ],
+   "crss": [
+    4.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2.8e-09
+  },
+  "vsd": [
+   20,
+   0.82,
+   null
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSF045N03LQ3"
+  ],
+  "datasheet_url": "https://pdf.datasheet.live/3f074a6b/infineon.com/BSF045N03LQ3G.pdf",
+  "datasheet_rev": "Rev. 1.1, 2008-11-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own data sheet for BSF045N03LQ3 G (MG-WDSON-2 CanPAK), mirrored by datasheet.live (watermarked); verified as the 11-page Infineon PDF. VGS(th) table gives only min 1 / max 2.2 V at 250 uA; typ ~1.7 V read from Diagram 10 at 25 C. RDS(on) 3.8/4.5 mOhm at VGS=10 V and 5.8/7.2 mOhm at 4.5 V, both ID=20 A. gfs min 38 / typ 77 S at ID=30 A. Caps typ only at VDS=15 V, VGS=0, 1 MHz. Qg 26 nC typ at VGS=0..10 V, VDD=15 V, ID=20 A; qgd 2.8 nC typ from the VGS=0..4.5 V rows (same VDD/ID); Qg 12.4 nC typ at 4.5 V. Rg 1.4 ohm typ. VSD 0.82 V typ at IF=20 A (no max given). Qrr only as max 16 nC with no trr, so trr omitted. ID 63 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

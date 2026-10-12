@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RHP020N06",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RHP020N06 FRA 4V Drive Nch MOSFET, AEC-Q101, MPT3 (Data Sheet 2016.06 - Rev.A); the datasheet spells the part 'RHP020N06 FRA' (automotive grade of RHP020N06; the plain RHP020N06 datasheet URL is no longer hosted)",
+  "fig": "Absolute maximum ratings (VDSS 60 V, ID 2 A); Electrical characteristics table (VGS(th) 1.0/2.5 V at 1 mA, RDS(on) at VGS=10/4.5/4 V and ID=2 A, |Yfs| min 2.0 S, Ciss/Coss/Crss at VDS=10 V, Qg/Qgs/Qgd at VDD=30 V, VGS=10 V, ID=2 A); Body diode table (VSD max 1.2 V at 2 A); Fig.3 Typical Transfer Characteristics (25 C curve crosses ID = 1 mA at VGS ~1.83 V); Fig.8 Forward Transfer Admittance vs. Drain Current (25 C: ~3.2 S at 2 A); Fig.9 Reverse Drain Current vs. Source-Drain Voltage (25 C: ~0.81 V at 2 A)",
+  "vds": 60,
+  "id": 2.0,
+  "vth": [
+   1.0,
+   1.83,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2.0,
+    0.15,
+    0.2
+   ],
+   [
+    4.5,
+    2.0,
+    0.2,
+    0.28
+   ],
+   [
+    4.0,
+    2.0,
+    0.24,
+    0.34
+   ]
+  ],
+  "gfs": [
+   3.2,
+   2.0,
+   10,
+   2.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.4e-10,
+    null
+   ],
+   "coss": [
+    5e-11,
+    null
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7e-09,
+   "max": 1.4e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 2.0,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   2.0,
+   0.81,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RHP020N06"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rhp020n06fra-e.pdf",
+  "datasheet_rev": "2016.06 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with gate ESD protection diode. Only the RHP020N06 FRA (AEC-Q101) datasheet is hosted by ROHM; the plain rhp020n06-e.pdf URL returns 404. VGS(th) typ, gfs typ and VSD typ are curve readings (Fig.3, Fig.8, Fig.9 at 25 C); all other values are table figures.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1710",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1710 General purpose amplification (-30V, -1A), TSMT3 (20150730 Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -1 A DC; hFE 270-680 at -100 mA, -2 V; VCE(sat) typ -150 / max -350 mV at -500 mA/-25 mA; fT 320 MHz typ at VCE -2 V, IE 100 mA; Cob 7 pF typ at VCB -10 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (Ta 25 C, VCE = -2 V curve: 492 at 1 mA, 471 at 10 mA, 426 at 100 mA, 393 at 200 mA, 255 at 500 mA, 45 at 1 A); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = -2 V, 25 C: VBE 0.69 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: VBE(sat) 0.91 V at 500 mA); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 67 pF at 0.5 V); Fig.2 'Typical Output Characteristics' (IB -0.2 mA: 73.5 mA at 1 V, 86.8 mA at 5 V; IB -0.4 mA: 137 mA at 1 V, 162 mA at 5 V -> VA ~21 V; IB -0.6 mA gives ~35 V; vaf = 25 V)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    426,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    492,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    471,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    393,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    255,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    45,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.15,
+    0.35
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.91,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   6.7e-11,
+   0.5
+  ],
+  "vaf": 25,
+  "vceo": 30,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SB1710"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1710tl-e.pdf",
+  "datasheet_rev": "20150730 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP in TSMT3 (SOT-346T/SC-96). vaf=25 V from the Fig.2 output-curve slopes (21-35 V across IB curves). Table values plus 25 C curves read at 400 dpi. hFE points from Fig.4 VCE=-2V curve (Fig.3 25 C curve agrees within ~5%: ~500 at 1 mA, ~52 at 1 A). No switching-time data, so sw omitted. icmax uses DC rating 1 A (2 A pulsed). Datasheet URL is the 2sb1710tl-e.pdf (2sb1710.pdf returns 404).",
+  "minutes": 7,
+  "verified": true
+ }
+}

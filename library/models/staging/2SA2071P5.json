@@ -1,0 +1,41 @@
+{"family": "bjts",
+ "entry": {
+  "name": "2SA2071P5",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA2071P5 Power transistor (-60V, -3A), SOT-89 (MPT3), complement of 2SC5824 (20150817 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -60 V, IC -3 A; hFE 120-270 at IC -100 mA, VCE -2 V (rank Q); VCE(sat) typ -200 mV, max -500 mV at IC -2 A, IB -0.2 A; fT 180 MHz typ at VCE -10 V, IE 100 mA; Cob 50 pF typ at VCB -10 V, f 1 MHz; tstg 150 ns typ at IC -3 A, IB1 -300 mA, IB2 300 mA, VCC -25 V, RL 8.3 ohm); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE = -2 V, 25 C: VBE 0.60 V at 10 mA, 0.65 V at 100 mA, 0.80 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope between VCE 1 V and 5 V: about 42 V at IB = -500 uA and -1000 uA, 53 V at -300 uA, 66 V at -600 uA; 50 V used); Fig.3 'DC Current Gain vs. Collector Current (I)' (VCE = -2 V, Ta = 25 C curve: 168 at 1 mA, 175 at 10 mA, 177 at 100 mA, 162 at 1 A, 133 at 2 A, 79 at 3 A; used for the hFE points. Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C) draws the VCE = -2 V curve higher, about 222 at 100 mA, 197 at 1 A, 158 at 2 A; Fig.3 agrees better with Fig.2, which implies hFE about 140-165); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: 0.042 V at 100 mA, 0.148 V at 1 A; the curve reads about 0.30 V at 2 A against the table's 0.2 V typical, the table value is used); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.71 V at 100 mA, 0.95 V at 1 A); Fig.9 'Collector Output Capacitance' (Cob 50 pF at 10 V, consistent with the table). No emitter input capacitance (Cib) is given anywhere in the datasheet.",
+  "hfe": [
+   [0.1, 2, 177, 120, 270],
+   [0.001, 2, 168, null, null],
+   [0.01, 2, 175, null, null],
+   [1.0, 2, 162, null, null],
+   [2.0, 2, 133, null, null],
+   [3.0, 2, 79, null, null]
+  ],
+  "vbe_on": [0.1, 2, 0.65, null],
+  "vcesat": [
+   [2.0, 0.2, 0.2, 0.5],
+   [0.1, 0.01, 0.042, null],
+   [1.0, 0.1, 0.148, null]
+  ],
+  "vbesat": [
+   [0.1, 0.01, 0.71, null],
+   [1.0, 0.1, 0.95, null]
+  ],
+  "ft": [180000000.0, 0.1, 10],
+  "cobo": [5e-11, 10],
+  "sw": {"vcc": 25, "ic": 3.0, "ib1": 0.3, "ib2": 0.3, "ts_typ": 1.5e-7},
+  "vaf": 50,
+  "vceo": 60,
+  "icmax": 3.0
+ },
+ "meta": {"parts": ["2SA2071P5"],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa2071p5.pdf",
+  "datasheet_rev": "20150817 - Rev.001",
+  "status": "partial",
+  "missing": ["cibo"],
+  "defaults_used": [],
+  "notes": "Retry: web search budget was exhausted again, but the datasheet link (2sa2071p5.pdf, no -e suffix) was found on the Rohm product page https://www.rohm.com/products/transistors/bipolar-transistors/single-bipolar-transistors/2sa2071p5-product. Manufacturer datasheet, verified (PDF, title page 2SA2071P5). Everything fit_models.py needs is present except Cibo: the datasheet gives only Cob (table and Fig.9), no emitter input capacitance, so status partial with cibo missing. Fig.3 and Fig.4 disagree on 25 C hFE at VCE -2 V (about 177 vs 222 at 100 mA); Fig.3 used (it matches Fig.2 better), both recorded in fig. Fig.5 VCE(sat) at 2 A (0.30 V) disagrees with the table typical (0.2 V); the table value is used.",
+  "minutes": 12}
+}

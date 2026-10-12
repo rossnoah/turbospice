@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ065N06LS5",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ065N06LS5 OptiMOS Power-Transistor 60 V, PG-TSDSON-8 FL (S3O8), Final Data Sheet Rev. 2.4 (2020-11-09)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 60,
+  "id": 65,
+  "vth": [
+   1.1,
+   1.7,
+   2.3,
+   2e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0054,
+    0.0065
+   ],
+   [
+    4.5,
+    10,
+    0.0073,
+    0.0094
+   ]
+  ],
+  "gfs": [
+   50,
+   25,
+   0.26,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1.4e-09,
+    1.8e-09
+   ],
+   "coss": [
+    3e-10,
+    3.9e-10
+   ],
+   "crss": [
+    1.6e-11,
+    2.8e-11
+   ]
+  },
+  "qg": {
+   "typ": 1e-08,
+   "max": 1.3e-08,
+   "vgs": 4.5,
+   "vds": 30,
+   "id": 20,
+   "qgd": 3.3e-09
+  },
+  "vsd": [
+   20,
+   0.83,
+   1.2
+  ],
+  "trr": [
+   1.8e-08,
+   7e-09,
+   20
+  ],
+  "rg": 1.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ065N06LS5"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz065n06ls5-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2020-11-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables (text layer). VGS(th) 1.1/1.7/2.3 V at VDS=VGS, ID=20 uA. RDS(on) 5.4/6.5 mOhm at VGS=10 V, ID=20 A and 7.3/9.4 mOhm at 4.5 V, ID=10 A. gfs 25 min / 50 typ S at ID=20 A, |VDS|>2*ID*RDS(on)max = 0.26 V. Caps at VDS=30 V, VGS=0, 1 MHz. Gate charge is only given for VGS=0..4.5 V (Qg 10 typ / 13 max nC, Qgd 3.3 nC, VDD=30 V, ID=20 A); Qg(sync) 18 nC at VDS=0.1 V, 0..10 V not used. Rg 1.2 typ / 1.8 max ohm. VSD 0.83 typ / 1.2 max at IF=20 A. trr 18 ns typ, Qrr 7 nC typ at IF=20 A, 100 A/us. ID 65 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 3,
+  "verified": true
+ }
+}

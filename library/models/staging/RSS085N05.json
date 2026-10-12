@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSS085N05",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSS085N05 4V Drive Nch MOS FET datasheet (SOP8, 4 pages + Appendix1-Rev1.1; no document revision printed; archived copy c. 2006)",
+  "fig": "Absolute maximum ratings, Electrical characteristics and Body diode tables; Fig.6 Source Current vs. Source-Drain Voltage (25 C: ~0.84 V at 8.5 A)",
+  "vds": 45,
+  "id": 8.5,
+  "vth": [
+   1.0,
+   null,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    8.5,
+    0.013,
+    0.018
+   ],
+   [
+    4.5,
+    8.5,
+    0.016,
+    0.023
+   ],
+   [
+    4.0,
+    8.5,
+    0.018,
+    0.025
+   ]
+  ],
+  "gfs": [
+   null,
+   7.0,
+   10,
+   8.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.5e-09,
+    null
+   ],
+   "coss": [
+    3.5e-10,
+    null
+   ],
+   "crss": [
+    1.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.53e-08,
+   "max": 2.14e-08,
+   "vgs": 5,
+   "vds": 25,
+   "id": 8.5,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   8.5,
+   0.84,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSS085N05"
+  ],
+  "datasheet_url": "https://monitor.espec.ws/download.php?id=152123",
+  "datasheet_rev": "no revision printed (Appendix1-Rev1.1); archived ChipFind copy, PDF dated 2006-04-29",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; 2 ohm)"
+  ],
+  "notes": "Single N-channel, SOP8, built-in G-S protection diode. Rohm no longer hosts the datasheet (fscdn URL patterns return HTML); used an archived copy of the original ROHM datasheet (text layer uses a shifted font, decoded by hand: offset 0xC0 from ASCII). VGS(th) 1.0 min / 2.5 max at VDS=10V, ID=1mA; no typ in table and Fig.1 transfer curve starts at 10 mA, so vth typ left null (fit uses midpoint). RDS(on) typ/max 13/18 mOhm at 10V, 16/23 at 4.5V, 18/25 at 4V, all ID=8.5A. |Yfs| min 7.0 S at VDS=10V, ID=8.5A (no typ, no Yfs curve). Ciss/Coss/Crss 1500/350/170 pF typ at VDS=10V, VGS=0, 1MHz. Qg 15.3 typ / 21.4 max nC, Qgs 4.4, Qgd 6.0 nC at VDD~25V, VGS=5V, ID=8.5A. VSD max 1.2 V at IS=8.5A (table); typ ~0.84 V read from Fig.6 25 C curve at 8.5 A. No trr/Qrr, no Rg.",
+  "minutes": 8,
+  "verified": true
+ }
+}

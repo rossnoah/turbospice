@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4836DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4836DY N-Channel 12-V (D-S) MOSFET (Document Number 71692, S09-0221-Rev. E, 09-Feb-09)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2; Capacitance figure page 3 (read at VDS = 6 V: Ciss ~5640 pF, Coss ~2550 pF, Crss ~1240 pF)",
+  "vds": 12,
+  "id": 25,
+  "vth": [0.4, null, null, 0.00025],
+  "ron": [[4.5, 25, 0.0025, 0.003], [2.5, 22, 0.0031, 0.004], [1.8, 19, 0.004, 0.005]],
+  "gfs": [80, null, 6, 25],
+  "caps": {"vds": 6, "ciss": [5.64e-09, null], "coss": [2.55e-09, null], "crss": [1.24e-09, null]},
+  "qg": {"typ": 5.1e-08, "max": 7.5e-08, "vgs": 4.5, "vds": 6, "id": 25, "qgd": 9.1e-09},
+  "vsd": [2.9, 0.56, 1.1],
+  "rg": 1.6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4836DY"],
+  "datasheet_url": "https://datasheet.octopart.com/SI4836DY-Vishay-datasheet-11974871.pdf",
+  "datasheet_rev": "S09-0221-Rev. E, 09-Feb-09",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["lambda"],
+  "notes": "Octopart-hosted copy of the Vishay Siliconix datasheet (Document 71692); the Mouser copy was bot-blocked. The datasheet gives VGS(th) only as 0.40 V min at ID=250uA, with no typ/max; the Threshold Voltage figure plots only the variance vs temperature (no absolute value), so vth typ/max are missing and the part is partial. Other values from the Specifications table (TJ=25C): RDS(on) 2.5/3.0 mohm at 4.5V/25A, 3.1/4.0 mohm at 2.5V/22A, 4.0/5.0 mohm at 1.8V/19A; gfs 80 S typ at VDS=6V ID=25A; VSD 0.56 typ/1.1 max at IS=2.9A; Qg 51 typ/75 max nC, Qgs 6.6, Qgd 9.1 nC at VDS=6V VGS=4.5V ID=25A; Rg 1.0/1.6/2.7 ohm. No capacitance table: Ciss/Coss/Crss read off the typical Capacitance curve at VDS=6V. ID=25 A is the TA=25C 10 s rating (steady state 17 A). trr 60 ns typ at IF=2.9A but no Qrr, so trr is left out.",
+  "minutes": 8
+ }
+}

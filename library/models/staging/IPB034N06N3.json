@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB034N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB034N06N3 G OptiMOS 3 Power-Transistor, 60 V, PG-TO263-7 (Final Data Sheet Rev. 2.0, 2020-11-06); datasheet spells the part 'IPB034N06N3 G'",
+  "fig": "Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 60,
+  "id": 100,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   9.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0027,
+    0.0034
+   ]
+  ],
+  "gfs": [
+   135,
+   68,
+   0.68,
+   100
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    8e-09,
+    1.1e-08
+   ],
+   "coss": [
+    1.7e-09,
+    2.3e-09
+   ],
+   "crss": [
+    5.8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.8e-08,
+   "max": 1.3e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 100,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   100,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   4.8e-08,
+   7.3e-08,
+   80
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB034N06N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb034n06n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2020-11-06",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Infineon datasheet tables at Tj=25C. VGS(th) 2/3/4 V at ID=93uA. RDS(on) 2.7 typ / 3.4 max mOhm at VGS=10V, ID=100A (only one RDS(on) row in the table; normal-level part). gfs 68 min / 135 typ at ID=100A, |VDS|>2|ID|RDS(on)max = 0.68 V (same convention as the BSC entries). Caps at VDS=30V: Ciss 8000/11000, Coss 1700/2300, Crss 58 pF. Qg 98 typ / 130 max nC, VDD=30V, ID=100A, VGS 0-10V; Qgd 9 nC. VSD 0.9 typ / 1.2 max at IF=100A. trr 48 ns, Qrr 73 nC at IF=80A. Rg 1.3 ohm typ given. ID 100 A is bond-wire limited (chip 164 A). lambda uses the library default for Infineon power MOSFETs (0.005). D2PAK 7-pin.",
+  "minutes": 4,
+  "verified": true
+ }
+}

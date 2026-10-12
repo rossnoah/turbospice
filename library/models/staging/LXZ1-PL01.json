@@ -1,0 +1,19 @@
+{"family": "diodes",
+ "entry": {
+  "name": "LXZ1-PL01",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS105 LUXEON Z Color Line Product Datasheet 20170326 (Amber, AlInGaP, cold-tested LXZ1-PL01; dropped from later revisions)",
+  "fig": "Table 3 (VF 1.75 min / 2.15 typ / 2.75 max at 500 mA); Table 4a abs. max, cold-tested Red/Deep-Red/Red-Orange/Amber at Tj=25C (DC IF 700 mA, peak pulsed 700 mA; reverse: 'LUXEON LEDs are not designed to be driven in reverse bias'); Fig. 4b typical IF vs VF at Tj=25C, Amber (LXZ1-PL01) curve read: 100 mA @ 1.95 V, 400 mA @ 2.12 V, 500 mA @ 2.155 V, 700 mA @ 2.25 V",
+  "vf": [[0.1, 1.95], [0.4, 2.12], [0.7, 2.25]],
+  "vf_max": [0.5, 2.75],
+  "iave": 0.7
+ },
+ "meta": {"parts": ["LXZ1-PL01"],
+  "datasheet_url": "https://web.archive.org/web/20170706073204id_/http://www.luxeonstar.com/assets/downloads/DS105.pdf",
+  "datasheet_rev": "DS105 20170326",
+  "status": "partial",
+  "missing": ["ct", "vrrm"],
+  "defaults_used": [],
+  "notes": "Retry: the current DS105 (rev 20231110, luxeonstar.com/wp-content/uploads/documentation/ds105.pdf, used by sibling units) no longer lists LXZ1-PL01 (it was replaced by the hot-tested LXZ1-PL03). The Wayback Machine has an archived copy of the same manufacturer datasheet at its old Luxeon Star URL (www.luxeonstar.com/assets/downloads/DS105.pdf, snapshot 2017-07-06, rev 20170326), and that copy covers LXZ1-PL01. Checked it with file and pdftotext: it is a PDF of the Lumileds DS105 LUXEON Z Color Line datasheet. WebSearch was not available (shared budget used up), so no search was run. Single-die high-power amber AlInGaP LED. VF points come from Fig. 4b at Tj=25C (PL01 is cold-tested). The curve starts at 100 mA, so there is no low-current data. The 500 mA reading (2.155 V) agrees with Table 3's 2.15 V typical. The datasheet gives no junction capacitance and no reverse-voltage rating, so ct and vrrm (required by fit_models.diode) are missing and the part is partial. No leakage (ir_max) is given. TC of VF is -2 to -4 mV/C; Rth j-sp is 8 C/W.",
+  "minutes": 8}}

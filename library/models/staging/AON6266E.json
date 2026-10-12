@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AON6266E",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AON6266E 60V N-Channel AlphaSGT MOSFET (Rev.1.1, September 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 24,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0107,
+    0.0132
+   ],
+   [
+    4.5,
+    18,
+    0.014,
+    0.0177
+   ]
+  ],
+  "gfs": [
+   40,
+   null,
+   null,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    7.55e-10,
+    null
+   ],
+   "coss": [
+    2.2e-10,
+    null
+   ],
+   "crss": [
+    2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.35e-08,
+   "max": 2e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.72,
+   1.0
+  ],
+  "trr": [
+   1.7e-08,
+   5.4e-08,
+   20
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AON6266E"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AON6266E.pdf",
+  "datasheet_rev": "Rev.1.1, September 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 single N-channel, ESD-protected gate. VGS(th) test current printed as 'ID=250mA' is the usual AOS symbol-font rendering of 250uA; used 250uA. ID=24A is the TC=25C rating. Rg typ 1.3 ohm (0.6-2.0). gFS typ 40 S at VDS=5V ID=20A. Qg(10V) typ 13.5nC max 20nC at VDS=30V ID=20A; Qgd 3.0nC. trr 17ns, Qrr 54nC at IF=20A. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB530N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB530N15N3 G / IPD530N15N3 G / IPI530N15N3 G / IPP530N15N3 G OptiMOS 3 Power-Transistor, 150 V, Data Sheet Rev. 2.6 (2013-07-09); datasheet spells the part 'IPB530N15N3 G' (PG-TO263-3)",
+  "fig": "Maximum ratings (p.1, ID 21 A at TC=25 C); Static characteristics (p.2, VGS(th) 2/3/4 V at 35 uA, RDS(on), RG, gfs); Dynamic characteristics (p.3, Ciss/Coss/Crss at VDS=75 V); Gate charge characteristics (p.3, Qg 0-10 V, Qgd); Reverse diode (p.3, VSD, trr, Qrr)",
+  "vds": 150,
+  "id": 21,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   3.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    18,
+    0.044,
+    0.053
+   ]
+  ],
+  "gfs": [
+   21,
+   11,
+   1.91,
+   18
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    6.67e-10,
+    8.87e-10
+   ],
+   "coss": [
+    8e-11,
+    1.06e-10
+   ],
+   "crss": [
+    3.4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.7e-09,
+   "max": 1.2e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 18,
+   "qgd": 1.5e-09
+  },
+  "vsd": [
+   21,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   8e-08,
+   2.29e-07,
+   18
+  ],
+  "rg": 2.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB530N15N3"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/1e07/0900766b81393d8c.pdf",
+  "datasheet_rev": "Rev. 2.6, 2013-07-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own English PDF URLs returned empty, so used the RS-hosted copy of the unmodified Infineon datasheet (Rev. 2.6, 2013-07-09; needs a browser user agent). Shared datasheet with IPD/IPI/IPP530N15N3 G (no package-specific RDS(on) rows). All values Tj=25 C, tables only. VGS(th) 2/3/4 V at VDS=VGS, ID=35 uA. RDS(on) 44 typ / 53 max mOhm at VGS=10 V, ID=18 A; the datasheet's second row (VGS=8 V, ID=9 A) is also 44/53 mOhm, identical to the first, so it is left out (two equal typ values would make the two-point Kp fit divide by zero); fit uses gfs instead. gfs 11 min / 21 typ S at |VDS|>2|ID|RDS(on)max, ID=18 A, recorded as VDS=1.91 V (2*18 A*53 mOhm). Caps at VDS=75 V, 1 MHz: Ciss 667/887, Coss 80/106 pF typ/max, Crss 3.4 pF typ (no max). Qg 8.7/12 nC VGS 0-10 V, VDD=75 V, ID=18 A; Qgd 1.5 nC, Qgs 3.8 nC, Vplateau 5.7 V, Qoss 22/29 nC. VSD 1.0/1.2 V at IF=21 A. trr 80 ns, Qrr 229 nC at VR=75 V, IF=18 A, 100 A/us. RG 2.1 ohm typ.",
+  "minutes": 5,
+  "verified": true
+ }
+}

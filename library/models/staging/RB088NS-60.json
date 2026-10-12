@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB088NS-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB088NS-60 Schottky Barrier Diode data sheet, 2019/05/27 Rev.003 (TO-263S, cathode common dual, super low IR)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 10 A with Io/2 per diode, IFSM 50 A per diode); Electrical Characteristics table, per diode (VF max 0.83 V at IF 5 A, IR max 3 uA at VR 60 V); Fig. 'VF-IF characteristics' (per diode) Tj=25 C curve read at 10 mA / 300 mA / 5 A (0.369 / 0.473 / 0.727 V; also ~0.434 V at 100 mA, ~0.536 V at 1 A); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode) read at VR=10 V (105 pF)",
+  "vf": [
+   [
+    0.01,
+    0.369
+   ],
+   [
+    0.3,
+    0.473
+   ],
+   [
+    5.0,
+    0.727
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.83
+  ],
+  "ct": [
+   1.05e-10,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 5,
+  "ir_max": [
+   60,
+   3e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB088NS-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb088ns-60tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode Schottky in TO-263S; one diode modelled (iave = 5 A per diode from Io 10 A, 'Io/2 per diode'). Curves read by pixel scan of page 3 rendered at 400 dpi; the Tj=25 C VF-IF curve is the 4th from the left (150/125/75/25/-25 C). 5 A reading 0.727 V is below VF max 0.83 V. No trr block (datasheet gives only a trr dispersion map, avg 11.3 ns at IF 0.5 A / IR 1 A, as for other Schottky entries). Datasheet URL is Rohm's part-name datasheet pattern (orderable RB088NS-60TL; the plain rb088ns-60-e.pdf returned 404); verified as PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

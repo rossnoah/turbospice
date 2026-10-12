@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP041N04N",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP041N04N G / IPB041N04N G OptiMOS 3 Power-Transistor, 40 V (Rev. 1.2, 2009-12-17); datasheet name carries the ' G' suffix; IPP is the PG-TO220-3 version",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables (pages 1-3)",
+  "vds": 40,
+  "id": 80,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   4.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    80,
+    0.0033,
+    0.0041
+   ]
+  ],
+  "gfs": [
+   100,
+   50,
+   0.656,
+   80
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.4e-09,
+    4.5e-09
+   ],
+   "coss": [
+    9.8e-10,
+    1.3e-09
+   ],
+   "crss": [
+    3.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-08,
+   "max": 5.6e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 5.3e-09
+  },
+  "vsd": [
+   80,
+   0.96,
+   1.2
+  ],
+  "trr": [
+   null,
+   4.6e-08,
+   78
+  ],
+  "rg": 1.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP041N04N"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp041n04n-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.2, 2009-12-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Shared IPP041N04N G / IPB041N04N G datasheet (same electrical tables; IPP = TO220-3). All values from tables, Tj=25C, re-verified against the downloaded PDF. VGS(th) 2 min / 4 max V at ID=45uA, no typ given (null). RDS(on) 3.3 typ / 4.1 max mOhm at VGS=10V, ID=80A (only condition given). gfs 100 typ / 50 min S at ID=80A, |VDS|>2|ID|RDS(on)max = 0.656 V. id = 80 A continuous (TC=25C). Caps at VDS=20V, VGS=0, 1 MHz: Ciss 3400/4500 pF, Coss 980/1300 pF, Crss 36 pF typ (no max). Qg 42 typ / 56 max nC, Qgd 5.3 nC, VDD=20V, ID=30A, VGS=0-10V. VSD 0.96 typ / 1.2 max V at IF=80A. Qrr 46 nC at VR=20V, IF=IS (IS = 78 A continuous rating), 400A/us; trr not given (null). Rg typ 1.6 ohm. lambda 0.005 is the library default used for other Infineon OptiMOS 3 entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

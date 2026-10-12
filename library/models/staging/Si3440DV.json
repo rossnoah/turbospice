@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si3440DV",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si3440DV N-Channel 150 V (D-S) MOSFET, Document Number 72380, S09-0766-Rev. D, 04-May-09",
+  "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (page 1-2); page 3 'Capacitance' curve read at VDS = 40 V (Ciss ~230 pF, Coss ~30 pF, Crss ~16 pF)",
+  "vds": 150,
+  "id": 1.5,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    1.5,
+    0.31,
+    0.375
+   ],
+   [
+    6,
+    1.4,
+    0.33,
+    0.4
+   ]
+  ],
+  "gfs": [
+   4.1,
+   null,
+   15,
+   1.5
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    2.3e-10,
+    null
+   ],
+   "coss": [
+    3e-11,
+    null
+   ],
+   "crss": [
+    1.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.4e-09,
+   "max": 8e-09,
+   "vgs": 10,
+   "vds": 75,
+   "id": 1.5,
+   "qgd": 1.9e-09
+  },
+  "vsd": [
+   1.7,
+   0.8,
+   1.2
+  ],
+  "rg": 9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si3440DV"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/72380/si3440dv.pdf",
+  "datasheet_rev": "S09-0766-Rev. D, 04-May-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel TSOP-6 TrenchFET (not the later Si3440ADV). VGS(th) min 2 / max 4 V at ID=250uA, no typ (null). RDS(on) typ/max 0.310/0.375 ohm at 10V/1.5A and 0.330/0.400 ohm at 6V/1.4A. gfs 4.1 S typ at VDS=15V, ID=1.5A. VSD 0.8 typ / 1.2 max at IS=1.7A. Qg 5.4 typ / 8 max nC at VDS=75V, VGS=10V, ID=1.5A; Qgs 1.1, Qgd 1.9 nC. Rg 4/9/15 ohm (typ 9 used). Capacitances not tabulated: read from page 3 Capacitance curve at VDS=40 V. ID = 1.5 A from Product Summary (abs max table gives 1.2 A at TA=25C on FR4). trr 40 ns typ at IF=1.7A but no Qrr, so trr omitted.",
+  "minutes": 5,
+  "verified": true
+ }
+}

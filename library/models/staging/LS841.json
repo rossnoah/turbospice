@@ -1,0 +1,45 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LS841",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS840 LS841 LS842 Low Noise Low Drift Low Capacitance Monolithic Dual N-Channel JFET Amplifier (Doc 201143 04/21/2016 Rev#A9)",
+  "fig": "Electrical Characteristics table p.1 (common to LS840/1/2; LS841 differs only in drift 10 uV/C and offset 10 mV max): IDSS 0.5 / 2 typ / 5 mA at VDG = 20 V, VGS = 0; VGS(off) -1 / -2 typ / -4.5 V at VDS = 20 V, ID = 1 nA; Gfss 1000-4000 uS at VDG = 20 V, VGS = 0 (no typ); Gfs 500-1000 uS at ID = 200 uA. p.2 table: GOS 0.1 uS typ at VDG = 20 V, ID = 200 uA; Ciss 4 pF typ, Crss 1.2 pF typ at VDS = 20 V, ID = 200 uA. No typical-characteristics figures in the datasheet. Vto and IDSS are the table typicals; Cgs = Ciss - Crss = 2.8 pF; Cgd = Crss; lambda = GOS/ID = 0.1 uS / 200 uA",
+  "vds": 20,
+  "vto": -2.0,
+  "idss": 0.002,
+  "idss_lim": [
+   0.0005,
+   0.005
+  ],
+  "vgsoff_lim": [
+   -4.5,
+   -1.0
+  ],
+  "gfs_lim": [
+   0.001,
+   0.004
+  ],
+  "gfs_min": [
+   0.0005,
+   0.0002
+  ],
+  "cgs": 2.8e-12,
+  "cgd": 1.2e-12,
+  "lambda": 0.0005
+ },
+ "meta": {
+  "parts": [
+   "LS841"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_547e899584244b92a5174ac510e0ba59.pdf",
+  "datasheet_rev": "Doc 201143 04/21/2016 Rev#A9",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual; one device modelled. Datasheet has tables only (no curves), so the vto+idss path is used (like SST441): Vto = VGS(off) typ -2 V, IDSS typ 2 mA, giving gfs(VGS=0) = 2 mS inside the Gfss 1-4 mS limits. Datasheet URL taken from the 'Datasheet' link on linearsystems.com/jfet-amplifiers-duals/ls840-series.",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC196N10NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC196N10NS G OptiMOS 2 Power-Transistor 100 V, PG-TDSON-8, Data Sheet Rev. 1.07 (2009-11-04); datasheet spells the part 'BSC196N10NS G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 100,
+  "id": 45,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   4.2e-05
+  ],
+  "ron": [
+   [
+    10,
+    45,
+    0.0167,
+    0.0196
+   ]
+  ],
+  "gfs": [
+   48,
+   24,
+   1.8,
+   45
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.7e-09,
+    2.3e-09
+   ],
+   "coss": [
+    2.5e-10,
+    3.3e-10
+   ],
+   "crss": [
+    1.7e-11,
+    2.6e-11
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": 3.4e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 6e-09
+  },
+  "vsd": [
+   45,
+   1.0,
+   1.3
+  ],
+  "trr": [
+   8.2e-08,
+   1.99e-07,
+   25
+  ],
+  "rg": 1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC196N10NS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc196n10ns-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.07, 2009-11-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables (PDF text layer is scrambled; pages rendered and read). VGS(th) 2/3/4 V at ID=42 uA. RDS(on) 16.7 typ / 19.6 max mOhm at VGS=10 V, ID=45 A (only one RDS(on) row in the table; Fig. 6 shows ~18.8 mOhm at VGS=7 V, 25 A, not used). gfs 24 min / 48 typ S at ID=45 A, |VDS|>2*ID*RDS(on)max = 1.8 V. Caps at VDS=50 V, f=1 MHz: Ciss 1700/2300, Coss 250/330, Crss 17/26 pF. Qg 25 typ / 34 max nC, Qgd 6 nC at VDD=50 V, ID=25 A, VGS 0-10 V. VSD 1.0 typ / 1.3 max at IF=45 A. trr 82 ns, Qrr 199 nC at IF=25 A, VR=50 V, di/dt=100 A/us. Rg 1 ohm typ. ID 45 A is the TC=25 C rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

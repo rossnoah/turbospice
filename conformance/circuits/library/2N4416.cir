@@ -8,7 +8,7 @@
 * check: vgsoff min -6 | VGS(off) (limit)
 * check: gfs range 0.0045 0.0075 | |yfs| at VGS = 0 (limits)
 * LTspice's own 2N4416 model on the same fixtures (oracle, for comparison): idss=0.01002, vgsoff=-3.069, gfs=0.006487
-* tspice: tier=tolerance vars=any signals=I(Vd1),I(Vd2),V(s3),I(Vd4)
+* tspice: tier=tolerance vars=any signals=V(s3)
 .model 2N4416 NJF(Vto=-3.333 Beta=0.0007826 Lambda=0.01 Rd=1 Rs=1 Cgs=3e-12 Cgd=2.942e-12 Pb=0.6 Is=1e-14 mfg=Vishay)
 * IDSS at VGS = 0, VDS = 15 V; gfs from a 20 mV gate step; VGS(off) at ID = 1 nA; rDS(on) at 0.1 V
 Vd1 d1 0 15

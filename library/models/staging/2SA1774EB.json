@@ -1,0 +1,136 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA1774EB",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA2029 / 2SA1774EB / 2SA1774 / 2SA1576UB / 2SA1576A / 2SA1037AK General purpose Transistor (-50V, -150mA) (20150909 - Rev.003); 2SA1774EB is the SOT-416FL (EMT3F) member, PD 150 mW",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -50 V, IC -150 mA; hFE 120-560 at -1 mA, -6 V; VCE(sat) max -500 mV at -50 mA/-5 mA; fT 140 MHz typ at IE = 2 mA, VCE = -12 V; Cob 4.0 pF typ / 5.0 max at VCB = -12 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C curve, VCE = -6 V: 235 at 1 mA, 235 at 2 mA, 231 at 5 mA, 224 at 10 mA, 215 at 20 mA, 200 at 50 mA, 172 at 100 mA); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -6 V: VBE ~0.56 V at 0.1 mA, 0.62 V at 1 mA, 0.69 V at 10 mA, 0.76 V at 100 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (hFE 210 at -6 V vs 201 at -2 V at 30 mA, 217 vs 206 at 20 mA: VA about 85-90 V, 90 used); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10, 25 C: 0.057 V at 10 mA, 0.105 V at 50 mA, 0.163 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.74 V at 10 mA, 0.83 V at 50 mA, 0.88 V at 100 mA); Fig.8 fT vs IE (~140 MHz at 2 mA, agrees with table); Fig.9 capacitance curves (Cib ~15 pF at VEB = 0.5 V; Cob table 4.0 pF at 12 V used); Fig.11 'Safe Operating Area (II)' is the 2SA1774EB SOA (not used)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    235,
+    120,
+    560
+   ],
+   [
+    0.002,
+    6,
+    235,
+    null,
+    null
+   ],
+   [
+    0.005,
+    6,
+    231,
+    null,
+    null
+   ],
+   [
+    0.01,
+    6,
+    224,
+    null,
+    null
+   ],
+   [
+    0.02,
+    6,
+    215,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    200,
+    null,
+    null
+   ],
+   [
+    0.1,
+    6,
+    172,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.001,
+   6,
+   0.62,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.105,
+    0.5
+   ],
+   [
+    0.1,
+    0.01,
+    0.163,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.057,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.01,
+    0.88,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.83,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.74,
+    null
+   ]
+  ],
+  "ft": [
+   140000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   4e-12,
+   12
+  ],
+  "cibo": [
+   1.5e-11,
+   0.5
+  ],
+  "vaf": 90,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SA1774EB"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa1576at106q-e.pdf",
+  "datasheet_rev": "20150909 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry: found the official ROHM combined series datasheet (already used for 2SA1774/2SA1037AK/2SA1576A) which lists 2SA1774EB explicitly (SOT-416FL/EMT3F, same electrical table and curves for all six parts; only PD/package differ). PNP, magnitudes positive per schema. Values identical to the 2SA1774 entry from the same datasheet; re-checked by viewing 110 dpi renders of pages 3-5 (Fig.3 hFE ~235 at 1 mA, Fig.6 VCE(sat) ~0.057/0.105/0.16 V, Fig.7 VBE(sat), Fig.9 Cib ~15 pF at 0.5 V). vaf from VCE spread in Fig.4 (not a default). No switching data, so no sw block.",
+  "minutes": 5,
+  "verified": true
+ }
+}

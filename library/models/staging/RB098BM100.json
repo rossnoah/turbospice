@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB098BM100",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB098BM100 Schottky Barrier Diode datasheet (2019/05/27_Rev.003; TO-252, taping code TL)",
+  "fig": "Absolute Maximum Ratings (VRM 110 V, VR 100 V, Io 6 A per device / Io/2 per diode at Tc=120 C, IFSM 100 A per diode); Electrical Characteristics table, per diode (VF max 0.77 V at 3 A; IR max 3 uA at 100 V; no typ values); Fig. 'VF-IF characteristics' (per diode, Tj = 25 C curve: 0.334 V at 3 mA, 0.437 V at 0.1 A, 0.485 V at 0.3 A, 0.690 V at 3 A) and Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C, per diode: ~116 pF at 10 V)",
+  "vf": [
+   [
+    0.003,
+    0.334
+   ],
+   [
+    0.1,
+    0.437
+   ],
+   [
+    3.0,
+    0.69
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.77
+  ],
+  "ct": [
+   1.16e-10,
+   10
+  ],
+  "vrrm": 110,
+  "iave": 3,
+  "ir_max": [
+   100,
+   3e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB098BM100"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb098bm100tl-e.pdf",
+  "datasheet_rev": "2019/05/27_Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky (2 x 3 A / 100 V, 'Super Low IR') in TO-252; one diode modelled (table values and curves are per diode; iave = Io/2 = 3 A). Table gives max values only, so VF points are read off the Tj=25 C curve (fourth from left; 150/125/75 C left, -25 C right) of the VF-IF figure by pixel scan of a 300 dpi render with gridlines located (log axis 100 A..1 mA, linear 0..1600 mV; +/- ~5 mV). Also read: 0.650 V at 2 A, 0.739 V at 5 A. 10 mA and 1 A rows coincide with gridlines/label arrows; not used. Curve 0.690 V at 3 A sits below table max 0.77 V. Ct read from VR-Ct curve (~182 pF at 4 V, ~160 pF at 5 V, ~116 pF at 10 V, ~83 pF at 20 V, ~69 pF at 30 V). vrrm uses VRM 110 V (repetitive peak, duty<=0.5) following existing Rohm entries; DC VR rating is 100 V. trr dispersion map (avg 11.7 ns at IF=0.5 A, IR=1 A, Irr=0.25 A, n=10) gives no typ/max spec; left out as for other Rohm Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

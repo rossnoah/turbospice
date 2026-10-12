@@ -1,0 +1,39 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SC4774",
+    "mfg": "Rohm",
+    "pol": "NPN",
+    "ds": "ROHM 2SC4774 / 2SC4713K High frequency amplifier transistor, RF switching (6V, 50mA) (Rev.A)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 6 V, IC 50 mA; hFE 270-560 at VCE 5 V, IC 5 mA; VCE(sat) max 0.3 V at IC/IB = 10 mA/1 mA; fT 800 MHz typ (300 min) at VCE 5 V, IE -10 mA; Cob 1 pF typ (1.7 max) at VCB 10 V); Fig.1 'Grounded emitter output characteristics (I)' (IB curves labelled mA, evidently uA: Early slope between VCE 1 and 5 V on the 10/20/30 uA curves about 52/37/34 V, median 37 V); Fig.3 'Grounded emitter propagation characteristics' (25 C, VCE = 5 V, linear axes: VBE about 0.72 V at 1 mA (knee region, coarse), 0.81 V at 10 mA, 0.87 V at 50 mA); Fig.4 'DC current gain vs. collector current' (25 C, VCE = 5 V: about 270 flat from 0.1 to 5 mA, 262 at 10 mA, 250 at 20 mA, 200 at 50 mA); Fig.5 'Collector-emitter saturation voltage vs. collector current' (IC/IB = 10, 25 C: about 0.03 V at 10 mA, 0.13 V at 50 mA); Fig.6 fT vs. IC (about 800 MHz at 10 mA, peak about 850 MHz near 20 mA, agrees with the table); Fig.8 Cob vs. VCB (about 0.95 pF at 10 V, agrees with the table)",
+    "hfe": [
+      [0.005, 5, 270, 270, 560],
+      [0.0001, 5, 270, null, null],
+      [0.001, 5, 270, null, null],
+      [0.01, 5, 262, null, null],
+      [0.02, 5, 250, null, null],
+      [0.05, 5, 200, null, null]
+    ],
+    "vbe_on": [0.01, 5, 0.81, null],
+    "vbe_low": [0.001, 5, 0.72],
+    "vcesat": [
+      [0.01, 0.001, 0.03, 0.3],
+      [0.05, 0.005, 0.13, null]
+    ],
+    "ft": [800000000.0, 0.01, 5],
+    "cobo": [1e-12, 10],
+    "vaf": 37,
+    "vceo": 6,
+    "icmax": 0.05
+  },
+  "meta": {
+    "parts": ["2SC4774"],
+    "datasheet_url": "https://atta.szlcsc.com/upload/public/pdf/source/20120402/1457706456135.pdf",
+    "datasheet_rev": "Rev.A",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance in table or figures)"],
+    "defaults_used": [],
+    "notes": "RF NPN (UMT3), shared datasheet with 2SC4713K (SMT3). ROHM's own fscdn URLs (2sc4774.pdf, 2sc4774-e.pdf, 2sc4713k.pdf) return HTML; used a mirror (LCSC) of the ROHM PDF, verified as ROHM-branded datasheet. Datasheet gives no Cib/Cie, so fit_models.py's required cibo is absent: status partial. Fig.4 typical curve sits at about 270, equal to the table minimum, so the anchor typ equals the min. Fig.4 x-axis labelling is irregular near the high end ('10 20 50' crowded; decade spacing would put the right edge near 37 mA), so the 20 mA and 50 mA hFE readings are approximate. Fig.3 VBE is on a linear current axis; the 1 mA vbe_low reading is coarse. vaf read from Fig.1 output curves (not a default). VBE(sat) not given. No switching-time data, so no sw block.",
+    "minutes": 10
+  }
+}

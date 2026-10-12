@@ -1,0 +1,26 @@
+{
+  "family": "zener_families",
+  "entry": {
+    "prefix": "UMZC",
+    "mfg": "Rohm",
+    "ds": "Rohm UMZC6.8N ESD protection diode datasheet (Japanese edition, 2011.02 Rev.A, 2 pp. + notice); datasheet spells it 'UMZC6.8N', orderable UMZC6.8NT106; common-anode twin (two zeners) in UMD3/SOT-323",
+    "fig": "Electrical characteristics table, per element (VZ 6.47-7.14 V at IZ = 5 mA, IR max 0.50 uA at VR = 3.5 V, Ct typ 3 pF at VR = 0 V, f = 1 MHz); Absolute maximum ratings (P = 200 mW); 'Vz dispersion map' (IZ = 5 mA, n = 30, AVE 6.830 V); 'Ct dispersion map' (VR = 0 V, AVE 3.10 pF); 'Zz-Iz characteristics' (typical only: ~16 ohm at 0.1 mA, ~5 ohm at 1 mA, ~3.5 ohm at 5 mA, ~3 ohm at 10 mA)",
+    "tol": 0.05,
+    "pd": 0.2,
+    "ct": [3e-12, 0],
+    "cols": ["suffix", "vz", "izt", "ir", "vr"],
+    "rows": [
+      ["6_8N", 6.83, 0.005, 5e-7, 3.5]
+    ]
+  },
+  "meta": {
+    "parts": ["UMZC6_8N"],
+    "datasheet_url": "https://www.furutaka-netsel.co.jp/maker/rohm/pdf/umzc6.8n-j.pdf",
+    "datasheet_rev": "2011.02 Rev.A (Japanese edition; rohm.com datasheet links were not reachable)",
+    "status": "partial",
+    "missing": ["vf", "zzt", "izk", "zzk"],
+    "defaults_used": [],
+    "notes": "Common-anode twin zener (bidirectional ESD protection); one element modelled. The datasheet has no forward VF-IF curve or table, no maximum dynamic impedance ZZT and no knee point IZK/ZZK; only a typical Zz-Iz curve (readings in fig), so the forward fit and the zzt/zzk terms cannot be done without inventing values. VZ is the dispersion-map average at 5 mA (window 6.47-7.14 V, tol 0.05 around 6.8 V). pd 0.2 W is the datasheet's single P rating (not stated per element or total). Ct from the table typ 3 pF at 0 V (dispersion avg 3.10 pF).",
+    "minutes": 6
+  }
+}

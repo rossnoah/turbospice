@@ -1,0 +1,123 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR502U3",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR502U3 NPN 500mA 30V General purpose transistor, SOT-323 (UMT3) datasheet (20190603 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 0.5 A; hFE 200-500 at IC 100 mA, VCE 2 V; VCE(sat) typ 100 mV / max 300 mV at IC/IB 200/10 mA; fT 360 MHz typ at IE -100 mA, VCE 10 V; Cob 3 pF typ at VCB 10 V); Fig.3 'DC Current Gain vs. Collector Current (I)' and Fig.4 '(II)' (VCE 2 V, 25 C: ~400 at 1 mA, ~380 at 10 mA, ~340 at 100 mA, ~290 at 300 mA, ~130 at 500 mA (not used, knee); 5 V and 2 V curves coincide below ~100 mA); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE 2 V, 25 C: VBE ~0.60 V at 1 mA, ~0.66 V at 10 mA, ~0.71 V at 100 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.017 V at 10 mA, ~0.064 V at 100 mA (re-read pixel-calibrated; ~0.11 V at 200 mA, consistent with table typ 0.1 V); IC/IB = 10: ~0.24 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.66 V at 10 mA, ~0.80 V at 100 mA, ~0.93 V at 500 mA); Fig.9 capacitance (Cib ~27 pF at VEB 0.5 V; Cob ~3.2 pF at VCB 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    340,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    400,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    380,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    290,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.71,
+   null
+  ],
+  "vcesat": [
+   [
+    0.2,
+    0.01,
+    0.1,
+    0.3
+   ],
+   [
+    0.01,
+    0.0005,
+    0.017,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.064,
+    null
+   ],
+   [
+    0.5,
+    0.05,
+    0.24,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.66,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.8,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   3e-12,
+   10
+  ],
+  "cibo": [
+   2.7e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SCR502U3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr502u3t106-e.pdf",
+  "datasheet_rev": "20190603 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves only go to VCE 1 V and are in quasi-saturation; Fig.4 5 V/2 V gain curves coincide below ~100 mA, so no Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN. Table gives hFE limits at 100 mA, VCE(sat) at 200/10 mA, fT, Cob; other hFE points, VBE(on), extra VCE(sat)/VBE(sat) points and Cib are curve readings (Fig.1/3/4/6/7/9). vcesat lists the table point first. No switching times in datasheet, so 'sw' omitted (optional in fit_models.py). hFE 500 mA point (~130) omitted (sharp knee at IC max). mfg written as catalogue 'Rohm'.",
+  "minutes": 8,
+  "verified": true
+ }
+}

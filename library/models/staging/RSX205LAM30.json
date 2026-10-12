@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RSX205LAM30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RSX205LAM30 Schottky Barrier Diode datasheet (2022/01/18_Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 2 A); Characteristics table (VF max 0.49 V at IF 2 A, IR max 200 uA at VR 30 V); Fig. 'VF-IF characteristics' Tj = 25 C curve (2 mA at 135 mV, 0.1 A at 244 mV, 2 A at 420 mV); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: 169 pF at 1.1 V, 98 pF at 4 V, 63 pF at 10 V, 39 pF at 30 V)",
+  "vf": [
+   [
+    0.002,
+    0.135
+   ],
+   [
+    0.1,
+    0.244
+   ],
+   [
+    2.0,
+    0.42
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.49
+  ],
+  "ct": [
+   6.3e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 2,
+  "ir_max": [
+   30,
+   0.0002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RSX205LAM30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx205lam30tr-e.pdf",
+  "datasheet_rev": "2022/01/18_Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Curve points read by pixel measurement of the 400 dpi rasterized 25 C VF-IF curve (log axis; 0.1 A interpolated between 0.05 A at 223 mV and 0.12 A at 250 mV, 2 A between 1.5 A at 389 mV and 2.2 A at 430 mV) and the VR-Ct curve. Datasheet gives no VF typ. The trr dispersion map gives avg 12.6 ns (IF = IR = 0.1 A, Irr = 0.01 A); not used, as existing Schottky entries carry no trr. IFSM 60 A, Tj max 150 C, SOD-128 (PMDTM).",
+  "minutes": 10,
+  "verified": true
+ }
+}

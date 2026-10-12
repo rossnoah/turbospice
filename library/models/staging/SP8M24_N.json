@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M24_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8M24HZG 45V Nch+Pch Power MOSFET datasheet (20190819 - Rev.001, SOP8); this entry is the N-channel half (Tr1) of the complementary pair; the datasheet names the part SP8M24HZG (marking SP8M24)",
+  "fig": "Absolute maximum ratings (Tr1 column), Electrical characteristics, Gate charge and Body diode tables pages 1-4 (Tr1 rows); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.82 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve ~8 S at 4.5 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve ~0.83 V at 4.5 A)",
+  "vds": 45,
+  "id": 4.5,
+  "vth": [
+   1.0,
+   1.82,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.5,
+    0.033,
+    0.046
+   ],
+   [
+    4.5,
+    4.5,
+    0.041,
+    0.057
+   ],
+   [
+    4.0,
+    4.5,
+    0.046,
+    0.064
+   ]
+  ],
+  "gfs": [
+   8.0,
+   3.5,
+   null,
+   4.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.5e-10,
+    null
+   ],
+   "coss": [
+    1.4e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.8e-09,
+   "max": 9.6e-09,
+   "vgs": 5,
+   "vds": 25,
+   "id": 4.5,
+   "qgd": 2.9e-09
+  },
+  "vsd": [
+   4.5,
+   0.83,
+   1.2
+  ],
+  "rg": 5.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M24_N"
+  ],
+  "datasheet_url": "https://rohmfs-rohm-com-cn.oss-cn-shanghai.aliyuncs.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m24hzgtb-e.pdf",
+  "datasheet_rev": "20190819 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary part (Nch Tr1 + Pch Tr2 in SOP8); modelled the N-channel Tr1 only. Only the SP8M24HZG (AEC-Q101) datasheet could be found (fscdn.rohm.com URLs for sp8m24/-fra 404; PDF obtained via the datasheet link on rohm.com.cn's SP8M24HZG product page). Table: VDSS 45 V, ID 4.5 A; VGS(th) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ) -> typ 1.82 V read from Fig.9 at 25 C (line runs ~2.02 V at -25 C to ~1.45 V at 125 C); RDS(on) typ/max 33/46, 41/57, 46/64 mOhm at VGS 10/4.5/4.0 V, ID=4.5 A; |Yfs| min 3.5 S at VDS=10 V, ID=4.5 A, typ ~8 S read from Fig.10 at 4.5 A (four curves bundled within ~7-9 S; 25 C taken as second from top, -25 C being the top curve per label order); Ciss/Coss/Crss 550/140/70 pF typ at VDS=10 V; Qg 6.8 typ / 9.6 max nC at VGS=5 V, VDD~25 V, ID=4.5 A, Qgd 2.9 nC; VSD max 1.2 V at IS=4.5 A, typ 0.83 V read from Fig.21 25 C curve at 4.5 A; RG 5.0 ohm typ. trr/Qrr not given, so no trr block.",
+  "minutes": 10,
+  "verified": true
+ }
+}

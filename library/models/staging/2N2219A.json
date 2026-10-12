@@ -1,0 +1,30 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2N2219A",
+    "mfg": "NXP",
+    "pol": "NPN",
+    "ds": "Philips Semiconductors '2N2219; 2N2219A NPN switching transistors', Product specification 1997 Sep 03 (supersedes data of 1997 May 07), M3D111, SC04, document order number 9397 750 02823 (NXP predecessor; datasheetcatalog-stamped copy hosted by raffia.ch)",
+    "fig": "Limiting values (2N2219A: VCEO 40 V open base with IC <= 500 mA, IC 800 mA); Characteristics table, 2N2219A rows (hFE min 35 at 0.1 mA/10 V, 50 at 1 mA/10 V, 75 at 10 mA/10 V, 50 at 150 mA/1 V, 100-300 at 150 mA/10 V, 40 at 500 mA/10 V; VCEsat max 300 mV at 150/15 mA and 1 V at 500/50 mA; VBEsat 0.6-1.2 V at 150/15 mA and max 2 V at 500/50 mA; Cc max 8 pF at VCB 10 V; Ce max 25 pF at VEB 500 mV; fT min 300 MHz at 20 mA, 20 V; ts max 200 ns at ICon 150 mA, IBon 15 mA, IBoff -15 mA, Fig.2 VCC 29.5 V). No typical values and no characteristic curves; no VBE(on) spec.",
+    "hfe": [[0.0001, 10, null, 35, null], [0.001, 10, null, 50, null], [0.01, 10, null, 75, null], [0.15, 1, null, 50, null], [0.15, 10, null, 100, 300], [0.5, 10, null, 40, null]],
+    "vcesat": [[0.15, 0.015, null, 0.3], [0.5, 0.05, null, 1.0]],
+    "vbesat": [[0.15, 0.015, 0.6, 1.2], [0.5, 0.05, null, 2.0]],
+    "ft": [3.0E+8, 0.02, 20],
+    "cobo": [8E-12, 10],
+    "cibo": [2.5E-11, 0.5],
+    "vaf": 100,
+    "sw": {"vcc": 29.5, "ic": 0.15, "ib1": 0.015, "ib2": 0.015, "ts_max": 2.0E-7},
+    "vceo": 40,
+    "icmax": 0.8
+  },
+  "meta": {
+    "parts": ["2N2219A"],
+    "datasheet_url": "https://www.raffia.ch/content/datasheets/volume07/2N2219_Philips.pdf",
+    "datasheet_rev": "Product specification 1997 Sep 03",
+    "status": "partial",
+    "missing": ["hfe typical (anchor point)", "vbe_on"],
+    "defaults_used": ["vaf"],
+    "notes": "Retry pass: web search found the Philips (NXP predecessor) '2N2219; 2N2219A' product specification. alldatasheet and alltransistors copies are behind a Cloudflare challenge; Wayback has no snapshot of the old nxp.com/philips URLs; the raffia.ch copy (datasheetcatalog-stamped, also at pdf.datasheetcatalog.com/datasheet/philips/2N2219.pdf) downloaded and was verified as the 9-page Philips PDF datasheet via pdftotext. It gives only min/max limits: no typical hFE, no characteristic curves, no VBE(on). fit_models.bjt_fit needs a typical hFE anchor and vbe_on, so status is partial. ft is the fT min limit (300 MHz), cobo/cibo are the Cc/Ce max limits, as in other limit-only entries. icmax = IC(DC) 800 mA per Philips (other makers rate 600 mA). vaf = library default 100 V (no Early-voltage data). No model files touched.",
+    "minutes": 6
+  }
+}

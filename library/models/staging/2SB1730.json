@@ -1,0 +1,133 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1730",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1730 General purpose amplification (-12V, -2A), TUMT3 (Rev.B)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 2 A; hFE 270-680 at 200 mA, 2 V; VCE(sat) typ 120 / max 180 mV at 1 A/50 mA; fT 360 MHz typ at IE = 200 mA, VCE = 2 V; Cob 15 pF typ at VCB = 10 V); Fig.1 'DC current gain vs. collector current' (VCE = -2 V, 25 C curve: 588 @1 mA, 577 @3 mA, 565 @10 mA, 502 @0.1 A, 478 @0.2 A, 435 @0.5 A, 377 @1 A, 323 @1.5 A, 279 @2 A); Fig.4 'Grounded emitter propagation characteristics' (VCE = -2 V, 25 C: VBE 0.59 V at 10 mA, 0.69 V at 0.2 A); Fig.2 'Collector-emitter / base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: VBE(sat) ~0.84 V at 1 A; VCE(sat) table typ used); Fig.7 'Emitter input capacitance vs. emitter-base voltage' (Cib ~132 pF at VEB = 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    478,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    588,
+    null,
+    null
+   ],
+   [
+    0.003,
+    2,
+    577,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    565,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    502,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    435,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    377,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    323,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    279,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.69,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.59
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.12,
+    0.18
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.84,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   1.32e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 12,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SB1730"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1730.pdf",
+  "datasheet_rev": "Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf (no output-characteristics figure in datasheet; library default 100 V)"
+  ],
+  "notes": "PNP, magnitudes used. Curves read from a 250 dpi render by pixel measurement against the labelled decade axes (ROHM minor grid lines are slightly misplaced). hFE anchor typ 478 at 0.2 A from Fig.1 25 C curve. VBE(sat) read at 1 A from Fig.2 25 C solid curve (~0.84 V). Fig.6 switching-time curve states no VCC, so 'sw' omitted. Cob from table (Fig.7 curve gives ~17-18 pF near 9-10 V). Same electrical ratings as 2SB1690 (TSMT3); this is the TUMT3 version.",
+  "minutes": 12,
+  "verified": true
+ }
+}

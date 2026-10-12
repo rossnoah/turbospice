@@ -1,0 +1,94 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7137DP",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si7137DP P-Channel 20 V (D-S) MOSFET, PowerPAK SO-8, Document Number 69063, S09-0865-Rev. D, 18-May-09",
+  "fig": "Absolute Maximum Ratings and Specifications tables (pages 1-2: Static, Dynamic, Drain-Source Body Diode Characteristics)",
+  "vds": 20,
+  "id": 60,
+  "vth": [
+   0.5,
+   null,
+   1.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0016,
+    0.00195
+   ],
+   [
+    4.5,
+    20,
+    0.002,
+    0.0025
+   ],
+   [
+    2.5,
+    15,
+    0.0031,
+    0.0039
+   ]
+  ],
+  "gfs": [
+   95,
+   null,
+   10,
+   25
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2e-08,
+    null
+   ],
+   "coss": [
+    2.15e-09,
+    null
+   ],
+   "crss": [
+    2.65e-09,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-07,
+   "max": 5.85e-07,
+   "vgs": 10,
+   "vds": 10,
+   "id": 20,
+   "qgd": 4.6e-08
+  },
+  "vsd": [
+   5,
+   0.64,
+   1.1
+  ],
+  "trr": [
+   8.8e-08,
+   1.05e-07,
+   10
+  ],
+  "rg": 1.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7137DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/69063/si7137dp.pdf",
+  "datasheet_rev": "S09-0865-Rev. D, 18-May-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel PowerPAK SO-8. Datasheet doc 69063 located via vishay.com part search (docs 64935/64936 are SPICE models and 69081 an RC thermal model; none opened). Magnitudes, signs dropped for pchan. VGS(th) 0.5 min / 1.4 max at ID=-250uA, no typ (null). RDS(on) typ/max 1.60/1.95 mohm at -10V/-25A, 2.00/2.50 at -4.5V/-20A, 3.10/3.90 at -2.5V/-15A. gfs 95 S typ at VDS=-10V, ID=-25A. Capacitances at VDS=-10V, f=1MHz: Ciss 20000, Coss 2150, Crss 2650 pF typ (Crss > Coss exactly as printed in the table). Qg 390 typ / 585 max nC at VDS=-10V, VGS=-10V, ID=-20A (VGS=-4.5V row 188/282 nC); Qgs 33.6, Qgd 46 nC. Rg 0.9/1.8/3.6 ohm. VSD 0.64 typ / 1.1 max at IS=-5A. trr 88 ns, Qrr 105 nC at IF=-10A, di/dt=100A/us. ID=60 A is TC=25C package limited (TA=25C 10s: 42 A).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5TH1506",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5TH1506-M3 Hyperfast Rectifier, 15 A FRED Pt G5 (TO-220AC 2L), Document Number 96751, Revision 18-May-2022 (datasheet spells the part VS-E5TH1506-M3)",
+  "fig": "Absolute Maximum Ratings (VRRM 600 V, IF(AV) 15 A at TC = 136 C); Electrical Specifications table (VF 1.3 typ / 1.6 max V at IF = 15 A, IR max 10 uA at rated VR 25 C, CT 25 pF typ at VR = 200 V); Fig. 1 'Forward Voltage Drop Characteristics, Per Leg' TJ = 25 C curve read at 0.15/1.03/10.3 A (0.653/0.873/1.221 V; same curve gives 1.296 V at 15 A vs table typ 1.3 V)",
+  "vf": [
+   [
+    0.15,
+    0.653
+   ],
+   [
+    1.03,
+    0.873
+   ],
+   [
+    10.3,
+    1.221
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   1.6
+  ],
+  "ct": [
+   2.5e-11,
+   200
+  ],
+  "vrrm": 600,
+  "iave": 15,
+  "ir_max": [
+   600,
+   1e-05
+  ],
+  "trr_note": "datasheet trr is given only for dIF/dt-ramp tests (22 ns typ at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; 31 ns / 38 ns typ at IF = 10 / 15 A, dIF/dt = 1000 A/us, VR = 400 V, with Qrr 255 / 316 nC and IRRM 15 / 16 A) with no IF/IR/Irr charge-control condition, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "VS-E5TH1506"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96751/vs-e5th1506-m3.pdf",
+  "datasheet_rev": "Document Number 96751, Revision 18-May-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 600 V / 15 A hyperfast FRED Pt Gen 5 rectifier, TO-220AC 2L; catalogue kind FastRecovery. Datasheet URL taken directly from web search results, verified as PDF datasheet (7 pages). VF points by pixel measurement of the 25 C curve of Fig. 1 on a 200 dpi render of page 2 (axes 172.4 px/V, 123 px/decade). Ct is the table typical at 200 V (Fig. 3 not used). trr omitted (fit_models treats it as optional) because the only trr conditions are dIF/dt ramps without an IR value; the MURS120 entry set the same precedent for unusable trr conditions.",
+  "minutes": 6,
+  "verified": true
+ }
+}

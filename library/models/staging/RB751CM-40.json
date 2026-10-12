@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB751CM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB751CM-40 Schottky Barrier Diode data sheet, 2019/07/17 Rev.006 (SOD-923 / VMN2M)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 30 V, Io 30 mA, IFSM 0.2 A); Characteristics table (VF max 0.37 V at IF=1 mA, IR max 0.5 uA at VR=30 V, Ct typ 1.4 pF at VR=1 V f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/10 mA (0.237/0.312/0.461 V)",
+  "vf": [
+   [
+    0.0001,
+    0.237
+   ],
+   [
+    0.001,
+    0.312
+   ],
+   [
+    0.01,
+    0.461
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   1.4e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   30,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB751CM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb751cm-40t2r-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF values read by pixel measurement of a 400 dpi render (axis frame and major gridlines located: 0.946 px/mV, 189.1 px/decade); the Tj=25 C trace is the 4th of five from the left below ~15 mA (confirmed by the label arrows). The five temperature curves pinch/cross near 15 mA, 0.5 V, so the forward points were taken at 0.1/1/10 mA, below the crossing, where the 25 C trace is unambiguous; the 10 mA point (0.461 V) sits close to the pinch (+/-10 mV). Above the crossing, slope continuity suggests the 25 C trace is the 2nd from the left, reading ~0.755 V at 100 mA (beyond the 30 mA Io rating; not used). Ct from the table (typ 1.4 pF at 1 V). vrrm uses VRM 40 V (repetitive peak); DC VR rating is 30 V. No trr given; no Tt set.",
+  "minutes": 12,
+  "verified": true
+ }
+}

@@ -1,0 +1,13 @@
+{"family": "diodes",
+ "entry": {"name": "L1C1-RNG1000000000", "mfg": "Lumileds", "type": "LED",
+  "ds": "Lumileds DS144 LUXEON C Color Line Product Datasheet 20250912 (Red-Orange, L1C1-RNG1000000000)",
+  "fig": "Table 3 (VF 1.75 min / 2.05 typ / 2.50 max at 350 mA, Tj=85C; tempco -1.6 mV/C; Rth j-sp 2.8 C/W); Table 4 (DC forward current 1050 mA, peak pulsed 1300 mA; reverse voltage: 'not designed to be driven in reverse bias'); Fig. 4a 'Typical forward current vs. forward voltage for LUXEON C Far Red, Deep Red, Red, Red-Orange and Amber at Tj=85C', Red-Orange curve read at 105 mA -> 1.86 V and 1050 mA -> 2.49 V; 350 mA point is the Table 3 typical (curve reads ~2.03 V there)",
+  "vf": [[0.105, 1.86], [0.35, 2.05], [1.05, 2.49]],
+  "vf_max": [0.35, 2.5],
+  "iave": 1.05},
+ "meta": {"parts": ["L1C1-RNG1000000000"],
+  "datasheet_url": "https://otmm.lumileds.com/adaptivemedia/f5fbe66cb9d857d62d895f92b8d6be3cc5919925",
+  "datasheet_rev": "DS144 20250912",
+  "status": "partial", "missing": ["ct", "vrrm"], "defaults_used": [],
+  "notes": "Retry: used the Lumileds DS144 URL found by the sibling L1C1-PCA1000000000 retry (manufacturer host, verified PDF, 'DS144 LUXEON C Color Line Product Datasheet 20250912' footer, lists L1C1-RNG1000000000). Datasheet gives no junction capacitance and no reverse-voltage rating (LEDs not designed for reverse bias), so ct and vrrm are missing and the part is partial. No leakage (ir_max). All forward data is at Tj=85C (the datasheet's only test condition), not 25C. Red vs Red-Orange curves in Fig. 4a told apart by colour (RNG is the more orange trace) and by the Table 3 typicals (Red 2.00 V, RNG 2.05 V at 350 mA). iave = DC forward current max 1050 mA.",
+  "minutes": 6}}

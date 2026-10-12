@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC019N04NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC019N04NS G OptiMOS 3 Power-Transistor, 40 V, PG-TDSON-8 (Final Data Sheet Rev. 2.1, 2020-03-17); datasheet spells the part 'BSC019N04NS G'",
+  "fig": "Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode; Diagram 10 typ. gate threshold voltage vs Tj (typ VGS(th) at 25 C read as 3.0 V)",
+  "vds": 40,
+  "id": 204,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   8.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0016,
+    0.0019
+   ]
+  ],
+  "gfs": [
+   120,
+   60,
+   0.19,
+   50
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    6.6e-09,
+    8.8e-09
+   ],
+   "coss": [
+    1.8e-09,
+    2.4e-09
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.1e-08,
+   "max": 1.08e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   50,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   null,
+   1e-07,
+   100
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC019N04NS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc019n04ns-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2020-03-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon datasheet (linked from the infineon.com BSC019N04NS-G product page). VGS(th) table gives min 2 / max 4 V at 85 uA only; typ 3.0 V read off Diagram 10 at Tj=25 C. RDS(on) 1.6 typ / 1.9 max mOhm at VGS=10 V, ID=50 A (only one table point). gfs 60 min / 120 typ at ID=50 A with |VDS|>2|ID|RDS(on)max (= 0.19 V, same convention as BSC031N06NS3). Caps at VDS=20 V, f=1 MHz (Crss typ only). Qg 81 typ / 108 max nC, VGS 0-10 V, VDD=20 V, ID=30 A, Qgd 10 nC. Rg 1.3 ohm typ. VSD 0.85 typ / 1.2 max at IF=50 A. Qrr 100 nC typ at VR=20 V, IF=IS=100 A, 400 A/us; trr not given. ID 204 A is the TC=25 C rating (key-parameter table).",
+  "minutes": 5,
+  "verified": true
+ }
+}

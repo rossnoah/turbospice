@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiR158DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiR158DP N-Channel 30 V (D-S) MOSFET (Document Number 64730, S14-1009-Rev. B, 12-May-14)",
+  "fig": "Specifications table (Static, Dynamic, Drain-Source Body Diode Characteristics); Absolute Maximum Ratings (ID = 60 A at TC = 25 C, package limited)",
+  "vds": 30,
+  "id": 60,
+  "vth": [
+   1.2,
+   null,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00145,
+    0.0018
+   ],
+   [
+    4.5,
+    20,
+    0.00185,
+    0.0023
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   10,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.98e-09,
+    null
+   ],
+   "coss": [
+    9.15e-10,
+    null
+   ],
+   "crss": [
+    4.95e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.15e-08,
+   "max": 6.3e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.38e-08
+  },
+  "vsd": [
+   4,
+   0.71,
+   1.1
+  ],
+  "trr": [
+   2.9e-08,
+   2.2e-08,
+   10
+  ],
+  "rg": 0.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "SiR158DP"
+  ],
+  "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/78df403bb9a94530855a6ee732100dd8.pdf?productCode=C142530",
+  "datasheet_rev": "Document Number 64730, S14-1009-Rev. B, 12-May-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: found the Vishay Siliconix datasheet (Doc 64730 Rev. B) as an LCSC-hosted copy linked from the LCSC product page C142530; verified it is the manufacturer PDF for SiR158DP. All values from the p.2 Specifications table. VGS(th) has min/max only (typ null). Qg uses the VGS = 4.5 V row (41.5 typ / 63 max nC, VDS 15 V, ID 20 A), the same conditions as Qgd = 13.8 nC; the table also gives Qg = 87/130 nC at VGS = 10 V. Rg typ 0.7 ohm from the table. trr/Qrr at IF = 10 A, dI/dt = 100 A/us.",
+  "minutes": 5,
+  "verified": true
+ }
+}

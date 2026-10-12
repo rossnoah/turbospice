@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB037N06N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB037N06N3 G OptiMOS 3 Power-Transistor, 60 V, D2PAK PG-TO263-3 (Final Data Sheet Rev. 2.0, 2017-08-08); datasheet name carries the ' G' suffix",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 60,
+  "id": 132,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    90,
+    0.003,
+    0.0037
+   ]
+  ],
+  "gfs": [
+   121,
+   61,
+   0.666,
+   90
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    8e-09,
+    1.1e-08
+   ],
+   "coss": [
+    1.7e-09,
+    2.3e-09
+   ],
+   "crss": [
+    5.8e-11,
+    8.7e-11
+   ]
+  },
+  "qg": {
+   "typ": 9.8e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 30,
+   "id": 90,
+   "qgd": 9e-09
+  },
+  "vsd": [
+   90,
+   0.97,
+   1.2
+  ],
+  "trr": [
+   1.25e-07,
+   1.1e-07,
+   50
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB037N06N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb037n06n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.0, 2017-08-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values Tj=25C from the Infineon datasheet tables (pdftotext layer clean). VGS(th) 2/3/4 V at VDS=VGS, ID=90uA. RDS(on) 3.0 typ / 3.7 max mOhm at VGS=10V, ID=90A (only one RDS(on) condition in the table). gfs 121 typ / 61 min S at ID=90A, |VDS|>2|ID|RDS(on)max = 0.666 V. id = 132 A continuous at TC=25C. Caps at VDS=30V, VGS=0, f=1MHz (Ciss 8000/11000, Coss 1700/2300, Crss 58/87 pF typ/max). Qg 98 nC typ (no max given), Qgd 9 nC, Qgs 42 nC, VDD=30V, ID=90A, VGS=0-10V. VSD 0.97 typ / 1.2 max V at IF=90A. trr 125 ns, Qrr 110 nC at VR=30V, IF=50A, 100A/us. Rg typ 1.3 ohm given. lambda 0.005 is the library default used for other Infineon power MOSFETs.",
+  "minutes": 4,
+  "verified": true
+ }
+}

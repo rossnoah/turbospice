@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "2N5485",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix 2N/SST5484 Series N-Channel JFETs (Document 70246, S-04028 Rev. E, 04-Jun-01)",
+  "fig": "Specifications for 2N Series table p.7-2 (2N5485: VGS(off) -0.5..-4 V at VDS = 15 V, ID = 10 nA; IDSS 4-10 mA and gfs 3.5-7 mS at VDS = 15 V, VGS = 0; gos <= 60 uS; Ciss 2.2 pF typ, Crss 0.7 pF typ at VDS = 15 V, VGS = 0). Typical values are taken from the VGS(off) = -3 V device the datasheet plots (inside the 2N5485 range): IDSS ~10 mA at VDS = 10 V, VGS = 0 from p.7-5 'Transfer Characteristics' (VGS(off) = -3 V, 25 C) and p.7-4 'Output Characteristics' (VGS(off) = -3 V, ~10.2 mA at VDS = 10 V), cross-checked p.7-4 'Drain Current and Transconductance vs VGS(off)' (~9.5-10 mA at -3 V); gfs ~6.0 mS at VGS = 0 from p.7-5 'Transconductance vs Gate-Source Voltage' (VGS(off) = -3 V, 25 C), cross-checked p.7-4 vs-VGS(off) figure (~6 mS at -3 V); lambda = gos/ID with gos ~33 uS at VGS(off) = -3 V (p.7-4 'On-Resistance and Output Conductance vs VGS(off)', VDS = 10 V) over IDSS 10 mA; cgs = Ciss - Crss at VDS = 10 V, VGS = 0 from p.7-6 capacitance figures (Ciss ~2.2 pF, Crss ~1.0 pF); cgd = Crss ~1.0 pF at VDS = 10 V, VGS = 0 (p.7-6 'Common-Source Reverse Feedback Capacitance vs VGS')",
+  "vds": 10,
+  "idss": 0.01,
+  "gfs": 0.006,
+  "idss_lim": [
+   0.004,
+   0.01
+  ],
+  "vgsoff_lim": [
+   -4,
+   -0.5
+  ],
+  "gfs_lim": [
+   0.0035,
+   0.007
+  ],
+  "cgs": 1.2e-12,
+  "cgd": 1e-12,
+  "lambda": 0.0033
+ },
+ "meta": {
+  "parts": [
+   "2N5485"
+  ],
+  "datasheet_url": "https://www.farnell.com/datasheets/910029.pdf",
+  "datasheet_rev": "Document 70246, S-04028 Rev. E, 04-Jun-01",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue mfg Siliconix; datasheet is the Vishay Siliconix 2N/SST5484 series sheet (Farnell-hosted copy). Table limits are at VDS = 15 V while the typical curves (used for idss/gfs/lambda/caps) are at VDS = 10 V, so vds = 10. The table gives no per-part typical IDSS/gfs; typicals come from the datasheet's VGS(off) = -3 V sample-device curves, which lie within the 2N5485 bins (IDSS 10 mA is at the bin max). Implied Vto = -2*IDSS/gfs = -3.33 V, consistent with the plotted -3 V device. Output Characteristics slope (VGS = 0, 4-10 V) suggests a higher gos (~80 uS); the dedicated gos figure (33 uS) was used. Table Crss 0.7 pF typ at VDS = 15 V vs 1.0 pF from the figure at VDS = 10 V.",
+  "minutes": 7,
+  "verified": true
+ }
+}

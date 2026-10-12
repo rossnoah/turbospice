@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR2MM60A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR2MM60A Schottky Barrier Diode data sheet, 2022/01/18 Rev.003 (SOD-123FL / PMDU; orderable RBR2MM60ATR)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 2 A, IFSM 20 A); Characteristics table (VF max 0.65 V at 2 A, IR max 75 uA at 60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 5 mA/10 mA/20 mA/70 mA/0.1 A/0.5 A/1 A (0.243/0.263/0.282/0.320/0.334/0.415/0.477 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=1/4/10/40 V (~95/53/34/19 pF)",
+  "vf": [
+   [
+    0.01,
+    0.263
+   ],
+   [
+    0.1,
+    0.334
+   ],
+   [
+    1.0,
+    0.477
+   ]
+  ],
+  "vf_max": [
+   2.0,
+   0.65
+  ],
+  "ct": [
+   5.3e-11,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 2,
+  "ir_max": [
+   60,
+   7.5e-05
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 8.85 ns (Tj=25 C, IF=0.1 A, IR=0.1 A, Irr=0.01 A, n=10) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RBR2MM60A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr2mm60atr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Datasheet fetched from Rohm's datasheet path (same pattern as other Rohm entries) and verified as the PDF datasheet (pdftotext page 1 = RBR2MM60A data sheet). Curves read by pixel scan of page 2 rendered at 400 dpi, calibrated to the frame/decade gridlines. Tj=25 C is the 4th of five curves from the left at low current; 10 mA and 0.1 A fall on gridline rows so they are log-interpolated between adjacent off-grid rows (7/13 mA, 70/150 mA), approx +/-5 mV. 1 A value traced through the curve convergence region (curves cross near 1.5 A), approx +/-10 mV. Typical 0.477 V at 1 A sits well under the 0.65 V at 2 A table max. Ct from the typical curve only (no table value, so no ct_max); the Ct curve reads essentially the same as RBR1MM60A's.",
+  "minutes": 8,
+  "verified": true
+ }
+}

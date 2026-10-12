@@ -1,0 +1,23 @@
+{"family": "mosfets",
+ "entry": {
+  "name": "STS12NF30L", "mfg": "STMicroelectronics", "pol": "N",
+  "ds": "STMicroelectronics STS12NF30L N-channel 30 V, 0.008 ohm, 12 A STripFET II Power MOSFET in SO-8 (Doc ID 6069 Rev 10, March 2012)",
+  "fig": "Tables 2 (absolute max), 4 (on/off), 5 (dynamic), 7 (source-drain diode); Figure 5 transfer characteristics (VDS=25V)",
+  "vds": 30, "id": 12,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [[10, 6, 0.008, 0.009], [4.5, 6, 0.010, 0.011]],
+  "transfer": [[2.9, 20], [3.45, 40], [4.0, 60], [4.95, 86]],
+  "caps": {"vds": 25, "ciss": [2.4e-09, null], "coss": [5.9e-10, null], "crss": [2.0e-10, null]},
+  "qg": {"typ": 3.5e-08, "max": 5.0e-08, "vgs": 4.5, "vds": 24, "id": 12, "qgd": 1.8e-08},
+  "vsd": [12, null, 1.3],
+  "trr": [1.14e-07, 4.56e-07, 12],
+  "rg": 2, "lambda": 0.01
+ },
+ "meta": {"parts": ["STS12NF30L"],
+  "datasheet_url": "https://cdn.ozdisan.com/public/product/assets/STS12NF30L-ST.pdf",
+  "datasheet_rev": "Doc ID 6069 Rev 10, March 2012",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["rg (no Rg given; 2 ohm)", "lambda (0.01)"],
+  "notes": "Single N-channel SO-8, obsolete part. st.com timed out, so this is a distributor (Ozdisan) copy of the ST original, Doc ID 6069 Rev 10. Table 4 gives VGS(th) only as 1 V min (VDS=VGS, ID=250uA): no typ, no max, and Fig 10 is normalized only, so fit_models.py cannot get vth_typ. Recorded as [1.0, null, null, 2.5e-4] and marked partial, like IRF7233. Fig 5 transfer readings (VDS=25V): ~20 A at 2.9 V, 40 A at 3.45 V, 60 A at 4.0 V, 86 A at 4.95 V. The curve leaves zero near 2.3 V. Tables: RDS(on) 8/9 mOhm typ/max at 10V/6A and 10/11 mOhm at 4.5V/6A. No gfs is given. Ciss 2400, Coss 590 and Crss 200 pF typ at VDS=25V, f=1MHz (no max). Qg 35 typ/50 max nC, Qgs 9 and Qgd 18 nC at VDD=24V, ID=12A, VGS=4.5V. VSD max 1.3 V at ISD=12A, with no typ in the table. The Fig 6 diode curve (VSD 2.6 to 3.6 V) contradicts the table and was not used. trr 114 ns and Qrr 456 nC at ISD=12A, di/dt=100A/us, but at Tj=150 C, the only condition given. ID 12 A at TC=25C, IDM 48 A.",
+  "minutes": 12}}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF6618",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF6618PbF/IRF6618TRPbF DirectFET Power MOSFET (MT can), PD-97240A, 08/17/07; datasheet spells the part IRF6618PbF",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 1 Typical On-Resistance vs. VGS (25 C, ID=30A: ~2.2 mOhm at VGS=4.5V)",
+  "vds": 30,
+  "id": 170,
+  "vth": [
+   1.35,
+   1.64,
+   2.35,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0017,
+    0.0022
+   ],
+   [
+    4.5,
+    24,
+    0.0022,
+    0.0034
+   ]
+  ],
+  "gfs": [
+   null,
+   100,
+   15,
+   24
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.64e-09,
+    null
+   ],
+   "coss": [
+    1.26e-09,
+    null
+   ],
+   "crss": [
+    5.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.3e-08,
+   "max": 6.5e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 24,
+   "qgd": 1.5e-08
+  },
+  "vsd": [
+   24,
+   0.78,
+   1.2
+  ],
+  "trr": [
+   4.3e-08,
+   4.6e-08,
+   24
+  ],
+  "rg": 1.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF6618"
+  ],
+  "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2005292312_Infineon-Technologies-IRF6618TRPBF_C537784.pdf",
+  "datasheet_rev": "PD-97240A, 08/17/07",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 30 V DirectFET (MT) HEXFET, IR datasheet (copy hosted by LCSC; Infineon's link returned an empty file). RDS(on) table: typ 1.7 / max 2.2 mOhm at VGS=10V, ID=30A; max 3.4 mOhm at VGS=4.5V, ID=24A (no typ in table) - the 4.5V typ 2.2 mOhm is read from Fig 1 (25 C curve, measured at ID=30A). VGS(th) 1.35/1.64/2.35 V at 250 uA. gfs min 100 S at VDS=15V, ID=24A. Qg typ 43 / max 65 nC, Qgd typ 15 nC at VDS=15V, VGS=4.5V, ID=24A. Caps at VDS=15V. Rg typ 1.0 ohm (max 2.2) from the table. VSD typ 0.78 / max 1.2 V at 24 A. trr/Qrr typ 43 ns / 46 nC at IF=24A, di/dt=100A/us. ID recorded is 170 A at TC=25C (30 A at TA=25C on 1in^2 Cu).",
+  "minutes": 5,
+  "verified": true
+ }
+}

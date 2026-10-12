@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDC2512",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild/onsemi FDC2512 150V N-Channel PowerTrench MOSFET (Publication Order Number FDC2512, March 2017, Rev. 1.4)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 150,
+  "id": 1.4,
+  "vth": [
+   2.0,
+   2.6,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    1.4,
+    0.319,
+    0.425
+   ],
+   [
+    6.0,
+    1.3,
+    0.332,
+    0.475
+   ]
+  ],
+  "gfs": [
+   4,
+   null,
+   10,
+   1.4
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    3.44e-10,
+    null
+   ],
+   "coss": [
+    2.2e-11,
+    null
+   ],
+   "crss": [
+    9e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8e-09,
+   "max": 1.1e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 1.4,
+   "qgd": 2.3e-09
+  },
+  "vsd": [
+   1.3,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   4.58e-08,
+   1.19e-07,
+   1.4
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDC2512"
+  ],
+  "datasheet_url": "http://web.archive.org/web/2015id_/https://www.fairchildsemi.com/datasheets/FD/FDC2512.pdf",
+  "datasheet_rev": "March 2017, Rev. 1.4 (onsemi-branded Fairchild datasheet)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel, SuperSOT-6. Official onsemi URL returned Access Denied; archived copy of the manufacturer datasheet used. VGS(th) 2/2.6/4 V at 250 uA. RDS(on) 319/425 mOhm at VGS=10V ID=1.4A, 332/475 mOhm at VGS=6V ID=1.3A (624/875 mOhm at TJ=125C). gFS 4 S at VDS=10V ID=1.4A. Ciss/Coss/Crss 344/22/9 pF at VDS=75V. Rg 0.1/1.4/3.0 Ohm. Qg 8/11 nC, Qgs 1.5 nC, Qgd 2.3 nC at VDS=75V ID=1.4A VGS=10V. VSD 0.8/1.2 V at IS=1.3A; trr 45.8 ns, Qrr 119 nC at IF=1.4A, 300 A/us. ID(on) >= 4 A at VGS=10V VDS=5V could serve as a test check.",
+  "minutes": 5,
+  "verified": true
+ }
+}

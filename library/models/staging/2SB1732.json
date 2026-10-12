@@ -1,0 +1,119 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1732",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1732 / 2SB1709 Datasheet, PNP -1.5A -12V Middle Power Transistor (2013.07 Rev.C)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -1.5 A DC; hFE 270-680 at -200 mA, -2 V; VCE(sat) typ -85 / max -200 mV at -500 mA/-25 mA; fT 400 MHz typ at VCE -2 V, IE 200 mA; Cob 12 pF typ at VCB -10 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (VCE = -2 V, 25 C curve: 557 at 1.2 mA, 553 at 2 mA, 538 at 10 mA, 495 at 50 mA, 456 at 100 mA, 414 at 200 mA, 344 at 500 mA, 241 at 1 A, 208 at 1.2 A); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = -2 V, 25 C: VBE 0.72 V at 200 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: VBE(sat) 0.88 V at 500 mA); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib 74 pF at 0.5 V); Fig.2 'Typical Output Characteristics' (IB -0.5 mA: IC 0.184 A at 0.75 V, 0.201 A at 1.9 V; IB -1 mA: 0.330 A at 0.75 V, 0.361 A at 1.9 V; Early voltage about 11-12 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    414,
+    270,
+    680
+   ],
+   [
+    0.0012,
+    2,
+    557,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    538,
+    null,
+    null
+   ],
+   [
+    0.05,
+    2,
+    495,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    456,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    344,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    241,
+    null,
+    null
+   ],
+   [
+    1.2,
+    2,
+    208,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.72,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.085,
+    0.2
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   7.4e-11,
+   0.5
+  ],
+  "vaf": 12,
+  "vceo": 12,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SB1732"
+  ],
+  "datasheet_url": "https://ee.kpi.ua/~yv/edu/lib/datasheetlib/bjt/pnp/2sb1732.pdf",
+  "datasheet_rev": "2013.07 Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP in TUMT3 (shared datasheet with 2SB1709 TSMT3). ROHM's own URL pattern (fscdn.rohm.com .../2sb1732.pdf) returned 404, so an archived copy of the same ROHM datasheet (Rev.C) was used. Curves digitized from a 400 dpi render, 25 C traces. vaf=12 derived from Fig.2 output-characteristic slopes (IB 0.5 mA and 1 mA give 11.8 V and 11.2 V), not a default. VBE(sat) taken at 500 mA where the 25 C curve is distinct (at 1 A it merges with the -40 C curve, ~0.94 V). Fig.4 (VCE -2 V) reads ~5-10% lower than Fig.3's 25 C curve at low current (~515 vs 557 at 1 mA); Fig.3 used. Cob curve at 10 V (12.2 pF) agrees with table. No switching-time data, so sw omitted. icmax uses DC rating 1.5 A (3 A pulsed). Datasheet table lists BVCEO -15 V / BVCBO -12 V (apparently swapped vs. abs max VCBO -15, VCEO -12); vceo uses abs max 12 V.",
+  "minutes": 12,
+  "verified": true
+ }
+}

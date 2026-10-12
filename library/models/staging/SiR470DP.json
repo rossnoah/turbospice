@@ -1,0 +1,14 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": ["SiR470DP"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass, still not extracted. The shared WebSearch budget (200 per turn) was used up again before this unit's first search could run. One direct try: the Mouser product page (SIR470DP-T1-GE3) returned an Access Denied/captcha page even with a browser user agent. Not tried, because the brief forbids it: guessing Vishay document numbers (vishay.com/docs/<n>/...), and querying search engines or archive search through curl. The datasheet almost certainly exists (Vishay Siliconix SiR470DP, PowerPAK SO-8). Rerun this unit when web search is available.",
+  "minutes": 3
+ }
+}

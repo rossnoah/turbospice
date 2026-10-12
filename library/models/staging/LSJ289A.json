@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSJ289A",
+  "mfg": "Linear_Systems",
+  "pol": "P",
+  "ds": "Linear Integrated Systems LSJ289 Low Noise, Low Capacitance Single P-Channel JFET (Doc 201185, 07/23/2019, Rev A6, ECN LSJ289); the datasheet names the part LSJ289 only (no 'A' bin or suffix is defined), catalogue name LSJ289A taken as the LSJ289",
+  "fig": "Electrical Characteristics table p.1 (VDS = -15 V: VGS(off) 1.5..5.0 V at ID = -1 nA; IDSS -2.5..-30 mA at VGS = 0; Gfs >= 1500 uS at VGS = 0, f = 1 kHz; Gos 38 uS typ at VGS = 0; Ciss 8 pF typ, Crss 3 pF typ at VDS = -15 V, ID = -500 uA, f = 1 MHz, so Cgs = 8 - 3 = 5 pF); IDSS typ from Fig. 'Transfer Characteristics' p.4 (VGS(off) = 3 V sample, VDS = -10 V, TA = 25 C: ID ~ -6.8 mA at VGS = 0, reaching ~0 near VGS = 1.75-1.9 V); gfs from Fig. 'Common-Source Forward Transconductance vs. Drain Current' p.5 (VDS = -10 V, 25 C curve: ~3.8 mS at 1 mA, ~7.3 mS at 10 mA, read ~6.6 mS at ID = 6.8 mA), giving Vto = -2*6.8/6.6 = -2.06 V, consistent with the transfer curve cutoff; lambda from table Gos 38 uS typ at VGS = 0, VDS = -15 V divided by IDSS 6.8 mA (~0.0056/V)",
+  "vds": -10,
+  "idss": 0.0068,
+  "gfs": 0.0066,
+  "idss_lim": [
+   0.0025,
+   0.03
+  ],
+  "vgsoff_lim": [
+   1.5,
+   5.0
+  ],
+  "gfs_lim": [
+   0.0015,
+   null
+  ],
+  "cgs": 5e-12,
+  "cgd": 3e-12,
+  "lambda": 0.0055
+ },
+ "meta": {
+  "parts": [
+   "LSJ289A"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_71009012c6c342ba8a76eb0339ef2111.pdf",
+  "datasheet_rev": "Doc 201185 07/23/2019 Rev A6",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Datasheet found via the linearsystems.com LSJ289 product page 'Datasheet' button. It defines only 'LSJ289' (no A suffix). The typical curves are not mutually consistent: 'Output Characteristics' p.3 (also labelled VGS(off) = 3 V) shows IDSS ~ -16.5 mA, and 'Drain Current and Transconductance vs VGS(off)' p.3 gives ~ -12 mA / ~6.9 mS at VGS(off) = 3 V; the 'Output Conductance vs Drain Current' figure (~1 uS) disagrees with the table Gos (38 uS at VGS = 0). Chose the self-consistent pair Transfer Characteristics (IDSS 6.8 mA at VDS = -10 V) + gfs-vs-ID figure (6.6 mS), whose implied Vto (2.06 V) matches the transfer curve cutoff and lies within the VGS(off) limits. Lambda from the table Gos / IDSS (the Output Characteristics figure would give ~0.0016/V). Capacitances from the table at VDS = -15 V (the Ciss/Crss vs VGS curves read lower, ~2-4 pF and ~1-1.6 pF). Gfs 1500 uS printed in the MIN column, recorded as a lower limit.",
+  "minutes": 8,
+  "verified": true
+ }
+}

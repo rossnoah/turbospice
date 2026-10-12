@@ -1,0 +1,129 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2674",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2674 General purpose amplification (12V, 1.5A) (20190527 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 1.5 A; hFE 270-680 at VCE 2 V, IC 200 mA; VCE(sat) 85 mV typ / 200 mV max at 500 mA/25 mA; fT 400 MHz typ at VCE 2 V, IE -200 mA; Cob 12 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.585 V at 1 mA, 0.63 V at 10 mA, 0.69 V at 100 mA, 0.715 V at 200 mA, about 0.81 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope between VCE 0.4/0.6 and 1.0 V on the IB = 0.5/1.0/1.5 mA curves: about 18/24/29 V, median 24 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 2 V: 407 at 1 mA, 406 at 10 mA, 397 at 100 mA, 390 at 200 mA, 378 at 500 mA, 343 at 1 A, cross-checked with Fig.3 25 C curve); Fig.5/Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.024 V at 100 mA, 0.17 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.76 V at 100 mA, 0.81 V at 200 mA, 0.895 V at 500 mA, 0.97 V at 1 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 2 V: about 400 MHz at 200 mA, agrees with the table); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 80 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    390,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    407,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    406,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    397,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    378,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    343,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.715,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.085,
+    0.2
+   ],
+   [
+    0.1,
+    0.005,
+    0.024,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.17,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.97,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.895,
+    null
+   ],
+   [
+    0.2,
+    0.01,
+    0.81,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   8e-11,
+   0.5
+  ],
+  "vaf": 24,
+  "vceo": 12,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SD2674"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2674tl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NPN, TSMT3 (SOT-346T / SC-96). Datasheet URL is the TL taping variant document (the plain 2sd2674-e.pdf link 404s); it covers 2SD2674. hFE anchor typ (390 at 200 mA, 2 V) read off Fig.4; the table gives only 270-680 limits. VCE(sat) at 500 mA uses the table typ (85 mV; the Fig.5 curve reads about 97 mV there); 100 mA and 1 A points read from Fig.5/Fig.6 (agree within ~10%). VBE(sat) curve typicals placed in the min slot as in other ROHM entries. Cob uses the table typ 12 pF at 10 V (Fig.9 reads about 11.6 pF). No switching-time data, so no sw block. vaf read from Fig.2 output curves (not a default); pixel precision on Fig.2 is limited, so vaf is approximate.",
+  "minutes": 12,
+  "verified": true
+ }
+}

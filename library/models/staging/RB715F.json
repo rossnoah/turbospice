@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB715F",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB715F Schottky Barrier Diode datasheet (2019/07/17 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 40 V, Io 30 mA per diode, IFSM 0.2 A); Characteristics table, per diode (VF max 0.37 V at 1 mA; IR max 1 uA at 10 V; Ct typ 2 pF at VR = 1 V, f = 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.237 V at 0.2 mA, 0.324 V at 2 mA, 0.675 V at 30 mA)",
+  "vf": [
+   [
+    0.0002,
+    0.237
+   ],
+   [
+    0.002,
+    0.324
+   ],
+   [
+    0.03,
+    0.675
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB715F"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb715ft106-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 40 V / 30 mA small-signal Schottky in SOT-323 (SC-70, UMD3), marking 3D (pins 1,2 anodes, 3 common cathode); one diode modelled, all table values are per diode. Forward curve read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the frame and decade gridlines (0 mV at x=47, 1000 mV at x=766; 100 mA at y=31, 1 uA at y=741). Additional 25 C readings: 0.106 V at 2 uA, 0.130 V at 5 uA, 0.168 V at 20 uA, 0.195 V at 50 uA, 0.267 V at 0.5 mA, 0.295 V at 1 mA (under the 0.37 V max), 0.347 V at 3 mA, 0.384 V at 5 mA, 0.417 V at 7 mA, 0.738 V at 50 mA, 0.807 V at 90 mA. Curves of all temperatures cross near 10 mA / ~0.4 V; above it the 25 C curve is the second from the left (the -25 C curve is leftmost). The curve is strongly resistive above ~5 mA (~9 ohm), hence the 30 mA point. Ct uses the table typical (2 pF at 1 V); note the 'VR-Ct characteristics' curve (f = 1 MHz) reads lower: ~1.2 pF at 1 V, ~0.72 pF at 10 V, ~0.6 pF at 20 V, ~0.53 pF at 40 V (~2.1 pF at 0 V). 'VR-IR' curve, 25 C: ~0.08 uA at 10 V, ~0.3 uA at 40 V. No trr given. Datasheet fetched from Rohm's part-name datasheet URL (<part>t106-e.pdf, T106 is the taping code in the datasheet), verified as the PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

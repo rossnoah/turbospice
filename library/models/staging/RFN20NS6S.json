@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN20NS6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFN20NS6S Super Fast Recovery Diode data sheet (2012.06 - Rev.A), LPDS / TO263S",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 20 A at Tc = 47 C, IFSM 100 A); Electrical Characteristics table (VF typ/max 1.25/1.55 V at 20 A; IR typ/max 0.05/10 uA at 600 V; trr typ/max 40/60 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 0.1 A (0.62 V) and 1 A (0.83 V), 20 A point from the table typ (VF dispersion map average 1.281 V); Fig. 'VR-Ct characteristics' (f = 1 MHz) read at VR = 10 V (82 pF)",
+  "vf": [
+   [
+    0.1,
+    0.62
+   ],
+   [
+    1.0,
+    0.83
+   ],
+   [
+    20.0,
+    1.25
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   1.55
+  ],
+  "ct": [
+   8.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 4e-08,
+   "max": 6e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 20,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN20NS6S"
+  ],
+  "datasheet_url": "https://datasheet4u.com/pdf/773091/RFN20NS6S.pdf",
+  "datasheet_rev": "2012.06 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode in LPDS (TO263S), pins 1 and 3 common ('1-3pin common circuit'). ROHM's own URL (fscdn.rohm.com .../fast_recovery/rfn20ns6s-e.pdf) returned 404 and rohm.com blocked the request, so an archived copy of the ROHM datasheet (unchanged ROHM PDF, 2012.06 Rev.A, 5 pages incl. archive cover) was used. Forward points read off the 25 C VF-IF curve (log IF, linear VF in mV) at 0.1 A and 1 A; 20 A uses the table typ. Ct read off the VR-Ct curve at 10 V (Ct at 0 V dispersion average 322 pF).",
+  "minutes": 8,
+  "verified": true
+ }
+}

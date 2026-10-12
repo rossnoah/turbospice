@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSF050N03LQ3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon OptiMOS Power-MOSFET BSF050N03LQ3 G, 30 V, MG-WDSON-2 (CanPAK) (Final Data Sheet 2.2, 2009-05-11); datasheet spells the name 'BSF050N03LQ3 G'",
+  "fig": "Tables 2, 4-7 (Maximum ratings, Static, Dynamic, Gate charge, Reverse diode); Diagram 10 (Typ. gate threshold voltage vs Tj) for VGS(th) typ",
+  "vds": 30,
+  "id": 60,
+  "vth": [
+   1.0,
+   1.75,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0042,
+    0.005
+   ],
+   [
+    4.5,
+    20,
+    0.0056,
+    0.007
+   ]
+  ],
+  "gfs": [
+   74,
+   37,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.25e-09,
+    3e-09
+   ],
+   "coss": [
+    1.13e-09,
+    1.5e-09
+   ],
+   "crss": [
+    3.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": 4.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2.7e-09
+  },
+  "vsd": [
+   20,
+   0.86,
+   1.1
+  ],
+  "rg": 0.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSF050N03LQ3"
+  ],
+  "datasheet_url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/878/BSF050N03LQ3-G.pdf",
+  "datasheet_rev": "Data Sheet 2.2, 2009-05-11, Final",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values Tj=25C from the Infineon final datasheet (Infineon copy hosted by Digi-Key). VGS(th) table gives only min 1.0 / max 2.2 V at ID=250uA; typ 1.75 V read off Diagram 10 at Tj=25C (curve ~1.87 V at -40C, ~1.65 V at 60C). id = 60 A continuous (VGS=10V, TC=25C; 15 A at TA=25C). RDS(on) 4.2/5.0 mOhm at VGS=10V and 5.6/7.0 mOhm at 4.5V, ID=20A. gfs typ 74 S / min 37 S at ID=30A. Capacitances at VDS=15V, f=1MHz. Rg typ 0.4 ohm (0.1-0.7) given. Qg 25 nC typ / 42 max at VGS=0-10V, VDD=15V, ID=20A; Qgd 2.7 nC is listed under the VGS=0-4.5V condition (same VDD/ID). VSD 0.86 typ / 1.1 max at IF=20A. Qrr given only as 16 nC max (VR=15V, IF=Is, 400A/us) with no trr, so trr is omitted. Qoss 18 nC typ not used by the fitter.",
+  "minutes": 5,
+  "verified": true
+ }
+}

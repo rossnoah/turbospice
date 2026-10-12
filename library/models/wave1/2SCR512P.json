@@ -1,0 +1,30 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SCR512P",
+    "mfg": "ROHM",
+    "pol": "NPN",
+    "ds": "ROHM 2SCR512P Middle Power Transistor (30V / 2A) (20190527 - Rev.005; file 2scr512pt100-e.pdf)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 200-500 at 100 mA, 2 V; VCE(sat) 200/400 mV typ/max at 700 mA/35 mA; fT 320 MHz at IE = -100 mA, VCE = 10 V; Cob 10 pF at 10 V; ton/tstg/tf 25/240/20 ns typ at IC = 1 A, IB1 = -IB2 = 100 mA, VCC 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.70 V at 100 mA), Fig.2 'Typical Output Characteristics' (Early slope, IB = 1.0/1.5 mA, VCE 1-2 V), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 2 V curve), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C), Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib at 0.5 V)",
+    "hfe": [[0.1, 2, 303, 200, 500], [0.001, 2, 304, null, null], [0.01, 2, 309, null, null], [0.5, 2, 270, null, null], [1.0, 2, 226, null, null], [1.5, 2, 160, null, null], [2.0, 2, 106, null, null]],
+    "vbe_on": [0.1, 2, 0.70, null],
+    "vcesat": [[0.7, 0.035, 0.2, 0.4]],
+    "vbesat": [[0.1, 0.005, 0.775, null], [0.7, 0.035, 0.90, null]],
+    "ft": [320000000.0, 0.1, 10],
+    "cobo": [1e-11, 10],
+    "cibo": [1.07e-10, 0.5],
+    "vaf": 80,
+    "sw": {"vcc": 10, "ic": 1.0, "ib1": 0.1, "ib2": 0.1, "ts_typ": 2.4e-07},
+    "vceo": 30,
+    "icmax": 2.0
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr512pt100-e.pdf",
+    "datasheet_rev": "20190527 - Rev.005",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Official ROHM datasheet (the plain 2scr512p-e.pdf URL 404s; the T100 ordering-code file is the 2SCR512P datasheet). hFE typical points read off Fig.4 VCE = 2 V curve (304/309/303/270/226/160/106 at 1 mA/10 mA/100 mA/0.5 A/1 A/1.5 A/2 A); the 100 mA reading 303 sits inside the 200-500 table limits. VBE(on) 0.70 V at 100 mA from Fig.1 25 C curve (0.625 V at 10 mA, 0.83 V at 1 A). VBE(sat) from Fig.7 25 C curve at IC/IB = 20: 0.775 V at 100 mA, about 0.90 V at 700 mA (25 C and 75 C traces merge there). Cib 107 pF at VEB = 0.5 V from Fig.9 (Cob trace cross-checks at about 10-11 pF at 10 V). vaf = 80 V estimated from Fig.2 output-curve slopes (IB = 1.0 mA gives about 90 V, 1.5 mA about 80 V, 2.0 mA about 52 V; pixel-limited), not the library default. Storage time 240 ns typ from the switching table.",
+    "minutes": 20
+  }
+}

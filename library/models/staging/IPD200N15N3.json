@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD200N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB200N15N3 G / IPD200N15N3 G / IPI200N15N3 G / IPP200N15N3 G OptiMOS 3 Power-Transistor, 150 V (Rev. 2.07, 2014-01-09); catalogue name IPD200N15N3, datasheet spells it 'IPD200N15N3 G' (PG-TO252-3)",
+  "fig": "Maximum ratings (ID 50 A at TC=25 C); Static characteristics (VGS(th) 2/3/4 V at 90 uA, RDS(on) at 10 V/50 A and 8 V/25 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=75 V, 1 MHz); Gate charge characteristics (Qg 0-10 V at VDD=75 V, ID=50 A, Qgd); Reverse diode (VSD at 50 A, trr/Qrr at IF=IS=50 A)",
+  "vds": 150,
+  "id": 50,
+  "vth": [
+   2,
+   3,
+   4,
+   9e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.016,
+    0.02
+   ],
+   [
+    8,
+    25,
+    0.016,
+    0.02
+   ]
+  ],
+  "gfs": [
+   57,
+   29,
+   2.0,
+   50
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    1.82e-09,
+    null
+   ],
+   "coss": [
+    2.14e-10,
+    null
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": 3.1e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 50,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   50,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.06e-07,
+   3.32e-07,
+   50
+  ],
+  "rg": 2.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPD200N15N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd200n15n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.07, 2014-01-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables, Tj=25 C. Datasheet covers IPB/IPD/IPI/IPP200N15N3 G with identical electrical tables. VGS(th) 2/3/4 V at ID=90 uA. RDS(on) 16 typ / 20 max mOhm at both VGS=10 V, ID=50 A and VGS=8 V, ID=25 A (identical values as printed). gfs 29 min / 57 typ S at ID=50 A, |VDS|>2|ID|RDS(on)max recorded as 2.0 V (2*50 A*20 mOhm); vds field unused by fit. Ciss 1820, Coss 214, Crss 5 pF typ at VDS=75 V, 1 MHz; no max values printed (null). Qg 23 typ / 31 max nC, Qgd 4 typ nC, Qgs 10 nC, Vplateau 5.7 V at VDD=75 V, ID=50 A, VGS 0-10 V. VSD 1.0/1.2 V at IF=50 A. trr 106 ns / Qrr 332 nC at VR=75 V, IF=IS (50 A), di/dt=100 A/us. RG 2.4 ohm typ (no min/max). ID 50 A is the TC=25 C rating (40 A at 100 C).",
+  "minutes": 4,
+  "verified": true
+ }
+}

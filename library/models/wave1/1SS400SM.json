@@ -1,0 +1,27 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "1SS400SM",
+    "mfg": "Rohm",
+    "type": "silicon",
+    "ds": "ROHM 1SS400SM Switching Diode (High speed switching) data sheet, 2016/03/17 Rev.002 (SOD-523/EMD2)",
+    "fig": "Absolute Maximum Ratings (VRM 90 V, Io 100 mA); Characteristics table (VF max 1.2 V at 100 mA, IR max 100 nA at 80 V, Ct max 3.0 pF at 0.5 V); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.598/0.725/0.954 V); Fig. 'VR-Ct characteristics' read at VR=0.5 V (0.62 pF)",
+    "vf": [[0.001, 0.598], [0.01, 0.725], [0.1, 0.954]],
+    "vf_max": [0.1, 1.2],
+    "ct": [6.2e-13, 0.5],
+    "ct_max": [3e-12, 0.5],
+    "vrrm": 90,
+    "iave": 0.1,
+    "ir_max": [80, 1e-7],
+    "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=10 mA, RL=100 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/1ss400smt2r-e.pdf",
+    "datasheet_rev": "2016/03/17 Rev.002",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Single diode, SOD-523. VF points read off the 25 C VF-IF curve by pixel measurement of a 300 dpi render (0.1 mA reads 0.492 V, consistent slope). Ct typ 0.62 pF read off the VR-Ct curve at 0.5 V (curve ~0.65 pF at 0 V, ~0.55 pF at 15 V); table gives only the 3.0 pF max. vrrm uses VRM 90 V (repetitive peak; DC VR rating is 80 V). trr omitted: only a 4 ns max is printed with incomplete test currents (no typ, no IR/Irr), so the model has no Tt; the coordinator may want to treat this as a gap for a switching diode. Datasheet product title spelled '1SS400SM' (orderable 1SS400SMT2R).",
+    "minutes": 12
+  }
+}

@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB060MM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB060MM-60 Schottky Barrier Diode datasheet (2022/01/18 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, Io 2 A); Characteristics table (VF max 0.52 V at 1 A, 0.61 V at 2 A; IR max 50 uA at 60 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.197 V at 1.1 mA, 0.328 V at 0.11 A, 0.465 V at 1.1 A); Fig. 'VR-Ct characteristics' (1 MHz, 25 C: 55 pF at 10 V); 'trr dispersion map' (Ave 13.65 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.0011,
+    0.197
+   ],
+   [
+    0.11,
+    0.328
+   ],
+   [
+    1.1,
+    0.465
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.52
+  ],
+  "ct": [
+   5.5e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.365e-08,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 60,
+  "iave": 2,
+  "ir_max": [
+   60,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB060MM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb060mm-60tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 60 V / 2 A Schottky in SOD-123FL (PMDU). Curves read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame/decade gridlines. The 25 C forward curve was identified as the 4th of 5 curves from the left at low current (label arrow); other 25 C readings: 0.152 V at 0.2 mA, 0.224 V at 3 mA, 0.260 V at 11 mA, 0.287 V at 30 mA, 0.369 V at 0.3 A, 0.411 V at 0.6 A. Above ~1.5 A all five temperature curves cross near 0.6 V / 2.5 A and the 25 C trace could not be separated reliably, so the top fit point is 1.1 A (consistent with the 0.52 V max at 1 A). Additional Ct readings: ~162 pF at 1 V, ~86 pF at 4 V, ~41 pF at 20 V. trr is the average (13.65 ns) of a 10-piece dispersion map, used as the typical; no max given. Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../schottky_barrier/<part>tr-e.pdf), verified as the PDF datasheet.",
+  "minutes": 12,
+  "verified": true
+ }
+}

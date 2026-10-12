@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ036NE2LS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ036NE2LS OptiMOS Power-MOSFET, 25 V, PG-TSDSON-8 FL (Final Data Sheet Rev. 2.4, 2021-06-07)",
+  "fig": "Table 2 Maximum ratings; Table 4 Static; Table 5 Dynamic; Table 6 Gate charge; Table 7 Reverse diode; Diagram 10 Typ. gate threshold voltage (25 C: ~1.6 V at 250 uA)",
+  "vds": 25,
+  "id": 79,
+  "vth": [
+   1.2,
+   1.6,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.003,
+    0.0036
+   ],
+   [
+    4.5,
+    20,
+    0.0041,
+    0.0051
+   ]
+  ],
+  "gfs": [
+   89,
+   44,
+   0.216,
+   30
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    1.2e-09,
+    1.596e-09
+   ],
+   "coss": [
+    4.7e-10,
+    6.25e-10
+   ],
+   "crss": [
+    5.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.6e-08,
+   "max": 2.1e-08,
+   "vgs": 10,
+   "vds": 12,
+   "id": 30,
+   "qgd": 1.9e-09
+  },
+  "vsd": [
+   20,
+   0.85,
+   1.0
+  ],
+  "trr": [
+   null,
+   1e-08,
+   30
+  ],
+  "rg": 0.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ036NE2LS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz036ne2ls-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2021-06-07",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values Tj=25C from the Infineon final datasheet (PDF has no text layer; read from rendered pages). VGS(th) table gives only min 1.2 / max 2.0 V at ID=250uA; typ 1.6 V read off Diagram 10 at Tj=25C (same 250 uA). id = 79 A continuous (VGS=10V, TC=25C; 16 A at TA=25C, RthJA=60K/W, VGS=4.5V). RDS(on) 3.0/3.6 mohm at VGS=10V and 4.1/5.1 mohm at 4.5V, both ID=20A. gfs typ 89 S / min 44 S at ID=30A. Capacitances at VDS=12V (Ciss 1200/1596, Coss 470/625, Crss 51 typ pF). Rg typ 0.9 ohm (0.5-1.8) given. Qg 16 nC typ / 21 max at VGS=0-10V, VDD=12V, ID=30A; Qgd 1.9 nC is listed under VGS=0-4.5V (same VDD/ID). VSD 0.85 typ / 1.0 max at IF=20A. Qrr 10 nC typ at IF=30A, VR=15V, diF/dt=400A/us; no trr given (trr field [null, Qrr, IF]). gfs vds = 2*ID*RDS(on)max = 2*30A*3.6mohm = 0.216 V. Qoss 9.4 nC not used by fitter.",
+  "minutes": 4,
+  "verified": true
+ }
+}

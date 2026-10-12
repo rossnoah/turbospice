@@ -6,7 +6,8 @@
  * after jumping to a problem.
  */
 import { dirname } from "../bridge";
-import { componentDb, schematicNets, type CmpKind, type NetMap, type RunDiagnostic } from "../bridge/engine";
+import { schematicNets, type CmpKind, type NetMap, type RunDiagnostic } from "../bridge/engine";
+import { componentParts } from "../bridge/library";
 import type { Point, Schematic } from "../model/schematic";
 import { libArgs, settings } from "../settings/settings";
 import { Emitter, Store } from "../util/store";
@@ -51,20 +52,22 @@ const DB_KINDS: [ModelLetter, CmpKind][] = [
 
 let dbCache: { root: string; db: Promise<ModelDb> } | null = null;
 
-/** Model names of the LTspice component databases under `root` (cached per root). */
-function loadModelDb(root: string): Promise<ModelDb> {
+/**
+ * Model names a simulation finds by name: the LTspice component databases
+ * under `root` when one is configured, else our starter models in
+ * `library/cmp/` (the same choice as the netlister's `.lib` lines). Cached per root.
+ */
+export function loadModelDb(root: string): Promise<ModelDb> {
   if (dbCache?.root === root) return dbCache.db;
   const db = (async () => {
     const out: ModelDb = {};
     await Promise.all(
       DB_KINDS.map(async ([letter, kind]) => {
         let names: string[] = [];
-        if (root) {
-          try {
-            names = (await componentDb(root, kind)).map((p) => p.name.toLowerCase());
-          } catch {
-            /* no database of this kind: only .model and defaults count */
-          }
+        try {
+          names = (await componentParts(kind, root)).parts.map((p) => p.name.toLowerCase());
+        } catch {
+          /* no database of this kind: only .model and defaults count */
         }
         out[letter] = new Set(names);
       }),

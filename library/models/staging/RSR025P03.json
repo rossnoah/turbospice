@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSR025P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSR025P03 / RSR025P03FRA 4V Drive Pch MOSFET, TSMT3 (Rev.A)",
+  "fig": "Absolute maximum ratings and Electrical characteristics tables; Fig.2 Typical Transfer Characteristics (VDS=-10V, 25 C: -ID=1 mA at -VGS ~1.9 V); Fig.12 Reverse Drain Current vs. Source-Drain Voltage (25 C: -VSD ~0.87 V at 0.8 A)",
+  "vds": 30,
+  "id": 2.5,
+  "vth": [
+   1.0,
+   1.9,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2.5,
+    0.07,
+    0.098
+   ],
+   [
+    4.5,
+    1.2,
+    0.1,
+    0.14
+   ],
+   [
+    4.0,
+    1.2,
+    0.115,
+    0.16
+   ]
+  ],
+  "gfs": [
+   null,
+   1.6,
+   10,
+   1.2
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.6e-10,
+    null
+   ],
+   "coss": [
+    1.05e-10,
+    null
+   ],
+   "crss": [
+    6.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.4e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 2.5,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   0.8,
+   0.87,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSR025P03"
+  ],
+  "datasheet_url": "https://www.farnell.com/datasheets/2297200.pdf",
+  "datasheet_rev": "Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel TSMT3 with G-S ESD protection diode. Datasheet covers RSR025P03 and RSR025P03FRA (AEC-Q101) with identical tables; the Farnell-hosted copy is ROHM's own Rev.A sheet (rohm.com only hosts the successor RSR025P03HZG, whose tables are identical). Magnitudes, signs dropped for pchan. VGS(th) 1.0/2.5 V min/max at VDS=-10V, ID=-1mA; typ 1.9 V read off Fig.2 (1 mA crossing). RDS(on) typ/max 70/98 mohm at -10V/-2.5A, 100/140 at -4.5V/-1.2A, 115/160 at -4V/-1.2A. |Yfs| min 1.6 S at VDS=-10V, ID=-1.2A (no typ). Ciss/Coss/Crss 460/105/65 pF typ at VDS=-10V, VGS=0, 1MHz. Qg 5.4 nC typ (Qgs 1.4, Qgd 1.6) at VDD=-15V, VGS=-5V, ID=-2.5A; no max. VSD max 1.2 V at IS=-0.8A; typ 0.87 V read off Fig.12. No trr/Qrr and no Rg given (rg left to the library default). ID 2.5 A continuous.",
+  "minutes": 6,
+  "verified": true
+ }
+}

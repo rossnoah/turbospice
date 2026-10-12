@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "Si4866DY",
+    "mfg": "Siliconix",
+    "pol": "N",
+    "ds": "Vishay Siliconix Si4866DY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 71699, S09-0228-Rev. D, 09-Feb-09)",
+    "fig": "Absolute Maximum Ratings and MOSFET Specifications tables (pages 1-2); Capacitance figure (page 3, read at VDS = 6 V: Ciss ~2900 pF, Coss ~1400 pF, Crss ~420 pF)",
+    "vds": 12,
+    "id": 17,
+    "vth": [0.6, null, null, 0.00025],
+    "ron": [[4.5, 17, 0.0045, 0.0055], [2.5, 14, 0.0065, 0.008]],
+    "gfs": [80, null, 6, 17],
+    "caps": {"vds": 6, "ciss": [2.9e-09, null], "coss": [1.4e-09, null], "crss": [4.2e-10, null]},
+    "qg": {"typ": 2.1e-08, "max": 3.0e-08, "vgs": 4.5, "vds": 6, "id": 17, "qgd": 3.5e-09},
+    "vsd": [2.7, 0.70, 1.1],
+    "rg": 2.3,
+    "lambda": 0.01
+  },
+  "meta": {
+    "parts": ["Si4866DY"],
+    "datasheet_url": "https://www.vishay.com/docs/71699/si4866dy.pdf",
+    "datasheet_rev": "S09-0228-Rev. D, 09-Feb-09",
+    "status": "partial",
+    "missing": ["vth typ", "vth max"],
+    "defaults_used": ["lambda"],
+    "notes": "Single N-channel 12 V SO-8 TrenchFET. The datasheet gives VGS(th) only as 0.6 V min (VDS=VGS, ID=250uA): no typical, no maximum; the Threshold Voltage figure only shows variance vs TJ, and the linear 0-50 A transfer curve cannot resolve 250 uA, so fit_models.py cannot get vth_typ; recorded as [0.6, null, null, 0.00025] and marked partial. Table values: RDS(on) 4.5/5.5 mOhm typ/max at VGS=4.5V ID=17A, 6.5/8 mOhm at 2.5V ID=14A; gfs 80 S typ at VDS=6V ID=17A; VSD 0.70 typ/1.1 max at IS=2.7A; Qg 21/30 nC typ/max, Qgs 4.6, Qgd 3.5 nC at VDS=6V VGS=4.5V ID=17A; Rg 1.5/2.3/3.9 ohm; trr 60/90 ns at IF=2.7A di/dt=100A/us but no Qrr, so trr entry omitted. ID 17 A at TA=25C (10 s). Capacitances are not tabulated: read off the page-3 Capacitance curve at VDS=6 V. Transfer Characteristics (25 C) readings, should they help: ~10 A at 1.6 V, ~30 A at 1.85 V, ~40 A at 1.95 V.",
+    "minutes": 8
+  }
+}

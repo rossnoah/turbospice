@@ -1,0 +1,98 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOB66518L",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOB66518L 150V N-Channel MOSFET (Rev.1.1, August 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Fig. 2 'Transfer Characteristics' (VDS = 5 V, 25 C: ~15 A at VGS = 5 V, ~90 A at 6 V); Fig. 8 'Capacitance Characteristics' consistent with Crss ~5 pF at 75 V",
+  "vds": 150,
+  "id": 120,
+  "vth": [
+   2.7,
+   3.2,
+   3.7,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0042,
+    0.005
+   ],
+   [
+    8,
+    20,
+    0.0046,
+    0.0056
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   5,
+   20
+  ],
+  "transfer": [
+   [
+    5.0,
+    15
+   ],
+   [
+    6.0,
+    90
+   ]
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    6.46e-09,
+    null
+   ],
+   "coss": [
+    8.2e-10,
+    null
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8e-08,
+   "max": 1.15e-07,
+   "vgs": 10,
+   "vds": 75,
+   "id": 20,
+   "qgd": 1.5e-08
+  },
+  "vsd": [
+   1.0,
+   0.68,
+   1.0
+  ],
+  "trr": [
+   8.6e-08,
+   9.2e-07,
+   20
+  ],
+  "rg": 2.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOB66518L"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOB66518L.pdf",
+  "datasheet_rev": "Rev.1.1, August 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All table values typ unless noted; VGS(th) test current printed as '250mA' in the PDF text layer (symbol-font mu glyph, same as 'di/dt=500A/ms'), taken as 250 uA. id = continuous ID at TC=25C (120 A). Rg typ 2.3 ohm from table. Transfer points read off Fig. 2 25C curve (approximate). Crss is only 5 pF typ at VDS=75 V (shielded-gate trench).",
+  "minutes": 6,
+  "verified": true
+ }
+}

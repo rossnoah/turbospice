@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB731XN",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB731XN Schottky Barrier Diode datasheet (2019/07/17 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 40 V, Io 30 mA per diode); Characteristics table per diode (VF max 0.37 V at IF 1 mA; IR max 1 uA at VR 10 V; Ct typ 2 pF at VR 1 V, f=1 MHz); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 mA 0.216 V, 1 mA 0.293 V, 10 mA 0.46 V (also 0.3 mA 0.251 V, 3 mA 0.348 V, 5 mA 0.384 V)",
+  "vf": [
+   [
+    0.0001,
+    0.216
+   ],
+   [
+    0.001,
+    0.293
+   ],
+   [
+    0.01,
+    0.46
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 40,
+  "iave": 0.03,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB731XN"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb731xntr-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Array of three small-signal Schottky diodes in SOT-363 (UMD6); one diode modelled (all table values are per diode). VF curve points read by pixel-scanning the 300 dpi rendered figure against its grid (25 C is the third curve from the left at low current; curves cross near 10 mA, so the 10 mA point was interpolated from 7, 8.5 and 9 mA readings 0.417/0.438/0.446 V). Ct uses the table typical (2 pF at 1 V); note the 'VR-Ct characteristics' curve reads lower (~1.4 pF at 1 V, ~0.7 pF at 10 V). No trr given, so no Tt. Io 30 mA used as iave.",
+  "minutes": 8,
+  "verified": true
+ }
+}

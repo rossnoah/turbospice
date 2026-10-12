@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSS100N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSS100N03FRA Nch 30V 10A Power MOSFET, SOP8 (20161130 - Rev.002; marking RSS100N03); identical tables in RSS100N03HZG (20200513 - Rev.001)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 10 A); Electrical characteristics table (VGS(th) 1.0/2.5 V at VDS=10 V, ID=1 mA; RDS(on) typ/max 9.5/13.3, 12.5/17.5, 13.5/18.9 mohm at VGS=10, 4.5, 4.0 V, ID=10 A; RG 2.8 ohm typ; |Yfs| 6.0 S min at VDS=10 V, ID=10 A; Ciss/Coss/Crss 1070/320/200 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 14 typ / 20 max nC at VGS=5 V, VDD=15 V, ID=10 A; Qgd 5.3 nC); Body diode table (VSD max 1.2 V at IS=6.4 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.53 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~12 S at 10 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.87 V at 6.4 A)",
+  "vds": 30,
+  "id": 10,
+  "vth": [
+   1.0,
+   1.53,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.0095,
+    0.0133
+   ],
+   [
+    4.5,
+    10,
+    0.0125,
+    0.0175
+   ],
+   [
+    4.0,
+    10,
+    0.0135,
+    0.0189
+   ]
+  ],
+  "gfs": [
+   12.0,
+   6.0,
+   10,
+   10
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.07e-09,
+    null
+   ],
+   "coss": [
+    3.2e-10,
+    null
+   ],
+   "crss": [
+    2e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": 2e-08,
+   "vgs": 5,
+   "vds": 15,
+   "id": 10,
+   "qgd": 5.3e-09
+  },
+  "vsd": [
+   6.4,
+   0.87,
+   1.2
+  ],
+  "rg": 2.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSS100N03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rss100n03fra-e.pdf",
+  "datasheet_rev": "20161130 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET, SOP8. The original (non-automotive) RSS100N03 datasheet is no longer hosted by ROHM; the RSS100N03FRA (AEC-Q101 version, marking RSS100N03) datasheet from rohm.com is used, and the successor RSS100N03HZG datasheet has identical tables. Distributor listings of the original RSS100N03 match (9.5 mohm typ at 10 V). VGS(th) typ (Fig.9), gfs typ (Fig.10, 25 C curve at 10 A; table gives min only) and VSD typ (Fig.21, 25 C curve at 6.4 A) are curve readings; everything else from tables. No trr/Qrr given. Capacitances typ only.",
+  "minutes": 7,
+  "verified": true
+ }
+}

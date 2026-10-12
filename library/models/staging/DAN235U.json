@@ -1,0 +1,27 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "DAN235U",
+    "mfg": "Rohm",
+    "type": "silicon",
+    "ds": "ROHM DAN235U Band Switching Diode data sheet, 2011.06 Rev.B (UMD3/SOT-323/SC-70, dual common-cathode); cross-checked against the older ROHM DAN235E/DAN235U combined sheet",
+    "fig": "Absolute maximum ratings (VR 35 V, Pd 150 mW; no IF/Io rating); Electrical characteristics table (VF max 1.0 V at 10 mA, IR max 10 nA at 25 V, Ct max 1.2 pF at VR 6 V 1 MHz, rf max 0.9 ohm at 2 mA 100 MHz); older combined sheet table typ VF 0.85 V at 10 mA, Ct 0.87 pF at 6 V (Rev.B Ct dispersion map average 0.865 pF); older combined sheet Fig. 1 'Forward characteristics' (Ta=25 C) read at 1/10/100 mA (0.75/0.82/0.93 V); Rev.B 'VF-IF characteristics' not used (its mV axis is offset by ~150 mV against its own table and VF dispersion map, 834 mV average at 10 mA)",
+    "vf": [[0.001, 0.75], [0.01, 0.82], [0.1, 0.93]],
+    "vf_max": [0.01, 1.0],
+    "ct": [8.7e-13, 6],
+    "ct_max": [1.2e-12, 6],
+    "trr_note": "Rev.B gives only a trr dispersion map (average 1.20 ns at VR=6 V, IF=10 mA, RL=100 ohm, Irr=0.1xIR; IR not stated) and no table value, so no trr block / Tt is set",
+    "vrrm": 35,
+    "ir_max": [25, 1e-8]
+  },
+  "meta": {
+    "parts": ["DAN235U"],
+    "datasheet_url": "https://www.farnell.com/datasheets/1645186.pdf",
+    "datasheet_rev": "2011.06 Rev.B",
+    "status": "partial",
+    "missing": ["iave"],
+    "defaults_used": [],
+    "notes": "Retry pass: found via web search. Primary: ROHM 2011.06 Rev.B datasheet hosted by Farnell (same file also on Mouser: https://www.mouser.com/datasheet/2/348/dan235u-210056.pdf). Secondary: older ROHM DAN235E/DAN235U combined sheet hosted by Digi-Key (https://media.digikey.com/pdf/Data%20Sheets/Rohm%20PDFs/dan235U.pdf), used for typ table values and the forward curve. Both verified as ROHM PDF datasheets. Dual common-cathode RF band-switching diode; one element modelled. Neither sheet gives a forward-current rating (IF/Io/IFM), only Pd 150 mW, so iave is missing and left out (same treatment as DAN235E/DAP236U). Curves read by pixel measurement at 400-440 dpi.",
+    "minutes": 10
+  }
+}

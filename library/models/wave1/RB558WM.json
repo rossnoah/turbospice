@@ -1,0 +1,25 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RB558WM",
+    "mfg": "Rohm",
+    "type": "schottky",
+    "ds": "Rohm RB558WM Schottky Barrier Diode datasheet (2019/07/17 Rev.003)",
+    "fig": "Absolute Maximum Ratings (VR 30 V, Io 100 mA per diode); Characteristics table, value per diode (VF max 0.35 V at 10 mA, 0.49 V at 100 mA; IR max 10 uA at 10 V); Fig. 'VF-IF characteristics' Tj = 25 C curve (1 mA: 0.193 V, 10 mA: 0.262 V, 100 mA: 0.388 V); Fig. 'VR-Ct characteristics' (25 C, 1 MHz: 3.9 pF at 10 V); one diode of the series pair",
+    "vf": [[0.001, 0.193], [0.01, 0.262], [0.1, 0.388]],
+    "vf_max": [0.1, 0.49],
+    "ct": [3.9e-12, 10],
+    "vrrm": 30,
+    "iave": 0.1,
+    "ir_max": [10, 1e-05]
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb558wmtl-e.pdf",
+    "datasheet_rev": "2019/07/17 Rev.003",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Dual Schottky in series (SOT-416FL/EMD3F: pin1 anode, pin2 cathode, pin3 common anode/cathode); modelled one diode, datasheet values are per diode. VF points read off the 25 C VF-IF curve by pixel measurement at 400 dpi (averaged just above/below each decade gridline); Ct read off the VR-Ct curve (also ~9.8 pF at 1 V, 5.7 pF at 4 V, 2.65 pF at 30 V). No trr given (Schottky). Only the datasheet PDF was downloaded.",
+    "minutes": 10
+  }
+}

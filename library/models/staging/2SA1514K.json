@@ -1,0 +1,116 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA1514K",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA1579U3 / 2SA1514K High-voltage Amplifier Transistor (-120V, -50mA) datasheet (20250729 - Rev.005)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -120 V, IC -50 mA; hFE 180-560 at IC -2 mA, VCE -6 V (ranks R 180-390, S 270-560); VCE(sat) max -500 mV at IC/IB -10/-1 mA; fT 140 MHz typ at IE 2 mA, VCE -12 V; Cob 3.2 pF typ at VCB -12 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -6 V, 25 C: VBE ~0.56 V at 0.1 mA, ~0.65 V at 2 mA, ~0.69 V at 10 mA); Fig.2 'Typical Output Characteristics' (Early slope: IB -10 uA 2.6 -> 3.0 mA, IB -30 uA 7.9 -> 9.0 mA, IB -50 uA 13.3 -> 14.6 mA from 5 to 20 V; VA ~100-150 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE -6 V: ~290 at 0.1 mA, ~287 at 1 mA, ~285 at 2 mA, ~268 at 10 mA, ~245 at 30 mA; drops to ~50 at 50 mA, not used); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: ~0.085 V at 1 mA, ~0.10 V at 10 mA, ~0.33 V at 50 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: ~0.75 V at 10 mA, ~0.84 V at 50 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (consistent with table, peak ~260 MHz at 15 mA); Fig.9 'Collector Output Capacitance / Emitter Input Capacitance' (Cib ~15 pF at VEB 0.5 V; Cob ~3.5 pF at 12 V, table 3.2 pF used)",
+  "hfe": [
+   [
+    0.002,
+    6,
+    285,
+    180,
+    560
+   ],
+   [
+    0.0001,
+    6,
+    290,
+    null,
+    null
+   ],
+   [
+    0.001,
+    6,
+    287,
+    null,
+    null
+   ],
+   [
+    0.01,
+    6,
+    268,
+    null,
+    null
+   ],
+   [
+    0.03,
+    6,
+    245,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.002,
+   6,
+   0.65,
+   null
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.1,
+    0.5
+   ],
+   [
+    0.001,
+    0.0001,
+    0.085,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.33,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.75,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.84,
+    null
+   ]
+  ],
+  "ft": [
+   140000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   3.2e-12,
+   12
+  ],
+  "cibo": [
+   1.5e-11,
+   0.5
+  ],
+  "vaf": 120,
+  "vceo": 120,
+  "icmax": 0.05
+ },
+ "meta": {
+  "parts": [
+   "2SA1514K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa1514kt146r-e.pdf",
+  "datasheet_rev": "20250729 - Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP (shared datasheet with 2SA1579U3). Magnitudes stored positive. hFE limits 180-560 cover both ranks R/S; typical hFE, VBE(on), VCE(sat) typicals, VBE(sat), Cib are curve readings (Fig.1/4/6/7/9). vaf=120 from Fig.2 output-curve slopes, not a default. No switching-time data in datasheet, so no 'sw'. Datasheet located via Rohm's part-name URL pattern (web search budget exhausted). mfg written as catalogue 'Rohm'.",
+  "minutes": 10,
+  "verified": true
+ }
+}

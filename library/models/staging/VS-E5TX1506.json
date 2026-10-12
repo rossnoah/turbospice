@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5TX1506",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5TX1506-M3 Hyperfast Rectifier, 15 A FRED Pt G5 (TO-220AC 2L), Document Number 96752, Revision 18-May-2022 (datasheet part name carries the -M3 suffix)",
+  "fig": "Absolute Maximum Ratings (VRRM 600 V, IF(AV) 15 A at TC=129 C); Electrical Specifications table, TJ=25 C (VF 1.6 typ / 2.1 max V at IF=15 A; IR max 10 uA at VR rated 600 V; CT 25 pF typ at VR=200 V); Fig. 1 'Forward Voltage Drop Characteristics' TJ=25 C curve read at 0.1 A (0.61 V) and 1 A (0.97 V) (10 A reads 1.46 V, 15 A reads ~1.6 V, consistent with table typ); Fig. 3 'Typical Junction Capacitance vs. Reverse Voltage' (~25 pF at 200 V, consistent with table)",
+  "vf": [
+   [
+    0.1,
+    0.61
+   ],
+   [
+    1.0,
+    0.97
+   ],
+   [
+    15.0,
+    1.6
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   2.1
+  ],
+  "ct": [
+   2.5e-11,
+   200
+  ],
+  "vrrm": 600,
+  "iave": 15,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "VS-E5TX1506"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96752/vs-e5tx1506-m3.pdf",
+  "datasheet_rev": "Document Number 96752, Revision 18-May-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode. trr block omitted: the datasheet gives trr only under di/dt-controlled conditions that do not map onto the schema's IF/IR/Irr form (trr typ 19 ns at IF=1 A, dIF/dt=100 A/us, VR=30 V; 23 ns at IF=10 A, dIF/dt=1000 A/us, VR=400 V with IRRM 12 A, Qrr 180 nC; 33 ns at IF=15 A, 1000 A/us, VR=400 V with IRRM 13 A, Qrr 220 nC; all TJ=25 C). The coordinator may want a Tt from Qrr/IF (~15-18 ns) if the schema gains a di/dt form. Fig. 1 curves at 0.1 A order 175/125/25/-40 C left to right; the 25 C leader points to the third curve. Note Fig. 1 125 C curve reads ~1.2 V at 15 A vs table typ 1.3 V (not used).",
+  "minutes": 8,
+  "verified": true
+ }
+}

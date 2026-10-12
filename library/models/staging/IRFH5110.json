@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5110",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH5110PbF HEXFET Power MOSFET, 100 V, PQFN 5mm x 6mm (March 12, 2015; Infineon DataSheet v01_01); datasheet spells the part IRFH5110PbF",
+  "fig": "Absolute maximum, Static, Dynamic and Diode Characteristics tables (pp. 1-2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.77 V at 37 A); Fig 10 Threshold Voltage vs Temperature (ID = 100 uA, 25 C: ~2.85 V)",
+  "vds": 100,
+  "id": 63,
+  "vth": [
+   2.0,
+   2.85,
+   4.0,
+   0.0001
+  ],
+  "ron": [
+   [
+    10,
+    37,
+    0.0103,
+    0.0124
+   ]
+  ],
+  "gfs": [
+   null,
+   286,
+   25,
+   37
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.152e-09,
+    null
+   ],
+   "coss": [
+    3.24e-10,
+    null
+   ],
+   "crss": [
+    1.21e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.4e-08,
+   "max": 8.1e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 37,
+   "qgd": 1.5e-08
+  },
+  "vsd": [
+   37,
+   0.77,
+   1.3
+  ],
+  "trr": [
+   3.4e-08,
+   2.37e-07,
+   37
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5110"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IRFH5110-DataSheet-v01_01-EN.pdf?fileId=5546d462533600a4015356201f4b1f4c",
+  "datasheet_rev": "March 12, 2015 (Infineon v01_01)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel. gfs only has a min (286 S at VDS=25 V, ID=37 A); VGS(th) typ not tabulated, read from Fig 10 (100 uA curve at 25 C ~2.85 V); VSD typ read from Fig 7 (25 C, 37 A ~0.77 V). RG 1.5 ohm typ from table. Only one RDS(on) point (VGS=10 V). trr/Qrr at IF=37 A, di/dt=500 A/us.",
+  "minutes": 6,
+  "verified": true
+ }
+}

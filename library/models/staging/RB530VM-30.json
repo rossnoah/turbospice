@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB530VM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB530VM-30 Schottky Barrier Diode Data sheet, 2019/07/16_Rev.006 (SOD-323FL / SC-90A / UMD2)",
+  "fig": "Characteristics table (VF max 0.45 V at IF = 10 mA; IR max 0.5 uA at VR = 10 V); Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 100 mA, IFSM 0.5 A); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read 154 mV at 0.01 mA, 219 mV at 0.1 mA, 285 mV at 1 mA, 355 mV at 10 mA, 397 mV at 30 mA, 424 mV at 50 mA, 478 mV at 100 mA; Fig. 'VR-Ct CHARACTERISTICS' (f = 1 MHz, Tj = 25 C) read 5.3 pF at 5 V, 3.9 pF at 10 V, 3.0 pF at 20 V",
+  "vf": [
+   [
+    0.0001,
+    0.219
+   ],
+   [
+    0.01,
+    0.355
+   ],
+   [
+    0.1,
+    0.478
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.45
+  ],
+  "ct": [
+   3.9e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   5e-07
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB530VM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb530vm-30te-17-e.pdf",
+  "datasheet_rev": "2019/07/16_Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Datasheet gives only max VF (0.45 V at 10 mA), so the three vf points are typical readings off the 25 C VF-IF curve (pixel-measured on a 400 dpi render; the 25 C curve is the fourth from the left; 0.01 mA 154 mV, 1 mA 285 mV, 30 mA 397 mV, 50 mA 424 mV are spare checks). Table gives no capacitance; ct read off the VR-Ct curve at 10 V (3.9 pF). vrrm = VRM 30 V. iave = Io 100 mA. No trr given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

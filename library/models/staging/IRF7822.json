@@ -1,0 +1,46 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IRF7822",
+    "mfg": "International_Rectifier",
+    "pol": "N",
+    "ds": "International Rectifier IRF7822PbF HEXFET Power MOSFET for DC-DC Converters (PD-95024, 9/30/04); datasheet spells the part IRF7822PbF",
+    "fig": "Absolute Maximum Ratings (page 1); Electrical and Source-Drain Characteristics tables (page 2); Fig 3 RDS(on) vs VGS (ID=15 A: ~4.55 mOhm at 7 V); Fig 5 transfer (25 C, VDS=15 V: 1 A at ~2.45 V, 10 A at ~2.75 V, 100 A at ~3.45 V); Fig 6 VSD (25 C: ~0.82 V at 15 A)",
+    "vds": 30,
+    "id": 18,
+    "vth": [1.0, null, null, 0.00025],
+    "ron": [
+      [4.5, 15, 0.005, 0.0065],
+      [7, 15, 0.00455, null]
+    ],
+    "transfer": [[2.45, 1], [2.75, 10], [3.45, 100]],
+    "caps": {
+      "vds": 16,
+      "ciss": [5.5e-9, null],
+      "coss": [1.0e-9, null],
+      "crss": [3.0e-10, null]
+    },
+    "qg": {
+      "typ": 4.4e-8,
+      "max": 6.0e-8,
+      "vgs": 5.0,
+      "vds": 16,
+      "id": 15,
+      "qgd": 9.0e-9
+    },
+    "vsd": [15, 0.82, 1.0],
+    "trr": [null, 1.2e-7, 15],
+    "rg": 1.5,
+    "lambda": 0.005
+  },
+  "meta": {
+    "parts": ["IRF7822"],
+    "datasheet_url": "https://static.chipdip.ru/lib/196/DOC000196869.pdf",
+    "datasheet_rev": "PD-95024, 9/30/04",
+    "status": "partial",
+    "missing": ["vth typ/max (only VGS(th) 1.0 V min at 250 uA is given; no VGS(th)-vs-temperature figure)", "gfs (not in datasheet)", "trr (only Qrr given)"],
+    "defaults_used": ["lambda (0.005)"],
+    "notes": "Distributor-hosted copy of the official IR IRF7822PbF datasheet (Infineon/IR/Mouser URLs did not serve a PDF). Single N-channel 30 V SO-8 HEXFET for DC-DC. The datasheet gives VGS(th) as 1.0 V min only (VDS=VGS, ID=250uA): no typical, no maximum, no VGS(th)-vs-temperature figure, so fit_models.py cannot get vth_typ; recorded as [1.0, null, null, 0.00025] and marked partial (same situation as IRF7201/IRF7303/IRF7413A). id = 18 A at TA=25 C (VGS>=4.5 V, 1 in^2 copper). RDS(on) table: 5.0 typ / 6.5 max mOhm at VGS=4.5 V, ID=15 A; second ron row (7 V, ~4.55 mOhm typ, no max) read off Fig 3. No gfs in the datasheet; transfer points read off Fig 5 25 C curve (approximate, +/-0.05 V). Caps typ at VDS=16 V, VGS=0, 1 MHz. QG (control FET) 44 typ / 60 max nC at VGS=5.0 V, ID=15 A, VDS=16 V; Qgd 9.0 nC. RG 1.5 ohm typ. VSD max 1.0 V at IS=15 A; typ ~0.82 V read off Fig 6 (25 C). Qrr 120 nC typ at IS=15 A, di/dt ~700 A/us, VDS=16 V; trr not given, recorded as null in trr.",
+    "minutes": 8
+  }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7164DP",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7164DP N-Channel 60-V (D-S) MOSFET (Document Number 68738, S-81581-Rev. A, 07-Jul-08)",
+  "fig": "Specifications table (Static, Dynamic, Body Diode); RDS(on) at VGS = 8 V read from On-Resistance vs. Drain Current figure (p. 3) at ID = 10 A: 0.0055 ohm",
+  "vds": 60,
+  "id": 60,
+  "vth": [
+   2.5,
+   null,
+   4.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10,
+    0.005,
+    0.00625
+   ],
+   [
+    8,
+    10,
+    0.0055,
+    null
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   15,
+   10
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    2.83e-09,
+    null
+   ],
+   "coss": [
+    4.25e-10,
+    null
+   ],
+   "crss": [
+    1.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.95e-08,
+   "max": 7.5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 10,
+   "qgd": 1.22e-08
+  },
+  "vsd": [
+   4,
+   0.75,
+   1.2
+  ],
+  "trr": [
+   4.1e-08,
+   6.4e-08,
+   10
+  ],
+  "rg": 1.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7164DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/68738/si7164dp.pdf",
+  "datasheet_rev": "S-81581-Rev. A, 07-Jul-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: web search found the Vishay datasheet URL (doc 68738) directly; also mirrored at farnell.com/datasheets/1724947.pdf. Values from the Specifications table; second RDS(on) point (VGS = 8 V, ID = 10 A, ~5.5 mOhm typ) read off the On-Resistance vs. Drain Current curve. ID = 60 A is the package-limited TC = 25 C rating. Rg = 1.2 ohm typ from table.",
+  "minutes": 5,
+  "verified": true
+ }
+}

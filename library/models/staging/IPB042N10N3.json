@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB042N10N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB042N10N3 G OptiMOS 3 Power-Transistor, 100 V, D2PAK (PG-TO263-3), Final Data Sheet Rev. 2.9 (2017-07-17); datasheet spells the part 'IPB042N10N3 G'",
+  "fig": "Table 2 Maximum ratings; Table 4 Static characteristics; Table 5 Dynamic characteristics; Table 6 Gate charge characteristics; Table 7 Reverse diode",
+  "vds": 100,
+  "id": 137,
+  "vth": [
+   2.0,
+   2.7,
+   3.5,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0036,
+    0.0042
+   ],
+   [
+    6,
+    50,
+    0.0044,
+    0.0074
+   ]
+  ],
+  "gfs": [
+   145,
+   73,
+   0.84,
+   100
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    6.32e-09,
+    8.41e-09
+   ],
+   "coss": [
+    1.21e-09,
+    1.61e-09
+   ],
+   "crss": [
+    4.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.8e-08,
+   "max": 1.17e-07,
+   "vgs": 10,
+   "vds": 50,
+   "id": 100,
+   "qgd": 1.6e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   6.8e-08,
+   1.35e-07,
+   134
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB042N10N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb042n10n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.9, 2017-07-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the datasheet tables at Tj=25 C; no curves needed. VGS(th) 2/2.7/3.5 V at VDS=VGS, ID=150 uA. RDS(on) 3.6 typ / 4.2 max mOhm at VGS=10 V, ID=100 A and 4.4 / 7.4 mOhm at VGS=6 V, ID=50 A. gfs 73 min / 145 typ S at |VDS|>2|ID|RDS(on)max, ID=100 A, recorded as VDS=0.84 V (2*100 A*4.2 mOhm). ID 137 A continuous at TC=25 C. Caps at VDS=50 V, VGS=0, 1 MHz; Crss has no max (null). Qg 88/117 nC VGS 0-10 V, VDD=50 V, ID=100 A; Qgd 16 nC, Qgs 30 nC, Vplateau 4.7 V. VSD 1.0/1.2 V at IF=100 A. trr 68 ns, Qrr 135 nC at VR=50 V, IF=IS, 100 A/us; recorded IF=134 A (IS rating). RG 1.4 ohm typ.",
+  "minutes": 3,
+  "verified": true
+ }
+}

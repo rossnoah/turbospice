@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "DAN202K",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM DAN202K Switching Diode (High speed switching) data sheet, 2018/06/06 Rev.003 (SOT-346/SC-59/SMD3, dual, values per element)",
+  "fig": "Absolute Maximum Ratings (VRM 80 V, VR 80 V, Io 100 mA, IFM 300 mA, IFSM 4 A); Characteristics table per element (VF max 1.2 V at 100 mA, IR max 0.1 uA at 70 V, Ct max 3.5 pF at VR=6 V/1 MHz, trr max 4.0 ns); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.610/0.728/0.946 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=6 V (0.57 pF)",
+  "vf": [
+   [
+    0.001,
+    0.61
+   ],
+   [
+    0.01,
+    0.728
+   ],
+   [
+    0.1,
+    0.946
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.2
+  ],
+  "ct": [
+   5.7e-13,
+   6
+  ],
+  "ct_max": [
+   3.5e-12,
+   6
+  ],
+  "vrrm": 80,
+  "iave": 0.1,
+  "ir_max": [
+   70,
+   1e-07
+  ],
+  "trr_note": "datasheet gives only trr max 4.0 ns (VR=6 V, IF=5 mA, RL=50 ohm; IR and Irr not stated) and no typical value, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "DAN202K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/dan202kt146-e.pdf",
+  "datasheet_rev": "2018/06/06 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual switching diode (two elements in SC-59); one element modelled, all characteristics are per element (PD 200 mW is 2-element total). Curves read off page 2 rendered at 400 dpi (VF-IF 25 C curve; VR-Ct curve). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/switching/<part>t146-e.pdf), verified as PDF datasheet. No trr typical, so Tt not set (same treatment as 1SS355VM/1SS400SM).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC080N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC080N03MS G OptiMOS 3 M-Series Power-MOSFET, 30 V, PG-TDSON-8 (Rev. 2.1, 2013-05-17); datasheet spells the part 'BSC080N03MS G'",
+  "fig": "Maximum ratings (ID 53 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2 V at 250 uA, RDS(on) at 10 V and 4.5 V, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.57 V)",
+  "vds": 30,
+  "id": 53,
+  "vth": [
+   1.0,
+   1.57,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0067,
+    0.008
+   ],
+   [
+    4.5,
+    30,
+    0.0082,
+    0.0102
+   ]
+  ],
+  "gfs": [
+   58,
+   29,
+   0.48,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.6e-09,
+    2.1e-09
+   ],
+   "coss": [
+    5.1e-10,
+    6.8e-10
+   ],
+   "crss": [
+    3.3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.1e-08,
+   "max": 2.7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.3e-09
+  },
+  "vsd": [
+   30,
+   0.89,
+   1.1
+  ],
+  "rg": 1.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC080N03MS"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-BSC080N03MSG-DS-v02_01-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2013-05-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All table values at Tj=25 C. VGS(th) table gives only min 1.0 / max 2.0 V (no typ); typ 1.57 V read from Diagram 10 at 25 C. gfs 29 min / 58 typ at ID=30 A, |VDS|>2|ID|RDS(on)max, recorded as VDS=0.48 V (2*30 A*8.0 mOhm); the fit does not use that field. Qg uses the VGS=0..10 V row (21/27 nC, VDD=15 V, ID=30 A); Qgd 2.3 nC typ comes from the 0..4.5 V rows (Vplateau 3.2 V). Also given: Qg 9.9/13 nC at 0..4.5 V. Qrr is 10 nC max with no trr, so 'trr' is left out. RG 0.5/1/1.8 ohm. Crss has no max. ID 53 A at TC=25 C.",
+  "minutes": 3,
+  "verified": true
+ }
+}

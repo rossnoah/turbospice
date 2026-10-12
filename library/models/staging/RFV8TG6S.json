@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFV8TG6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFV8TG6S Super Fast Recovery Diode data sheet (2014.10 - Rev.A); file rfv8tg6s.pdf",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 8 A, IFSM 100 A); Electrical Characteristics table (VF min/typ/max 1.6/2.3/2.8 V at IF = 8 A, Tj = 25 C; IR typ/max 0.03/10 uA at VR = 600 V; trr typ/max 15/25 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 20 mA (0.55 V) and 1 A (1.22 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at 10 V (28 pF)",
+  "vf": [
+   [
+    0.02,
+    0.55
+   ],
+   [
+    1.0,
+    1.22
+   ],
+   [
+    8.0,
+    2.3
+   ]
+  ],
+  "vf_max": [
+   8.0,
+   2.8
+  ],
+  "ct": [
+   2.8e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.5e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 8,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFV8TG6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfv8tg6s.pdf",
+  "datasheet_rev": "2014.10 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-220AC, hyper-fast / hard recovery type for PFC. Forward points at 20 mA and 1 A digitized from the 25 C VF-IF curve (log IF, linear VF in mV, page rendered at 300 dpi); the curve reads 2.31 V at 8 A, matching the table VF typ 2.3 V used as the third point. 10 mA lies on the plot's bottom edge, so 20 mA was used instead. Ct read off the VR-Ct curve at 10 V (about 28 pF). IR units print as 'mA' in the text layer (font mu glyph); read as uA (as in other Rohm sheets of this layout). Also given but unused: trr typ/max 25/45 ns at IF = 8 A, VR = 400 V, dIF/dt = -200 A/us; IRp 5.5 A and Qrr 150 nC at 125 C; tfr 125 ns, VFp 4.5 V. Mouser copy was blocked (HTML); the Rohm fscdn URL served the PDF directly.",
+  "minutes": 7,
+  "verified": true
+ }
+}

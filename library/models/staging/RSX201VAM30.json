@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RSX201VAM30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RSX201VAM30 Schottky Barrier Diode datasheet (2017/05/16_Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 1.5 A alumina board / 1 A glass epoxy); Characteristics table (VF1 0.36 typ / 0.42 max V at IF 1.0 A, VF2 0.40 typ / 0.46 max V at 1.5 A, IR2 70 typ / 300 max uA at VR 30 V); Fig. 'VF-IF characteristics' Tj = 25 C curve (1 mA at 126 mV, 0.1 A at 255 mV, 1 A at 366 mV, 1.5 A at 405 mV, matching table typ); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: 145 pF at 1 V, 74 pF at 5 V, 54 pF at 10 V, 34 pF at 30 V)",
+  "vf": [
+   [
+    0.001,
+    0.126
+   ],
+   [
+    0.1,
+    0.255
+   ],
+   [
+    1.0,
+    0.36
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.42
+  ],
+  "ct": [
+   5.4e-11,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 1.5,
+  "ir_max": [
+   30,
+   0.0003
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RSX201VAM30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rsx201vam30tr-e.pdf",
+  "datasheet_rev": "2017/05/16_Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Curve points read by pixel measurement of the 300 dpi rasterized 25 C VF-IF curve (log axis, calibrated on major gridlines) and VR-Ct curve; 1 A point uses the table VF typ 0.36 V (curve reads 0.366 V). iave uses Io 1.5 A (alumina board rating; glass epoxy rating is 1 A). The trr dispersion map gives avg 12.3 ns (IF = IR = 0.1 A, Irr = 0.01 A); not used, as existing Schottky entries carry no trr. IFSM 8 A, Tj max 125 C, SOD-323HE (TUMD2M).",
+  "minutes": 8,
+  "verified": true
+ }
+}

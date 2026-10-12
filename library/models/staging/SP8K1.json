@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K1",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K1FRA 30V Nch+Nch Power MOSFET datasheet (20190527 - Rev.003, marked Not Recommended for New Designs); package marking SP8K1, automotive (AEC-Q101) version of SP8K1",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.42 V at 25 C, ID = 1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve ~5.5 S at 5 A, VDS = 10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~1.02 V at 6.4 A)",
+  "vds": 30,
+  "id": 5.0,
+  "vth": [
+   1.0,
+   1.42,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5.0,
+    0.036,
+    0.051
+   ],
+   [
+    4.5,
+    5.0,
+    0.052,
+    0.073
+   ],
+   [
+    4.0,
+    5.0,
+    0.058,
+    0.082
+   ]
+  ],
+  "gfs": [
+   5.5,
+   3.0,
+   10,
+   5.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.3e-10,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-09,
+   "max": 5.5e-09,
+   "vgs": 5,
+   "vds": 15,
+   "id": 5.0,
+   "qgd": 1.4e-09
+  },
+  "vsd": [
+   6.4,
+   1.02,
+   1.2
+  ],
+  "rg": 7.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K1"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8k1fratb-e.pdf",
+  "datasheet_rev": "20190527 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "No standalone SP8K1 datasheet is hosted (Rohm product page has no datasheet link; plain sp8k1 URL patterns return HTML). Used the SP8K1FRA datasheet, whose marking is SP8K1 and whose Qg 3.9 nC matches the SP8K1 product page listing. Dual N-channel (Tr1 and Tr2 identical); one device modelled. Table values at Ta=25C. VGS(th) typ not in table (1.0-2.5 V); 1.42 V read off Fig.9 at 25 C. |Yfs| table only min 3.0 S at VDS=10V, ID=5A; typ ~5.5 S read off Fig.10 (25 C curve, second from top, at 5 A). VSD typ ~1.02 V at 6.4 A read off Fig.21 (25 C curve; table max 1.2 V at IS=6.4 A). Rg 7.0 ohm typ from table. Qg 3.9 typ / 5.5 max nC at VDD~15V, ID=5A, VGS=5V (Qgs 1.1, Qgd 1.4 nC).",
+  "minutes": 8,
+  "verified": true
+ }
+}

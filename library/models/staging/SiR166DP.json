@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SiR166DP",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SiR166DP N-Channel 30 V (D-S) MOSFET (Document Number 65471, S10-0039-Rev. A, 11-Jan-10)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic, Drain-Source Body Diode), pages 1-2",
+  "vds": 30,
+  "id": 40,
+  "vth": [
+   1.2,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0026,
+    0.0032
+   ],
+   [
+    4.5,
+    10,
+    0.0032,
+    0.004
+   ]
+  ],
+  "gfs": [
+   75,
+   null,
+   15,
+   15
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.34e-09,
+    null
+   ],
+   "coss": [
+    6.35e-10,
+    null
+   ],
+   "crss": [
+    3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.1e-08,
+   "max": 7.7e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 8.5e-09
+  },
+  "vsd": [
+   3,
+   0.72,
+   1.1
+  ],
+  "trr": [
+   2.7e-08,
+   1.8e-08,
+   10
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "SiR166DP"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/65471/sir166dp.pdf",
+  "datasheet_rev": "S10-0039-Rev. A, 11-Jan-10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: datasheet URL found via web search (Vishay-hosted, also on alldatasheet/Mouser); not a guessed document number. All values from the specifications table: VGS(th) 1.2-2.2 V at 250 uA (no typ), RDS(on) 2.6/3.2 mOhm at 10 V/15 A and 3.2/4.0 mOhm at 4.5 V/10 A, gfs 75 S at 15 V/15 A, Ciss/Coss/Crss 3340/635/300 pF at 15 V, Qg 51/77 nC at VGS=10 V, VDS=15 V, ID=20 A (Qgd 8.5 nC, given at the 4.5 V condition), VSD 0.72/1.1 V at 3 A, trr 27 ns, Qrr 18 nC at IF=10 A, Rg 1.5 ohm typ. ID 40 A is package limited.",
+  "minutes": 4,
+  "verified": true
+ }
+}

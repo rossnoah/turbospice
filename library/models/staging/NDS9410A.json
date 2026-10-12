@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "NDS9410A",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild NDS9410A Single N-Channel Enhancement Mode Field Effect Transistor (NDS9410A Rev B(W), April 2000)",
+  "fig": "Electrical Characteristics table (VGS(th), RDS(on), gFS, Ciss/Coss/Crss at VDS=15 V, Qg/Qgd, VSD)",
+  "vds": 30,
+  "id": 7.3,
+  "vth": [
+   1.0,
+   1.6,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.3,
+    0.019,
+    0.028
+   ],
+   [
+    4.5,
+    6.3,
+    0.025,
+    0.042
+   ]
+  ],
+  "gfs": [
+   22,
+   null,
+   15,
+   7.3
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    8.3e-10,
+    null
+   ],
+   "coss": [
+    1.85e-10,
+    null
+   ],
+   "crss": [
+    8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": 2.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 2,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   2.2,
+   0.78,
+   1.1
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "NDS9410A"
+  ],
+  "datasheet_url": "http://web.archive.org/web/20050217002703/http://www.fairchildsemi.com/ds/ND/NDS9410A.pdf",
+  "datasheet_rev": "NDS9410A Rev B(W), April 2000",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Obsolete Fairchild part; onsemi no longer hosts the datasheet, so the original Fairchild PDF was taken from the Wayback Machine archive of fairchildsemi.com/ds/ND/NDS9410A.pdf. All values from the Electrical Characteristics table at TA=25C. RDS(on) 19/28 mOhm at VGS=10V ID=7.3A and 25/42 mOhm at VGS=4.5V ID=6.3A. gFS 22 S typ at VDS=15V ID=7.3A. Qg 14 nC typ / 22 max at VDS=15V ID=2A VGS=10V, Qgd 3.0 nC. VSD 0.78 typ / 1.1 max at IS=2.2A. Single N-channel SO-8.",
+  "minutes": 4,
+  "verified": true
+ }
+}

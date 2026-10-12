@@ -133,7 +133,18 @@ def zeners(families: list) -> list:
 
 
 def load() -> dict:
+    """Every part in datasheet_figures.json except the `held` ones: parts whose
+    datasheet figures are verified but whose fitted model misses a datasheet
+    check (value: the failed checks). They are kept for a better fit, not shipped."""
     figs = json.loads((ROOT / "models/datasheet_figures.json").read_text())
+    held = set(figs.get("held", {}))
+    d = _load(figs)
+    for fam in d:
+        d[fam] = [x for x in d[fam] if x.get("name") not in held]
+    return d
+
+
+def _load(figs: dict) -> dict:
     return {
         "diodes": resolve(figs["diodes"]),
         "zeners": zeners(figs["zener_families"]),
@@ -169,6 +180,33 @@ def diode_iv_fit(vf):
     return math.exp(lis), n, math.exp(lrs)
 
 
+def diode_iv_fit_hi(vf, is_cap):
+    """Is, N, Rs, Ikf through the forward points, for parts whose three-point
+    fit needs an Is above the datasheet leakage (forward points only at high
+    current, e.g. hyperfast rectifiers): N in [1, 2], Is <= is_cap, and SPICE's
+    high-injection knee I = Inrm sqrt(Ikf / (Ikf + Inrm)) carries the extra
+    slope (SPICE3 / LTspice diode, Ikf)."""
+
+    def v_at(i, n, is_, rs, ikf):
+        inrm = (i * i + math.sqrt(i ** 4 + 4 * ikf * ikf * i * i)) / (2 * ikf)
+        return n * VT * math.log(inrm / is_) + i * rs
+
+    def cost(x):
+        n, lis, lrs, likf = x
+        if n < 1.0 or n > 2.0 or lis > math.log(is_cap):
+            return 1e9
+        return sum((v_at(i, n, math.exp(lis), math.exp(lrs), math.exp(likf)) - v) ** 2 for i, v in vf)
+
+    best = None
+    for n0 in (1.2, 1.6, 2.0):
+        x0 = [n0, math.log(is_cap) - 2, math.log(0.01), math.log(vf[1][0])]
+        x = nelder_mead(cost, x0, 0.3, 8000, 1e-18)
+        if best is None or cost(x) < cost(best):
+            best = x
+    n, lis, lrs, likf = best
+    return math.exp(lis), n, math.exp(lrs), math.exp(likf)
+
+
 TRR_TAIL = 0.0
 
 
@@ -181,11 +219,21 @@ def diode_tt(t: dict) -> float:
 
 def diode(d: dict) -> str:
     is_, n, rs = diode_iv_fit(d["vf"])
+    ikf = None
+    # In a p-n diode Is is the reverse current at small bias, so it must sit
+    # well under the datasheet leakage limit (or 1 uA without one). If the
+    # plain fit breaks that, refit with a high-injection knee. (In a Schottky
+    # the leakage is Is itself, so the check does not apply.)
+    is_cap = 0.2 * d["ir_max"][1] if d.get("ir_max") else 1e-6
+    if d["type"] != "schottky" and is_ > is_cap:
+        is_, n, rs, ikf = diode_iv_fit_hi(d["vf"], is_cap)
     kind = d["type"]
     m = 0.5 if kind == "schottky" else 0.33
     vj = 0.4 if kind == "schottky" else (1.8 if kind == "LED" else 0.7)
     c, vr = d["ct"]
     p = {"Is": is_, "N": n, "Rs": rs, "Cjo": junction_c0(c, vr, vj, m), "M": m, "Vj": vj}
+    if ikf is not None:
+        p["Ikf"] = ikf
     if d.get("trr"):
         p["Tt"] = d.get("tt", diode_tt(d["trr"]))
     p["BV"] = d["vrrm"] * 1.1
@@ -211,7 +259,10 @@ def zener(z: dict) -> str:
     a_zzt = max(0.6 * z["zzt"] - rs, 0.05 * z["zzt"]) * izt
     a_zzk = max(0.6 * z["zzk"] - rs, 1.0) * z["izk"]
     a_leak = (vz - z["vr"]) / math.log(izt / (0.25 * z["ir"]))
-    a = max(min(a_zzt, a_zzk, a_leak), VT)
+    # NBV below 1 is allowed: it is a fit parameter for the breakdown knee, and
+    # sharp low-voltage zeners need it to meet ZZK at IZK (TFZV6_8B: 60 ohm at
+    # 0.1 mA is below Vt/IZK = 260 ohm)
+    a = max(min(a_zzt, a_zzk, a_leak), 0.05 * VT)
     bv = vz - rs * izt
     c, vr = z.get("ct", [100e-12, 0])
     p = {
@@ -380,7 +431,36 @@ def bjt_fit(b: dict) -> dict:
         forced = ic_s / ib_s
         return VT * math.log((1 + (forced + 1) / p["Br"]) / max(1 - forced / p["Bf"], 0.05))
 
-    if b["vcesat"]:
+    typs = [(ic_k, ib_k, typ_k) for ic_k, ib_k, typ_k, _ in b["vcesat"] if typ_k is not None]
+    if len(typs) >= 2:
+        # several typical VCE(sat) points (the "Collector-Emitter Saturation
+        # Voltage" figure): fit Br (the intrinsic Ebers-Moll part, which sets
+        # VCE(sat) at low current) and Rc (the ohmic part at high current) to
+        # all of them, least squares in log(VCE(sat)).
+        def vsat_cost(x):
+            br, rc_ = math.exp(x[0]), math.exp(x[1])
+            if not (0.05 <= br <= 50):
+                return 1e9
+            q = dict(p, Br=br)
+            e = 0.0
+            for ic_k, ib_k, typ_k in typs:
+                f = ic_k / ib_k
+                v = VT * math.log((1 + (f + 1) / q["Br"]) / max(1 - f / q["Bf"], 0.05)) + ic_k * rc_
+                e += math.log(v / typ_k) ** 2
+            return e
+
+        best = None
+        for br0 in (0.3, 1.0, 4.0):
+            y = nelder_mead(vsat_cost, [math.log(br0), math.log(0.1)], 0.4, 3000)
+            if best is None or vsat_cost(y) < vsat_cost(best):
+                best = y
+        p["Br"] = math.exp(best[0])
+    if b["vcesat"] and len(typs) >= 2:
+        rc = math.exp(best[1])
+        for ic_k, ib_k, _, max_k in b["vcesat"]:
+            if max_k is not None:
+                rc = min(rc, (0.8 * max_k - vsat0(ic_k, ib_k)) / ic_k)
+    elif b["vcesat"]:
         ic_s, ib_s, typ_s, max_s = b["vcesat"][0]
         if typ_s is None:
             typ_s = 0.5 * max_s
@@ -438,7 +518,7 @@ def bjt_fit(b: dict) -> dict:
     # ts ~ tau_s * ln((IB1 + IB2)/(IC/hFE + IB2)); solve for Tr.
     sw = b.get("sw")
     if sw:
-        ts = sw.get("ts_typ", 0.6 * sw["ts_max"])
+        ts = sw["ts_typ"] if "ts_typ" in sw else 0.6 * sw["ts_max"]
         ar = p["Br"] / (1 + p["Br"])
         af = p["Bf"] / (1 + p["Bf"])
         h = gp_at(p, sw["ic"], 1.0)[0]
@@ -596,19 +676,23 @@ def cgd_shape(v: float, a: float):
 
 
 def mosfet_fit(m: dict) -> dict:
+    mtriode = None
     vth_min, vth_typ, vth_max, ith = m["vth"]
     if vth_typ is None:
         vth_typ = 0.5 * (vth_min + vth_max)
     ron = [(r[0], r[1], r[2] if r[2] is not None else 0.8 * r[3], r[3]) for r in m["ron"]]
+    if len(ron) >= 2 and (ron[1][2] == ron[0][2] or ron[1][0] == ron[0][0]):
+        # two equal RDS(on) values (or one gate voltage) carry no slope: use the first point and gfs
+        ron = ron[:1] + ron[2:]
     if "transfer" in m:
         # transfer-curve points (saturation, Id = Kp/2 (Vgs - Vto)^2) and
         # VGS(th) at ith, least squares in log(Id) and relative VGS(th)
         pts = m["transfer"]
 
-        def cost(x):
+        def cost(x, w=1.0):
             vto, lkp = x
             kp = math.exp(lkp)
-            e = ((vto + math.sqrt(2 * ith / kp)) / vth_typ - 1) ** 2
+            e = w * ((vto + math.sqrt(2 * ith / kp)) / vth_typ - 1) ** 2
             for v, i in pts:
                 if v <= vto:
                     return 1e9
@@ -616,9 +700,19 @@ def mosfet_fit(m: dict) -> dict:
             return e
 
         vto, lkp = nelder_mead(cost, [vth_typ, math.log(50.0)], 0.3, 4000, 1e-16)
+        if m["vth"][1] is not None and abs((vto + math.sqrt(2 * ith / math.exp(lkp))) / vth_typ - 1) > 0.15:
+            # many transfer points outvote VGS(th): weight it like 25 points
+            vto, lkp = nelder_mead(lambda x: cost(x, 25.0), [vth_typ, math.log(50.0)], 0.3, 4000, 1e-16)
         kp = math.exp(lkp)
         vgs, _, r0, _ = ron[0]
         rx = max(r0 - 1 / (kp * (vgs - vto)), 0.05 * r0)
+        if len(ron) >= 2:
+            # the second RDS(on) point sets the triode conductance Kp*mtriode
+            (va, _, ra, _), (vb, _, rb, _) = ron[0], ron[1]
+            k_tri = (1 / (vb - vto) - 1 / (va - vto)) / (rb - ra)
+            if k_tri > 0 and abs(k_tri / kp - 1) > 0.15:
+                mtriode = k_tri / kp
+                rx = max(ra - 1 / (k_tri * (va - vto)), 0.05 * ra)
     else:
         vto = vth_typ
         kp = None
@@ -637,6 +731,44 @@ def mosfet_fit(m: dict) -> dict:
                 rx = 0.15 * ron[0][2]
                 kp = 1 / ((ron[0][2] - rx) * (ron[0][0] - vto))
             vto = vth_typ - math.sqrt(2 * ith / kp)
+        # Two RDS(on) points set the triode conductance Kp*mtriode; gfs sets
+        # the saturation Kp (gfs = sqrt(2 Kp Id)). A power MOSFET's channel is
+        # far from one square law across both, so when the triode fit misses
+        # the datasheet gfs by more than 15%, take Kp from gfs and let
+        # LTspice's VDMOS mtriode carry the rest (saturation at Vds = Vgst/mtriode).
+        gtyp, _, _, gid = m.get("gfs") or (None, None, None, None)
+        if len(ron) >= 2 and gtyp is not None and abs(math.sqrt(2 * kp * gid) / gtyp - 1) > 0.15:
+            k_tri = kp
+            kp = gtyp * gtyp / (2 * gid)
+            mtriode = k_tri / kp
+            vto = vth_typ - math.sqrt(2 * ith / kp)
+            # the RDS(on) points were solved with the old Vto: re-solve Kp*mtriode and Rx
+            (va, _, ra, _), (vb, _, rb, _) = ron[0], ron[1]
+            k_tri = (1 / (vb - vto) - 1 / (va - vto)) / (rb - ra)
+            if k_tri > 0:
+                mtriode = k_tri / kp
+                rx = max(ra - 1 / (k_tri * (va - vto)), 0.1 * ra)
+    # Source degeneration: the measured gfs is g/(1 + g Rs). Where the default
+    # split (Rs = Rx/4) would leave gfs more than 15% below the datasheet
+    # typical (high-voltage parts, whose RDS(on) is mostly drift region), keep
+    # Rs below 0.3/gfs and take Kp from the intrinsic g = gfs/(1 - gfs Rs).
+    rs_part = 0.25 * rx
+    gtyp, _, _, gid = m.get("gfs") or (None, None, None, None)
+    if gtyp and gid and "transfer" not in m:
+        g_eff = math.sqrt(2 * kp * gid)
+        g_eff /= 1 + g_eff * rs_part
+        if g_eff < 0.85 * gtyp:
+            k_tri = kp * (mtriode or 1.0)
+            for _ in range(4):
+                rs_part = min(0.25 * rx, 0.3 / gtyp)
+                g0 = gtyp / (1 - gtyp * rs_part)
+                kp = g0 * g0 / (2 * gid)
+                vto = vth_typ - math.sqrt(2 * ith / kp)
+                if len(ron) >= 2:
+                    mtriode = k_tri / kp
+                else:
+                    k_tri = kp * (mtriode or 1.0)
+                    rx = max(ron[0][2] - 1 / (k_tri * (ron[0][0] - vto)), 0.1 * ron[0][2])
     a = 0.5
     caps = m["caps"]
     vdsc = caps["vds"]
@@ -691,8 +823,8 @@ def mosfet_fit(m: dict) -> dict:
     rb = 0.25 * vsd_typ / isd
     is_d = isd / math.exp(0.75 * vsd_typ / (n * VT))
     p = {
-        "Rd": 0.75 * rx,
-        "Rs": 0.25 * rx,
+        "Rd": rx - rs_part,
+        "Rs": rs_part,
         "Rg": m.get("rg", 2),
         "Vto": vto if m["pol"] == "N" else -vto,
         "Kp": kp,
@@ -709,6 +841,8 @@ def mosfet_fit(m: dict) -> dict:
         "Rb": rb,
         "BV": m["vds"] * 1.1,
     }
+    if mtriode is not None:
+        p["mtriode"] = mtriode
     if "trr" in m:
         trr, qrr, i_f = m["trr"]
         p["Tt"] = qrr / i_f

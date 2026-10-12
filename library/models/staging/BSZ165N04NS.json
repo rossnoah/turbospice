@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ165N04NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ165N04NS G OptiMOS 3 Power-Transistor, 40 V, PG-TSDSON-8 (Data Sheet Rev. 2.0, 2010-03-24); datasheet spells the part 'BSZ165N04NS G'",
+  "fig": "Static characteristics table; Dynamic characteristics table; Gate Charge Characteristics table; Reverse Diode table; Diagram 10 typ. gate threshold voltage vs Tj (typ VGS(th) at 25 C read as 3.0 V)",
+  "vds": 40,
+  "id": 31,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   1e-05
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0138,
+    0.0165
+   ]
+  ],
+  "gfs": [
+   24,
+   12,
+   0.66,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    6.3e-10,
+    8.4e-10
+   ],
+   "coss": [
+    2.2e-10,
+    2.9e-10
+   ],
+   "crss": [
+    6.7e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.8e-09,
+   "max": 1e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 1e-09
+  },
+  "vsd": [
+   20,
+   0.92,
+   1.2
+  ],
+  "trr": [
+   null,
+   1e-08,
+   21
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSZ165N04NS"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/BSZ165N04NS_G.pdf",
+  "datasheet_rev": "Rev. 2.0, 2010-03-24",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete part; infineon.com dgdl/assets URL patterns return HTML. Original Infineon datasheet PDF (9 pages, Rev. 2.0 2010-03-24) taken from the rlocman.ru datasheet archive; PDF text layer is font-scrambled so values were read from rendered pages. Values at Tj=25 C. VGS(th) min 2 / max 4 V at ID=10 uA; typ 3.0 V read off Diagram 10 at 25 C. RDS(on) 13.8 typ / 16.5 max mOhm at VGS=10 V, ID=20 A (single table point). gfs 12 min / 24 typ S at ID=20 A with |VDS|>2|ID|RDS(on)max (= 0.66 V). Caps at VDS=20 V, f=1 MHz: Ciss 630/840, Coss 220/290, Crss 6.7 pF typ. Qg 7.8 typ / 10 max nC (VGS 0-10 V, VDD=20 V, ID=20 A), Qgd 1.0 nC. Rg 1.1 ohm typ. VSD 0.92 typ / 1.2 max at IF=20 A. Qrr 10 nC typ at VR=20 V, IF=IS=21 A, 400 A/us; trr not given. ID 31 A is the TC=25 C rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

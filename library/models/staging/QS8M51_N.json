@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "QS8M51_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM QS8M51 100V Nch + Pch Small Signal MOSFET datasheet (20180827 - Rev.002, TSMT8); this entry is the N-channel half (Tr1) of the complementary pair; the datasheet names the part QS8M51",
+  "fig": "Absolute maximum ratings (Tr1 column), Electrical characteristics tables pages 2-4 (Tr1 rows); Fig.9 Gate Threshold Voltage vs. Junction Temperature (25 C reading); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C curve at 2 A); Fig.21 Source Current vs. Source Drain Voltage (25 C curve at 2 A)",
+  "vds": 100,
+  "id": 2,
+  "vth": [
+   1.0,
+   1.66,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    2,
+    0.24,
+    0.325
+   ],
+   [
+    4.5,
+    2,
+    0.25,
+    0.34
+   ],
+   [
+    4.0,
+    2,
+    0.26,
+    0.355
+   ]
+  ],
+  "gfs": [
+   4.4,
+   1.9,
+   null,
+   2
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.9e-10,
+    null
+   ],
+   "coss": [
+    3e-11,
+    null
+   ],
+   "crss": [
+    2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.7e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 50,
+   "id": 2,
+   "qgd": 1.8e-09
+  },
+  "vsd": [
+   2,
+   0.83,
+   1.2
+  ],
+  "rg": 8.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "QS8M51_N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/qs8m51-e.pdf",
+  "datasheet_rev": "20180827 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary part (Nch Tr1 + Pch Tr2 in TSMT8); modelled the N-channel Tr1 only. Table: VDSS 100 V, ID 2 A; VGS(th) 1.0-2.5 V at VDS=10 V, ID=1 mA (no typ) -> typ 1.66 V read from Fig.9 at 25 C (agrees with Fig.8 25 C curve at 1 mA, ~1.66 V); RDS(on) typ/max 240/325, 250/340, 260/355 mOhm at VGS 10/4.5/4.0 V, ID=2 A; |Yfs| min 1.9 S at VDS=10 V, ID=2 A, typ 4.4 S read from Fig.10 (25 C curve at 2 A; curves span 3.5-4.8 S at 2 A and the leader lines do not clearly identify them, so 25 C taken as second-from-top on the basis that Fig.8 shows colder curves steeper, i.e. -25 C is the top curve); Ciss/Coss/Crss 290/30/20 pF typ at VDS=25 V; Qg 4.7 nC typ (no max) at VGS=5 V, VDD~50 V, ID=2 A, Qgd 1.8 nC; VSD max 1.2 V at IS=2 A, typ 0.83 V read from Fig.21 25 C curve at 2 A; RG 8.5 ohm typ. trr/Qrr not given, so no trr block. Transfer curve Fig.8 not used (readings at 1-2 A too coarse for a square-law fit).",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1694",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1694 General purpose amplification (-30V, -1A), SOT-323 (UMT3) Datasheet (20190621 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -30 V, IC -1 A DC; hFE 270-680 at -100 mA, -2 V; VCE(sat) typ -180 / max -380 mV at -500 mA/-25 mA; fT 320 MHz typ at VCE -2 V, IE 100 mA; Cob 7 pF typ at VCB -10 V); Fig.3 'DC current gain vs. collector current (I)' (VCE = -2 V, 25 C curve: 487 at 1 mA, 468 at 10 mA, 429 at 100 mA, 340 at 300 mA, 55 at 1 A; the 1 A reading agrees with Fig.4 VCE = -2 V); Fig.1 'Ground emitter propagation characteristics' (VCE = -2 V, 25 C: VBE 0.69 V at 100 mA); Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB = 20, 25 C: VBE(sat) 0.89 V at 500 mA); Fig.9 'Emitter input capacitance vs. emitter-base voltage' (Cib 71 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    429,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    487,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    468,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    340,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    55,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.69,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.18,
+    0.38
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.89,
+    null
+   ]
+  ],
+  "ft": [
+   320000000.0,
+   0.1,
+   2
+  ],
+  "cobo": [
+   7e-12,
+   10
+  ],
+  "cibo": [
+   7.1e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SB1694"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1694t106-e.pdf",
+  "datasheet_rev": "20190621 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output characteristics are base-current-stepped with strong quasi-saturation/self-heating slope, no Early-voltage figure; library default kept as for 2SB1690K)"
+  ],
+  "notes": "Single PNP in UMT3 (SOT-323/SC-70), complement of 2SD2656. Datasheet file is named 2sb1694t106-e.pdf (orderable 2SB1694T106). Table values plus 25 C curves read at 400 dpi. sw omitted: no switching-time data in the datasheet. icmax uses the DC rating 1 A (2 A pulsed). Cob taken from the table (Fig.9 reads ~8.4 pF at 10 V).",
+  "minutes": 9,
+  "verified": true
+ }
+}

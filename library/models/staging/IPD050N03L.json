@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD050N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD050N03L G OptiMOS 3 Power-Transistor, 30 V, PG-TO252-3 (Final Data Sheet Rev. 2.1, 2020-09-14) (catalog name IPD050N03L)",
+  "fig": "Table 2 Maximum ratings (ID 50 A at VGS=10 V, TC=25 C); Table 4 Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Table 5 Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Table 6 Gate charge (Qg 0-10 V, Qgd); Table 7 Reverse diode (VSD)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0042,
+    0.005
+   ],
+   [
+    4.5,
+    30,
+    0.0058,
+    0.0073
+   ]
+  ],
+  "gfs": [
+   77,
+   38,
+   0.438,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.4e-09,
+    3.2e-09
+   ],
+   "coss": [
+    9.2e-10,
+    1.2e-09
+   ],
+   "crss": [
+    4.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 3.5e-09
+  },
+  "vsd": [
+   30,
+   0.86,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPD050N03L"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd050n03l-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.1, 2020-09-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF (datasheet spells the part 'IPD050N03L G'). Values from text layer tables, Tj=25 C. VGS(th) gives only min 1 / max 2.2 V at 250 uA (no typ). gfs condition |VDS|>2|ID|RDS(on)max at ID=30 A, recorded as VDS=0.438 V (2*30 A*7.3 mOhm); vds field unused by fit. Qg uses the VGS=0..10 V row (31 nC typ, no max, VDD=15 V, ID=30 A); Qgd 3.5 nC is from the 0..4.5 V rows (plateau 3.1 V). Also given: Qg 15/20 nC at 0..4.5 V. Qrr max 15 nC given but no trr, so 'trr' omitted. RG typ 1.5 ohm. Crss has no max.",
+  "minutes": 3,
+  "verified": true
+ }
+}

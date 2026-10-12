@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSK389B",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LSK389 A/B/C/D Ultra-Low Noise Monolithic Dual N-Channel JFET Amplifier (Doc 201122 06/23/2023 Rev# A27, ECN# LSK389)",
+  "fig": "Electrical Characteristics table p.2 (VDS = 10 V: IDSS(B) 6-12 mA at VGS = 0; VGS(OFF) -0.3..-1.6 V; Gfs >= 8 mS, 20 mS typ at VGS = 0 (all grades); Ciss 25 pF typ at VDS = 10 V, VGS = 0; Crss 5.5 pF typ at VDG = 10 V, ID = 0, so Cgs = 25 - 5.5 = 19.5 pF); IDSS typ from p.7 Fig. 19 'ID vs VGS LSK389A & B' (B curve ~10.0 mA at VGS = 0), cross-checked with p.5 Fig. 10 'ID vs VDS vs VGS LSK389B' (VGS = 0 curve ~10.3 mA at VDS = 10 V); gfs typ from p.7 Fig. 17 'GFS vs ID LSK389A & B' (B curve ~26 mS at ID = 10 mA), consistent with Fig. 10 (10.3 -> ~7.8 mA for VGS 0 -> -0.1 V) and Fig. 19 (B cutoff ~ -0.75 V); lambda from p.4 Fig. 6 'Output Conductance GOS vs VDS vs ID LSK389B' (10.3 mA curve: ~80 uS at VDS = 10 V, ~55 uS at 20 V; ~70 uS / 10.3 mA ~ 0.007/V)",
+  "vds": 10,
+  "idss": 0.01,
+  "gfs": 0.026,
+  "idss_lim": [
+   0.006,
+   0.012
+  ],
+  "vgsoff_lim": [
+   -1.6,
+   -0.3
+  ],
+  "gfs_lim": [
+   0.008,
+   null
+  ],
+  "cgs": 1.95e-11,
+  "cgd": 5.5e-12,
+  "lambda": 0.007
+ },
+ "meta": {
+  "parts": [
+   "LSK389B"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_c90834b817214602abcbf263293295f2.pdf",
+  "datasheet_rev": "Doc 201122 06/23/2023 Rev# A27",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual part: one device modeled. Datasheet reached from the linearsystems.com product page jfet-amplifiers-duals/lsk389-series 'Datasheet' button (no spice/model links followed); web search budget was exhausted so the product page was used directly. Fit anchor: idss 10 mA (Fig. 19), gfs 26 mS (Fig. 17 at 10 mA) -> Vto = -0.77 V, inside the -0.3..-1.6 V table limits and matching the Fig. 19 B cutoff (~ -0.75 V). Table gfs typ (20 mS) is shared across all grades, so the B-grade curve value was used. Matching: |VGS1-VGS2| 15 mV max, IDSS ratio 0.9-1.1 (not modeled).",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5TH0812",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5TH0812-M3 Hyperfast Rectifier, 8 A FRED Pt G5 (Document Number 96606, Revision 16-May-2022); datasheet part number is VS-E5TH0812-M3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 8 A at TC = 122 C); Electrical Specifications table (VF 1.9 V typ / 2.5 V max at IF = 8 A, 25 C; IR max 50 uA at rated VR; CT 5 pF typ at VR = 200 V); Fig. 1 'Forward Voltage Drop Characteristics' TJ = 25 C curve (third from left) read at 0.2 A = 0.955 V, 1 A = 1.26 V (8 A point from the table typ 1.9 V; the curve reads about 1.95 V there)",
+  "vf": [
+   [
+    0.2,
+    0.955
+   ],
+   [
+    1.0,
+    1.26
+   ],
+   [
+    8.0,
+    1.9
+   ]
+  ],
+  "vf_max": [
+   8.0,
+   2.5
+  ],
+  "ct": [
+   5e-12,
+   200
+  ],
+  "vrrm": 1200,
+  "iave": 8,
+  "ir_max": [
+   1200,
+   5e-05
+  ],
+  "trr_note": "datasheet gives trr only under dIF/dt-controlled conditions (33 ns typ / 55 ns max at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; 100 ns typ, Irrm 8 A, Qrr 300 nC at IF = 6 A, 400 A/us, VR = 400 V; 60 ns, Irrm 16 A, Qrr 570 nC at IF = 8 A, 1000 A/us, VR = 800 V, all 25 C), not the IF/IR/Irr charge-control test, so no trr block / Tt is set (as for VS-E5PH3006 / VS-E5PH6012)"
+ },
+ "meta": {
+  "parts": [
+   "VS-E5TH0812"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96606/vs-e5th0812-m3.pdf",
+  "datasheet_rev": "Document Number 96606, Revision 16-May-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-220AC 2L. Datasheet URL found by web search (direct PDF), verified as the 7-page PDF datasheet. Fig. 1 pixel-traced on a 300 dpi render of page 3 (gridline-calibrated: 130 px/V, 185.6 px/decade); 25 C curve crossings 0.931 V at 0.174 A, 0.996 V at 0.253 A, 1.242 V at 0.929 A, 1.288 V at 1.12 A, interpolated in log I. Fig. 3 (CT vs VR) agrees with the table 5 pF at 200 V; table value used.",
+  "minutes": 7,
+  "verified": true
+ }
+}

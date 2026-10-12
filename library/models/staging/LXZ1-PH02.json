@@ -1,0 +1,19 @@
+{"family": "diodes",
+ "entry": {
+  "name": "LXZ1-PH02",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS105 LUXEON Z Color Line Product Datasheet 20231110 (LXZ1-PH02, Red-Orange AlInGaP, hot-tested at Tj=85C)",
+  "fig": "Table 3 (VF 1.75 min / 2.20 typ / 2.75 max at 500 mA); Table 4b (hot-tested Red/Red-Orange/Amber DC forward current 1000/700 mA, note 4: If=1A at Tj=120C or 700mA at Tj=135C); Fig. 4c 'Typical forward current vs. forward voltage' Tj=85C, Red-Orange (LXZ1-PH02) curve read by pixel colour at 100 mA -> 1.84 V, 200 mA -> 1.95 V, 500 mA -> 2.20 V, 1000 mA -> 2.60 V",
+  "vf": [[0.1, 1.84], [0.2, 1.95], [0.5, 2.20], [1.0, 2.60]],
+  "vf_max": [0.5, 2.75],
+  "iave": 1.0
+ },
+ "meta": {"parts": ["LXZ1-PH02"],
+  "datasheet_url": "https://luxeonstar.com/wp-content/uploads/documentation/ds105.pdf",
+  "datasheet_rev": "DS105 20231110",
+  "status": "partial",
+  "missing": ["ct", "vrrm"],
+  "defaults_used": [],
+  "notes": "Retry found the manufacturer datasheet DS105 (LUXEON Z Color Line, Luxeon Star-hosted copy, the same URL sibling units LXZ1-PE01/PL02 used). The datasheet gives no junction capacitance and no reverse-voltage rating (Tables 4a/4b: 'LUXEON LEDs are not designed to be driven in reverse bias'), so ct and vrrm (required by fit_models.diode) are missing -> partial. VF points from Fig. 4c at Tj=85C (the only IV curve for PH02; it starts at 100 mA and nearly overlaps the PD02 curve); the 500 mA reading (2.20 V) matches the Table 3 typ. iave = 1.0 A per Table 4b note 4 (1 A allowed with Tj <= 120C; 700 mA at Tj up to 135C). Thermal resistance 8 C/W, TC of VF -2 to -4 mV/C.",
+  "minutes": 6}}

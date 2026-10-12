@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4401EY",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ4401EY Automotive P-Channel 40 V (D-S) 175 C MOSFET, SO-8 (Document Number 65901, S21-0678-Rev. C, 21-Jun-2021)",
+  "fig": "Absolute Maximum Ratings (VDS, ID at TC=25C); Specifications table p.2 (VGS(th), RDS(on) at -10 V and -4.5 V, gfs, Ciss/Coss/Crss at VDS=-20 V, Qg/Qgd at VGS=-10 V, VSD)",
+  "vds": 40,
+  "id": 17.3,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    10.5,
+    0.011,
+    0.014
+   ],
+   [
+    4.5,
+    8.7,
+    0.017,
+    0.023
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   15,
+   10.5
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    3.4e-09,
+    4.25e-09
+   ],
+   "coss": [
+    4.4e-10,
+    5.5e-10
+   ],
+   "crss": [
+    3.5e-10,
+    4.36e-10
+   ]
+  },
+  "qg": {
+   "typ": 7.4e-08,
+   "max": 1.15e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 10.5,
+   "qgd": 1.6e-08
+  },
+  "vsd": [
+   2.7,
+   0.8,
+   1.1
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4401EY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/65901/sq4401ey.pdf",
+  "datasheet_rev": "S21-0678-Rev. C, 21-Jun-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel SO-8. All values from the Specifications table at TC=25C, stored as magnitudes. VGS(th) 1.5/2.0/2.5 V at ID=-250uA. RDS(on) typ/max 11/14 mOhm at -10V,-10.5A; 17/23 mOhm at -4.5V,-8.7A. gfs 30 S typ at VDS=-15V, ID=-10.5A. Caps typ/max at VGS=0, VDS=-20V, 1MHz. Qg 74 typ/115 max nC at VGS=-10V, VDS=-20V, ID=-10.5A; Qgd 16 nC. VSD 0.8 typ/1.1 max at IF=-2.7A. Rg given only as min 1.16 / max 3.21 ohm (no typ), so library default rg=2 used (inside that range). No trr/Qrr given (trr omitted). The vishay.com doc 65995 (SPICE model) was deliberately not fetched.",
+  "minutes": 4,
+  "verified": true
+ }
+}

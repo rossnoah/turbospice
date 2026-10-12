@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR1LAM6S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR1LAM6S Rectifying Diode (Standard Rectifier) data sheet, 2017.04 Rev.B (PMDTM / SOD-128)",
+  "fig": "Absolute Maximum Ratings (VRM 750 V, VR 600 V DC, Io 1 A, IFSM 30 A); Electrical Characteristics table (VF 0.8 min / 0.93 typ / 1.1 max V at IF=1 A, IR max 10 uA at VR=600 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA (0.679 / 0.788 V; curve reads 0.931 V at 1 A vs table typ 0.93 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (5.5 pF)",
+  "vf": [
+   [
+    0.01,
+    0.679
+   ],
+   [
+    0.1,
+    0.788
+   ],
+   [
+    1.0,
+    0.93
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   1.1
+  ],
+  "ct": [
+   5.5e-12,
+   10
+  ],
+  "vrrm": 750,
+  "iave": 1.0,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RR1LAM6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr1lam6s-e.pdf",
+  "datasheet_rev": "2017.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single standard (silicon diffused junction) rectifier; no trr given, so no transit time. vrrm = VRM 750 V (repetitive peak, duty <= 0.5) per library convention; DC VR rating is 600 V. Curves read by pixel measurement of page 2 rendered at 200 dpi (gridline-calibrated axes; VF-IF Tj=25 C curve is the 4th from the left; VR-Ct on linear 0-30 V axis, log C). pdftotext shows IR unit as 'mA'; rendered table reads uA (10 uA max). Datasheet from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/rectifier/<part>-e.pdf); verified 6-page PDF datasheet.",
+  "minutes": 5,
+  "verified": true
+ }
+}

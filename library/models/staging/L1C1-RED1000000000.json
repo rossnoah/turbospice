@@ -1,0 +1,19 @@
+{"family": "diodes",
+ "entry": {
+  "name": "L1C1-RED1000000000",
+  "mfg": "Lumileds",
+  "type": "LED",
+  "ds": "Lumileds DS144 LUXEON C Color Line Product Datasheet 20250912 (Red, L1C1-RED1000000000)",
+  "fig": "Table 3 (VF 1.75 min / 2.00 typ / 2.50 max at 350 mA, Tj=85C); Table 4 abs. max (DC IF 1050 mA, pulsed 1300 mA, no reverse rating: 'not designed to be driven in reverse bias'); Fig. 4a typical IF vs VF at Tj=85C, Red curve read: 100 mA @ 1.76 V, 350 mA @ 2.00 V, 580 mA @ 2.20 V, 820 mA @ 2.40 V, 1050 mA @ 2.58 V",
+  "vf": [[0.1, 1.76], [0.35, 2.0], [1.05, 2.58]],
+  "vf_max": [0.35, 2.5],
+  "iave": 1.05
+ },
+ "meta": {"parts": ["L1C1-RED1000000000"],
+          "datasheet_url": "https://lumileds.com/wp-content/uploads/files/DS144-luxeon-c-color-line-datasheet.pdf",
+          "datasheet_rev": "DS144 20250912",
+          "status": "partial",
+          "missing": ["ct", "vrrm"],
+          "defaults_used": [],
+          "notes": "Retry: manufacturer datasheet found directly on lumileds.com (DS144, Sept 2025). Single-die high-power red AlInGaP LED. The datasheet gives no junction capacitance and no reverse-voltage rating (Table 4: 'LUXEON C LEDs are not designed to be driven in reverse bias'), so ct and vrrm are missing and the part stays partial. All VF data are at Tj=85C (Lumileds test condition), not 25C; tempco -1.6 mV/C (25-85C), Rth j-sp 2.8 C/W. Forward points read off Fig. 4a Red curve (curve starts at 100 mA, no low-current data).",
+          "minutes": 6}}

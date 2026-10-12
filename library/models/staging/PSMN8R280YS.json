@@ -1,0 +1,104 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN8R280YS",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) PSMN8R2-80YS N-channel LFPAK 80 V 8.5 mOhm standard level MOSFET, Product data sheet Rev. 01, 25 June 2009 ((c) Nexperia 2017 copy) (catalog name PSMN8R280YS; datasheet spells PSMN8R2-80YS)",
+  "fig": "Table 4 Limiting values; Table 6 Characteristics (static, dynamic, source-drain diode); Fig 7 'Transfer characteristics' (VDS > ID x RDSon, Tj = 25 C curve: ID 10 A at VGS ~3.97 V, 20 A at ~4.17 V, 30 A at ~4.32 V, 40 A at ~4.45 V, 60 A at ~4.68 V); Fig 8 'Forward transconductance' (Tj = 25 C, VDS = 25 V: gfs ~66 S at ID = 25 A)",
+  "vds": 80,
+  "id": 82,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.0058,
+    0.0085
+   ]
+  ],
+  "gfs": [
+   66,
+   null,
+   25,
+   25
+  ],
+  "transfer": [
+   [
+    3.97,
+    10.0
+   ],
+   [
+    4.17,
+    20.0
+   ],
+   [
+    4.32,
+    30.0
+   ],
+   [
+    4.45,
+    40.0
+   ],
+   [
+    4.68,
+    60.0
+   ]
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    3.64e-09,
+    null
+   ],
+   "coss": [
+    3.9e-10,
+    null
+   ],
+   "crss": [
+    1.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.5e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 40,
+   "id": 25,
+   "qgd": 1.2e-08
+  },
+  "vsd": [
+   25,
+   0.81,
+   1.2
+  ],
+  "trr": [
+   5.5e-08,
+   1.06e-07,
+   50
+  ],
+  "rg": 0.74,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN8R280YS"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN8R2-80YS.pdf",
+  "datasheet_rev": "Product data sheet Rev. 01, 25 June 2009",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN8R2-80YS). LFPAK (SOT669), 80 V, standard level. One RDS(on) table point (VGS=10 V, ID=15 A, typ 5.8 / max 8.5 mOhm); the 25 C Fig 7 transfer curve supplies the saturation Kp (points read from a 400 dpi render), gfs read off Fig 8 (~66 S at 25 A, VDS=25 V). ID is the 25 C Tmb rating (57 A at 100 C). Caps typ only, at VDS=40 V. Rg typ 0.74 ohm from table. QG(tot) 55 nC / QGD 12 nC at ID=25 A, VDS=40 V, VGS=10 V. trr 55 ns / Qr 106 nC at IS=50 A, dIS/dt=100 A/us, VDS=40 V. Nexperia server needs a browser User-Agent for curl.",
+  "minutes": 6,
+  "verified": true
+ }
+}

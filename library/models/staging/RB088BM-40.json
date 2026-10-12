@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB088BM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB088BM-40 Schottky Barrier Diode data sheet (2019/05/27_Rev.003; TO-252, cathode-common dual, taping code TL; file rb088bm-40tl-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V at duty<=0.5, VR 40 V, Io 10 A per device = Io/2 per diode at Tc=95 C, IFSM 50 A per diode); Electrical Characteristics table, per diode (VF max 0.77 V at IF=5 A; IR max 3 uA at VR=40 V); Fig. 'VF-IF characteristics' per diode, Tj=25 C curve (0.318 V at 2 mA, 0.342 V at 5 mA, 0.361 V at 10 mA, 0.393 V at 30 mA, 0.425 V at 0.1 A, 0.461 V at 0.3 A, ~0.515 V at 1 A, 0.560 V at 2 A, 0.600 V at 3 A, 0.670 V at 5 A); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C, per diode: ~203 pF at 4 V, ~132 pF at 10 V, ~96 pF at 20 V, ~80 pF at 30 V, ~71 pF at 40 V)",
+  "vf": [
+   [
+    0.01,
+    0.361
+   ],
+   [
+    0.1,
+    0.425
+   ],
+   [
+    5.0,
+    0.67
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.77
+  ],
+  "ct": [
+   1.32e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 5,
+  "ir_max": [
+   40,
+   3e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB088BM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb088bm-40tl-e.pdf",
+  "datasheet_rev": "2019/05/27_Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky in TO-252; one diode modelled (all table values and curves are per diode). iave is the per-diode Io/2 = 5 A of the 10 A device rating; vrrm uses the 40 V DC reverse rating (VRM 45 V is at duty<=0.5 only). VF points read off the Tj=25 C VF-IF curve (4th of 5 curves; 150/125/75/25/-25 C left to right) by pixel scan of a 300 dpi render (x 0..1400 mV linear, y 1 mA..100 A log); 5 A reading 0.670 V is consistent with the 0.77 V max. Ct read off the VR-Ct curve by pixel scan. trr dispersion map gives only an average 12.7 ns (IF=0.5 A, IR=1 A, Irr=0.25 A, n=10), no typ/max spec; left out, as for the other Rohm Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR513P",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR513P PNP -1.0A -50V Middle Power Transistor, MPT3/SOT-89 (2013.04 - Rev.B; watermarked 'Not Recommended for New Designs')",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -50 V, IC -1.0 A; hFE 180-450 at -50 mA, -2 V; VCE(sat) -0.20/-0.40 V typ/max at -500 mA/-25 mA; fT 400 MHz typ at VCE -10 V, IE 200 mA; Cob 12 pF typ at VCB -10 V; ton 40 ns, tstg 250 ns, tf 35 ns typ at IC = -0.5 A, IB1 = -50 mA, IB2 = 50 mA, VCC ~ -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = -2 V, 25 C: VBE 0.68 V at 50 mA); Fig.4 'DC current gain vs. output current (II)' (VCE = 2 V curve: 286 at 1 mA, 279 at 10 mA, 269 at 50 mA, 263 at 100 mA, 240 at 300 mA, 214 at 500 mA, 174 at 700 mA, 93 at 1 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.60 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.93 V at 500 mA); Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib about 110 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.05,
+    2,
+    269,
+    180,
+    450
+   ],
+   [
+    0.001,
+    2,
+    286,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    279,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    263,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    240,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    214,
+    null,
+    null
+   ],
+   [
+    0.7,
+    2,
+    174,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    93,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.05,
+   2,
+   0.68,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.2,
+    0.4
+   ],
+   [
+    1.0,
+    0.05,
+    0.6,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.2,
+   10
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   1.1e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 0.5,
+   "ib1": 0.05,
+   "ib2": 0.05,
+   "ts_typ": 2.5e-07
+  },
+  "vceo": 50,
+  "icmax": 1.0
+ },
+ "meta": {
+  "parts": [
+   "2SAR513P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar513p.pdf",
+  "datasheet_rev": "2013.04 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Single PNP in MPT3 (SOT-89); magnitudes stored (signs dropped) as for other PNP entries. Typical hFE points read off Fig.4 VCE = 2 V curve (Fig.3 25 C curve agrees within ~7%); VBE(on) read off Fig.1 25 C curve at 50 mA (other readings: 0.57 V at 1 mA, 0.62 V at 10 mA, 0.79 V at 500 mA, 0.85 V at 1 A); VBE(sat) read off Fig.7 (25 C, IC/IB = 20) and placed in the min slot as the typical, as other ROHM entries do (0.98 V at 1 A); second VCE(sat) point (1 A, IC/IB = 20, typ only) read off Fig.6 (Fig.6 reads ~0.26 V at 500 mA; table typ 0.20 V used); Cib read off Fig.9 at VEB = 0.5 V (~94 pF at 1 V); Cob 12 pF from table (Fig.9 reads ~13 pF at 10 V). fT from table (Fig.8 peak ~400 MHz near 150-200 mA). Storage-time IB2 stored as magnitude. vaf is the library default (Fig.2 output curves too coarse for an Early voltage). Complement: 2SCR513P.",
+  "minutes": 10,
+  "verified": true
+ }
+}

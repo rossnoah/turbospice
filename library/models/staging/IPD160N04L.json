@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD160N04L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD160N04L G OptiMOS 3 Power-Transistor, PG-TO252-3 (Rev. 1.0, 2007-12-06); datasheet spells the part IPD160N04L G",
+  "fig": "Maximum ratings, Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 1-3)",
+  "vds": 40,
+  "id": 30,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   1e-05
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0133,
+    0.016
+   ],
+   [
+    4.5,
+    20,
+    0.0184,
+    0.023
+   ]
+  ],
+  "gfs": [
+   43,
+   22,
+   0.96,
+   30
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    9e-10,
+    1.2e-09
+   ],
+   "coss": [
+    2.3e-10,
+    3.1e-10
+   ],
+   "crss": [
+    1.1e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-08,
+   "max": 1.5e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 1.3e-09
+  },
+  "vsd": [
+   30,
+   0.96,
+   1.2
+  ],
+  "trr": [
+   null,
+   2.5e-08,
+   26
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD160N04L"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/IPD160N04L_G.pdf (archive-hosted copy of the Infineon datasheet; part is no longer manufactured)",
+  "datasheet_rev": "Rev. 1.0, 2007-12-06",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "PDF text layer is font-scrambled; all values read from rendered table pages 1-3. VGS(th) 1.2 min / 2 max V at ID=10 uA (no typ; null). RDS(on) 13.3/16 mOhm at VGS=10 V, ID=30 A and 18.4/23 mOhm at 4.5 V, ID=20 A. gfs 22 min / 43 typ S at ID=30 A, |VDS|>2*ID*RDS(on)max = 0.96 V. Ciss 900/1200, Coss 230/310, Crss 11 typ (no max) pF at VDS=20 V, 1 MHz. Qg 11 typ / 15 max nC, Qgd 1.3 nC at VDD=20 V, ID=30 A, VGS 0-10 V (also 5.5/7.3 nC at 0-4.5 V). VSD 0.96/1.2 V at IF=30 A. Qrr 25 nC at VR=20 V, IF=IS (IS = 26 A continuous rating), 400 A/us; trr not given (null). Rg 1.2 ohm typ. ID 30 A is the TC=25 C, VGS=10 V rating. lambda 0.005 as other Infineon OptiMOS 3 entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

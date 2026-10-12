@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB011N04L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB011N04L G OptiMOS 3 Power-Transistor, 40 V, PG-TO263-7 (Rev. 1.3, 2010-05-19); datasheet spells the part IPB011N04L G",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode table; Fig. 10 Typ. gate threshold voltage (25 C, ID=1 mA: ~1.7 V)",
+  "vds": 40,
+  "id": 180,
+  "vth": [
+   1.2,
+   1.7,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0008,
+    0.0011
+   ],
+   [
+    4.5,
+    100,
+    0.001,
+    0.0014
+   ]
+  ],
+  "gfs": [
+   370,
+   180,
+   0.22,
+   100
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2.2e-08,
+    2.9e-08
+   ],
+   "coss": [
+    4.1e-09,
+    5.5e-09
+   ],
+   "crss": [
+    2.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-07,
+   "max": 3.46e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 100,
+   "qgd": 2.7e-08
+  },
+  "vsd": [
+   100,
+   0.82,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB011N04L"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb011n04l-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.3, 2010-05-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel, logic level. PDF text layer is font-scrambled; all values read from rendered pages. VGS(th) min/max (1.2/2.0 V) are specified at ID=200 uA; the datasheet gives no typ in the table, so typ 1.7 V is read off Fig. 10 at 25 C, whose condition is ID=1 mA (ith set to 1 mA accordingly). gfs VDS condition |VDS|>2|ID|RDS(on)max = 2*100 A*1.1 mOhm = 0.22 V. Qg 260/346 nC at VGS 0-10 V, VDD=20 V, ID=100 A (a 4.5 V figure of 125/167 nC also given). Reverse recovery: only Qrr typ 120 nC at IF=IS (180 A), no trr, so trr left out (optional). Rg typ 1.5 Ohm from table.",
+  "minutes": 6,
+  "verified": true
+ }
+}

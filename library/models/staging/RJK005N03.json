@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RJK005N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RJK005N03 2.5V Drive Nch MOS FET (2-page datasheet, rohm.com/products/databook/tr/pdf/rjk005n03.pdf, archived 2006); identical tables in RJK005N03FRA Nch 30V 500mA Small Signal MOSFET (20160920 - Rev.001)",
+  "fig": "Absolute maximum ratings; Electrical characteristics table (VGS(th), RDS(on), |Yfs|, Ciss/Coss/Crss, Qg/Qgs/Qgd); Body diode characteristics (VSD max). No typical-characteristic curves in either datasheet.",
+  "vds": 30,
+  "id": 0.5,
+  "vth": [
+   0.8,
+   null,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    0.5,
+    0.4,
+    0.58
+   ],
+   [
+    4.0,
+    0.5,
+    0.42,
+    0.6
+   ],
+   [
+    2.5,
+    0.5,
+    0.65,
+    0.94
+   ]
+  ],
+  "gfs": [
+   null,
+   0.5,
+   10,
+   0.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    6e-11,
+    null
+   ],
+   "coss": [
+    2.4e-11,
+    null
+   ],
+   "crss": [
+    1.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-09,
+   "max": 4e-09,
+   "vgs": 4,
+   "vds": 24,
+   "id": 0.5,
+   "qgd": 7e-10
+  },
+  "vsd": [
+   0.5,
+   null,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RJK005N03"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20061018142851id_/http://www.rohm.com/products/databook/tr/pdf/rjk005n03.pdf",
+  "datasheet_rev": "RJK005N03 2-page datasheet (archived 2006-10-18); cross-checked against RJK005N03FRA 20160920 - Rev.001 (https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rjk005n03fra-e.pdf, via Wayback)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Current ROHM site and Mouser copy were blocked; used archived ROHM originals. VGS(th) typ and VSD typ not given (left null; fitter uses its own min/max handling). |Yfs| min 0.5 S only. Gate has an internal ESD protection diode (not modeled). No curves available.",
+  "minutes": 12,
+  "verified": true
+ }
+}

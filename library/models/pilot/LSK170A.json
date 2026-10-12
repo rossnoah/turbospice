@@ -1,0 +1,26 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "LSK170A",
+    "mfg": "Linear Systems",
+    "pol": "N",
+    "ds": "Linear Integrated Systems LSK170 A/B/C/D (Doc 201110, Rev A22, 11/19/2019)",
+    "fig": "Electrical Characteristics table p.2 (VDS = 10 V: IDSS(A) 2.6-6.5 mA, VGS(off) -0.2..-2 V, Gfs >= 14 mS / 22 typ at VGS = 0; Ciss 20 pF typ, Crss 5 pF typ at VDS = 15 V); IDSS typ from Fig. 'Output Characteristics LSK170A ID vs VDS' p.4 (VGS = 0, VDS = 10 V ~3.0 mA); gfs typ from Fig. 'GFS vs ID, LSK170A & B' p.5 (A curve ends ~20 mS at ~3.5 mA), cross-checked with p.6 'IDSS/gfs vs VGS(off)'; lambda from Fig. 'Output Conductance LSK170A GOS vs VDS' p.3 (~45 uS at ID = 3.04 mA, VDS 10-24 V)",
+    "vds": 10,
+    "idss": 0.003,
+    "gfs": 0.02,
+    "idss_lim": [0.0026, 0.0065],
+    "vgsoff_lim": [-2.0, -0.2],
+    "gfs_lim": [0.014, null],
+    "cgs": 1.5e-11,
+    "cgd": 5e-12,
+    "lambda": 0.015
+  },
+  "meta": {
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_a086ff7323054b5da3b91e364c90b3d4.pdf",
+    "datasheet_rev": "LSK170SeriesDSRevA22.pdf, Doc 201110 Rev A22 (11/19/2019)",
+    "status": "ok",
+    "notes": "Datasheet found from the product page https://www.linearsystems.com/jfetamplifierssingles/lsk170-series (its 'Datasheet' link). The adjacent 'Spice Model' link was not opened. Typicals: IDSS = 3.0 mA was read from the LSK170A output-characteristics curve at VGS = 0, VDS = 10 V (the table gives only the A-grade limits 2.6-6.5 mA). gfs = 20 mS was read from the GFS vs ID curve at the end of the A trace (the table's 22 mS typ covers the whole series and the min is 14 mS). With these, fit_models.py gives Vto = -2*IDSS/gfs = -0.30 V. That agrees with the A-grade output curves: square-root extrapolation of the VGS = 0..-0.25 V family gives about -0.33 V, inside the VGS(off) spec of -0.2..-2 V. Lambda: GOS ~45 uS at ID = 3.04 mA gives ~0.015 /V. The output-curve slope between 10 and 25 V suggests ~0.010, and I chose the direct GOS figure. Capacitances: cgd = Crss = 5 pF typ and cgs = Ciss - Crss = 15 pF. Both are measured at VDS = 15 V, ID = 100 uA, so VDG is about 15 V, while fit_models.junction_c0 assumes cgd is quoted at 10 V reverse (a small error). The table's VGS(off) is specified at ID = 1 nA, so it is not a square-law Vto. Noise data (en 0.9 nV/rtHz at 1 kHz, 1.4 at 10 Hz) is not consumed by fit_models.py, so no KF/AF fit was made. Curves were read by eye at 110 dpi (+/-5%).",
+    "minutes": 15
+  }
+}

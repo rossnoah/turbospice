@@ -1,0 +1,100 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN013100YSE",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN013-100YSE N-channel 100 V 13 mOhm standard level MOSFET in LFPAK56 (product data sheet, 18 December 2012; (c) Nexperia 2017 copy) (catalog name PSMN013100YSE, maker NXP -> Nexperia)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 9 'Transfer characteristics' (VDS = 10 V, Tj = 25 C: ID 10 A at VGS ~4.72 V, 20 A at ~5.04 V, 40 A at ~5.53 V, 60 A at ~5.93 V; read from the vector curve path calibrated to the gridlines); Fig. 8 'Forward transconductance' (VDS = 10 V, Tj = 25 C: gfs ~33 S at ID = 20 A)",
+  "vds": 100,
+  "id": 82,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.011,
+    0.013
+   ]
+  ],
+  "gfs": [
+   33,
+   null,
+   10,
+   20
+  ],
+  "transfer": [
+   [
+    4.72,
+    10.0
+   ],
+   [
+    5.04,
+    20.0
+   ],
+   [
+    5.53,
+    40.0
+   ],
+   [
+    5.93,
+    60.0
+   ]
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    3.775e-09,
+    null
+   ],
+   "coss": [
+    2.65e-10,
+    null
+   ],
+   "crss": [
+    1.92e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.5e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 20,
+   "qgd": 2.6e-08
+  },
+  "vsd": [
+   20,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   6.1e-08,
+   1.46e-07,
+   20
+  ],
+  "rg": 0.66,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN013100YSE"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN013-100YSE.pdf",
+  "datasheet_rev": "Product data sheet, 18 December 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN013-100YSE). LFPAK56, 100 V, standard level. Only one RDS(on) table point (VGS=10 V, ID=20 A); the Fig. 9 transfer curve (25 C; the curve that starts right of the 175 C one and crosses it near 6.1 V / 70 A) supplies the saturation Kp, its points re-read from the PDF vector path (earlier 4.86 V / 5.12 V readings for 10 A / 20 A were wrong), and gfs is read off Fig. 8 (33 S at 20 A, VDS=10 V). ID is the 25 C rating (58 A at Tmb=100 C). Caps typ only at VDS=50 V. Rg typ 0.66 ohm from table. trr/Qr at IS=20 A, dIS/dt=-100 A/us, VDS=50 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

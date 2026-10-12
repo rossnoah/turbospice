@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFVS8TG6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFVS8TG6S Super Fast Recovery Diode data sheet (2016.07 - Rev.B), TO-220AC",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, Io 8 A, IFSM 60 A); Electrical Characteristics table (VF 1.6 min / 2.5 typ / 3.0 max V at IF = 8 A; IR 0.03 typ / 10 max uA at 600 V; trr 12 typ / 20 max ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve (rightmost) read at 10 mA / 1 A / 8 A (0.53 / 1.33 / 2.52 V; 8 A reading matches table typ 2.5 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (19 pF)",
+  "vf": [
+   [
+    0.01,
+    0.53
+   ],
+   [
+    1.0,
+    1.33
+   ],
+   [
+    8.0,
+    2.52
+   ]
+  ],
+  "vf_max": [
+   8.0,
+   3.0
+  ],
+  "ct": [
+   1.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.2e-08,
+   "max": 2e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 8,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFVS8TG6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfvs8tg6s-e.pdf",
+  "datasheet_rev": "2016.07 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-220AC. Forward points digitized from a 300 dpi render of the 25 C VF-IF curve (log IF axis 0.01-100 A, linear VF 0-5000 mV) by pixel row scans located from the gridlines; 10 mA point is the curve's bottom end (0.533 V at 11.5 mA). Ct read off the VR-Ct curve by column scan (38.9 pF at 1 V, 25.7 pF at 4 V, 19.0 pF at 10 V, 14.0 pF at 30 V); 10 V value used. pdftotext drops the micro sign: IR units are uA. Datasheet also gives VF typ 1.8 V at 8 A / Tj = 125 C, trr 20 typ / 40 max ns at IF = 8 A, VR = 400 V, dIF/dt = 200 A/us, IRp 5.0 A and Qrr 145 nC at Tj = 125 C, tfr 110 ns / VFp 4.5 V; not used.",
+  "minutes": 8,
+  "verified": true
+ }
+}

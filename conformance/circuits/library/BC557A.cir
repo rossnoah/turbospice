@@ -15,7 +15,7 @@
 * check: vbesat0 typ 0.7 0.1 | VBE(sat) at IC = 0.01 A, IB = 0.0005 A (typical)
 * check: vbesat1 typ 1 0.1 | VBE(sat) at IC = 0.1 A, IB = 0.005 A (typical)
 * tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),V(ev),V(cs0),V(bs0),V(cs1),V(bs1)
-.model BC557A PNP(Is=1.671e-14 Bf=213.7 Nf=1 Vaf=50 Ikf=0.1122 Ise=1.016e-13 Ne=1.5 Br=4 Rb=44.44 Rc=2.506 Cje=1.184e-11 Mje=0.33 Vje=0.75 Cjc=7.223e-12 Mjc=0.33 Vjc=0.75 Tf=1.012e-9 Tr=5.059e-8 Xtb=1.5 Vceo=45 Icrating=0.1 mfg=onsemi)
+.model BC557A PNP(Is=1.671e-14 Bf=213.7 Nf=1 Vaf=50 Ikf=0.1122 Ise=1.016e-13 Ne=1.5 Br=3.989 Rb=44.44 Rc=2.5 Cje=1.184e-11 Mje=0.33 Vje=0.75 Cjc=7.223e-12 Mjc=0.33 Vjc=0.75 Tf=1.012e-9 Tr=5.059e-8 Xtb=1.5 Vceo=45 Icrating=0.1 mfg=onsemi)
 * hFE and VBE: base held at 0 V, emitter current forced, collector at VCE - 0.66 V
 Vb0 b0 0 0
 Ie0 e0 0 -1.011e-5

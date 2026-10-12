@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF05VAM1S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RF05VAM1S Super Fast Recovery Diode datasheet (2015.09 - Rev.B), TUMD2M",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, Io 0.5 A, IFSM 6 A); Electrical Characteristics table (VF 0.82 typ / 0.98 max at 0.5 A, IR typ 0.01 / max 10 uA at 100 V, trr 12 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25*IR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA / 1 A (0.606 / 0.715 / 0.879 V; reads 0.817 V at 0.5 A, matching table typ 0.82 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (7.3 pF)",
+  "vf": [
+   [
+    0.01,
+    0.606
+   ],
+   [
+    0.1,
+    0.715
+   ],
+   [
+    1.0,
+    0.879
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.98
+  ],
+  "ct": [
+   7.3e-12,
+   10
+  ],
+  "trr": {
+   "typ": 1.2e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 100,
+  "iave": 0.5,
+  "ir_max": [
+   100,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF05VAM1S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf05vam1s.pdf",
+  "datasheet_rev": "2015.09 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery (silicon epitaxial planar) diode, marked Not Recommended for New Designs by ROHM. Curves digitized by pixel scan of a 220 dpi render of page 2 (VF axis 0-1400 mV linear, IF log 0.001-10 A; Ct axis log 1-100 pF). Ct also read at 5 V (10.2 pF) and 20 V (5.3 pF). IR units print as 'mA' in the text layer (mu glyph lost); the VR-IR curve (nA axis, ~0.8 nA at 100 V, 25 C) confirms uA, so max is 10 uA.",
+  "minutes": 8,
+  "verified": true
+ }
+}

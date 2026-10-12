@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "PSMN5R325YLD"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No public datasheet found for PSMN5R3-25YLD (catalogue mfg NXP, now Nexperia). assets.nexperia.com/documents/data-sheet/PSMN5R3-25YLD.pdf returns Access Denied / bot challenge, the nexperia.com/pip/PSMN5R3-25YLD product page is 404, and the Wayback Machine has no snapshot of the nexperia.com, assets.nexperia.com or nxp.com datasheet URLs. Web searches turn up only the sibling parts PSMN5R4-25YLD (LFPAK56, 5.69 mOhm) and PSMN5R3-25MLD (LFPAK33). Both are different devices, so they were not used. Retry pass (2026-10-11): assets.nexperia.com and nexperia.com product page still return a bot 'Challenge Validation' page even with a browser user agent; the Wayback availability API and CDX search (url=*PSMN5R3-25YLD*, nxp.com/documents/data_sheet/PSMN5R3*) have no captures; datasheetarchive.com has no results; alldatasheet and octopart return Cloudflare 403; Mouser/LCSC searches show no match. Two web searches (incl. exact-phrase) again return only PSMN5R4-25YLD and PSMN5R3-25MLD. The 25 V YLD (LFPAK56) series goes 5R4 then 6R0, so PSMN5R3-25YLD may never have been a released Nexperia part. Sibling parts not used.",
+  "minutes": 14
+ }
+}

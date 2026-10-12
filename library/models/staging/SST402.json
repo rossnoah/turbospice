@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SST402",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems SST/U401 - SST/U406 Low Noise Low Drift Monolithic Dual N-Channel JFET Amplifier (Doc 201123 07/24/2019 Rev# A9); matching table spells the grade U402, electrical table common to SST/U401-406",
+  "fig": "Electrical Characteristics table p.1 (common to all grades: IDSS 0.5-10 mA at VDG = 10 V, VGS = 0; VGS(off) -0.5..-2.5 V at VDS = 15 V, ID = 1 nA; Gfss 2000-7000 uS at VDG = 10 V, VGS = 0; Gfs 1000-2000 uS at VDG = 15 V, ID = 200 uA); p.2 (GOS 2 uS typ / 2.7 max at VDS = 15 V, ID = 200 uA; Ciss 4 pF typ / 8 max, Crss 1.5 pF typ / 3 max at VDS = 15 V, ID = 200 uA); Matching table p.1 (U402 grade: |VGS1-2| <= 10 mV, drift <= 10 uV/C). No typical IDSS, VGS(off) or Gfss and no typical-characteristics figures. Cgs = Ciss - Crss = 2.5 pF; Cgd = Crss = 1.5 pF; lambda = GOS/ID = 2 uS / 200 uA",
+  "vds": 10,
+  "idss_lim": [0.0005, 0.01],
+  "vgsoff_lim": [-2.5, -0.5],
+  "gfs_lim": [0.002, 0.007],
+  "cgs": 2.5E-12,
+  "cgd": 1.5E-12,
+  "lambda": 0.01
+ },
+ "meta": {"parts": ["SST402"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_308e63da37984f968ba300664e2937fd.pdf",
+  "datasheet_rev": "Doc 201123 07/24/2019 Rev# A9",
+  "status": "partial",
+  "missing": ["idss", "gfs", "vto"],
+  "defaults_used": [],
+  "notes": "Monolithic dual; one device modelled. Datasheet (manufacturer product page SST/U401 Series, 'Datasheet' link) gives only min/max limits for IDSS (0.5-10 mA), VGS(off) (-0.5..-2.5 V) and Gfss (2-7 mS), with no typicals and no curves, so fit_models.py's jfet() has no idss+gfs or vto+idss pair without inventing a value. Caps and lambda are from table typicals. SST402 differs from SST401/403-406 only in matching (offset 10 mV, drift 10 uV/C).",
+  "minutes": 6}}

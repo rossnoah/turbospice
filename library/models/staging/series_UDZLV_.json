@@ -1,0 +1,31 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "UDZLV",
+  "mfg": "Rohm",
+  "ds": "ROHM UDZLV Series Zener Diode data sheet (UDZLV150 issue covering the series table), 2017/01/12 Rev.003; datasheet spells part numbers with a space, e.g. 'UDZLV 100'",
+  "fig": "Absolute Maximum Ratings (PD = 200 mW); Characteristic table p.2 (VZ min/max at Iz, IR max at VR; VZ test time 40 ms). No ZZT/ZZK limits anywhere in the datasheet. Curves on pp.4-5 (VF-IF, VR-Ct, Zz-Iz, VR-IR) are for UDZLV150 only",
+  "pd": 0.2,
+  "cols": ["suffix", "vz", "izt", "ir", "vr"],
+  "rows": [
+   ["51", 51, 0.002, 1e-06, 39],
+   ["56", 56, 0.002, 1e-06, 43],
+   ["62", 62, 0.002, 2e-07, 47],
+   ["68", 68, 0.002, 2e-07, 52],
+   ["75", 75, 0.002, 2e-07, 57],
+   ["82", 82, 0.002, 2e-07, 63],
+   ["91", 91, 0.001, 2e-07, 69],
+   ["100", 100, 0.001, 2e-07, 76],
+   ["110", 110, 0.001, 2e-07, 84],
+   ["120", 120, 0.001, 2e-07, 91],
+   ["130", 130, 0.001, 2e-07, 102],
+   ["150", 150, 0.001, 2e-07, 120]
+  ]
+ },
+ "meta": {"parts": ["UDZLV100", "UDZLV110", "UDZLV120", "UDZLV130", "UDZLV150", "UDZLV51", "UDZLV56", "UDZLV62", "UDZLV68", "UDZLV75", "UDZLV82", "UDZLV91"],
+  "datasheet_url": "https://docs.rs-online.com/b396/0900766b81623301.pdf",
+  "datasheet_rev": "2017/01/12 Rev.003",
+  "status": "partial",
+  "missing": ["zzt", "zzk", "izk", "vf"],
+  "defaults_used": [],
+  "notes": "All 12 parts are in the series table. vz is the nominal voltage from the part number (table gives only MIN/MAX, e.g. UDZLV91 85.0-96.0 V, UDZLV51 48.0-54.0 V); tol left out because the windows are not a uniform percentage (about +-6 to +-8%). The datasheet gives no ZZT/ZZK/IZK limits, so the zener fit cannot run. The typical curves are printed only for UDZLV150 (this copy is the UDZLV150 issue), so they are not used at family level: VF-IF at 25 C reads about 0.625 V @ 0.1 mA, 0.71 V @ 1 mA, 0.795 V @ 10 mA, 0.89 V @ 100 mA; Ct at f=1 MHz about 7.5 pF @ 0 V, 3 pF @ 10 V, 2.1 pF @ 40 V; Zz typical about 600 ohm @ 1 mA, 13 kohm @ 0.1 mA. Per-part datasheets for the other voltages were not obtained.",
+  "minutes": 8}}

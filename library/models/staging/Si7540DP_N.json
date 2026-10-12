@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7540DP_N",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7540DP N- and P-Channel 12-V (D-S) MOSFET (Document Number 71911, S09-0227-Rev. F, 09-Feb-09); this entry is the N-channel half of the complementary dual (catalogue name Si7540DP_N)",
+  "fig": "Absolute Maximum Ratings (VDS 12 V, ID 11.8 A at TA=25C, 10 s) p.1; Specifications table p.2 (N-Ch rows: VGS(th), RDS(on) at 4.5 V and 2.5 V, gfs, VSD, Qg/Qgd at VGS=4.5 V VDS=6 V, Rg); N-channel 'Capacitance' figure p.3 read at VDS = 6 V: Ciss ~1600 pF, Coss ~720 pF, Crss ~270 pF",
+  "vds": 12,
+  "id": 11.8,
+  "vth": [
+   0.6,
+   null,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    11.8,
+    0.014,
+    0.017
+   ],
+   [
+    2.5,
+    9.8,
+    0.02,
+    0.025
+   ]
+  ],
+  "gfs": [
+   32,
+   null,
+   5,
+   11.8
+  ],
+  "caps": {
+   "vds": 6,
+   "ciss": [
+    1.6e-09,
+    null
+   ],
+   "coss": [
+    7.2e-10,
+    null
+   ],
+   "crss": [
+    2.7e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.15e-08,
+   "max": 1.7e-08,
+   "vgs": 4.5,
+   "vds": 6,
+   "id": 11.8,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   2.9,
+   0.77,
+   1.2
+  ],
+  "rg": 1.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7540DP_N"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/71911/si7540dp.pdf",
+  "datasheet_rev": "Document Number 71911, S09-0227-Rev. F, 09-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: the datasheet URL was found by web search (not guessed) and downloaded directly from vishay.com; verified as a 10-page Vishay Siliconix datasheet PDF. Dual N+P part; modelled the N-channel device only. Capacitances are not tabulated, so Ciss/Coss/Crss were read off the N-channel Capacitance curve at VDS = 6 V. VGS(th) typ not given (min/max only). No Qrr given, so no trr field (trr typ 40 ns only).",
+  "minutes": 5,
+  "verified": true
+ }
+}

@@ -1,0 +1,74 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "SPA11N60C3",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon SPP11N60C3 / SPI11N60C3 / SPA11N60C3 CoolMOS Power Transistor (Rev. 3.3, 2018-02-09)",
+    "fig": "Electrical Characteristics tables (pages 2-4: static, dynamic, gate charge, inverse diode)",
+    "vds": 600,
+    "id": 11,
+    "vth": [
+      2.1,
+      3.0,
+      3.9,
+      0.0005
+    ],
+    "ron": [
+      [
+        10,
+        7,
+        0.34,
+        0.38
+      ]
+    ],
+    "gfs": [
+      8.3,
+      null,
+      5.32,
+      7
+    ],
+    "caps": {
+      "vds": 25,
+      "ciss": [
+        1.2e-09,
+        null
+      ],
+      "coss": [
+        3.9e-10,
+        null
+      ],
+      "crss": [
+        3e-11,
+        null
+      ]
+    },
+    "qg": {
+      "typ": 4.5e-08,
+      "max": 6e-08,
+      "vgs": 10,
+      "vds": 480,
+      "id": 11,
+      "qgd": 2.2e-08
+    },
+    "vsd": [
+      11,
+      1.0,
+      1.2
+    ],
+    "trr": [
+      4e-07,
+      6e-06,
+      11
+    ],
+    "rg": 0.86,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-spp-i-a11n60c3-ds-en.pdf",
+    "datasheet_rev": "Rev. 3.3, 2018-02-09",
+    "status": "ok",
+    "notes": "Shared datasheet (SPP/SPI/SPA); electrical characteristics identical, SPA is the FullPAK (Ptot 33 W, RthJC 3.8 K/W). Text layer clean. V(BR)DSS min 600 V (650 V headline is at Tjmax). Superjunction CoolMOS: Coss/Crss are strongly nonlinear (Coss 390 pF at 25 V vs Co(er)=45 pF, Co(tr)=85 pF over 0-480 V), so a VDMOS Cjo fit from the 25 V point will overstate Coss at high voltage; Co(er)/Co(tr) recorded here for reference only (fit_models.py has no field for them). Qg at VDD=480 V, ID=11 A. Qrr 6 uC / trr 400 ns at VR=480 V, IF=IS=11 A, 100 A/us -> Tt ~545 ns. gfs VDS = 2*ID*RDS(on)max = 5.32 V. RDS(on) at Tj=150 C is 0.92 ohm typ (held-out check possible).",
+    "minutes": 6
+  }
+}

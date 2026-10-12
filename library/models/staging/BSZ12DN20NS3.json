@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSZ12DN20NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSZ12DN20NS3 G OptiMOS 3 Power-Transistor 200 V, PG-TSDSON-8, Data Sheet Rev. 2.2 (2011-07-14); datasheet names the part 'BSZ12DN20NS3 G'",
+  "fig": "Maximum ratings table; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode table",
+  "vds": 200,
+  "id": 11.3,
+  "vth": [
+   2,
+   3,
+   4,
+   2.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    5.7,
+    0.108,
+    0.125
+   ]
+  ],
+  "gfs": [
+   12,
+   6,
+   1.425,
+   5.7
+  ],
+  "caps": {
+   "vds": 100,
+   "ciss": [
+    5.1e-10,
+    6.8e-10
+   ],
+   "coss": [
+    3.9e-11,
+    5.2e-11
+   ],
+   "crss": [
+    5.1e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.5e-09,
+   "max": 8.7e-09,
+   "vgs": 10,
+   "vds": 100,
+   "id": 5.7,
+   "qgd": 1.1e-09
+  },
+  "vsd": [
+   11.3,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7.4e-08,
+   2.12e-07,
+   11.3
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSZ12DN20NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsz12dn20ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2011-07-14",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 2/3/4 V at ID=25 uA. RDS(on) 108 typ / 125 max mOhm at VGS=10 V, ID=5.7 A (only one RDS(on) condition in the table; normal-level part). gfs 6 min / 12 typ S at ID=5.7 A, |VDS|>2|ID|RDS(on)max = 1.425 V. Caps at VDS=100 V, f=1 MHz: Ciss 510/680 pF, Coss 39/52 pF, Crss 5.1 pF typ (no max). Qg 6.5 typ / 8.7 max nC, Qgd 1.1 nC, VDD=100 V, ID=5.7 A, VGS 0..10 V. VSD 1.0 typ / 1.2 max V at IF=11.3 A. trr 74 ns, Qrr 212 nC at IF=IS=11.3 A, di/dt=100 A/us. Rg 1.9 ohm typ. ID 11.3 A is the TC=25 C rating.",
+  "minutes": 4,
+  "verified": true
+ }
+}

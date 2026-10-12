@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF1503S",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF1503SPbF/IRF1503LPbF HEXFET Power MOSFET (PD-95432A, 07/14/10); datasheet spells the part IRF1503SPbF",
+  "fig": "Absolute Maximum Ratings (ID 190 A silicon limited at TC=25C; 75 A package limited); Electrical Characteristics and Source-Drain Ratings tables (page 2); Fig 4 Typical Forward Transconductance vs Drain Current (25 C: ~130 S at 140 A); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.88 V at 140 A)",
+  "vds": 30,
+  "id": 190,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    140,
+    0.0026,
+    0.0033
+   ]
+  ],
+  "gfs": [
+   130,
+   75,
+   25,
+   140
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    5.73e-09,
+    null
+   ],
+   "coss": [
+    2.25e-09,
+    null
+   ],
+   "crss": [
+    2.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-07,
+   "max": 2e-07,
+   "vgs": 10,
+   "vds": 24,
+   "id": 140,
+   "qgd": 4.1e-08
+  },
+  "vsd": [
+   140,
+   0.88,
+   1.3
+  ],
+  "trr": [
+   7.1e-08,
+   1.1e-07,
+   140
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF1503S"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/446/DOC041446214.pdf",
+  "datasheet_rev": "PD-95432A, 07/14/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg in datasheet)",
+   "lambda"
+  ],
+  "notes": "Official IR datasheet (mirror copy, 'Downloaded from Arrow.com'); covers IRF1503SPbF (D2Pak) and IRF1503LPbF. gfs typ read from Fig 4 (25 C curve ~130 S at 140 A, VDS=25 V); table gives only min 75 S. VSD typ read from Fig 7 25 C curve at 140 A (~0.88 V). id uses the 190 A silicon-limited rating (75 A package limited). trr = [trr typ 71 ns, Qrr typ 110 nC, IF 140 A].",
+  "minutes": 6,
+  "verified": true
+ }
+}

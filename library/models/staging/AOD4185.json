@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOD4185",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AOD4185/AOI4185 40V P-Channel MOSFET (Rev 4.2, June 2024)",
+  "fig": "Features, Absolute Maximum Ratings and Electrical Characteristics tables",
+  "vds": 40,
+  "id": 40,
+  "vth": [
+   1.7,
+   1.9,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0125,
+    0.015
+   ],
+   [
+    4.5,
+    15,
+    0.016,
+    0.02
+   ]
+  ],
+  "gfs": [
+   50,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    2.55e-09,
+    null
+   ],
+   "coss": [
+    2.8e-10,
+    null
+   ],
+   "crss": [
+    1.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.2e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 8.6e-09
+  },
+  "vsd": [
+   1.0,
+   0.72,
+   1.0
+  ],
+  "trr": [
+   3.8e-08,
+   4.7e-08,
+   20
+  ],
+  "rg": 4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AOD4185"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOD4185.pdf",
+  "datasheet_rev": "Rev 4.2, June 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel DPAK (datasheet covers AOD4185 DPAK and AOI4185 IPAK). All values from the Electrical Characteristics table (magnitudes; signs dropped for pchan). VGS(th) 1.7/1.9/3 V at ID=-250uA (text renders micro as 'm'). RDS(on) typ/max 12.5/15 mohm at VGS=-10V, ID=-20A; 16/20 mohm at VGS=-4.5V, ID=-15A. gfs 50 S at VDS=-5V, ID=-20A. Caps typ only (no max given) at VGS=0, VDS=-20V, 1MHz. Qg(-10V) 42 typ / 55 max nC at VDS=-20V, ID=-20A; Qgd 8.6 nC (Qg(-4.5V) 18.6 nC not used). VSD 0.72 typ / 1 max at IS=-1A. trr 38 ns, Qrr 47 nC at IF=-20A, 100A/us. Rg 4 ohm typ. ID 40 A continuous at TC=25C (bond-wire limited).",
+  "minutes": 3,
+  "verified": true
+ }
+}

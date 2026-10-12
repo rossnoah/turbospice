@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPS090N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD090N03L G / IPF090N03L G / IPS090N03L G / IPU090N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 1.09, 2010-04-07); datasheet spells the part 'IPS090N03L G' (PG-TO251-3-11)",
+  "fig": "Maximum ratings (ID 40 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on) at 10 V and 4.5 V, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate Charge Characteristics (Qg 0-10 V, Qgd); Reverse Diode (VSD); Figure 10 'Typ. gate threshold voltage' (250 uA, read at Tj=25 C: ~1.73 V)",
+  "vds": 30,
+  "id": 40,
+  "vth": [
+   1.0,
+   1.73,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0075,
+    0.009
+   ],
+   [
+    4.5,
+    30,
+    0.0108,
+    0.0135
+   ]
+  ],
+  "gfs": [
+   55,
+   28,
+   0.81,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.2e-09,
+    1.6e-09
+   ],
+   "coss": [
+    5e-10,
+    6.6e-10
+   ],
+   "crss": [
+    2.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.8e-09
+  },
+  "vsd": [
+   30,
+   0.91,
+   1.1
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPS090N03L"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IPD090N03LG-DS-v01_09-en.pdf?fileId=db3a304320896aa201209d10d6e44c8c",
+  "datasheet_rev": "Rev. 1.09, 2010-04-07",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Official Infineon PDF shared by IPD/IPF/IPS/IPU090N03L G (PDF text layer scrambled; values read from rendered pages 1-3 and 6). All values at Tj=25 C; the table values are common to all four packages. VGS(th) table gives min 1.0 / max 2.2 V only; typ 1.73 V read from Figure 10 at 25 C. gfs 28 min / 55 typ S at ID=30 A, condition |VDS|>2|ID|RDS(on)max recorded as VDS=0.81 V (2*30 A*13.5 mOhm); vds field unused by fit. RDS(on) 7.5/9 mOhm at 10 V and 10.8/13.5 mOhm at 4.5 V, ID=30 A. Ciss 1200/1600, Coss 500/660, Crss 24 typ (no max) pF at VDS=15 V. Qg uses the VGS=0..10 V row (15 nC typ, no max; VDD=15 V, ID=30 A); Qgd 1.8 nC from the 0..4.5 V rows. Also Qg 7.4/9.8 nC at 0..4.5 V. VSD 0.91/1.1 V at IF=30 A. Qrr max 10 nC but no trr, so 'trr' omitted. RG typ 1.1 ohm. lambda 0.01 library default.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB168MM-60",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB168MM-60 Schottky Barrier Diode data sheet, SOD-123FL (PMDU), taping code TR (2022/01/18 Rev.003; file rb168mm-60tr-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 60 V, Io 1 A, IFSM 40 A, Tj 175 C); Characteristics table (VF typ 0.63 V / max 0.68 V at IF=1 A, IR typ 0.1 uA / max 1.5 uA at VR=60 V); VF-IF Characteristics Tj=25 C curve (~0.305 V at 0.2 mA, ~0.331 V at 0.5 mA, ~0.368 V at 2 mA, ~0.394 V at 5 mA, ~0.412 V at 10 mA, ~0.435 V at 20 mA, ~0.460 V at 50 mA, ~0.483 V at 0.1 A, ~0.511 V at 0.2 A, ~0.563 V at 0.5 A, ~0.622 V at 1 A); VR-Ct Characteristics (f=1 MHz, Tj=25 C: ~124 pF at 1 V, ~69 pF at 4 V, ~44.7 pF at 10 V, ~32.4 pF at 20 V, ~27.1 pF at 30 V)",
+  "vf": [
+   [
+    0.002,
+    0.368
+   ],
+   [
+    0.1,
+    0.483
+   ],
+   [
+    1.0,
+    0.63
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.68
+  ],
+  "ct": [
+   4.47e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 1,
+  "ir_max": [
+   60,
+   1.5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB168MM-60"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb168mm-60tr-e.pdf",
+  "datasheet_rev": "2022/01/18 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1 A / 60 V super-low-IR Schottky in SOD-123FL. Low/mid-current VF points read off the Tj=25 C curve (fourth from left; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 400 dpi render (log axis 100 A..0.1 mA, linear 0..1400 mV). The 1 A point uses the table typical VF (0.63 V); the curve reads 0.622 V there, consistent. Ct typical read from the VR-Ct figure at 10 V. trr dispersion map (avg 11.35 ns at IF=IR=0.1 A) not used for Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

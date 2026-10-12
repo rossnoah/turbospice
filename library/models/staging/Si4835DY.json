@@ -1,0 +1,42 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "Si4835DY",
+    "mfg": "Siliconix",
+    "pol": "P",
+    "ds": "Vishay Siliconix Si4835DY P-Channel 30-V (D-S) MOSFET, Document Number 70836, S-31062 Rev. B, 26-May-03",
+    "fig": "Product Summary, Absolute Maximum Ratings and Specifications tables (pages 1-2); page 3 'Capacitance' curve read at VDS = -15 V (Ciss ~2330 pF, Coss ~590 pF, Crss ~310 pF); page 3 'Transfer Characteristics' 25C curve (ID ~2.5 A at VGS 3.0 V, ~19 A at 4.0 V)",
+    "vds": 30,
+    "id": 8.0,
+    "vth": [1.0, null, null, 0.00025],
+    "ron": [
+      [10, 8.0, 0.0155, 0.019],
+      [4.5, 5.0, 0.027, 0.033]
+    ],
+    "gfs": [17, null, 15, 8.0],
+    "caps": {
+      "vds": 15,
+      "ciss": [2.33E-9, null],
+      "coss": [5.9E-10, null],
+      "crss": [3.1E-10, null]
+    },
+    "transfer": [
+      [3.0, 2.5],
+      [4.0, 19.0]
+    ],
+    "qg": {"typ": 2.1E-8, "max": 3.1E-8, "vgs": 5, "vds": 10, "id": 4.6, "qgd": 8.0E-9},
+    "vsd": [2.1, 0.75, 1.2],
+    "rg": 2.6,
+    "lambda": 0.01
+  },
+  "meta": {
+    "parts": ["Si4835DY"],
+    "datasheet_url": "https://www.farnell.com/datasheets/49242.pdf",
+    "datasheet_rev": "S-31062 Rev. B, 26-May-03",
+    "status": "partial",
+    "missing": ["vth typ", "vth max"],
+    "defaults_used": ["lambda"],
+    "notes": "Single P-channel SO-8 (original Si4835DY, not the BDY/DDY versions). Vishay doc 70836 hosted by Farnell. Magnitudes, signs dropped for pchan. VGS(th) gives only min -1.0 V at ID=-250uA (no typ, no max; page 4 has only a normalized VGS(th) variance curve), so fit_models cannot form vth_typ: partial, as with Si4431DY. RDS(on) typ/max 0.0155/0.019 at -10V/-8.0A and 0.027/0.033 at -4.5V/-5.0A. gfs 17 S typ at VDS=-15V, ID=-8.0A. VSD 0.75 typ / 1.2 max at IS=-2.1A. Qg 21 typ / 31 max nC at VDS=-10V, VGS=-5V, ID=-4.6A; Qgs 6.5, Qgd 8 nC (page 3 gate-charge curve at VDS=15V reaches 10 V at ~37 nC, not used). Rg 1.0/2.6/4.4 ohm. trr 40 typ / 80 max ns at IF=-2.1A but no Qrr, so trr omitted. Capacitances not tabulated: read from page 3 curve at 15 V. Transfer points read off page 3 25C curve (approximate). ID 8.0 A at TA=25C, t<=10 s.",
+    "minutes": 6
+  }
+}

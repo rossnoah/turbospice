@@ -1,0 +1,38 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SAR553P5",
+    "mfg": "ROHM",
+    "pol": "PNP",
+    "ds": "ROHM 2SAR553P5 Midium Power Transistors (-50V / -2A) (20150730 - Rev.001)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 180-450 at -50 mA, -2 V; VCE(sat) -200/-400 mV at -700 mA/-35 mA; fT 320 MHz at IE 300 mA, VCE -10 V; Cob 22 pF at -10 V; ton/tstg/tf 45/220/35 ns typ at IC -1 A, IB1 -100 mA, IB2 100 mA, VCC -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = -2 V curve; -5 V vs -2 V spacing for vaf), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C), Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib at 0.5 V)",
+    "hfe": [
+      [0.05, 2, 268, 180, 450],
+      [0.01, 2, 274, null, null],
+      [0.2, 2, 255, null, null],
+      [0.5, 2, 234, null, null],
+      [1.0, 2, 207, null, null],
+      [1.5, 2, 169, null, null],
+      [2.0, 2, 92, null, null]
+    ],
+    "vbe_on": [0.05, 2, 0.67, null],
+    "vcesat": [[0.7, 0.035, 0.2, 0.4]],
+    "vbesat": [[0.7, 0.035, 0.83, null]],
+    "ft": [320000000.0, 0.3, 10],
+    "cobo": [2.2e-11, 10],
+    "cibo": [2.07e-10, 0.5],
+    "vaf": 50,
+    "sw": {"vcc": 10, "ic": 1.0, "ib1": 0.1, "ib2": 0.1, "ts_typ": 2.2e-07},
+    "vceo": 50,
+    "icmax": 2.0
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar553p5t100-e.pdf",
+    "datasheet_rev": "20150730 - Rev.001",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Magnitudes used for PNP (signs dropped), as in existing ROHM entries; mfg written ROHM to match them (catalogue says Rohm). Datasheet title spells 'Midium'. Curve values read by pixel measurement of 300 dpi renders. hFE: the anchor typ 268 at 50 mA / 2 V comes from Fig.4's VCE = -2 V curve, since the table gives only min/max 180-450. The other points on the same curve are 274 at 10 mA, 255 at 0.2 A, 234 at 0.5 A, 207 at 1 A, 169 at 1.5 A and about 92 at 2 A (the curve falls steeply there, +-5). VBE(on) is 0.67 V at 50 mA from Fig.1, 25 C curve. VBE(sat) is 0.83 V at 700 mA, IC/IB = 20, from Fig.7, 25 C. Cib is 207 pF at 0.5 V from Fig.9; Fig.9 Cob reads about 21 pF at 10 V, which agrees with the table's 22 pF. vaf = 50 V comes from the hFE ratio between the -5 V and -2 V curves in Fig.4: about 1.057 at 10 mA, 1.060 at 50 mA and 1.067 at 100 mA, giving VA of roughly 51, 48 and 43 V. It is coarse (about 10 px separation, +-1 px), but it is not the library default. VCE(sat) typ/max and the switching numbers come from the table. No SPICE model was downloaded or opened.",
+    "minutes": 12
+  }
+}

@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MBRS340",
+  "mfg": "OnSemi",
+  "type": "schottky",
+  "ds": "onsemi MBRS320T3G/MBRS330T3G/MBRS340T3G Surface Mount Schottky Power Rectifier, MBRS340T3/D Rev. 14 (August 2017); datasheet spells the part MBRS340T3G",
+  "fig": "Maximum Ratings (VRRM 40 V, IF(AV) 3.0 A @ TL=110 C); Electrical Characteristics (VF max 0.50 V at 3.0 A, 25 C; iR max 2.0 mA at rated dc voltage, 25 C); Fig. 1 'Typical Forward Voltage' TJ=25 C curve read at 0.1 A = 0.285 V, 1 A = 0.36 V, 3 A = 0.42 V; Fig. 7 'Typical Capacitance' read ~210 pF at 4 V (658 pF at 0 V printed)",
+  "vf": [
+   [
+    0.1,
+    0.285
+   ],
+   [
+    1.0,
+    0.36
+   ],
+   [
+    3.0,
+    0.42
+   ]
+  ],
+  "vf_max": [
+   3.0,
+   0.5
+  ],
+  "ct": [
+   2.1e-10,
+   4
+  ],
+  "vrrm": 40,
+  "iave": 3,
+  "ir_max": [
+   40,
+   0.002
+  ]
+ },
+ "meta": {
+  "parts": [
+   "MBRS340"
+  ],
+  "datasheet_url": "http://web.archive.org/web/2020id_/https://www.onsemi.com/pub/Collateral/MBRS340T3-D.PDF",
+  "datasheet_rev": "MBRS340T3/D Rev. 14, August 2017",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Archived copy of onsemi's own datasheet (onsemi.com returned Access Denied to curl). Single diode, SMC package. Forward points are typical-curve readings at 25 C; capacitance read from Fig. 7 curve.",
+  "minutes": 6,
+  "verified": true
+ }
+}

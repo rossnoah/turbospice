@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOSP62530",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOSP62530 150V N-Channel AlphaSGT MOSFET (Rev 1.1, August 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TA=25C)",
+  "vds": 150,
+  "id": 5,
+  "vth": [
+   1.7,
+   2.2,
+   2.7,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.052,
+    0.063
+   ],
+   [
+    4.5,
+    2,
+    0.056,
+    0.07
+   ]
+  ],
+  "gfs": [
+   14,
+   null,
+   5,
+   5
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    6.75e-10,
+    null
+   ],
+   "coss": [
+    7.8e-11,
+    null
+   ],
+   "crss": [
+    4e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.15e-08,
+   "max": 2e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 5,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3.7e-08,
+   2.1e-07,
+   5
+  ],
+  "rg": 3.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AOSP62530"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOSP62530.pdf",
+  "datasheet_rev": "Rev 1.1, August 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel SO-8, VGS max +-20V. All values from the Electrical Characteristics table. VGS(th) 1.7/2.2/2.7 V at ID=250uA (text extraction shows 'mA' for the micro glyph). RDS(on) typ/max 52/63 mOhm at VGS=10V, ID=5A; 56/70 mOhm at VGS=4.5V, ID=2A (TJ=125C: 95/115 mOhm at 10V, not used). gfs 14 S at VDS=5V, ID=5A. Caps typ only at VGS=0, VDS=75V, 1MHz: Ciss 675, Coss 78, Crss 4 pF. Qg(10V) 11.5/20 nC at VGS=10V, VDS=75V, ID=5A (Qg(4.5V) 5.5/10 nC); Qgs 2.0 nC, Qgd 2.5 nC. VSD 0.7 typ / 1 max at IS=1A. trr 37 ns, Qrr 210 nC at IF=5A, 500A/us. Rg 3.0 ohm typ (1.5-4.5). ID = 5 A at TA=25C (no TC rating; IDM 20 A).",
+  "minutes": 2,
+  "verified": true
+ }
+}

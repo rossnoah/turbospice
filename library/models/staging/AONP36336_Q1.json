@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONP36336_Q1",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONP36336 30V Dual Asymmetric N-Channel MOSFET (Rev.2.0, December 2021); this entry is Q1 (catalogue name AONP36336_Q1)",
+  "fig": "Q1 Electrical Characteristics table p.2 (Static, Dynamic, Switching parameters); Absolute Maximum Ratings p.1 (VDS 30 V, Q1 ID 50 A at TC=25C)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.1,
+   1.5,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0039,
+    0.0047
+   ],
+   [
+    4.5,
+    20,
+    0.0045,
+    0.0057
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.33e-09,
+    null
+   ],
+   "coss": [
+    2.8e-10,
+    null
+   ],
+   "crss": [
+    3.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.9e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 2e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.1e-08,
+   1.9e-08,
+   20
+  ],
+  "rg": 0.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONP36336_Q1"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONP36336.pdf",
+  "datasheet_rev": "Rev.2.0, December 2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual asymmetric N-channel (DFN3.3x3.3B); modelled Q1 only from the Q1 table. VGS(th) 1.1/1.5/1.9 V (table prints ID=250mA, read as 250uA, a font rendering of the micro sign as on all AOS sheets). RDS(on) 10V typ 3.9 max 4.7 mohm, 4.5V typ 4.5 max 5.7 mohm, both ID=20A. gFS 100 S at VDS=5V ID=20A. Ciss 1330, Coss 280, Crss 35 pF at VDS=15V (typ only). Rg 0.8 typ (0.4-1.2). Qg(10V) 19 typ / 29 max nC, Qgd 2 nC at VDS=15V ID=20A. VSD 0.7 typ / 1 max at IS=1A. trr 11 ns, Qrr 19 nC at IF=20A. lambda=0.005 library default as other AOS parts. No curves needed.",
+  "minutes": 3,
+  "verified": true
+ }
+}

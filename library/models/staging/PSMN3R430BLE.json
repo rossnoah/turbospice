@@ -1,0 +1,106 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN3R430BLE",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN3R4-30BLE N-channel 30 V 3.4 mOhm logic level MOSFET in D2PAK (product data sheet, 12 October 2012; (c) Nexperia 2017 copy) (catalog name PSMN3R430BLE, maker NXP -> Nexperia)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 9 'Transfer characteristics' (VDS = 10 V, Tj = 25 C: ID 10 A at VGS ~2.45 V, 35 A at ~2.79 V, 55 A at ~3.00 V, 95 A at ~3.32 V); Fig. 8 'Forward transconductance' (VDS = 10 V, Tj = 25 C: gfs ~73 S at ID = 25 A)",
+  "vds": 30,
+  "id": 120,
+  "vth": [
+   1.3,
+   1.7,
+   2.15,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00295,
+    0.0034
+   ],
+   [
+    4.5,
+    25,
+    0.00425,
+    0.005
+   ]
+  ],
+  "gfs": [
+   73,
+   null,
+   10,
+   25
+  ],
+  "transfer": [
+   [
+    2.45,
+    10.0
+   ],
+   [
+    2.79,
+    35.0
+   ],
+   [
+    3.0,
+    55.0
+   ],
+   [
+    3.32,
+    95.0
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    4.682e-09,
+    null
+   ],
+   "coss": [
+    9.09e-10,
+    null
+   ],
+   "crss": [
+    4.38e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.1e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 1.22e-08
+  },
+  "vsd": [
+   25,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   3.7e-08,
+   3.8e-08,
+   25
+  ],
+  "rg": 1.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN3R430BLE"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN3R4-30BLE.pdf",
+  "datasheet_rev": "Product data sheet, 12 October 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN3R4-30BLE). D2PAK, 30 V, logic level. All values Tj=25 C. ID 120 A at Tmb=25 C, VGS=10 V (package-capped). VGS(th) 1.3/1.7/2.15 V at ID=1 mA. RDS(on) table points: 2.95/3.4 mOhm at VGS=10 V and 4.25/5 mOhm at VGS=4.5 V (ID=25 A). Transfer points read off Fig. 9 25 C curve (VDS=10 V) by pixel scan, approximate (10 A point corrected from 2.60 V to 2.45 V; ~19 A at 2.60 V, consistent with Fig. 6 ~13 A at VGS 2.6 V, VDS 2 V); gfs ~73 S at 25 A read off Fig. 8 (no gfs in table). Caps typ only at VDS=15 V, 1 MHz. Rg typ 1 ohm (0.5-2). QG(tot) 81 nC at VGS=10 V, VDS=15 V, ID=25 A; QGD 12.2 nC. VSD 0.85 typ / 1.2 max at IS=25 A. trr 37 ns, Qr 38 nC at IS=25 A, dIS/dt=100 A/us, VDS=15 V.",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR544R",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR544R PNP -2.5A -80V Middle Power Transistor, SOT-346T/TSMT3 datasheet (20160107 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -80 V, IC -2.5 A; hFE 120-390 at IC -100 mA, VCE -3 V; VCE(sat) typ -200 mV / max -400 mV at IC/IB -1 A/-50 mA; fT 280 MHz typ at IE 500 mA, VCE -10 V; Cob 32 pF typ at VCB -10 V; ton/tstg/tf 50/400/40 ns typ at IC -1.3 A, IB1 -130 mA, IB2 130 mA, VCC ~-10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE -3 V, 25 C: VBE ~0.555 V at 1 mA, ~0.61 V at 10 mA, ~0.655 V at 50 mA, ~0.675 V at 100 mA, ~0.73 V at 500 mA, ~0.764 V at 1 A, ~0.82 V at 2 A); Fig.2 'Typical Output Characteristics' (Early slope 0.7 -> 1.9 V: IB -0.5 mA 0.118 -> 0.123 A, IB -1.0 mA 0.231 -> 0.240 A, IB -1.5 mA 0.337 -> 0.352 A, VA ~28-30 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE -3 V, 25 C: ~220 at 2-10 mA, ~219 at 20 mA, ~217 at 50 mA, ~215 at 100 mA, ~211 at 200 mA, ~204 at 500 mA, ~199 at 700 mA, ~191 at 1 A, ~167 at 1.5 A; ~144 at 2 A not used, quasi-saturation knee; -5 V and -3 V curves overlap below ~1 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.047 V at 100 mA, ~0.123 V at 500 mA, ~0.218 V at 1 A; IC/IB = 10: ~0.326 V at 2 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.72 V at 100 mA, ~0.80 V at 500 mA, ~0.85 V at 1 A, ~0.91 V at 2 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (~280 MHz at 500 mA, consistent with table); Fig.9 capacitance curves (Cib ~393 pF at VEB 0.5 V; Cob ~32 pF at VCB 10 V, consistent with table)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    215,
+    120,
+    390
+   ],
+   [
+    0.002,
+    3,
+    220,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    220,
+    null,
+    null
+   ],
+   [
+    0.05,
+    3,
+    217,
+    null,
+    null
+   ],
+   [
+    0.2,
+    3,
+    211,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    204,
+    null,
+    null
+   ],
+   [
+    0.7,
+    3,
+    199,
+    null,
+    null
+   ],
+   [
+    1.0,
+    3,
+    191,
+    null,
+    null
+   ],
+   [
+    1.5,
+    3,
+    167,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.675,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.2,
+    0.4
+   ],
+   [
+    0.1,
+    0.005,
+    0.047,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.123,
+    null
+   ],
+   [
+    2.0,
+    0.2,
+    0.326,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.72,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.8,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.85,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.91,
+    null
+   ]
+  ],
+  "ft": [
+   280000000.0,
+   0.5,
+   10
+  ],
+  "cobo": [
+   3.2e-11,
+   10
+  ],
+  "cibo": [
+   3.93e-10,
+   0.5
+  ],
+  "vaf": 30,
+  "sw": {
+   "vcc": 10,
+   "ic": 1.3,
+   "ib1": 0.13,
+   "ib2": 0.13,
+   "ts_typ": 4e-07
+  },
+  "vceo": 80,
+  "icmax": 2.5
+ },
+ "meta": {
+  "parts": [
+   "2SAR544R"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar544rtl-e.pdf",
+  "datasheet_rev": "20160107 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP; magnitudes stored positive as in other PNP entries. Table gives hFE limits at 100 mA/3 V, VCE(sat), fT, Cob and switching times; hFE typicals, VBE(on), VBE(sat), Cib and VA are curve readings (Fig.1/2/4/6/7/9, pixel-measured from a 300 dpi render). vbe_on max not given (null). vcesat lists the table point first (typ 200 mV, max 400 mV; Fig.6 reads 0.218 V there) so the Rc fit anchors on it. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vaf=30 from the Fig.2 output slopes (~28-30 V; not a library default); Fig.4's -5 V and -3 V curves overlap within line width below 1 A, so it gives no usable VA. hFE 2 A point (~144 at -3 V) omitted (quasi-saturation knee).",
+  "minutes": 12,
+  "verified": true
+ }
+}

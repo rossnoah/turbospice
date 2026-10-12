@@ -1,0 +1,44 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SC5662",
+    "mfg": "Rohm",
+    "pol": "NPN",
+    "ds": "ROHM 2SC5662 High-frequency Amplifier Transistor (11V, 50mA, 3.2GHz), SOT-723/VMT3 (20150909 - Rev.002)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 11 V, IC 50 mA; hFE 56-180 at VCE 10 V, IC 5 mA; VCE(sat) max 500 mV at IC 10 mA, IB 5 mA; fT 3.2 GHz typ (1.4 min) at VCE 10 V, IE -10 mA; Cob 0.8 pF typ (1.5 max) at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = 2 V, 25 C curve: VBE ~0.68 V at 0.1 mA, ~0.73 V at 1 mA, ~0.78 V at 10 mA); Fig.2 'Typical Output Characteristics' (Early slope 2 -> 5 V: IB = 100 uA ~8.4 -> 8.9 mA, IB = 200 uA ~16.4 -> 17.0 mA, VA roughly 55-90 V; taken as 70 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 10 V, 25 C: ~97 at 0.1 mA, ~96 at 1 mA, ~94 at 5 mA, ~92 at 10 mA, ~88 at 20 mA, ~78 at 30 mA, ~62 at 50 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C: IC/IB = 2: ~0.060 V at 10 mA, ~0.16 V at 50 mA; IC/IB = 10: ~0.085 V at 10 mA, ~0.23 V at 50 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 2, 25 C: ~0.88 V at 10 mA, ~0.95 V at 50 mA); Fig.8 fT vs. IE (VCE = 10 V: peak ~3.3 GHz near 10-15 mA, consistent with table); Fig.9 Cob/Cre vs. VCB (Cob ~0.8 pF at 10 V, agrees with table; no Cib)",
+    "hfe": [
+      [0.005, 10, 94, 56, 180],
+      [0.0001, 10, 97, null, null],
+      [0.001, 10, 96, null, null],
+      [0.01, 10, 92, null, null],
+      [0.02, 10, 88, null, null],
+      [0.03, 10, 78, null, null],
+      [0.05, 10, 62, null, null]
+    ],
+    "vbe_on": [0.01, 2, 0.78, null],
+    "vcesat": [
+      [0.01, 0.005, 0.06, 0.5],
+      [0.01, 0.001, 0.085, null],
+      [0.05, 0.005, 0.23, null]
+    ],
+    "vbesat": [
+      [0.01, 0.005, 0.88, null],
+      [0.05, 0.025, 0.95, null]
+    ],
+    "ft": [3200000000.0, 0.01, 10],
+    "cobo": [8e-13, 10],
+    "vaf": 70,
+    "vceo": 11,
+    "icmax": 0.05
+  },
+  "meta": {
+    "parts": ["2SC5662"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sc5662t2lp-e.pdf",
+    "datasheet_rev": "20150909 - Rev.002",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance Cib/Cie in table or figures; Fig.9 gives only Cob and Cre)"],
+    "defaults_used": [],
+    "notes": "RF NPN (UHF/VHF amplifier, oscillator, converter), same family as 2SC3838K/2SC4083/2SC4726. 2sc5662-e.pdf / 2sc5662t2l-e.pdf on fscdn.rohm.com return 404; the datasheet is hosted as 2sc5662t2lp-e.pdf. fit_models.py requires cibo, which the datasheet does not give, so status partial (same as 2SC3838K). hFE anchor typ (94 at 5 mA, 10 V) read off Fig.4; table gives only 56-180 limits (N 56-120 / P 82-180 ranks). VBE(sat) curve typicals placed in the min slot as in other ROHM entries. vbe_on from Fig.1 at VCE = 2 V (no table VBE). vaf read from Fig.2, not a default. No switching-time data, so no sw block.",
+    "minutes": 8
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "LSJ289C",
+    "mfg": "Linear_Systems",
+    "pol": "P",
+    "ds": "Linear Integrated Systems LSJ289 Low Noise, Low Capacitance Single P-Channel JFET (Doc 201185 07/23/2019 Rev#A6 ECN# LSJ289). The datasheet defines no A/B/C grades; 'LSJ289C' does not appear in it",
+    "fig": "Electrical Characteristics table p.1 (VDS = -15 V: VGS(off) 1.5..5.0 V at ID = -1 nA, IDSS -2.5..-30 mA, Gfs >= 1500 uS at VGS = 0, GOS 38 uS typ at VGS = 0; Ciss 8 pF typ, Crss 3 pF typ at VDS = -15 V, ID = -500 uA); idss and gfs typ from Fig. 'Drain Current and Transconductance vs. Gate-Source Cutoff Voltage' p.3 at VGS(off) = 3 V (VDG = -10 V, VGS = 0: IDSS ~ -12 mA, gfs ~ 7 mS); lambda from Fig. 'On-Resistance and Output Conductance vs. Gate-Source Cutoff Voltage' p.4 (gos ~ 22 uS at VGS(off) = 3 V, VDG = -10 V, VGS = 0; lambda ~ gos/IDSS ~ 0.002); cgs = Ciss - Crss = 5 pF, cgd = Crss = 3 pF from the table",
+    "vds": -10,
+    "idss": 0.012,
+    "gfs": 0.007,
+    "idss_lim": [0.0025, 0.03],
+    "vgsoff_lim": [1.5, 5.0],
+    "gfs_lim": [0.0015, null],
+    "cgs": 5e-12,
+    "cgd": 3e-12,
+    "lambda": 0.002
+  },
+  "meta": {
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_71009012c6c342ba8a76eb0339ef2111.pdf",
+    "datasheet_rev": "Doc 201185 07/23/2019 Rev#A6 ECN# LSJ289",
+    "status": "partial",
+    "missing": ["C-grade definition (datasheet has no grade suffixes; cannot tie 'C' to an IDSS/VGS(off) bin)"],
+    "defaults_used": [],
+    "notes": "Only manufacturer datasheet is LSJ289DSRevA6.pdf (5 pages, linked as 'Datasheet' on linearsystems.com/jfetamplifierssingles/lsj289; the adjacent Spice Model link was not opened). It has no A/B/C grades, so the 'C' suffix in the catalogue name cannot be matched (same situation as LSK589B). The entry models the datasheet's typical device (VGS(off) = 3 V, the device all typical curves are drawn for): IDSS 12 mA and gfs 7 mS read off p.3 'Drain Current and Transconductance vs VGS(off)' at VGS(off) = 3 V, giving Vto = -2*IDSS/gfs = -3.4 V, consistent with VGS(off) = 3 V. Caveat: the typical curves are not mutually consistent (p.3 Output Characteristics at VGS(off) = 3 V shows ~16.5 mA at VGS = 0, VDS = -10 V, while p.4 Transfer Characteristics shows ~6.8 mA at VGS = 0, 25 C); the IDSS/gfs-vs-VGS(off) figure was used because it gives both quantities at one condition. lambda from gos curve (22 uS / 12 mA ~ 0.0018, rounded to 0.002); the table's GOS 38 uS typ at VDS = -15 V (unspecified IDSS) would give ~0.003. Capacitances from table typicals (Ciss 8 pF, Crss 3 pF); the Ciss/Crss vs VGS curves on p.3/p.4 show lower values (~2-4 pF / ~1-1.5 pF), another inconsistency. Magnitudes for P-channel limits as in existing entries; vds negative as in J270/2N5460. If the coordinator accepts the base LSJ289 typical device for the C name, everything fit_models.jfet() needs is present.",
+    "minutes": 10
+  }
+}

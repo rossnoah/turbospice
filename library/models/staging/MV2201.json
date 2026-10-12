@@ -1,0 +1,42 @@
+{
+ "family": "varactors",
+ "entry": {
+  "name": "MV2201",
+  "mfg": "OnSemi",
+  "ds": "Motorola (onsemi predecessor) 'General Purpose Abrupt Junction Tuning Diodes' sheet, MV2101-MV2115 / MV2201-MV2215 / MMBV2101-MMBV2109, Case 182-02 TO-92; no document number or revision printed",
+  "fig": "Selector table: MV2201 CT 6.8 pF nom +/-20% at VR = 4 V, 1 MHz; Cap ratio C1/C10 1.9 min; Q 300 min at 4 V, 50 MHz; 25 V max working voltage. Typical CT vs VR figure (curve 'MV2101, MV2201*, MMBV2101', TA = 25 C, f = 1 MHz) read: ~10 pF at 1 V, ~8.4 pF at 2 V, ~6.6 pF at 4 V, ~4.7 pF at 10 V, ~3.05 pF at 30 V -> C1/C10 typ ~2.1",
+  "ct": [
+   6.8e-12,
+   4
+  ],
+  "ct_lim": [
+   5.44e-12,
+   8.16e-12
+  ],
+  "ratio": {
+   "v1": 1,
+   "v2": 10,
+   "typ": 2.1,
+   "min": 1.9
+  },
+  "q": [
+   300,
+   4,
+   50000000.0
+  ],
+  "vr": 25
+ },
+ "meta": {
+  "parts": [
+   "MV2201"
+  ],
+  "datasheet_url": "https://www.datasheet4u.com/pdf/404174/MV2201.pdf",
+  "datasheet_rev": "Motorola, undated (no rev printed)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "onsemi's current tuning-diode datasheet (MMBV2101LT1/D Rev 4) does not list MV2201, so the original Motorola sheet (onsemi's predecessor) was used, via a datasheet4u archive copy (1-page PDF, verified). ct_lim is the printed +/-20% tolerance. ratio.typ (2.1) is read off the typical CT-vs-VR curve shared with MV2101; the datasheet prints only a C1/C10 minimum (1.9) and no maximum, so ratio.max is omitted. q uses the printed minimum Q (300 at 4 V, 50 MHz) because no typical value is given. vr = 25 V max working voltage. mfg written as the catalogue's 'OnSemi'; existing varactor entries use 'onsemi', so the coordinator may need to normalise it.",
+  "minutes": 12,
+  "verified": true
+ }
+}

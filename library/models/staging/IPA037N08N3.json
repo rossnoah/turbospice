@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPA037N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPA037N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO220-FP, Data Sheet Rev. 2.1 (2013-08-27); datasheet spells the part 'IPA037N08N3 G'",
+  "fig": "Maximum ratings (ID 75 A at TC=25 C, package limited); Static characteristics (VGS(th) 2/2.8/3.5 V at 155 uA, RDS(on) at VGS=10 V and 6 V, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=40 V, 1 MHz); Gate Charge Characteristics (Qg 0-10 V, Qgd); Reverse Diode (VSD, trr, Qrr)",
+  "vds": 80,
+  "id": 75,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   0.000155
+  ],
+  "ron": [
+   [
+    10,
+    75,
+    0.0032,
+    0.0037
+   ],
+   [
+    6,
+    38,
+    0.0039,
+    0.0062
+   ]
+  ],
+  "gfs": [
+   132,
+   66,
+   0.555,
+   75
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    6.1e-09,
+    8.11e-09
+   ],
+   "coss": [
+    1.64e-09,
+    2.18e-09
+   ],
+   "crss": [
+    5.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.8e-08,
+   "max": 1.17e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 75,
+   "qgd": 1.7e-08
+  },
+  "vsd": [
+   75,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   6.2e-08,
+   1.3e-07,
+   75
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPA037N08N3"
+  ],
+  "datasheet_url": "https://storage.googleapis.com/graviton-electric-symbols/document_assets/lcsc/2005291937_Infineon-Technologies-IPA037N08N3-G_C536307.pdf",
+  "datasheet_rev": "Rev. 2.1, 2013-08-27",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's own datasheet PDF (Rev. 2.1), archived copy on the LCSC asset store; infineon.com direct link returned HTML. All values from the tables at Tj=25 C; no curves needed. gfs 66 min / 132 typ at |VDS|>2|ID|RDS(on)max, ID=75 A, recorded as VDS=0.555 V (2*75 A*3.7 mOhm). Qg 88/117 nC VGS 0-10 V, VDD=40 V, ID=75 A; Qgd 17 nC, Qgs 29 nC, Vplateau 4.8 V. Crss 59 pF typ, no max. VSD 1.0/1.2 V at IF=75 A. trr 62 ns, Qrr 130 nC at VR=40 V, IF=IS (75 A), 100 A/us; recorded IF=75 A. ID 75 A is package limited (chip 178 A). RG 1.9 ohm typ.",
+  "minutes": 4,
+  "verified": true
+ }
+}

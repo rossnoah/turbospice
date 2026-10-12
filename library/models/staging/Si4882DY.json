@@ -1,0 +1,31 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4882DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4882DY N-Channel Reduced Qg, Fast Switching MOSFET (Document Number 70878, S-00271-Rev. A, 26-Apr-99)",
+  "fig": "Absolute Maximum Ratings and Specifications tables (Static, Dynamic), page 2-1/2-2; Capacitance figure (page 2-3) read at VDS=15 V; Transfer Characteristics figure (page 2-2, 25 C curve)",
+  "vds": 30,
+  "id": 11,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [[10, 11, 0.0087, 0.0105], [4.5, 8, 0.017, 0.0205]],
+  "gfs": [26, null, 15, 11],
+  "caps": {"vds": 15, "ciss": [1.43e-09, null], "coss": [5.6e-10, null], "crss": [2.35e-10, null]},
+  "qg": {"typ": 1.35e-08, "max": 1.7e-08, "vgs": 5, "vds": 15, "id": 11, "qgd": 6e-09},
+  "transfer": [[3.0, 2.3], [3.5, 8.5], [4.0, 24], [4.5, 40]],
+  "vsd": [2.3, 0.70, 1.1],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": ["Si4882DY"],
+  "datasheet_url": "https://www.vishay.com/docs/70878/si4882dy.pdf",
+  "datasheet_rev": "Document Number 70878, S-00271-Rev. A, 26-Apr-99",
+  "status": "partial",
+  "missing": ["vth typ", "vth max"],
+  "defaults_used": ["rg (no Rg given; 2 ohm)", "lambda (0.005)"],
+  "notes": "Retry: a fresh web search returned the Vishay URL vishay.com/docs/70878/si4882dy.pdf directly (not guessed); downloaded and checked it is the 4-page Vishay Siliconix datasheet (plus legal notice). Single N-channel 30 V SO-8. VGS(th) is given as 1.0 V min only (VDS=VGS, ID=250 uA; the table prints 'mA', a typo): no typical, no maximum, and the threshold figure is variance-only, so fit_models.py cannot get vth_typ; recorded as [1.0, null, null, 0.00025] and marked partial (same as IRF9410/IRF7404). Tables: RDS(on) 8.7/10.5 mOhm at 10V/11A, 17/20.5 mOhm at 4.5V/8A; gfs typ 26 S at VDS=15V, ID=11A (no min); Qg 13.5/17 nC, Qgs 3.9, Qgd 6.0 nC typ at VDS=15V, VGS=5V, ID=11A; VSD 0.70/1.1 V at IS=2.3A; trr 40/70 ns at IF=2.3A, 100 A/us but no Qrr, so trr is left out. No capacitance table: Ciss/Coss/Crss ~1430/560/235 pF read off the Capacitance figure at VDS=15 V. Transfer readings from the 25 C (middle) curve, VDS not stated, linear axis so low-current points are coarse: ~2.3 A at 3.0 V, ~8.5 A at 3.5 V, ~24 A at 4.0 V, ~40 A at 4.5 V. ID 11 A at TA=25 C (9 A at 70 C), IDM 50 A, PD 2.5 W. mfg kept as catalogue 'Siliconix' (datasheet is Vishay Siliconix).",
+  "minutes": 6
+ }
+}

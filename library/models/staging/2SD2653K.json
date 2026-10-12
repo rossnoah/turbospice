@@ -1,0 +1,113 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2653K",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2653K Transistors - Low frequency amplifier (SMT3/SC-59; 2-page legacy datasheet, appendix Appendix1-Rev1.0)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 2 A; hFE 270-680 at 200 mA, 2 V; VCE(sat) 90 mV typ / 180 mV max at 1 A / 50 mA; fT 360 MHz typ at IE -200 mA, VCE 2 V; Cob 20 pF typ at VCB 10 V); Fig.1 'DC current gain vs. collector current' (25 C, VCE = 2 V: 474 at 1 mA, 471 at 10 mA, 462 at 100 mA, 451 at 200 mA, 435 at 500 mA, 407 at 1 A, 391 at 1.5 A); Fig.3 'Collector-emitter saturation voltage vs. collector current' (25 C, IC/IB = 10: 0.015 V at 100 mA; IC/IB = 20 about 0.095 V at 1 A, agrees with the table typ); Fig.4 'Grounded emitter propagation characteristics' (25 C, VCE = 2 V: VBE 0.567 V at 1 mA, 0.618 V at 10 mA, 0.687 V at 100 mA, 0.717 V at 200 mA, 0.756 V at 500 mA); Fig.7 'Collector output capacitance / Emitter input capacitance' (Cib 145 pF at VEB 0.5 V; Cob 44 pF at 0.5 V, about 20 pF at 10 V agreeing with the table)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    451,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    474,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    471,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    462,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    435,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    407,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    391,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.717,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.09,
+    0.18
+   ],
+   [
+    0.1,
+    0.01,
+    0.015,
+    null
+   ]
+  ],
+  "vbesat": [],
+  "ft": [
+   360000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   2e-11,
+   10
+  ],
+  "cibo": [
+   1.45e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 12,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SD2653K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2653k.pdf",
+  "datasheet_rev": "legacy 2-page ROHM datasheet (no revision printed; appendix Appendix1-Rev1.0)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet)"
+  ],
+  "notes": "NPN, 12 V / 2 A. hFE anchor typ (451 at 200 mA, 2 V) read off Fig.1, table gives only 270-680 limits. Fig.2 is titled 'Base-emitter saturation voltage' but its axis and values (5 mV-0.2 V at IC/IB = 20) are a collector-emitter saturation curve, so the datasheet has no usable VBE(sat) data; vbesat left empty (fit_models treats it as optional). Fig.6 switching times are given without IB1/IB2 conditions (tstg about 160 ns at 1 A), so no sw block. fT and Cob from the table; Cib read from Fig.7. Curve values read by pixel measurement of a 250 dpi render.",
+  "minutes": 14,
+  "verified": true
+ }
+}

@@ -1,0 +1,141 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2661",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2661 Middle Power Transistor (12V / 2A), SOT-89/MPT3 (20190527 - Rev.004)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 2 A; hFE 270-680 at 200 mA, 2 V; VCE(sat) 90 mV typ / 180 mV max at 1 A / 50 mA; fT 360 MHz typ at IE = -200 mA, VCE = 2 V; Cob 20 pF typ at VCB = 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = 2 V, 25 C: VBE 0.567 V at 1 mA, 0.62 V at 10 mA, 0.69 V at 100 mA, 0.717 V at 200 mA, 0.756 V at 500 mA, 0.778 V at 800 mA); Fig.2 'Typical Output Characteristics' (Early slope between VCE 0.5 and 1.0 V: IB = 0.5 mA 0.231 -> 0.235 A, 1.0 mA 0.438 -> 0.446 A, 1.5 mA 0.633 -> 0.644 A, 2.0 mA 0.816 -> 0.835 A; VA about 30/28/27/21 V, median 27 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (VCE = 2 V, 25 C curve: 472 at 1 mA, 470 at 10 mA, 461 at 100 mA, 451 at 200 mA, 435 at 500 mA, 411 at 1 A, 388 at 1.5 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (25 C, IC/IB = 20: 0.0168 V at 100 mA, 0.050 V at 500 mA, 0.090 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.748 V at 100 mA, 0.837 V at 500 mA, 0.904 V at 1 A); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE = 2 V: peak about 370 MHz near 0.4 A, consistent with the 360 MHz table typical); Fig.9 capacitance curves (Cib 141 pF at VEB = 0.5 V; Cob about 22 pF at 10 V, table 20 pF used)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    451,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    472,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    470,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    461,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    435,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    411,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    388,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.756,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.62
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.09,
+    0.18
+   ],
+   [
+    0.5,
+    0.025,
+    0.05,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.0168,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.904,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.837,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.748,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   2e-11,
+   10
+  ],
+  "cibo": [
+   1.41e-10,
+   0.5
+  ],
+  "vaf": 27,
+  "vceo": 12,
+  "icmax": 2
+ },
+ "meta": {
+  "parts": [
+   "2SD2661"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2661t100-e.pdf",
+  "datasheet_rev": "20190527 - Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "NPN. hFE anchor typ 451 at 200 mA / 2 V read off Fig.3 (25 C curve, the middle one; the table gives only 270-680 limits). Curve readings digitised from 400 dpi renders. VBE(on) has no table spec: vbe_on taken from Fig.1 at 500 mA and vbe_low from Fig.1 at 10 mA so the fit can split Is and ohmic drop. VBE(sat) curve typicals in the min slot as in other ROHM entries. VCE(sat) at 1 A uses the table typ/max (Fig.6 agrees at 0.09 V). No switching-time data, so no sw block. vaf read from Fig.2 (not a default).",
+  "minutes": 14,
+  "verified": true
+ }
+}

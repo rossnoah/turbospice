@@ -1,0 +1,14 @@
+{
+ "family": "diodes",
+ "entry": {},
+ "meta": {
+  "parts": ["GSD2004W-V"],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: still not extracted. The shared WebSearch budget for the turn (200 calls) was again exhausted before the first search, so no datasheet URL (Vishay, Wayback copy, or distributor/archive copy) could be located. Not attempted: guessing Vishay document numbers (forbidden by the brief), and routing searches through curl or third-party search/archive search endpoints (not allowed under the search limit). First attempt hit the same limit. Part is a dual small-signal switching diode in SOT-323; the entry would model one device. Re-run once web search is available.",
+  "minutes": 2
+ }
+}

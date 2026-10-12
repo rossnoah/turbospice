@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5TH1512",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5TH1512-M3 Hyperfast Rectifier, 15 A FRED Pt G5, TO-220AC 2L (Document Number 96581, Revision 16-May-2022); datasheet orders it as VS-E5TH1512-M3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 15 A at TC = 110 C, D = 0.50); Electrical Specifications (VF typ 1.9 V / max 2.5 V at IF = 15 A, 25 C; IR max 50 uA at rated VR, 25 C; CT typ 10 pF at VR = 200 V); Fig. 1 'Forward Voltage Drop Characteristics' TJ = 25 C curve read at 0.1 A (0.74 V) and 1 A (1.12 V), 15 A from the table typical (1.9 V; curve reads ~1.9 V); Fig. 3 'Typical Junction Capacitance vs. Reverse Voltage' consistent with the table (~10 pF at 200 V)",
+  "vf": [
+   [
+    0.1,
+    0.74
+   ],
+   [
+    1.0,
+    1.12
+   ],
+   [
+    15.0,
+    1.9
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   2.5
+  ],
+  "ct": [
+   1e-11,
+   200
+  ],
+  "vrrm": 1200,
+  "iave": 15,
+  "ir_max": [
+   1200,
+   5e-05
+  ],
+  "trr_note": "datasheet gives trr typ 37 ns / max 50 ns only under dIF/dt-controlled conditions (IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; also 95/146 ns at 25/125 C, IF = 10 A, 600 A/us, VR = 400 V with IRRM 14/19 A, Qrr 545/1200 nC; 75.5/100 ns at IF = 15 A, 1000 A/us, VR = 800 V with IRRM 23/35 A, Qrr 935/1985 nC), not the IF/IR/Irr charge-control test, so no trr block / Tt is set (as for the sibling VS-E5 entries)"
+ },
+ "meta": {
+  "parts": [
+   "VS-E5TH1512"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96581/vs-e5th1512-m3.pdf",
+  "datasheet_rev": "Document Number 96581, Revision 16-May-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1200 V 15 A hyperfast FRED Pt Gen 5 rectifier, TO-220AC 2L. Datasheet URL taken from the DigiKey product page's Datasheet link (not guessed); file checked as a 7-page PDF datasheet. Fig. 1 digitized from a 400 dpi grayscale render by scanning pixel rows (axis: 0-4 V linear, 0.1-100 A log); the 25 C curve is the third from the left (order 175/125/25/-40 C). 25 C readings: 0.1 A 0.74 V, 0.5 A 1.00 V, 1 A 1.12 V, 2 A 1.26 V, 5 A 1.50 V, 10 A ~1.73 V, 15 A ~1.91 V (table typ 1.9 V used). Ct from the table only (one point at 200 V); the Fig. 3 curve is very flat above 200 V (~7 pF at 1200 V) and rises steeply below 50 V, which the M = 0.33 junction law will not follow exactly. No trr block per the dIF/dt-only precedent.",
+  "minutes": 12,
+  "verified": true
+ }
+}

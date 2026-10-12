@@ -1,0 +1,136 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BC848BW",
+  "mfg": "ROHM",
+  "pol": "NPN",
+  "ds": "ROHM BC848BW / BC848B NPN General Purpose Transistor (Rev.A, SPEC-C22); BC848BW is the UMT3 (SOT-323) version, marking G1K, code T106",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V; IC 0.1 A; hFE 200-450 at 2 mA, 5 V; VBE(on) 0.58-0.77 V at 10 mA, 5 V; VCE(sat) max 0.25 V at 10 mA/0.5 mA and 0.6 V at 100 mA/5 mA; fT 200 MHz typ at IE=-20 mA, VCE=5 V; Cob 3 pF at VCB=10 V; Cib 8 pF at VEB=0.5 V); Fig.3 'DC current gain vs. collector current (I)' VCE=5 V curve read at 0.1/1/2/10/50/100 mA = 120/180/200/235/240/215; Fig.8 'Grounded emitter propagation characteristics' (VCE=5 V) VBE = 0.685 V at 10 mA; Fig.6 'Collector-emitter saturation voltage vs. collector current' (IC/IB=10) 0.04 V at 10 mA, 0.147 V at 100 mA; Fig.7 'Base-emitter saturation voltage vs. collector current' (IC/IB=10) 0.70 V at 10 mA, 0.90 V at 100 mA; Fig.2 'Grounded emitter output characteristics (II)' Early slope (IB=20 and 35 uA curves rise ~2% from 0.3 V to 2 V, VA ~80 V); Fig.11 'Storage time vs. collector current' (IC=10 IB1=10 IB2, VCE=15 V) ts ~600 ns at 10 mA",
+  "hfe": [
+   [
+    0.002,
+    5,
+    200,
+    200,
+    450
+   ],
+   [
+    0.0001,
+    5,
+    120,
+    null,
+    null
+   ],
+   [
+    0.001,
+    5,
+    180,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    235,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    240,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    215,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   5,
+   0.685,
+   0.77
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.001,
+    0.04,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.147,
+    null
+   ],
+   [
+    0.01,
+    0.0005,
+    null,
+    0.25
+   ],
+   [
+    0.1,
+    0.005,
+    null,
+    0.6
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.7,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.9,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.02,
+   5
+  ],
+  "cobo": [
+   3e-12,
+   10
+  ],
+  "cibo": [
+   8e-12,
+   0.5
+  ],
+  "sw": {
+   "vcc": 15,
+   "ic": 0.01,
+   "ib1": 0.001,
+   "ib2": 0.001,
+   "ts_typ": 6e-07
+  },
+  "vaf": 80,
+  "vceo": 30,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "BC848BW"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/bc848bw.pdf",
+  "datasheet_rev": "Rev.A (SPEC-C22)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Official ROHM datasheet covering BC848BW (UMT3) and BC848B (SST3); same electrical table for both. hFE typ is not in the table, so all typical gains are read off Fig.3 (VCE=5 V curve); the 2 mA reading (~200) sits at the table minimum. Fig.6/Fig.7 curves are at IC/IB=10, so the curve readings use IB=IC/10 and the table's IC/IB=20 VCE(sat) limits are kept as max-only rows (curve rows listed first so Rc comes from a real reading). vaf read from Fig.2 Early slope, not a default. Storage time from Fig.11 (typical curve, VCE=15 V; vcc set to 15). A newer ROHM BC848B-only datasheet (20160606 Rev.002) exists but was not used.",
+  "minutes": 12,
+  "verified": true
+ }
+}

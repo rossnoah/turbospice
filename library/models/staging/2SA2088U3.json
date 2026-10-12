@@ -1,0 +1,27 @@
+{"family": "bjts",
+ "entry": {
+  "name": "2SA2088U3",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA2088U3 Medium power transistor (-60V, -0.5A), SOT-323/UMT3 (20231017 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -60 V, IC -500 mA; hFE 120-270 (rank Q) at -50 mA, -2 V; VCE(sat) -150/-500 mV typ/max at -100 mA/-10 mA; fT 400 MHz typ at VCE -10 V, IE 100 mA; Cob 10 pF typ at VCB -10 V; ton/tstg/tf 35/100/60 ns typ at IC -500 mA, IB1 -50 mA, IB2 50 mA, VCC -25 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE ~0.67 V at 10 mA); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = -2 V: 234 at 1 mA, 227 at 10 mA, 222 at 50 mA, 218 at 100 mA, 211 at 150 mA, 175 at 200 mA, ~97 at 300 mA, 53 at 500 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (low-current gain at VCE -5 V about 1.07x that at -2 V: VA about 40 V); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: 0.047 V at 10 mA, 0.11 V at 100 mA, 0.46 V at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.69 V at 10 mA, 0.815 V at 100 mA, 1.17 V at 500 mA); Fig.9 Cob curve only (~7.4 pF at 10 V; table 10 pF used)",
+  "hfe": [[0.05, 2, 222, 120, 270], [0.001, 2, 234, null, null], [0.01, 2, 227, null, null], [0.1, 2, 218, null, null], [0.15, 2, 211, null, null], [0.2, 2, 175, null, null], [0.3, 2, 97, null, null], [0.5, 2, 53, null, null]],
+  "vbe_on": [0.01, 2, 0.67, null],
+  "vcesat": [[0.1, 0.01, 0.15, 0.5], [0.01, 0.001, 0.047, null], [0.5, 0.05, 0.46, null]],
+  "vbesat": [[0.01, 0.001, 0.69, null], [0.1, 0.01, 0.815, null], [0.5, 0.05, 1.17, null]],
+  "ft": [400000000.0, 0.1, 10],
+  "cobo": [1e-11, 10],
+  "vaf": 40,
+  "sw": {"vcc": 25, "ic": 0.5, "ib1": 0.05, "ib2": 0.05, "ts_typ": 1e-07},
+  "vceo": 60,
+  "icmax": 0.5
+ },
+ "meta": {"parts": ["2SA2088U3"],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa2088u3t106q-e.pdf",
+  "datasheet_rev": "20231017 - Rev.002",
+  "status": "partial",
+  "missing": ["cibo (no emitter input capacitance in table; Fig.9 is titled for Cib and Cob but plots only the Cob curve)"],
+  "defaults_used": [],
+  "notes": "Single PNP (complement 2SC5876U3); only the Q hFE rank (120-270) is listed. hFE typicals read off Fig.3 25 C curve at VCE = -2 V (the table test condition). VBE(on) typ read off Fig.1 at 10 mA. VCE(sat) first row is the table typ/max; Fig.5 reads lower (0.11 V at 100 mA) and its 10 mA and 500 mA readings are extra rows. VBE(sat) typicals from Fig.7 in the min slot with null max, as other Rohm entries. vaf from the Fig.4 -5 V/-2 V gain spacing (rough, not a default). Switching from table typicals (tstg 100 ns as ts_typ). Cib not given anywhere, so status partial and cibo left out. Magnitudes given as positive values.",
+  "minutes": 14}
+}

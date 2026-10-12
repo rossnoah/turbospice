@@ -1,0 +1,16 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "BSF885N03LQ3"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "No datasheet PDF found for BSF885N03LQ3 (G) (obsolete Infineon OptiMOS 3 CanPAK part). Web searches for 'BSF885N03LQ3 datasheet', 'BSF885N03LQ3 G', 'BSF885N03LQ3GXUMA1' returned only a selection-guide/part-list mention with no specs. Infineon dgdl/assets URL patterns return no PDF, Digi-Key/Mouser/micro-semiconductor mirror guesses 404 or HTML, alldatasheet/datasheet4u give no hit, and the Wayback Machine was offline (429/temporarily offline). No values extracted. Retry pass: the shared WebSearch budget for this run was used up before any new query could run, so no new sources were tried (no curl or archive-based searching, which the budget rule forbids). Still to try on a later pass: Wayback copies of the Infineon product page and datasheet, distributor copies (Mouser, Digi-Key, RS, Farnell, Arrow, TME), and datasheet archives.",
+    "minutes": 7
+  }
+}

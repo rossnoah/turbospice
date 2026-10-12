@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK9K3560E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia BUK9K35-60E Dual N-channel 60 V, 35 mOhm logic level MOSFET, Product data sheet, 12 November 2014 (catalogue name BUK9K3560E; datasheet spells BUK9K35-60E)",
+  "fig": "Quick reference, Limiting values and Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 6 forward transconductance (gfs read at ID=5 A, VDS=15 V)",
+  "vds": 60,
+  "id": 22,
+  "vth": [
+   1.4,
+   1.7,
+   2.1,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.0268,
+    0.032
+   ],
+   [
+    5,
+    5,
+    0.0305,
+    0.035
+   ]
+  ],
+  "gfs": [
+   25,
+   null,
+   15,
+   5
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    8.11e-10,
+    1.081e-09
+   ],
+   "coss": [
+    9.8e-11,
+    1.18e-10
+   ],
+   "crss": [
+    5.1e-11,
+    7e-11
+   ]
+  },
+  "qg": {
+   "typ": 7.8e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 48,
+   "id": 5,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   10,
+   0.78,
+   1.2
+  ],
+  "trr": [
+   1.76e-08,
+   1.21e-08,
+   5
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BUK9K3560E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK9K35-60E.pdf",
+  "datasheet_rev": "Product data sheet, 12 November 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda"
+  ],
+  "notes": "Dual N-channel logic-level MOSFET in LFPAK56D; one device modelled (FET1 and FET2 share the same characteristics). Catalogue mfg NXP; datasheet is Nexperia (ex-NXP). VGS(th) 1.4/1.7/2.1 V at ID=1 mA. RDS(on) typ/max 26.8/32 mOhm at VGS=10 V and 30.5/35 mOhm at VGS=5 V, both ID=5 A. No gfs in tables: 25 S read from Fig. 6 at ID=5 A (VDS=15 V, Tj=25C; curve peaks ~32 S near 14 A). Caps at VDS=25 V, 1 MHz (typ, max). QG(tot) 7.8 nC typ at VGS=5 V, VDS=48 V, ID=5 A; QGD 3 nC; QGS 1.2 nC; no max. VSD 0.78 typ / 1.2 max at IS=10 A. trr 17.6 ns, Qr 12.1 nC at IS=5 A, -100 A/us. ID 22 A at Tmb=25C.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "MBR745",
+  "mfg": "onsemi",
+  "type": "schottky",
+  "ds": "onsemi MBR735, MBR745 Switch-mode Power Rectifiers (MBR735/D, Rev. 9, November 2024); MBR745 is covered by the MBR735/D datasheet",
+  "fig": "Electrical Characteristics table (vF typ/max at 15 A 25 C, iR max at rated VR 25 C); Fig. 1 'Typical Forward Voltage' 25 C curve read at 0.1 A = 0.31 V and 1 A = 0.355 V; Fig. 7 'Typical Capacitance' (TJ = 25 C, 1 MHz) read at VR = 4 V = 335 pF (axis printed as nF, an obvious unit typo: 900 at 0 V)",
+  "vf": [
+   [
+    0.1,
+    0.31
+   ],
+   [
+    1.0,
+    0.355
+   ],
+   [
+    15.0,
+    0.68
+   ]
+  ],
+  "vf_max": [
+   15.0,
+   0.84
+  ],
+  "ct": [
+   3.35e-10,
+   4
+  ],
+  "ct_leak_sub": true,
+  "vrrm": 45,
+  "iave": 7.5,
+  "ir_max": [
+   45,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "MBR745"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/mbr735-d.pdf",
+  "datasheet_rev": "MBR735/D Rev. 9 (November 2024)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky, TO-220AC (7.5 A, 45 V). onsemi.com URLs returned Akamai Access Denied; the product page's Datasheet link points to mbr735-d.pdf, fetched from onsemi.cn. Third vf point (15 A, 0.68 V) is the table typical at 25 C; Fig. 1 25 C curve reads ~0.62 V there. Capacitance axis label says nF; treated as pF (900 nF for a 7.5 A Schottky is physically implausible). MBR745 (non-G) is marked discontinued; MBR745G active.",
+  "minutes": 12,
+  "verified": true
+ }
+}

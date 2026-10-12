@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB706F-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB706F-40 Schottky Barrier Diode datasheet (2019/07/17 Rev.004)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V duty<=0.5, VR 40 V DC, Io 30 mA per diode, IFSM 0.2 A); Characteristics table, per diode (VF max 0.37 V at 1 mA; IR max 1 uA at 10 V; Ct typ 2 pF at VR = 1 V, 1 MHz); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.217 V at 0.1 mA, 0.294 V at 1 mA, 0.672 V at 30 mA)",
+  "vf": [
+   [
+    0.0001,
+    0.217
+   ],
+   [
+    0.001,
+    0.294
+   ],
+   [
+    0.03,
+    0.672
+   ]
+  ],
+  "vf_max": [
+   0.001,
+   0.37
+  ],
+  "ct": [
+   2e-12,
+   1
+  ],
+  "vrrm": 45,
+  "iave": 0.03,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB706F-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb706f-40t106-e.pdf",
+  "datasheet_rev": "2019/07/17 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual small-signal 40 V (VRM 45 V) / 30 mA Schottky in SOT-323 (SC-70, UMD3), marking 3J, two diodes in series; one diode modelled (table values are per diode). vrrm uses VRM 45 V (DC VR 40 V), as other Rohm entries do. Ct is the table typical (2 pF at 1 V); no trr given, so none set. Forward points read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the frame and major gridlines (0-1000 mV, 0.001-100 mA). Other 25 C readings: 0.150 V at 0.01 mA, 0.347 V at 3 mA, ~0.456 V at 10 mA (all four temperature curves cross near 10 mA / 0.45 V). Above the crossover the curves reverse order (hotter = higher VF); the 25 C curve was taken as second from the left at 30 mA (0.672 V; -25 C at 0.616 V, 75 C at 0.701 V, 125 C at 0.734 V). 1 mA reading 0.294 V sits under the 0.37 V max. Ct curve (Fig. VR-Ct) reads ~1.3 pF at 1 V, 0.7 pF at 10 V, 0.53 pF at 40 V, lower than the 2 pF table typical; the table value was used. Datasheet fetched from Rohm's part-name datasheet URL (<part>t106-e.pdf, T106 is the taping code given in the datasheet), verified as the PDF datasheet.",
+  "minutes": 10,
+  "verified": true
+ }
+}

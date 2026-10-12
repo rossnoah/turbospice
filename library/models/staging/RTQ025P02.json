@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RTQ025P02",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RTQ025P02 Transistor DC-DC Converter (-20V, -2.5A) P-channel MOSFET, TSMT6 data sheet (undated, PDF 2003/2005, Appendix1-Rev1.0)",
+  "fig": "Absolute maximum ratings; Electrical characteristics table (VGS(th) limits, RDS(on) at -4.5/-4/-2.5 V, Yfs, Ciss/Coss/Crss, Qg/Qgs/Qgd, VSD max); Fig.1 Typical Transfer Characteristics (25 C curve: -ID = 1 mA at ~1.47 V, VDS = -10 V); Fig.6 Reverse Drain Current vs. Source-Drain Voltage (25 C: ~0.92 V at 1 A)",
+  "vds": 20,
+  "id": 2.5,
+  "vth": [
+   0.7,
+   1.47,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    2.5,
+    0.072,
+    0.1
+   ],
+   [
+    4.0,
+    2.5,
+    0.08,
+    0.11
+   ],
+   [
+    2.5,
+    1.2,
+    0.14,
+    0.19
+   ]
+  ],
+  "gfs": [
+   null,
+   2.0,
+   10,
+   1.2
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.8e-10,
+    null
+   ],
+   "coss": [
+    1.1e-10,
+    null
+   ],
+   "crss": [
+    8e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.4e-09,
+   "max": null,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 2.5,
+   "qgd": 1.9e-09
+  },
+  "vsd": [
+   1.0,
+   0.92,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RTQ025P02"
+  ],
+  "datasheet_url": "https://atta.szlcsc.com/upload/public/pdf/source/20160723/1469258989676.pdf",
+  "datasheet_rev": "Appendix1-Rev1.0 (PDF created 2003-05-28, modified 2005-01-24)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single P-channel TSMT6; magnitudes, signs dropped for pchan. ROHM no longer hosts the plain RTQ025P02 datasheet (rtq025p02*.pdf 404 on fscdn.rohm.com; only the AEC-Q101 RTQ025P02HZG is hosted and was not used); used the original ROHM datasheet archived by LCSC (szlcsc). VGS(th) min 0.7 / max 2.0 V at VDS=-10V, ID=-1mA, no table typ: 1.47 V read off Fig.1 25 C transfer curve at -ID = 1 mA (VDS=-10V). RDS(on) typ/max 72/100 mohm at -4.5V/-2.5A, 80/110 at -4V/-2.5A, 140/190 at -2.5V/-1.2A. |Yfs| min 2.0 S at VDS=-10V, ID=-1.2A (no typ). Caps typ at VDS=-10V, VGS=0, 1 MHz. Qg 6.4 nC typ at VDD=-15V, VGS=-4.5V, ID=-2.5A, Qgd 1.9 nC, no max. VSD max 1.2 V at IS=-1A; typ 0.92 V read from Fig.6 25 C curve at 1 A. No Rg (default), no trr/Qrr. ESD gate protection diode not modelled.",
+  "minutes": 7,
+  "verified": true
+ }
+}

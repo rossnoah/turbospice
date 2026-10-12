@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB114N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP114N03L G / IPB114N03L G OptiMOS 3 Power-Transistor, 30 V, PG-TO263-3 (Rev. 1.02, 2007-08-29) (catalog name IPB114N03L; datasheet spells it 'IPB114N03L G')",
+  "fig": "Maximum ratings (ID 30 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate Charge Characteristics (Qg 0-10 V, Qgd); Reverse Diode (VSD)",
+  "vds": 30,
+  "id": 30,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0095,
+    0.0114
+   ],
+   [
+    4.5,
+    25,
+    0.0131,
+    0.0164
+   ]
+  ],
+  "gfs": [
+   49,
+   24,
+   0.984,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.1e-09,
+    1.5e-09
+   ],
+   "coss": [
+    4.6e-10,
+    6.1e-10
+   ],
+   "crss": [
+    2.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.4e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.6e-09
+  },
+  "vsd": [
+   30,
+   0.97,
+   1.2
+  ],
+  "rg": 1.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB114N03L"
+  ],
+  "datasheet_url": "https://eu.mouser.com/datasheet/2/196/IPP114N03L_rev1.02-68948.pdf",
+  "datasheet_rev": "Rev. 1.02, 2007-08-29",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon datasheet (combined IPP114N03L G / IPB114N03L G) via Mouser's datasheet mirror; Infineon no longer hosts it (part obsolete, product page gone). A Rev. 2.0 (2010-03-01) is listed on aggregator sites but could not be obtained. All values at Tj=25 C. VGS(th) min 1 / max 2.2 V at 250 uA, no typ, so typ null. RDS(on) 9.5/11.4 mOhm at 10 V, 30 A and 13.1/16.4 mOhm at 4.5 V, 25 A (drain tab to source pin). gfs 24 min / 49 typ S at ID=30 A, |VDS|>2*ID*RDS(on)max recorded as 0.984 V (2*30 A*16.4 mOhm); vds field unused by fit. Ciss 1100/1500, Coss 460/610, Crss 22 typ (no max) pF at VDS=15 V, 1 MHz. Qg 14 nC typ at VGS 0-10 V, VDD=15 V, ID=30 A (no max); Qgd 1.6 nC from the 0-4.5 V rows (Vplateau 3.5 V); Qg 6.6 nC at 0-4.5 V also given. VSD 0.97/1.2 V at IF=30 A. Qrr max 10 nC only, no trr, so 'trr' omitted. RG typ 1.2 ohm. ID 30 A is the TC=25 C rating. lambda 0.01 as in the other 30 V OptiMOS 3 entries.",
+  "minutes": 12,
+  "verified": true
+ }
+}

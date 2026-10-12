@@ -1,0 +1,95 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK9219-55A",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) BUK9219-55A N-channel TrenchMOS logic level FET, product data sheet Rev. 02, 7 June 2010",
+  "fig": "Table 1 Quick reference data (VDS, ID); Table 6 Characteristics (static, dynamic, source-drain diode); Fig 7 forward transconductance vs ID (VDS = 25 V, 25 C: ~55 S at 25 A); Fig 9 gate-source voltage vs turn-on gate charge (ID = 25 A, VDD = 44 V: QG ~50 nC at VGS = 5 V, Miller plateau ~6.5 to ~26.5 nC so QGD ~20 nC)",
+  "vds": 55,
+  "id": 55,
+  "vth": [
+   1.0,
+   1.5,
+   2.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.014,
+    0.0176
+   ],
+   [
+    5,
+    25,
+    0.015,
+    0.019
+   ],
+   [
+    4.5,
+    25,
+    null,
+    0.02
+   ]
+  ],
+  "gfs": [
+   55,
+   null,
+   25,
+   25
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.19e-09,
+    2.92e-09
+   ],
+   "coss": [
+    3.8e-10,
+    4.5e-10
+   ],
+   "crss": [
+    2.5e-10,
+    3.45e-10
+   ]
+  },
+  "qg": {
+   "typ": 5e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 44,
+   "id": 25,
+   "qgd": 2e-08
+  },
+  "vsd": [
+   25,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   5.1e-08,
+   1.02e-07,
+   20
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BUK9219-55A"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK9219-55A.pdf",
+  "datasheet_rev": "Rev. 02, 7 June 2010",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet now published by Nexperia. Table 6 gives no gate-charge figures, so qg (typ total at VGS = 5 V) and qgd are read off Fig 9 (VDD = 44 V curve; the VDD = 14 V curve reaches 5 V at ~41.5 nC). gfs is not in the table; read off Fig 7. RDS(on) at 4.5 V has max only (20 mOhm). trr/Qr at IS = 20 A, dIS/dt = -100 A/us. RDS(on) at 175 C: 38 mOhm max (VGS = 5 V, 25 A). Package internal LD 2.5 nH, LS 7.5 nH (not used). Switching (VDS = 30 V, RL = 1.2 ohm, VGS = 5 V, RG = 10 ohm): td(on) 45, tr 130, td(off) 400, tf 130 ns typ.",
+  "minutes": 6,
+  "verified": true
+ }
+}

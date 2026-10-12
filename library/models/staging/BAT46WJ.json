@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "BAT46WJ",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "Nexperia BAT46WJ Schottky barrier diode, Product data sheet, 1 October 2022 (SOD323F / SC-90)",
+  "fig": "Table 7 Characteristics (25 C typ VF 175 mV at 0.1 mA, 315 mV at 10 mA, 415 mV at 50 mA, 710 mV at 250 mA; max 200/350/475/850 mV; IR max 9 uA at VR = 100 V; Cd max 39 pF at 0 V, 21 pF at 1 V); Table 5 Limiting values (VR 100 V, IF 250 mA); Fig. 5 'Diode capacitance as a function of reverse voltage; typical values' read 7.2 pF at 10 V",
+  "vf": [
+   [
+    0.0001,
+    0.175
+   ],
+   [
+    0.01,
+    0.315
+   ],
+   [
+    0.25,
+    0.71
+   ]
+  ],
+  "vf_max": [
+   0.05,
+   0.475
+  ],
+  "ct": [
+   7.2e-12,
+   10
+  ],
+  "ct_max": [
+   2.1e-11,
+   1
+  ],
+  "vrrm": 100,
+  "iave": 0.25,
+  "ir_max": [
+   100,
+   9e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "BAT46WJ"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BAT46WJ.pdf",
+  "datasheet_rev": "Product data sheet, 1 October 2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky diode. Catalogue mfg NXP; current datasheet is Nexperia (former NXP discretes). VF points are table typicals at 25 C (50 mA typ 415 mV not used in the 3-point fit, available as a check). trr typ 5.9 ns (IF = IR = 10 mA, Irr = 1 mA) is given but left out, following the library's Schottky convention (no Tt). iave uses the IF limiting value 250 mA.",
+  "minutes": 5,
+  "verified": true
+ }
+}

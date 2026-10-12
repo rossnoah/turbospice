@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4920EY_Q1",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix SQ4920EY Automotive Dual N-Channel 30 V (D-S) 175 C MOSFET (Document Number 66724, S21-0375-Rev. D, 23-Apr-2021); catalogue name SQ4920EY_Q1 = one leg (Q1) of the dual",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic, Source-Drain Diode), pages 1-2",
+  "vds": 30,
+  "id": 8,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6,
+    0.013,
+    0.0145
+   ],
+   [
+    4.5,
+    5,
+    0.016,
+    0.0175
+   ]
+  ],
+  "gfs": [
+   43,
+   null,
+   15,
+   6
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.175e-09,
+    1.465e-09
+   ],
+   "coss": [
+    2.25e-10,
+    2.8e-10
+   ],
+   "crss": [
+    8.5e-11,
+    1.05e-10
+   ]
+  },
+  "qg": {
+   "typ": 1.97e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 6.1,
+   "qgd": 2.9e-09
+  },
+  "vsd": [
+   1.8,
+   0.75,
+   1.1
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4920EY_Q1"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/66724/sq4920ey.pdf",
+  "datasheet_rev": "S21-0375-Rev. D, 23-Apr-2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)",
+   "rg (only Rg 2.5 min / 7.5 max ohm printed, no typical; field omitted, fit default 2 ohm)"
+  ],
+  "notes": "Dual N-channel SO-8; one device (per leg) modelled, both legs identical. All values from the Specifications table (TC=25C). ID=8 A per leg at TC=25C (package limited). VGS(th) 1.5/2.0/2.5 V at ID=250uA. RDS(on) 13/14.5 mohm at 10V/6A, 16/17.5 mohm at 4.5V/5A. gfs 43 S typ at VDS=15V ID=6A. Ciss/Coss/Crss 1175/225/85 pF typ (1465/280/105 max) at VDS=15V f=1MHz. Qg 19.7 typ/30 max nC at VGS=10V VDS=15V ID=6.1A; Qgs 3.8, Qgd 2.9 nC typ. VSD 0.75 typ/1.1 max at IF=1.8A. No trr/Qrr in datasheet. Part is being replaced by SQ4920CEY (PTN-SIL-040-2026).",
+  "minutes": 4,
+  "verified": true
+ }
+}

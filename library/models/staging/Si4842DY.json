@@ -1,0 +1,30 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4842DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4842DY N-Channel 30-V (D-S) MOSFET (Document Number 71325, S-03662-Rev. B, 14-Apr-03)",
+  "fig": "Absolute Maximum Ratings and Specifications table (page 1-2); Capacitance figure (page 3, read at VDS=15 V)",
+  "vds": 30,
+  "id": 23,
+  "vth": [1.0, null, null, 0.00025],
+  "ron": [[10, 23, 0.0037, 0.0045], [4.5, 17, 0.0048, 0.006]],
+  "gfs": [80, null, 15, 23],
+  "caps": {"vds": 15, "ciss": [2.5e-09, null], "coss": [8.0e-10, null], "crss": [3.2e-10, null]},
+  "qg": {"typ": 2.5e-08, "max": 3.5e-08, "vgs": 4.5, "vds": 15, "id": 23, "qgd": 9.7e-09},
+  "vsd": [2.9, 0.75, 1.1],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": ["Si4842DY"],
+  "datasheet_url": "https://www.datasheetarchive.com/datasheet/SI4842DY/Vishay-Siliconix?version=2",
+  "datasheet_rev": "S-03662-Rev. B, 14-Apr-03",
+  "status": "partial",
+  "missing": ["vth (typ and max)"],
+  "defaults_used": ["lambda"],
+  "notes": "Archived copy of the Vishay datasheet (doc 71325, Rev. B; Vishay product page/Mouser copy not downloadable, a later Rev. D 23-Aug-04 exists). VGS(th) is given as 1.0 V min only (VDS=VGS, ID=250uA): no typ, no max, and the Threshold Voltage figure only shows variance vs TJ, so fit_models.py cannot get vth_typ; recorded [1.0, null, null, 0.00025] and marked partial (same as IRF7303/IRF7207). Table: ID 23 A (TA=25C, 10 s), IDM 60 A; RDS(on) 3.7/4.5 mohm at 10V/23A, 4.8/6.0 mohm at 4.5V/17A; gfs 80 S typ at VDS=15V ID=23A; VSD 0.75/1.1 V at IS=2.9A; Qg 25/35 nC, Qgs 6.7, Qgd 9.7 nC at VDS=15V VGS=4.5V ID=23A; Rg 1.0/1.9/3.2 ohm; trr 50/80 ns at IF=2.9A di/dt=100A/us (no Qrr given, so no trr field). No capacitance table: Ciss/Coss/Crss read off the page-3 Capacitance curve at VDS=15 V as ~2500/~800/~320 pF. Gate Charge figure (VDS=15V, ID=23A): plateau ~3.6 V from ~6.5 to ~16.5 nC, ~55 nC at VGS=10 V. Transfer Characteristics (25 C) readings, should they help: ~3 A at 2.5 V, ~12 A at 2.75 V, ~30 A at 3.0 V, ~50 A at ~3.15 V; current near zero below ~2 V, so VGS(th) at 250 uA cannot be read without extrapolation.",
+  "minutes": 10
+ }
+}

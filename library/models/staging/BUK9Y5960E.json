@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK9Y5960E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia BUK9Y59-60E N-channel 60 V, 59 mOhm logic level MOSFET in LFPAK56, Product data sheet, 8 May 2013 ((c) Nexperia 2017 copy) (catalogue name BUK9Y5960E; datasheet spells BUK9Y59-60E)",
+  "fig": "Table 5 Limiting values; Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 60,
+  "id": 16.7,
+  "vth": [
+   1.4,
+   1.7,
+   2.1,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.044,
+    0.052
+   ],
+   [
+    5,
+    5,
+    0.051,
+    0.059
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    5.36e-10,
+    7.15e-10
+   ],
+   "coss": [
+    6.6e-11,
+    8e-11
+   ],
+   "crss": [
+    4.1e-11,
+    5.6e-11
+   ]
+  },
+  "qg": {
+   "typ": 6.1e-09,
+   "max": null,
+   "vgs": 5,
+   "vds": 48,
+   "id": 5,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   5,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   1.66e-08,
+   1.3e-08,
+   5
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BUK9Y5960E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK9Y59-60E.pdf",
+  "datasheet_rev": "Product data sheet, 8 May 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg (no Rg given; fit default 2 ohm, field omitted)"
+  ],
+  "notes": "Single N-channel logic-level MOSFET, LFPAK56 (SOT669), AEC-Q101. Catalogue mfg NXP; datasheet is Nexperia (ex-NXP). VGS(th) 1.4/1.7/2.1 V at ID=1 mA. RDS(on) typ/max 44/52 mOhm at VGS=10 V and 51/59 mOhm at VGS=5 V, both ID=5 A; two points drive the Kp fit. No gfs in tables or figures, so gfs omitted (optional). Caps at VDS=25 V, 1 MHz (typ, max). QG(tot) 6.1 nC typ at VGS=5 V, VDS=48 V, ID=5 A; QGS 1.5 nC; QGD 2.5 nC; no max. VSD 0.85 typ / 1.2 max at IS=5 A. trr 16.6 ns, Qr 13 nC at IS=5 A, -100 A/us, VDS=25 V. ID 16.7 A at Tmb=25C, VGS=5 V.",
+  "minutes": 4,
+  "verified": true
+ }
+}

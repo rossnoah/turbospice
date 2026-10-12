@@ -1,0 +1,130 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR372P",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR372P Middle Power Transistor (120V/0.7A), SOT-89 (MPT3) datasheet (20190527 - Rev.005)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 120 V, IC 0.7 A (ICP 1.4 A); hFE 120-390 at IC 100 mA, VCE 5 V (Q 120-270 / R 180-390); VCE(sat) 100/300 mV typ/max at 500 mA/50 mA; fT 220 MHz typ at VCE 5 V, IE -300 mA; Cob 8 pF typ at VCB 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 5 V: VBE 0.577 V at 1 mA, 0.63 V at 10 mA, 0.70 V at 100 mA, 0.753 V at 500 mA); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = 5 V: 251 at 1 mA, 254 at 10 mA, 251 at 100 mA, 245 at 300 mA, 200 at 500 mA, 114 at 700 mA; 3 V curve coincides up to ~250 mA); Fig.5 'Collector-Emitter Saturation Voltage vs. Collector Current (I)' (IC/IB = 10, 25 C: 0.017 V at 10 mA, 0.031 V at 100 mA, about 0.1 V at 500 mA consistent with table); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.795 V at 100 mA, 0.87 V at 500 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE 5 V: about 140 MHz at 20 mA, peak about 255 MHz near 300 mA; table 220 MHz used); Fig.9 capacitance curves (Cib about 207 pF at VEB 0.5 V; Cob about 9.4 pF at 10 V, table 8 pF used)",
+  "hfe": [
+   [
+    0.1,
+    5,
+    251,
+    120,
+    390
+   ],
+   [
+    0.001,
+    5,
+    251,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    254,
+    null,
+    null
+   ],
+   [
+    0.3,
+    5,
+    245,
+    null,
+    null
+   ],
+   [
+    0.5,
+    5,
+    200,
+    null,
+    null
+   ],
+   [
+    0.7,
+    5,
+    114,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   5,
+   0.7,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   5,
+   0.63
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.1,
+    0.3
+   ],
+   [
+    0.01,
+    0.001,
+    0.017,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.031,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.795,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.87,
+    null
+   ]
+  ],
+  "ft": [
+   220000000.0,
+   0.3,
+   5
+  ],
+  "cobo": [
+   8e-12,
+   10
+  ],
+  "cibo": [
+   2.07e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 120,
+  "icmax": 0.7
+ },
+ "meta": {
+  "parts": [
+   "2SCR372P"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr372pt100q-e.pdf",
+  "datasheet_rev": "20190527 - Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.3 VCE 5 V and 3 V gain curves coincide below ~250 mA and Fig.2 IB = 0.2 mA output curve is flat from 0.5 to 2 V, so no finite Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN. Per-part URL 2scr372p-e.pdf 404s; the T100Q ordering-code URL returned the same part's datasheet. Table gives hFE limits only (100 mA, 5 V), so the anchor typical 251 and other hFE points, VBE(on), VCE(sat)/VBE(sat) curve typicals and Cib are readings from 400 dpi renders of Figs 1,3,5,7,8,9. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. Fig.8 peak fT (~255 MHz) is above the table typical; the table 220 MHz at IE 300 mA used. No switching-time data, so no sw block. icmax is the DC rating 0.7 A.",
+  "minutes": 8,
+  "verified": true
+ }
+}

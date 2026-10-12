@@ -1,0 +1,13 @@
+{"family": "diodes",
+ "entry": {"name": "ZLLS1000", "mfg": "Zetex", "type": "schottky",
+  "ds": "Diodes Inc. (Zetex) ZLLS1000 40V High Current Low Leakage Schottky Diode (DS32021 Rev. 7-2, March 2019)",
+  "fig": "Maximum Ratings (VR 40 V, IF 1.16 A); Electrical Characteristics table (VF typ 320 mV at 50 mA, 410 mV at 500 mA, 530 mV at 1.5 A; VF max 560 mV at 1 A; IR max 20 uA at 30 V; CD typ 28 pF at 30 V, 1 MHz)",
+  "vf": [[0.05, 0.32], [0.5, 0.41], [1.5, 0.53]],
+  "vf_max": [1.0, 0.56],
+  "ct": [2.8e-11, 30],
+  "vrrm": 40, "iave": 1.16,
+  "ir_max": [30, 2e-05]},
+ "meta": {"datasheet_url": "https://www.diodes.com/assets/Datasheets/ZLLS1000.pdf", "datasheet_rev": "DS32021 Rev. 7-2, March 2019",
+  "status": "ok", "missing": [], "defaults_used": [],
+  "notes": "Schottky, SOT23 single die (pin 3 N/C). Forward points are typical values from the electrical characteristics table. trr 5 ns typ / Qrr 350 nC given, but omitted like the other Schottky entries. Datasheet published by Diodes Inc. (ex-Zetex); mfg written as Zetex per catalogue.",
+  "minutes": 4}}

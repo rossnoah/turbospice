@@ -1,0 +1,35 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "LS303",
+    "mfg": "Linear_Systems",
+    "pol": "NPN",
+    "ds": "Linear Systems LS301 LS302 LS303 High Voltage Super-Beta Monolithic Dual NPN Transistors (Linear Systems Data Book pp. 133-134, Rev no. A01, 01012024)",
+    "fig": "Electrical Characteristics table, LS303 column (BVCEO 10 V min; IC 5 mA abs max; hFE 2000 typ at IC 1 uA, VCE 5 V; 2000 min at IC 10 uA, VCE 5 V; 2000 typ at IC 500 uA, VCE 5 V; VCE(sat) 0.5 V max at IC 1 mA, IB 0.1 mA; Cobo 2 pF max at VCB 1 V; fT 100 MHz min at IC 200 uA, VCE 5 V). No typical-characteristic figures in the datasheet.",
+    "hfe": [
+      [1e-06, 5, 2000, null, null],
+      [1e-05, 5, null, 2000, null],
+      [0.0005, 5, 2000, null, null]
+    ],
+    "vbe_on": [1e-05, 5, null, null],
+    "vcesat": [[0.001, 0.0001, null, 0.5]],
+    "ft": [100000000.0, 0.0002, 5],
+    "cobo": [2e-12, 1],
+    "vceo": 10,
+    "icmax": 0.005
+  },
+  "meta": {
+    "parts": ["LS303"],
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/4be30b_607189520e6a46f6a40c6d98393625e8.pdf",
+    "datasheet_rev": "Rev no. A01, 01012024 (Linear Systems Data Book, pages 133-134)",
+    "status": "partial",
+    "missing": [
+      "cibo (no emitter-base input capacitance given)",
+      "vbe_on typ (no VBE data at all; only VBE1-VBE2 matching)",
+      "vaf (no output characteristic data; library default not applied since the part is partial anyway)"
+    ],
+    "defaults_used": [],
+    "notes": "Monolithic dual super-beta NPN; one device modelled. The datasheet link on the linearsystems.com LS303 product page points to the full Linear Systems Data Book PDF; the LS301/LS302/LS303 sheet is pages 133-134. The datasheet gives only a two-page table and no curves. The hFE row at 10 uA is printed as 2000 MIN for LS303, the same value as the typ rows; it was recorded as printed. The fT value is the 100 MHz minimum, and Cobo is the 2 pF maximum (no typical values given). The VBE row is a placeholder [IC 10 uA, VCE 5 V, null, null] taken from the VBE matching test condition; there is no absolute VBE value.",
+    "minutes": 6
+  }
+}

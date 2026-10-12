@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONP36320_Q2",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONP36320 30V Dual Asymmetric N-Channel MOSFET (Rev.2.2, October 2023), Q2 (low-side) device; datasheet names the part AONP36320",
+  "fig": "Q2 Electrical Characteristics table, page 6 (Static, Dynamic, Switching parameters)",
+  "vds": 30,
+  "id": 103,
+  "vth": [
+   1.3,
+   1.7,
+   2.1,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0025,
+    0.003
+   ],
+   [
+    4.5,
+    20,
+    0.004,
+    0.005
+   ]
+  ],
+  "gfs": [
+   75,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.65e-09,
+    null
+   ],
+   "coss": [
+    4.4e-10,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 4e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.3e-08,
+   2.4e-08,
+   20
+  ],
+  "rg": 2.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONP36320_Q2"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONP36320.pdf",
+  "datasheet_rev": "Rev.2.2, October 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AONP36320 is a dual asymmetric N-channel MOSFET (Q1 high side, Q2 low side, DFN3.3x3.3C); this entry models the Q2 device only (catalogue name AONP36320_Q2). VGS(th) test current printed as 'ID=250mA' in the table, an evident typo for 250uA (VDS=VGS threshold test, as in other AOS entries); 250e-6 used. ID=103A is the TC=25C continuous rating. Qg at VGS=10V (20 nC typ / 40 nC max, VDS=15V, ID=20A); Qg(4.5V)=10 nC typ also given. Rg 2.3 ohm typ. trr 13 ns / Qrr 24 nC at IF=20A, di/dt=500A/us. RDS(on) at TJ=125C (3.5/4.2 mOhm at 10V) not used.",
+  "minutes": 4,
+  "verified": true
+ }
+}

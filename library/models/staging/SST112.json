@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SST112",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems J/SST111 Series (J/SST111, J/SST112, J/SST113) Single N-Channel JFET Switch, direct replacement for Siliconix J/SST111 series (Linear Systems Data Book pages 93-94, Rev no. A01, 01012024); SST112 is the SOT-23 package of the J/SST112 column",
+  "fig": "Static Electrical Characteristics table p.93 (J/SST112: VGS(off) -1..-5 V at VDS = 5 V, ID = 1 uA; IDSS >= 5 mA at VDS = 15 V, VGS = 0; rDS(on) <= 50 ohm at VGS = 0, VDS = 0.1 V); Dynamic Electrical Characteristics table p.94 (series-wide typicals: gfs 6 mS and gos 25 uS at VDS = 20 V, ID = 1 mA, f = 1 kHz; Ciss 7 pF typ / 12 max, Crss 3 pF typ / 5 max at VDS = 0, VGS = -10 V, f = 1 MHz), so Cgs = Ciss - Crss = 4 pF, Cgd = Crss = 3 pF; lambda = gos/ID = 25 uS / 1 mA. No typical-characteristics figures.",
+  "vds": 15,
+  "idss_lim": [0.005, null],
+  "vgsoff_lim": [-5, -1],
+  "rds_max": 50,
+  "cgs": 4e-12,
+  "cgd": 3e-12,
+  "lambda": 0.025
+ },
+ "meta": {"parts": ["SST112"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/4be30b_607189520e6a46f6a40c6d98393625e8.pdf",
+  "datasheet_rev": "Linear Systems Data Book Rev no. A01, 01012024, pp. 93-94 (J/SST111 Series)",
+  "status": "partial",
+  "missing": ["vto", "rds"],
+  "defaults_used": [],
+  "notes": "Switch-type JFET; fit_models.py switch path needs a typical vto and rds. The datasheet gives J/SST112 VGS(off) only as limits (-1..-5 V), rDS(on) only as a 50 ohm max, IDSS only as a 5 mA min, and no curves, so vto and rds are left out (not invented) -> partial. The idss/gfs path is not usable either: gfs 6 mS typ is at ID = 1 mA, not VGS = 0, and IDSS has no typical. Capacitances and gos are series-wide typicals (not SST112-specific). lambda from the table gos typ, not a library default. Datasheet taken from the Linear Systems Data Book PDF already cited by other Linear Systems staging entries (web search was unavailable this run).",
+  "minutes": 5}}

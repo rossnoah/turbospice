@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5PH3012",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5PH3012L-N3 Hyperfast Rectifier, 30 A FRED Pt G5 (Document Number 96501, Revision 13-May-2022); datasheet part number is VS-E5PH3012L-N3",
+  "fig": "Absolute Maximum Ratings (VRRM 1200 V, IF(AV) 30 A at TC = 115 C); Electrical Specifications table (VF 1.9 V typ / 2.3 V max at 30 A, 25 C; CT 17 pF typ at VR = 200 V; IR max 50 uA at rated VR, 25 C); Fig. 1 'Typical Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 1.00 V, 10 A = 1.52 V (30 A reads 1.94 V; table typ 1.9 V used)",
+  "vf": [
+   [
+    1.0,
+    1.0
+   ],
+   [
+    10.0,
+    1.52
+   ],
+   [
+    30.0,
+    1.9
+   ]
+  ],
+  "vf_max": [
+   30.0,
+   2.3
+  ],
+  "ct": [
+   1.7e-11,
+   200
+  ],
+  "vrrm": 1200,
+  "iave": 30,
+  "ir_max": [
+   1200,
+   5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "VS-E5PH3012"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96501/vs-e5ph3012l-n3.pdf",
+  "datasheet_rev": "Document Number 96501, Revision 13-May-2022",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 1200 V / 30 A hyperfast FRED Pt G5 rectifier (TO-247AD 2L). Datasheet URL taken from the 'Datasheet' link on the Vishay product page (vishay.com/en/product/96501, number from a search result). Fig. 1 read by pixel measurement of page 2 at 200 dpi. trr is specified only under dIF/dt conditions (32 ns at IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; 85 ns / Qrr 850 nC at 20 A, 600 A/us), not the IF/IR/Irr form diode_tt needs, so no trr/tt in the entry (same treatment as VS-E5PX6006/7506).",
+  "minutes": 8,
+  "verified": true
+ }
+}

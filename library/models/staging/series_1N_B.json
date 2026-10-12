@@ -1,0 +1,26 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "1N",
+  "mfg": "OnSemi",
+  "ds": "onsemi 1N5333B Series, 5 Watt Surmetic 40 Zener Voltage Regulators (1N5333B/D, July 2024 Rev. 19)",
+  "fig": "Maximum Ratings (PD = 5 W steady state at TL = 75 C); Electrical Characteristics table (VZ nom at IZT, ZZT max at IZT, ZZK max at IZK = 1 mA, IR max at VR; IZT/IZK in mA, IR in uA, impedances in ohm - PDF Symbol font renders uA as 'mA' and ohm as 'W'); VF <= 1.2 V at IF = 1.0 A for all types. No forward I-V curve and no capacitance data in the datasheet (Figures 1-9: thermal resistance, temperature coefficient, thermal response, surge current, VZ vs IZ only)",
+  "tol": 0.05,
+  "izk": 0.001,
+  "vf_max": [1.0, 1.2],
+  "pd": 5.0,
+  "cols": ["suffix", "vz", "izt", "zzt", "zzk", "ir", "vr"],
+  "rows": [
+   ["5369B", 51, 0.025, 27, 230, 5e-07, 38.8],
+   ["5371B", 60, 0.020, 40, 350, 5e-07, 45.5],
+   ["5373B", 68, 0.020, 44, 500, 5e-07, 51.7],
+   ["5378B", 100, 0.012, 90, 800, 5e-07, 76]
+  ]
+ },
+ "meta": {"parts": ["1N5369B", "1N5371B", "1N5373B", "1N5378B"],
+  "datasheet_url": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+  "datasheet_rev": "1N5333B/D Rev. 19, July 2024 (cross-checked against the 2008 onsemi copy hosted by RS: identical rows)",
+  "status": "partial",
+  "missing": ["vf"],
+  "defaults_used": [],
+  "notes": "All four parts are in the table. The datasheet gives only a single forward limit (VF <= 1.2 V at 1 A) and no typical forward I-V curve, so the three-point vf the zener fit needs is missing; no capacitance is given either (ct left out). tol 0.05 from B-suffix VZ min/max (+-5%).",
+  "minutes": 8}}

@@ -1,0 +1,22 @@
+{
+ "family": "bjts",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "BC817-25T116"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [
+   "vbe_on",
+   "vcesat",
+   "cibo",
+   "vaf",
+   "hfe typical/curve points"
+  ],
+  "defaults_used": [],
+  "notes": "No ROHM BC817-25 datasheet found. ROHM no longer lists BC817 on rohm.com (product pages bc817-25/-40/-16-product 404; sibling BC846B/BC847C pages exist). fscdn.rohm.com guesses following the bc847ct116-e.pdf / bc847bhzg-e.pdf naming (bc817-25t116-e, -hzgt116-e, -hzg-e, bc817-e, jp variants, etc.) all 404, and the Wayback CDX has nothing for bc81*. Web searches only return other makers' BC817-25 datasheets (Nexperia, Diodes, Panjit and others), which are not usable for a ROHM part. The only ROHM document found is a Mouser bundle of old ROHM databook selection-guide pages (https://pdf.icgoo.net/productinfo/allpdf/da4d9f85-8a27-32cb-8a62-4e9cd53e2079.pdf, databook p.69 'SST (U.S./European SOT-23)'). It gives only BC817-25 NPN, VCEO 45 V, IC 800 mA, hFE 160-400 at 100 mA/1 V, fT 150 MHz, Cob 6 pF (no test voltage). The ROHM 2024 short-form catalogue (SF2024_EN_Transistors.pdf) lists BC817-25 SST3 T116 with Pd 0.2 W, VCEO 45 V, IC 0.8 A and hFE 160-400. Neither gives VBE(on), VCE(sat), Cib, an Early slope or hFE curves, so fit_models.py cannot be fed without inventing values. RETRY PASS: electronicsdatasheets.com's 'Download datasheet' link (a trustedparts redirect, decoded) points at a Mouser-hosted ROHM datasheet, https://www.mouser.com/catalog/specsheets/rohm_BC817.pdf, so a ROHM BC817 datasheet does exist. But Mouser's Akamai bot wall returns an HTML block page to curl (browser UA, Referer, Accept headers, HTTP/1.1) and WebFetch timed out. Wayback has no snapshot (availability API empty; CDX prefix mouser.com/catalog/specsheets/rohm_BC8 empty; id_ fetches for 2012/2016 return the Wayback error page). rohm.com/datasheet/<part> (name-based) returns 403 to curl and WebFetch, even for the existing BC847B. DigiKey, Win-Source and Octopart pages returned bot stubs with no PDF links. alldatasheet (Cloudflare challenge) and datasheetarchive (no ROHM hit) were no help, and alldatasheet's 'BC817-25T116' entry is an NXP/Philips document. Web searches turned up only other makers' BC817-25 datasheets. A later attempt with a real browser on the Mouser URL above should get the ROHM PDF.",
+  "minutes": 35
+ }
+}

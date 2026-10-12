@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN20NS4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RFN20NS4S Super Fast Recovery Diode data sheet, 2012.06 Rev.A (LPDS / JEITA TO263S; ordering code RFN20NS4STL)",
+  "fig": "Absolute Maximum Ratings (VRM 430 V, Io 20 A at Tc=30 C, 1-3 pin common); Electrical characteristics table (VF 1.3 typ / 1.55 max V at IF=20 A, IR 0.05 uA typ / 10 uA max at VR=430 V, trr 22 typ / 30 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1/20 A (0.614/0.804/1.297 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=10 V (67 pF)",
+  "vf": [
+   [
+    0.1,
+    0.614
+   ],
+   [
+    1.0,
+    0.804
+   ],
+   [
+    20.0,
+    1.297
+   ]
+  ],
+  "vf_max": [
+   20.0,
+   1.55
+  ],
+  "ct": [
+   6.7e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2.2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 430,
+  "iave": 20,
+  "ir_max": [
+   430,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN20NS4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfn20ns4s.pdf",
+  "datasheet_rev": "2012.06_Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single-chip super fast recovery rectifier in TO-263S (anode pins 1 and 3 common; Io rating is for 1-3 pin common). Rated 430 V (VRM and VR), not 400 V. VF points digitized from the 25 C VF-IF curve (200 dpi render); the 20 A reading 1.297 V agrees with the table typ 1.3 V and the VF dispersion map average 1298 mV. Other 25 C curve readings: 0.3 A -> 0.695 V, 3 A -> 0.929 V, 10 A -> 1.128 V, 50 A -> 1.652 V. Ct curve: ~230 pF at 0 V (dispersion map average 268 pF at VR=0), 162 pF at 1 V, 89 pF at 5 V, 67 pF at 10 V, 49 pF at 20 V, 41 pF at 30 V. IR dispersion map average 15.7 nA at 430 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

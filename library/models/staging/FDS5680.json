@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS5680",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (ex-Fairchild) FDS5680 MOSFET N-Channel PowerTrench 60 V (FDS5680/D, Rev. 1, August 2024)",
+  "fig": "Absolute Maximum Ratings and Electrical Characteristics table (VGS(th), RDS(on), gFS, Ciss/Coss/Crss, Qg/Qgd, VSD)",
+  "vds": 60,
+  "id": 8.0,
+  "vth": [
+   2,
+   2.5,
+   4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    8.0,
+    0.017,
+    0.02
+   ],
+   [
+    6,
+    7.5,
+    0.019,
+    0.025
+   ]
+  ],
+  "gfs": [
+   28,
+   null,
+   5,
+   8.0
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.85e-09,
+    null
+   ],
+   "coss": [
+    2.9e-10,
+    null
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3e-08,
+   "max": 4.2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 8.0,
+   "qgd": 5.5e-09
+  },
+  "vsd": [
+   2.1,
+   0.74,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS5680"
+  ],
+  "datasheet_url": "https://www.onsemi.cn/pdf/datasheet/fds5680-d.pdf",
+  "datasheet_rev": "FDS5680/D Rev. 1, August 2024",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "All values from the Electrical Characteristics table at TA=25C. VGS(th) 2/2.5/4 V at ID=250uA. RDS(on) typ/max 17/20 mOhm at VGS=10V ID=8A and 19/25 mOhm at VGS=6V ID=7.5A. gFS printed as '28 mS' at VDS=5V ID=8A; the onsemi font mangling (Ohm->W, u->m throughout) makes the unit unreliable and 28 mS is physically implausible at 8 A, so 28 S was used. Caps typ only at VDS=15V f=1MHz. Qg 30 typ / 42 max nC at VDD=15V ID=8A VGS=10V, Qgd 5.5 nC. VSD 0.74 typ / 1.2 max at IS=2.1A. No RG and no trr/Qrr in the datasheet. ID 8 A continuous (Note 1a). Cover page misprints VDSS as -60 V; table gives BVDSS 60 V min.",
+  "minutes": 3,
+  "verified": true
+ }
+}

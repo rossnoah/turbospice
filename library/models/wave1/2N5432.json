@@ -1,0 +1,28 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "2N5432",
+    "mfg": "Vishay",
+    "pol": "N",
+    "ds": "Vishay Siliconix 2N5432/5433/5434 (Document 70245, S-04028 Rev. F, 04-Jun-01)",
+    "fig": "Specifications table (2N5432: VGS(off) -4..-10 V at VDS = 5 V, IDSS >= 150 mA at VDS = 15 V, rDS(on) 2..5 ohm at ID = 10 mA, gos 600 uS typ at VDS = 5 V ID = 10 mA, Ciss 20 pF typ, Crss 11 pF typ / 15 max at VGS = -10 V, VDS = 0); vto = -8 V is the 2N5432-range device the datasheet plots (p.7-4 On-Resistance vs ID and vs Temperature, VGS(off) = -8 V curves); rds from p.7-3 'On-Resistance and Drain Current vs VGS(off)' at -8 V (~4.2 ohm), cross-checked p.7-4 On-Resistance vs ID (~4.5 ohm at 10 mA) and vs Temperature (~4 ohm at 25 C); cgs = Ciss - Crss at VGS = 0 from p.7-4 Capacitance vs VGS (~60 - ~48 pF); cgd = Crss typ at -10 V; lambda = gos/ID = 600 uS / 10 mA",
+    "vds": 15,
+    "vto": -8.0,
+    "rds": 4.3,
+    "idss_lim": [0.15, null],
+    "vgsoff_lim": [-10, -4],
+    "rds_max": 5,
+    "cgs": 1.2e-11,
+    "cgd": 1.1e-11,
+    "lambda": 0.06
+  },
+  "meta": {
+    "datasheet_url": "http://web.archive.org/web/20011119194913id_/http://www.vishay.com:80/doc?70245",
+    "datasheet_rev": "Document 70245, S-04028 Rev. F, 04-Jun-01",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Catalogue lists Fairchild, but Fairchild only published the TO-92 PN5432/PN5433/PN5434 sheet (Rev B 2001), which has min/max limits only (no typicals, no curves; it says 'see J108 for characteristics'). The 2N5432 (TO-52) is the Siliconix/Vishay part; used the archived Vishay datasheet 70245 Rev F (same document the existing 2N5434 entry uses), mfg set to Vishay for consistency with 2N5434. Switch-type entry (vto + rds path like J111/2N4391/2N5434). Typical-curve cross-check at VGS(off) = -8 V: IDSS ~550 mA, gfs(VGS=0) ~135 mS (p.7-3), giving -2*IDSS/gfs = -8.1 V, consistent with vto = -8. Note the square law with rds = 4.3 ohm implies IDSS ~1 A, about 2x the IDSS curve; idss/gfs were deliberately not added as keys since fit_models would then switch to the gfs path. Fairchild PN5432 limits agree (VGS(off) -4..-10 V, IDSS >= 150 mA, rDS(on) 2..5 ohm, Ciss <= 30 pF, Crss <= 15 pF).",
+    "minutes": 12
+  }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSO220N03MS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSO220N03MS G OptiMOS 3 M-Series Power-MOSFET, 30 V, PG-DSO-8 (Rev. 1.1, 2009-11-19); datasheet spells the part 'BSO220N03MS G'",
+  "fig": "Maximum ratings (ID 8.6 A at VGS=10 V, TA=25 C, 10 s); Static characteristics (VGS(th) 1/2.1 V at 250 uA, RDS(on) at 10 V/8.6 A and 4.5 V/7.7 A, RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Diagram 10 'Typ. gate threshold voltage' (read at Tj=25 C: ~1.62 V)",
+  "vds": 30,
+  "id": 8.6,
+  "vth": [
+   1.0,
+   1.62,
+   2.1,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    8.6,
+    0.0183,
+    0.022
+   ],
+   [
+    4.5,
+    7.7,
+    0.0216,
+    0.027
+   ]
+  ],
+  "gfs": [
+   19,
+   9.5,
+   0.38,
+   8.6
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6e-10,
+    8e-10
+   ],
+   "coss": [
+    2.3e-10,
+    3.1e-10
+   ],
+   "crss": [
+    1.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8e-09,
+   "max": 1.04e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 8.6,
+   "qgd": 9e-10
+  },
+  "vsd": [
+   8.6,
+   0.88,
+   1.1
+  ],
+  "rg": 1.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSO220N03MS"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/BSO220N03MSG-Infineon-datasheet-13721634.pdf",
+  "datasheet_rev": "Rev. 1.1, 2009-11-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Obsolete single N-channel part; original Infineon 9-page datasheet (PDF title BSO220N03MS_rev1.1.pdf) via Octopart's datasheet mirror (link found on the Octopart part page). Not the dual BSO220N03MD G. PDF text layer is font-scrambled, so values were read from rendered page images. All table values at Tj=25 C. VGS(th) gives only min 1 / max 2.1 V (no typ); typ 1.62 V read from Diagram 10 at 25 C. RDS(on) 18.3/22 mOhm at 10 V, 8.6 A and 21.6/27 mOhm at 4.5 V, 7.7 A. gfs 9.5 min / 19 typ at ID=8.6 A, |VDS|>2|ID|RDS(on)max, recorded as VDS=0.38 V (2*8.6 A*22 mOhm). Caps at VGS=0, VDS=15 V, 1 MHz; Crss 12 pF typ, no max. Qg uses the VGS=0..10 V row (8/10.4 nC, VDD=15 V, ID=8.6 A); Qgd 0.9 nC typ is from the 0..4.5 V rows (Vplateau 3.0 V). Also given: Qg 3.8/5.0 nC at 0..4.5 V. VSD 0.88 typ / 1.1 max at IF=8.6 A. Qrr 8 nC max, no trr, so 'trr' left out. RG 0.6/1.3/2.3 ohm. ID 8.6 A is the 10 s rating at TA=25 C (7.0 A steady state); no TC rating. Supersedes an earlier no_datasheet attempt.",
+  "minutes": 6,
+  "verified": true
+ }
+}

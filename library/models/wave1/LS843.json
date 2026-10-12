@@ -1,0 +1,28 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "LS843",
+    "mfg": "Linear_Systems",
+    "pol": "N",
+    "ds": "Linear Integrated Systems LS844 Series (LS843/LS844/LS845) Low Noise, Low Capacitance, Monolithic Dual N-Channel JFET Amplifier (Doc 201144 05/13/2022 Rev# A16, archived copy; LS843 dropped from current Rev A17)",
+    "fig": "Electrical Characteristics table p.2 (common to LS843/4/5, VDS = 15 V: IDSS 1.5-15 mA, 5 mA typ at VGS = 0; Gfss >= 1500 uS at VGS = 0; Gfs 1500 uS typ at ID = 500 uA; VGS(off) -1..-3.5 V; GOS 2.0 uS typ at ID = 200 uA); gfs typ from p.4 Fig. 'Drain Current and Transconductance vs. Gate-Source Cutoff Voltage' (IDSS = 5 mA at VGS(off) ~ -1.55 V, where gfs ~ 4.0 mS); cgs from p.5 Fig. 'Common-Source Input Capacitance vs VGS' (Ciss ~ 4.1 pF at VDS = 15 V, VGS = 0) minus p.7 Fig. 'Common-Source Reverse Feedback Capacitance vs VGS' (Crss ~ 1.3 pF at VDS = 15 V, VGS = 0); cgd = Crss ~ 1.2 pF at VDS = 0, VGS = -10 V (p.7 fig); lambda = GOS/ID from table typ (2.0 uS / 200 uA)",
+    "vds": 15,
+    "idss": 0.005,
+    "gfs": 0.004,
+    "idss_lim": [0.0015, 0.015],
+    "vgsoff_lim": [-3.5, -1.0],
+    "gfs_lim": [0.0015, null],
+    "cgs": 2.8e-12,
+    "cgd": 1.2e-12,
+    "lambda": 0.01
+  },
+  "meta": {
+    "datasheet_url": "http://web.archive.org/web/20220805223943id_/https://www.linearsystems.com/lsdata/datasheets/LS843SeriesDSRevA14.pdf",
+    "datasheet_rev": "Doc 201144 05/13/2022 Rev# A16 (file name says RevA14; PDF content is Rev A16)",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Dual monolithic part: one device modeled. LS843 is the tightest-matched grade (1 mV offset, 5 uV/C drift) of the LS844 Series; all non-matching parameters are shared with LS844/LS845. The live linearsystems.com LS844-series datasheet (Rev A17, 08/22/2022) no longer lists LS843, so the archived Rev A16 manufacturer datasheet (Wayback Machine copy of linearsystems.com) was used. Fit anchor: idss = 5 mA (table typ) and gfs = 4.0 mS read off the p.4 IDSS/gfs vs VGS(off) figure at the VGS(off) where IDSS = 5 mA, giving Vto = -2.5 V (inside the -1..-3.5 V limits). Caveat: the typical-characteristic figures look generic and are not mutually consistent with the table (e.g. p.4 output characteristics labelled VGS(off) = -3 V show ~16.5 mA at VGS = 0, p.7 gfs vs ID gives ~3 mS at 500 uA vs table typ 1.5 mS). lambda: table GOS typ 2.0 uS at 200 uA -> 0.01; the p.6 gos-vs-VGS(off) figure would give ~13 uS / 5 mA ~ 0.0026 instead. No spice model links were fetched (product page 'Spice Model' button and the archived ls843familyspicemodels.zip were avoided).",
+    "minutes": 15
+  }
+}

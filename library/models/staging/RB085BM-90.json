@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB085BM-90",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB085BM-90 Schottky Barrier Diode data sheet, TO-252 (DPAK) common-cathode dual, 2026/05/14 Rev.004 (file rb085bm-90tl-e.pdf)",
+  "fig": "Absolute maximum ratings (VRM/VR 90 V, Io 10 A per device = 5 A per diode, IFSM 50 A per diode); Electrical characteristics per diode (VF max 0.83 V at IF=5 A, IR max 0.15 mA at VR=90 V); VF-IF characteristics Tj=25 C curve (~0.175 V at 1 mA, ~0.237 V at 10 mA, ~0.305 V at 0.1 A, ~0.439 V at 1 A, ~0.761 V at 5 A); VR-Ct characteristics (f=1 MHz, per diode: ~254 pF at 1 V, ~140 pF at 4 V, ~90.5 pF at 10 V, ~54 pF at 30 V); trr dispersion map (Tj=25 C, IF=0.5 A, IR=1.0 A, Irr=0.25 A, n=10: average 10.3 ns)",
+  "vf": [
+   [
+    0.001,
+    0.175
+   ],
+   [
+    0.1,
+    0.305
+   ],
+   [
+    5.0,
+    0.761
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.83
+  ],
+  "ct": [
+   9.05e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.03e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 90,
+  "iave": 5,
+  "ir_max": [
+   90,
+   0.00015
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB085BM-90"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb085bm-90tl-e.pdf",
+  "datasheet_rev": "2026/05/14 Rev.004",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Common-cathode dual 90 V Schottky in TO-252; one diode modelled (Io 10 A is per device, Io/2 = 5 A per diode, so iave = 5; all table and curve data are per diode). Part is NRND per ROHM's product page (successor RB085BGE-90); datasheet fetched from ROHM's part-name datasheet URL pattern (taping-code file name rb085bm-90tl-e.pdf). Curves read by pixel measurement of page 3 rendered at 300 dpi, calibrated on major gridlines (log 0.001..100 A, linear 0..1400 mV; Ct log 10..1000 pF, linear 0..40 V). In the VF-IF figure the five temperature curves keep their order (150 C lowest VF) at all currents; the 25 C curve was traced through the ~2 A convergence region and is the middle of the three right-hand curves at high current. Additional 25 C readings: 0.237 V at 10 mA, 0.439 V at 1 A. The 5 A typical reading (0.761 V) sits below the 0.83 V table max. trr is the average of the 10-piece dispersion map (10.3 ns), used as typical; no max given.",
+  "minutes": 12,
+  "verified": true
+ }
+}

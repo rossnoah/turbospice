@@ -1,0 +1,57 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB552EA",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB552EA Schottky Barrier Diode datasheet (2017/05/16 Rev.001)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, VR 30 V, Io 0.5 A per diode at Tc = 75 C, IFSM 7 A); Characteristics table, per diode (VF typ 0.49 V / max 0.59 V at 0.5 A; IR max 8 uA at 15 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.304 V at 10 mA, 0.384 V at 0.1 A, 0.508 V at 0.5 A); Fig. 'VR-Ct characteristics' (25 C, 1 MHz: ~12.3 pF at 10 V); 'trr dispersion map' (Ave 4.85 ns at IF = IR = 0.1 A, Irr = 0.01 A)",
+  "vf": [
+   [
+    0.01,
+    0.304
+   ],
+   [
+    0.1,
+    0.384
+   ],
+   [
+    0.5,
+    0.508
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.59
+  ],
+  "ct": [
+   1.23e-11,
+   10
+  ],
+  "trr": {
+   "typ": 4.85e-09,
+   "if": 0.1,
+   "ir": 0.1,
+   "irr": 0.01
+  },
+  "vrrm": 30,
+  "iave": 0.5,
+  "ir_max": [
+   15,
+   8e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB552EA"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb552eatr-e.pdf",
+  "datasheet_rev": "2017/05/16 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual independent (two separate anode/cathode pairs, pin 2 N/C) 0.5 A Schottky in TSMD5 (SOT-25T); one diode modelled, all figures are per diode. Forward curve read by pixel measurement of page 2 rendered at 300 dpi, calibrated on the gridlines (78.8 px/100 mV, 141.7 px/decade); the 25 C curve is the fourth from the left (order 150/125/75/25/-25 C). Other 25 C readings: 0.241 V at 1 mA, 0.270 V at 3 mA, 0.337 V at 30 mA, 0.422 V at 0.2 A, 0.452 V at 0.3 A. The 0.5 A reading (0.508 V) is a little above the table typ 0.49 V but under the 0.59 V max; 1 A not used because the curves cross there. Table gives no capacitance; Ct read off the VR-Ct curve (pixel measurement: ~33 pF at 1 V, 12.3 pF at 10 V, 8.0 pF at 30 V). iave uses the Io 0.5 A rating (Tc = 75 C); the board-only rating is 0.3 A. trr is the average of a 10-piece dispersion map, used as typical. Datasheet fetched from Rohm's part-name datasheet URL (taping code TR), verified as the PDF datasheet.",
+  "minutes": 5,
+  "verified": true
+ }
+}

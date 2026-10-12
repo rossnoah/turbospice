@@ -1,0 +1,108 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN7R6100BSE",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN7R6-100BSE N-channel 100 V 7.6 mOhm standard level MOSFET in D2PAK (product data sheet, 18 December 2012; (c) Nexperia 2017 copy) (catalog name PSMN7R6100BSE, maker NXP -> Nexperia)",
+  "fig": "Table 5 Limiting values (ID 75 A, package limited); Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 9 'Transfer characteristics' (VDS = 10 V, Tj = 25 C: ID 20 A at VGS ~4.63 V, 40 A at ~5.00 V, 60 A at ~5.31 V, 80 A at ~5.60 V, 120 A at ~5.96 V, 160 A at ~6.39 V); Fig. 8 'Forward transconductance' (VDS = 10 V, Tj = 25 C: gfs ~53 S at ID = 25 A)",
+  "vds": 100,
+  "id": 75,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.0065,
+    0.0076
+   ]
+  ],
+  "gfs": [
+   53,
+   null,
+   10,
+   25
+  ],
+  "transfer": [
+   [
+    4.63,
+    20.0
+   ],
+   [
+    5.0,
+    40.0
+   ],
+   [
+    5.31,
+    60.0
+   ],
+   [
+    5.6,
+    80.0
+   ],
+   [
+    5.96,
+    120.0
+   ],
+   [
+    6.39,
+    160.0
+   ]
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    7.11e-09,
+    null
+   ],
+   "coss": [
+    4.5e-10,
+    null
+   ],
+   "crss": [
+    3.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.28e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 25,
+   "qgd": 4.1e-08
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   6.9e-08,
+   2.1e-07,
+   25
+  ],
+  "rg": 0.83,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN7R6100BSE"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN7R6-100BSE.pdf",
+  "datasheet_rev": "Product data sheet, 18 December 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN7R6-100BSE). D2PAK, 100 V, standard level, hot-swap/linear-mode part. Only one RDS(on) table point (VGS=10 V, ID=25 A: 6.5 typ / 7.6 max mOhm); the Fig. 9 transfer curve (25 C, VDS=10 V) supplies the saturation Kp, and gfs is read off Fig. 8 (~53 S at 25 A, VDS=10 V). ID 75 A is the package-limited rating (same at Tmb=25 C and 100 C). Caps typ only at VDS=50 V. Rg 0.42/0.83/1.66 ohm (typ used). Qg(tot) 128 nC typ at VGS=10 V, VDS=50 V, ID=25 A (110 nC at VDS=0, ID=0); Qgs 33 nC, Qgd 41 nC, plateau 5.3 V. trr/Qr at IS=25 A, dIS/dt=-100 A/us, VDS=50 V. lambda=0.005 library default as other Nexperia entries.",
+  "minutes": 5,
+  "verified": true
+ }
+}

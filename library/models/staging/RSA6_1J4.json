@@ -1,0 +1,19 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "RSA",
+  "mfg": "Rohm",
+  "ds": "Rohm RSA6.1J4 ESD Protection diode data sheet (Rev.C); catalogue name RSA6_1J4 = Rohm RSA6.1J4 (orderable RSA6.1J4T2R); quad common-anode array in EMD5, one diode modelled",
+  "fig": "Electrical characteristics table (VZ 6.1-7.20 V at IZ = 1 mA, IR max 1.0 uA at VR = 3.0 V, VF max 1.0 V at IF = 100 mA, Ct typ 35 pF at VR = 0 V f = 1 MHz); Absolute maximum ratings (Ppk 10 W 10x1000 us, 80 W 8x20 us; no steady-state PD); 'Vz DISPERSION MAP' (Ta = 25 C, IZ = 1 mA, n = 30, AVE 6.684 V, used as vz); 'Zz-Iz CHARACTERISTICS' (typical curve: Zz ~4.9 ohm at 1 mA, used as zzt; ~16 ohm at 0.1 mA, used as izk/zzk). Curve values are typical, not maximum limits",
+  "vf_max": [0.1, 1.0],
+  "ct": [3.5E-11, 0],
+  "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+  "rows": [["6_1J4", 6.684, 0.001, 4.9, 0.0001, 16, 0.000001, 3.0]]
+ },
+ "meta": {"parts": ["RSA6_1J4"],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/rsa6.1j4.pdf",
+  "datasheet_rev": "Rev.C",
+  "status": "partial",
+  "missing": ["vf", "pd", "tol"],
+  "defaults_used": [],
+  "notes": "ESD protection zener array (4 diodes, common anode, EMD5); one diode modelled. Datasheet has no VF-IF curve (only VF max 1.0 V at 100 mA), so the three-point forward curve 'vf' is missing. No steady-state power dissipation is given (only peak pulse power 10 W / 80 W and a transient Rth curve), so 'pd' is missing. VZ is a 6.1-7.20 V window with no percent tolerance printed, so 'tol' is left out; vz is the 25 C dispersion-map average 6.684 V. zzt/zzk are typical readings from the Zz-Iz curve (no max limits printed).",
+  "minutes": 8}}

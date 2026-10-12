@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7106DN",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si7106DN N-Channel 20-V (D-S) Fast Switching MOSFET (Document Number 73142, S-81529-Rev. E, 30-Jun-08)",
+  "fig": "MOSFET Specifications table (Static, Dynamic); 'Capacitance' figure read at VDS = 10 V (Ciss ~2700 pF, Coss ~430 pF, Crss ~180 pF)",
+  "vds": 20,
+  "id": 19.5,
+  "vth": [
+   0.6,
+   null,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    19.5,
+    0.0051,
+    0.0062
+   ],
+   [
+    2.5,
+    15.5,
+    0.0081,
+    0.0098
+   ]
+  ],
+  "gfs": [
+   105,
+   null,
+   15,
+   19.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.7e-09,
+    null
+   ],
+   "coss": [
+    4.3e-10,
+    null
+   ],
+   "crss": [
+    1.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.75e-08,
+   "max": 2.7e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 19.5,
+   "qgd": 2.8e-09
+  },
+  "vsd": [
+   3.2,
+   0.8,
+   1.2
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si7106DN"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/73142/si7106dn.pdf",
+  "datasheet_rev": "Document Number 73142, S-81529-Rev. E, 30-Jun-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry: web search returned the Vishay datasheet URL (doc 73142) directly; it was not guessed. Downloaded only that PDF and checked it is the 6-page Si7106DN datasheet. The table gives no capacitances, so Ciss/Coss/Crss were read off the Capacitance figure at VDS = 10 V. VGS(th) typ is left null because the threshold figure shows only the variance vs TJ. The trr is 30 ns typ but Qrr is not given, so trr is left out. id is the 10 s rating at TA = 25 C (12.5 A steady state). The datasheet ID 19.5 A is also the RDS(on) and gfs test current. Rg is the 1.4 ohm typ from the table.",
+  "minutes": 6,
+  "verified": true
+ }
+}

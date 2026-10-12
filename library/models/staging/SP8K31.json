@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8K31",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8K31FRA/SP8K31 4V drive Nch+Nch MOSFET (Japanese datasheet, 4 pp., rev. 2015-10); curves cross-checked with ROHM SP8K31HZG 60V Nch+Nch Power MOSFET (20200217 - Rev.001), which repeats the same tables. Dual part: one device modelled",
+  "fig": "SP8K31 Electrical characteristics and body diode tables (Tr1,Tr2 common); SP8K31HZG Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.70 V at 25 C, ID = 1 mA; consistent with SP8K31 Fig.1 transfer curve); SP8K31HZG Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~5.5 S at 3.5 A, VDS = 10 V); SP8K31HZG Fig.21 / SP8K31 Fig.7 Source Current vs. Source Drain Voltage (25 C: ~0.84 V at 3.5 A)",
+  "vds": 60,
+  "id": 3.5,
+  "vth": [
+   1.0,
+   1.7,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    3.5,
+    0.085,
+    0.12
+   ],
+   [
+    4.5,
+    3.5,
+    0.1,
+    0.14
+   ],
+   [
+    4.0,
+    3.5,
+    0.105,
+    0.15
+   ]
+  ],
+  "gfs": [
+   5.5,
+   2.5,
+   10,
+   3.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.5e-10,
+    null
+   ],
+   "coss": [
+    6e-11,
+    null
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.7e-09,
+   "max": 5.2e-09,
+   "vgs": 5,
+   "vds": 30,
+   "id": 3.5,
+   "qgd": 1.2e-09
+  },
+  "vsd": [
+   3.5,
+   0.84,
+   1.2
+  ],
+  "rg": 6.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8K31"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/jp/products/databook/datasheet/discrete/transistor/mosfet/sp8k31fra-j.pdf",
+  "datasheet_rev": "SP8K31FRA/SP8K31 Japanese datasheet (PDF mod. 2015-10-08); SP8K31HZG 20200217 - Rev.001 (https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8k31hzgtb-e.pdf)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual N+N part, one device modelled. All table values (VGS(th) min/max, RDS(on) at 10/4.5/4.0 V, |Yfs| min, Ciss/Coss/Crss at VDS=10 V, Qg/Qgd at VGS=5 V VDD=30 V, VSD max) are from the SP8K31 datasheet and identical in the SP8K31HZG datasheet. The SP8K31 datasheet has no VGS(th)-vs-Tj or Yfs curve, so typical VGS(th) (1.70 V) and typical gfs (5.5 S at 3.5 A) are read from SP8K31HZG p.6 Fig.9/Fig.10 (same tables, marking SP8K31; ROHM's current datasheet for the SP8K31 die). RG 6.9 ohm typ (f=1 MHz, open drain) from the SP8K31HZG p.2 electrical table (not in the older SP8K31 sheet). gfs min 2.5 S is from the SP8K31 table (p.2); the SP8K31 sheet has no Yfs curve. Typical VSD 0.84 V at 3.5 A read from the 25 C curve (both datasheets agree).",
+  "minutes": 8,
+  "verified": true
+ }
+}

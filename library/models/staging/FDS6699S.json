@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS6699S",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "onsemi (formerly Fairchild) FDS6699S SyncFET N-Channel POWERTRENCH 30 V, 21 A, 3.6 mOhm (FDS6699S/D, June 2023 - Rev. 4)",
+  "fig": "MOSFET Maximum Ratings p.1 (VDSS 30 V, ID 21 A continuous Note 1a); Electrical Characteristics table p.2 (On, Dynamic incl. RG, Switching/gate charge at VGS = 10 V, Drain-Source Diode incl. trr/Qrr)",
+  "vds": 30,
+  "id": 21,
+  "vth": [
+   1.0,
+   1.4,
+   3.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    21,
+    0.003,
+    0.0036
+   ],
+   [
+    4.5,
+    19,
+    0.0036,
+    0.0045
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   10,
+   21
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.61e-09,
+    4.8e-09
+   ],
+   "coss": [
+    1.08e-09,
+    1.435e-09
+   ],
+   "crss": [
+    3.4e-10,
+    6.8e-10
+   ]
+  },
+  "qg": {
+   "typ": 6.5e-08,
+   "max": 9.1e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 21,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   3.5,
+   0.36,
+   0.7
+  ],
+  "trr": [
+   3.2e-08,
+   3.5e-08,
+   21
+  ],
+  "rg": 1.8,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "FDS6699S"
+  ],
+  "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6699s-d.pdf",
+  "datasheet_rev": "FDS6699S/D, June 2023 - Rev. 4",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table at TA = 25 C. VGS(th) test current is 1 mA. Qg uses the VGS = 10 V row (65 nC typ / 91 max, VDD 15 V, ID 21 A); the datasheet also gives Qg 35/49 nC at VGS = 5 V (not used). Rg typ 1.8 ohm given. The SyncFET has a monolithic integrated Schottky body diode: VSD 0.36 V typ / 0.7 V max at IS = 3.5 A, and trr 32 ns / Qrr 35 nC at IF = 21 A, di/dt 300 A/us; the fitter's silicon body-diode emission (N = 1.2) will not reproduce the Schottky shape over a wide current range.",
+  "minutes": 4,
+  "verified": true
+ }
+}

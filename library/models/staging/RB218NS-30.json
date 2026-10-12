@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB218NS-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB218NS-30 Schottky Barrier Diode data sheet, TO-263S common cathode dual, 2019/05/27 Rev.003",
+  "fig": "Absolute maximum ratings (VRM 35 V, VR 30 V DC, Io 20 A total with Io/2 per diode, IFSM 100 A per diode); Electrical characteristics (VF max 0.72 V at IF=10 A, IR max 5 uA at VR=30 V, per diode); VF-IF characteristics Tj=25 C curve (~0.319 V at 3 mA, ~0.352 V at 10 mA, ~0.382 V at 30 mA, ~0.415 V at 0.1 A, ~0.445 V at 0.3 A, ~0.485 V at 1 A, ~0.531 V at 3 A, ~0.558 V at 5 A, ~0.623 V at 10 A); VR-Ct characteristics (f=1 MHz, Tj=25 C, per diode: ~448 pF at 5 V, ~325 pF at 10 V, ~235 pF at 20 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.01,
+    0.352
+   ],
+   [
+    0.3,
+    0.445
+   ],
+   [
+    10.0,
+    0.623
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.72
+  ],
+  "ct": [
+   3.25e-10,
+   10
+  ],
+  "vrrm": 35,
+  "iave": 10,
+  "ir_max": [
+   30,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB218NS-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb218ns-30tl-e.pdf",
+  "datasheet_rev": "2019/05/27 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 20 A (10 A per diode) / 30 V super-low-IR Schottky in TO-263S; one diode modelled (iave = Io/2 per the rating). vrrm uses VRM 35 V (DC VR 30 V), matching other Rohm entries. Typical VF points read off the Tj=25 C curve (4th from left; 150 C is leftmost) of the VF-IF figure by pixel measurement of a 400 dpi render (log axis 0.001..100 A, linear 0..1200 mV); the 10 A reading (623 mV) sits under the 0.72 V max. Ct read from the VR-Ct figure at 10 V (log axis 100..10000 pF). trr dispersion map gives avg 24.7 ns (IF=0.5 A, IR=1 A, Irr=0.25 A) but no trr field is used for Schottky entries. Datasheet URL is the orderable RB218NS-30TL sheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

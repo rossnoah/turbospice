@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB218T-60NZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB218T-60NZ Schottky Barrier Diode data sheet, 2017.07 Rev.B (TO220FN / ITO-220AB, cathode-common dual)",
+  "fig": "Absolute Maximum Ratings (VRM 60 V, VR 60 V, Io 20 A total = 10 A per diode, IFSM 100 A per diode); Electrical Characteristics table (VF max 0.83 V at IF=10 A, IR max 5 uA at VR=60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1 mA/10 mA/100 mA/1 A/3 A/10 A/30 A (0.293/0.356/0.420/0.503/0.575/0.726/0.901 V; agrees with the VF dispersion map average 725 mV at 10 A); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=1/2/4/10/20/30 V (~568/462/330/212/162/129 pF); Ct dispersion map average 966 pF at VR=0",
+  "vf": [
+   [
+    0.01,
+    0.356
+   ],
+   [
+    1.0,
+    0.503
+   ],
+   [
+    10.0,
+    0.726
+   ]
+  ],
+  "vf_max": [
+   10.0,
+   0.83
+  ],
+  "ct": [
+   3.3e-10,
+   4
+  ],
+  "vrrm": 60,
+  "iave": 10,
+  "ir_max": [
+   60,
+   5e-06
+  ],
+  "trr_note": "datasheet 'trr dispersion map' gives an average of 15.8 ns (Tj=25 C, IF=0.5 A, IR=1.0 A, Irr/IR=0.25, n=10) but no table value; as for the other Schottky entries no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RB218T-60NZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb218t-60nz-e.pdf",
+  "datasheet_rev": "2017.07 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual Schottky in TO220FN; one diode modelled (iave = Io/2 = 10 A per diode as stated in the ratings table). Rohm product page is behind a WAF challenge; datasheet fetched from Rohm's fscdn datasheet path named after the part (verified PDF, title RB218T-60NZ Datasheet). pdftotext dropped the 'u' in the IR limit ('5 A'); the rendered page and the IR dispersion map (avg 382 nA) confirm 5 uA. Curves read by pixel measurement of page 2 rendered at 200 dpi, calibrated to the plot frame (VF-IF: 4th of five curves from the left is Tj=25 C per its label arrow; readings ~+/-5 mV). The VF-IF and Ct curves are taken as per-diode (datasheet does not state otherwise). Ct has no table value, so ct comes from the typical curve.",
+  "minutes": 8,
+  "verified": true
+ }
+}

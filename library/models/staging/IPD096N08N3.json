@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPD096N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD096N08N3 G OptiMOS 3 Power-Transistor, 80 V, PG-TO252-3 (Data Sheet Rev. 2.2, 2014-05-19); datasheet spells the part 'IPD096N08N3 G'",
+  "fig": "Static characteristics table (p.2); Dynamic characteristics, Gate charge characteristics, Reverse diode tables (p.3)",
+  "vds": 80,
+  "id": 73,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   4.6e-05
+  ],
+  "ron": [
+   [
+    10,
+    46,
+    0.0079,
+    0.0096
+   ],
+   [
+    6,
+    23,
+    0.0105,
+    0.0178
+   ]
+  ],
+  "gfs": [
+   60,
+   30,
+   0.8832,
+   46
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.81e-09,
+    2.41e-09
+   ],
+   "coss": [
+    4.9e-10,
+    6.52e-10
+   ],
+   "crss": [
+    2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.5e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 46,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   46,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5.7e-08,
+   9.1e-08,
+   40
+  ],
+  "rg": 1.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPD096N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd096n08n3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.2, 2014-05-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Infineon datasheet tables at Tj=25C (pdftotext). VGS(th) 2/2.8/3.5 V at ID=46uA. RDS(on) 7.9 typ / 9.6 max mOhm at VGS=10V, ID=46A; 10.5/17.8 mOhm at VGS=6V, ID=23A. gfs 30 min / 60 typ at ID=46A, |VDS|>2|ID|RDS(on)max = 0.883 V (same convention as other OptiMOS entries). Caps at VDS=40V, f=1MHz: Ciss 1810/2410, Coss 490/652, Crss 20 typ pF (no max given). Qg 26 typ / 35 max nC, VDD=40V, ID=46A, VGS 0-10V; Qgd 5 nC typ. VSD 1.0 typ / 1.2 max at IF=46A. trr 57 ns, Qrr 91 nC at IF=40A, VR=40V, di/dt=100A/us. Rg 1.6 ohm typ given. ID 73 A continuous (TC=25C). lambda uses the library default for Infineon power MOSFETs (0.005). DPAK, normal level.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONE36132_Q1",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONE36132 25V Dual Asymmetric N-Channel MOSFET (Rev 1.0, October 2017), Q1 (high-side) device; datasheet names the part AONE36132",
+  "fig": "Q1 Electrical Characteristics table (page 2), Absolute Maximum Ratings (page 1)",
+  "vds": 25,
+  "id": 60,
+  "vth": [
+   1.0,
+   1.4,
+   1.8,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    17,
+    0.0038,
+    0.0046
+   ],
+   [
+    4.5,
+    15,
+    0.0048,
+    0.006
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   17
+  ],
+  "caps": {
+   "vds": 12.5,
+   "ciss": [
+    8.8e-10,
+    null
+   ],
+   "coss": [
+    2.5e-10,
+    null
+   ],
+   "crss": [
+    5.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.45e-08,
+   "max": 2.1e-08,
+   "vgs": 10,
+   "vds": 12.5,
+   "id": 17,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   9e-09,
+   1.15e-08,
+   17
+  ],
+  "rg": 0.7,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONE36132_Q1"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONE36132.pdf",
+  "datasheet_rev": "Rev.1.0, October 2017",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "AONE36132 is a dual asymmetric N-channel MOSFET in DFN3.3x3.3A; this entry models Q1 only (the smaller device; Q2 is a separate unit). All values from the Q1 Electrical Characteristics table. ID=60 A at TC=25C (package limited; 17 A IDSM at TA=25C). VGS(th) test current printed as 'ID=250mA', an evident typo for 250uA (BVDSS test is 250uA); 250e-6 used. RDS(on) 3.8/4.6 mohm at 10V/17A, 4.8/6 mohm at 4.5V/15A. gFS 100 S at VDS=5V ID=17A. Caps typ at VDS=12.5V f=1MHz: Ciss 880 pF, Coss 250 pF, Crss 55 pF. Qg(10V) 14.5 typ/21 max at VDS=12.5V ID=17A; Qgd 2.5 nC. Rg 0.7 ohm typ (0.35-1.05). VSD 0.7 typ / 1 max at IS=1A. trr 9 ns, Qrr 11.5 nC at IF=17A, di/dt=500A/us.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "LSK589B",
+    "mfg": "Linear_Systems",
+    "pol": "N",
+    "ds": "Linear Integrated Systems LSK589 Low Noise, Low Capacitance Monolithic Dual N-Channel JFET (Doc 201186 07/23/2019 Rev#A6 ECN# LSK589). The datasheet defines no A/B/C grades; 'LSK589B' does not appear in it",
+    "fig": "Electrical Characteristics table p.2 (VDS = 10 V: VGS(off) -1.5..-5 V at ID = 1 nA, VGS -0.3..-4.0 V at ID = 5 mA, IDSS 7.0-40 mA min/max only, Gfs 4000-10000 uS at ID = 5 mA f = 1 kHz, GOS <= 100 uS at ID = 5 mA); p.1 Ciss <= 5 pF, Crss <= 1.2 pF at VDS = 10 V, ID = 5 mA. No typical-characteristic curves in the datasheet",
+    "vds": 10,
+    "idss_lim": [0.007, 0.04],
+    "vgsoff_lim": [-5.0, -1.5],
+    "gfs_lim": [0.004, 0.01],
+    "ciss_max": 5e-12,
+    "crss_max": 1.2e-12,
+    "gos_max": 1e-4
+  },
+  "meta": {
+    "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_c146edec36c54f129db7eba3251427fa.pdf",
+    "datasheet_rev": "Doc 201186 07/23/2019 Rev#A6",
+    "status": "partial",
+    "missing": ["idss (typical)", "gfs (typical, at VGS = 0)", "vto (typical)", "cgs (typical)", "cgd (typical)", "lambda (typical gos)", "B-grade definition"],
+    "defaults_used": [],
+    "notes": "Dual part: one device modeled. The only manufacturer datasheet (2 pages, Rev A6, linked from the linearsystems.com LSK589 product page) has no grade suffixes, so the 'B' grade cannot be tied to any IDSS bin. It prints only min/max limits: IDSS 7-40 mA, VGS(off) -1.5..-5 V, Gfs 4-10 mS at ID = 5 mA (not at VGS = 0), Ciss/Crss max only, GOS max only, and contains no typical-characteristic figures. fit_models.jfet() needs typical idss + gfs (or vto + idss), cgs, cgd and lambda; none are printed as typicals, so those fields are left out rather than guessed. Limits included as idss_lim/vgsoff_lim/gfs_lim plus ciss_max/crss_max/gos_max for reference.",
+    "minutes": 8
+  }
+}

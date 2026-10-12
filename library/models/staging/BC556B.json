@@ -1,0 +1,112 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "BC556B",
+  "mfg": "NXP",
+  "pol": "PNP",
+  "ds": "NXP BC556; BC557 PNP general purpose transistors, Product data sheet 2004 Oct 11 (supersedes 1999 Apr 15); group B listed as 'BC556B; BC557B'",
+  "fig": "Limiting values (VCEO -65 V for BC556, IC -100 mA); Characteristics table (hFE BC556B 220-475 at IC -2 mA, VCE -5 V; VCEsat typ/max -60/-300 mV at -10/-0.5 mA and -180/-650 mV at -100/-5 mA; VBEsat typ -750 mV at -10/-0.5 mA and -930 mV at -100/-5 mA; VBE typ -650 mV (min -600, max -750) at IC -2 mA, VCE -5 V; Cc typ 3 pF at VCB -10 V; Ce typ 10 pF at VEB -0.5 V; fT min 100 MHz at IC -10 mA, VCE -5 V (no typical given)); Fig.3 'DC current gain; typical values' BC556B; BC557B, VCE -5 V: ~330 at 10 uA, ~320 at 2 mA, ~300 at 10 mA, ~228 at 50 mA, ~173 at 100 mA (~74 at 200 mA, beyond IC max, not used)",
+  "hfe": [
+   [
+    0.002,
+    5,
+    320,
+    220,
+    475
+   ],
+   [
+    1e-05,
+    5,
+    330,
+    null,
+    null
+   ],
+   [
+    0.01,
+    5,
+    300,
+    null,
+    null
+   ],
+   [
+    0.05,
+    5,
+    228,
+    null,
+    null
+   ],
+   [
+    0.1,
+    5,
+    173,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.002,
+   5,
+   0.65,
+   0.75
+  ],
+  "vcesat": [
+   [
+    0.01,
+    0.0005,
+    0.06,
+    0.3
+   ],
+   [
+    0.1,
+    0.005,
+    0.18,
+    0.65
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.75,
+    null
+   ],
+   [
+    0.1,
+    0.005,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   100000000.0,
+   0.01,
+   5
+  ],
+  "cobo": [
+   3e-12,
+   10
+  ],
+  "cibo": [
+   1e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 65,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "BC556B"
+  ],
+  "datasheet_url": "https://store.comet.bg/download-file.php?id=995",
+  "datasheet_rev": "Product data sheet 2004 Oct 11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics / Early-voltage data in datasheet)"
+  ],
+  "notes": "Single PNP, TO-92 (SOT54); magnitudes stored positive. NXP original no longer hosted by NXP/Nexperia; PDF obtained from a distributor mirror (NXP-branded 2004 Oct 11 product data sheet, verified as PDF datasheet). Table gives only hFE limits at 2 mA, so the typical at 2 mA (320) and other hFE points are Fig.3 curve readings. CAUTION: fT is only specified as a minimum (100 MHz at 10 mA, 5 V), with no typical value or fT curve; the minimum is used as the ft value, so the fitted Tf is conservative (slow). Coordinator may prefer to treat ft as partial. No switching-time data (no sw block). VBEsat typicals placed in the typ slot as in the onsemi BC557B entry.",
+  "minutes": 8,
+  "verified": true
+ }
+}

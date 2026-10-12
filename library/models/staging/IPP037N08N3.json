@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP037N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP037N08N3 G / IPI037N08N3 G / IPB035N08N3 G OptiMOS 3 Power-Transistor, 80 V (Rev. 2.4, 2010-06-23); datasheet spells the part IPP037N08N3 G",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2, non-SMD RDS(on) rows for TO-220); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3)",
+  "vds": 80,
+  "id": 100,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   0.000155
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0031,
+    0.00375
+   ],
+   [
+    6,
+    50,
+    0.0039,
+    0.0063
+   ]
+  ],
+  "gfs": [
+   149,
+   75,
+   0.75,
+   100
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    6.1e-09,
+    8.11e-09
+   ],
+   "coss": [
+    1.64e-09,
+    2.18e-09
+   ],
+   "crss": [
+    5.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.8e-08,
+   "max": 1.17e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 100,
+   "qgd": 1.8e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7.3e-08,
+   1.36e-07,
+   100
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP037N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp037n08n3-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.4, 2010-06-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 2.0/2.8/3.5 V at ID=155 uA. RDS(on) uses the TO-220/TO-262 rows (not the SMD IPB rows): 3.1/3.75 mOhm at VGS=10 V, ID=100 A; 3.9/6.3 mOhm at VGS=6 V, ID=50 A. gfs 75 min / 149 typ S at ID=100 A, |VDS|>2*ID*RDS(on)max = 0.75 V. ID 100 A is the TC=25 C rating. Ciss 6100/8110, Coss 1640/2180, Crss 59 typ (no max) pF at VDS=40 V. Qg 88 typ / 117 max nC at VDD=40 V, ID=100 A, VGS 0..10 V; Qgd 18 nC. VSD 1.0 typ / 1.2 max at IF=100 A. trr 73 ns, Qrr 136 nC at IF=IS=100 A, VR=40 V, diF/dt=100 A/us. Rg 1.9 ohm typ. lambda 0.005 is the library default used by similar 60-100 V OptiMOS entries.",
+  "minutes": 6,
+  "verified": true
+ }
+}

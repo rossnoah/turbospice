@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS66641",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS66641 60V N-Channel AlphaSGT MOSFET (Rev 1.2, November 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 60,
+  "id": 275,
+  "vth": [
+   2.2,
+   2.8,
+   3.4,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00115,
+    0.0014
+   ],
+   [
+    8,
+    20,
+    0.00125,
+    0.0017
+   ]
+  ],
+  "gfs": [
+   78,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    5.3e-09,
+    null
+   ],
+   "coss": [
+    1.5e-09,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.8e-08,
+   "max": 1.1e-07,
+   "vgs": 10,
+   "vds": 30,
+   "id": 20,
+   "qgd": 2e-08
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3e-08,
+   1.35e-07,
+   20
+  ],
+  "rg": 0.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS66641"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS66641.pdf",
+  "datasheet_rev": "Rev 1.2, November 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN5x6 EP single N-channel, standard level (RDS(on) specified at 10V and 8V only). VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=275A is the TC=25C absolute maximum. RDS(on) 1.15/1.4 mohm at 10V, 1.25/1.7 mohm at 8V, ID=20A. gFS 78S at VDS=5V ID=20A. Ciss/Coss/Crss 5300/1500/50 pF at VDS=30V. Rg typ 0.9 ohm (0.4-1.4). Qg(10V) typ 78nC max 110nC at VDS=30V ID=20A; Qgs 20nC, Qgd 20nC. VSD 0.7 typ / 1 max at IS=1A. trr 30ns, Qrr 135nC at IF=20A, 500A/us. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 3,
+  "verified": true
+ }
+}

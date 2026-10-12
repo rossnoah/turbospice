@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RJU003N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RJU003N03 2.5V Drive Nch MOSFET datasheet (2009.03 - Rev.A), UMT3",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 300 mA); Electrical characteristics table (VGS(th) 0.8-1.5 V at 1 mA, RDS(on) at VGS=4.5/4/2.5 V and 300 mA, |Yfs| min 0.4 S at 300 mA, Ciss/Coss/Crss typ 24/11/5 pF at VDS=10 V, 1 MHz); Body diode table (VSD max 1.2 V at 200 mA); Fig.3 Typical Transfer Characteristics (25 C curve reaches 1 mA at ~1.2 V); Fig.8 Reverse Drain Current vs. Source-Drain Voltage (25 C: ~0.82 V at 0.2 A)",
+  "vds": 30,
+  "id": 0.3,
+  "vth": [
+   0.8,
+   1.2,
+   1.5,
+   0.001
+  ],
+  "ron": [
+   [
+    4.5,
+    0.3,
+    0.8,
+    1.1
+   ],
+   [
+    4,
+    0.3,
+    0.9,
+    1.3
+   ],
+   [
+    2.5,
+    0.3,
+    1.4,
+    1.9
+   ]
+  ],
+  "gfs": [
+   null,
+   0.4,
+   10,
+   0.3
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    2.4e-11,
+    null
+   ],
+   "coss": [
+    1.1e-11,
+    null
+   ],
+   "crss": [
+    5e-12,
+    null
+   ]
+  },
+  "vsd": [
+   0.2,
+   0.82,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RJU003N03"
+  ],
+  "datasheet_url": "https://cdn.eicom.ru/media/PDF/349441.pdf",
+  "datasheet_rev": "2009.03 - Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.01)"
+  ],
+  "notes": "Rohm no longer hosts the RJU003N03 PDF (fscdn 404); used an archived copy of the original ROHM datasheet (eicom mirror; identical tables in the RJU003N03FRA/RJU003N03 combined Rev.A copy at farnell.com/datasheets/2296316.pdf). VGS(th) typ read off Fig.3 (25 C curve at 1 mA, ~1.2 V); VSD typ read off Fig.8 (25 C, 0.2 A, ~0.82 V). No typ gfs, no gfs curve. Gate charge omitted: Fig.11 has an implausible VGS axis (0-40 V, VGSS is +-12 V), no table value. Gate ESD protection diode not modelled. No trr/Qrr given.",
+  "minutes": 7,
+  "verified": true
+ }
+}

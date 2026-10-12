@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS32304",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS32304 30V N-Channel MOSFET (Rev 1.1, July 2018)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C; Absolute Maximum Ratings",
+  "vds": 30,
+  "id": 140,
+  "vth": [
+   1.1,
+   1.6,
+   2.1,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0018,
+    0.0023
+   ],
+   [
+    4.5,
+    20,
+    0.0024,
+    0.0032
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.97e-09,
+    null
+   ],
+   "coss": [
+    5.8e-10,
+    null
+   ],
+   "crss": [
+    3.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.9e-08,
+   "max": 1.3e-07,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 1.3e-08
+  },
+  "vsd": [
+   1.0,
+   0.65,
+   1.0
+  ],
+  "trr": [
+   1.3e-08,
+   2.5e-08,
+   20
+  ],
+  "rg": 3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONS32304"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS32304.pdf",
+  "datasheet_rev": "Rev 1.1 July 2018",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=140 A at TC=25C. VGS(th) 1.1/1.6/2.1 V at ID=250uA (pdftotext renders uA as mA). RDS(on) 1.8/2.3 mohm at 10V/20A, 2.4/3.2 mohm at 4.5V/20A. gFS 100 S at VDS=5V ID=20A. Caps typ only at VDS=15V f=1MHz: Ciss 5970 pF, Coss 580 pF, Crss 340 pF. Qg(10V) 89 typ/130 max at VDS=15V ID=20A; Qgd 13 nC typ. Rg 3 ohm typ (1.5-4.5). Body diode VSD 0.65 typ / 1 max at IS=1A; trr 13 ns, Qrr 25 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 2,
+  "verified": true
+ }
+}

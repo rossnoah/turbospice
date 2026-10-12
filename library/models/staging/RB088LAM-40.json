@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB088LAM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB088LAM-40 Schottky Barrier Diode datasheet (2019/05/28 Rev.002), SOD-128 (PMDTM)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V duty<=0.5, VR 40 V DC, Io 5 A, IFSM 90 A); Characteristics table (VF max 0.71 V at 5 A; IR max 3.6 uA at VR 40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA/100 mA/1 A/5 A = 0.351/0.415/0.495/0.619 V (1 mA = 0.289 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read 166 pF at 10 V (261 pF at 4 V, 98 pF at 30 V)",
+  "vf": [
+   [
+    0.01,
+    0.351
+   ],
+   [
+    0.1,
+    0.415
+   ],
+   [
+    5.0,
+    0.619
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.71
+  ],
+  "ct": [
+   1.66e-10,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 5,
+  "ir_max": [
+   40,
+   3.6e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB088LAM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb088lam-40tr-e.pdf",
+  "datasheet_rev": "2019/05/28 Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 5 A super-low-IR Schottky. Forward points and capacitance read by pixel measurement of a 330 dpi render of the 25 C curves (fourth of five curves in VF-IF: 150/125/75/25/-25 C). 1 A point interpolated between 0.9 A and 1.1 A rows (1 A is a grid line); 10 V capacitance interpolated between 9 V and 11 V columns. Datasheet also gives a trr dispersion map (avg 38.0 ns at IF=IR=0.1 A, Irr=0.01 A); omitted, consistent with the other Schottky entries. Curve-page headings are in Japanese (data identical in format to the English Rohm sheets).",
+  "minutes": 6,
+  "verified": true
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN6R125MLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN6R1-25MLD N-channel 25 V, 6.8 mOhm logic level MOSFET in LFPAK33 using NextPowerS3 Technology (Product data sheet, 6 April 2016); datasheet spells the part PSMN6R1-25MLD",
+  "fig": "Table 7 Characteristics (Static, Dynamic, Source-drain diode) at Tj=25C; Ciss/Coss/Crss at VDS=12 V from Table 7 (Fig. 14); ID from Table 5 Limiting values",
+  "vds": 25,
+  "id": 60,
+  "vth": [
+   1.2,
+   1.76,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    15,
+    0.00646,
+    0.00724
+   ],
+   [
+    4.5,
+    15,
+    0.00898,
+    0.0103
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    7.02e-10,
+    null
+   ],
+   "coss": [
+    5.9e-10,
+    null
+   ],
+   "crss": [
+    4.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.07e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 15,
+   "qgd": 1.1e-09
+  },
+  "vsd": [
+   10,
+   0.83,
+   1.2
+  ],
+  "trr": [
+   1.93e-08,
+   8.1e-09,
+   15
+  ],
+  "rg": 0.66,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN6R125MLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN6R1-25MLD.pdf",
+  "datasheet_rev": "Product data sheet, 6 April 2016",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) part; catalogue mfg NXP kept. All values from Table 7 at Tj=25C. No gfs printed, so the two RDSon points (10 V at ID=15 A: 6.46/7.24 mOhm; 4.5 V at ID=15 A: 8.98/10.3 mOhm) set Kp/Rx; gfs omitted. VGS(th) 1.2/1.76/2.2 V at ID=1 mA. QG(tot) 10.7 nC typ at VGS=10 V, VDS=12 V, ID=15 A (4.9 nC at 4.5 V); QGD 1.1 nC (listed under the 4.5 V condition). RG 0.66 ohm typ at 1 MHz. Ciss 702 / Coss 590 / Crss 45 pF typ at VDS=12 V. VSD 0.83 typ/1.2 max at IS=10 A; trr 19.3 ns, Qr 8.1 nC (includes capacitive recovery) at IS=15 A, dIS/dt=-100 A/us, VDS=12 V. ID 60 A at VGS=10 V, Tmb=25C. Fig. 9 transfer curve not used.",
+  "minutes": 3,
+  "verified": true
+ }
+}

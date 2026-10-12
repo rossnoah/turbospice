@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4864DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4864DY N-Channel 20-V (D-S) MOSFET, SO-8 (Document Number 71449, S09-0221-Rev. C, 09-Feb-09)",
+  "fig": "Absolute Maximum Ratings and Specifications table (Static, Dynamic), pages 1-2; Capacitance figure (page 3) read at VDS = 10 V",
+  "vds": 20,
+  "id": 25,
+  "vth": [
+   0.6,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    25,
+    0.0028,
+    0.0035
+   ],
+   [
+    2.5,
+    20,
+    0.0038,
+    0.0047
+   ]
+  ],
+  "gfs": [
+   70,
+   null,
+   6,
+   25
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.2e-09,
+    null
+   ],
+   "coss": [
+    1.25e-09,
+    null
+   ],
+   "crss": [
+    5.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.7e-08,
+   "max": 7e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 25,
+   "qgd": 1.34e-08
+  },
+  "vsd": [
+   2.9,
+   0.7,
+   1.1
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4864DY"
+  ],
+  "datasheet_url": "https://www.farnell.com/datasheets/2245086.pdf",
+  "datasheet_rev": "S09-0221-Rev. C, 09-Feb-09",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single N-channel 20 V SO-8 TrenchFET (Vishay datasheet, distributor-hosted copy at Farnell). VGS(th) 0.6 min / 2 max at ID=250uA, no typical (fit uses the midpoint). ID 25 A (TA=25C, t<=10 s; 17 A steady state). RDS(on) 2.8/3.5 mOhm at 4.5V 25A, 3.8/4.7 mOhm at 2.5V 20A. gfs 70 S at VDS=6V ID=25A. No capacitance table: Ciss ~5200 pF, Coss ~1250 pF, Crss ~580 pF read off the Capacitance figure at VDS=10V (the Qg test voltage). Qg 47 typ/70 max nC, Qgs 10, Qgd 13.4 nC at VDS=10V VGS=4.5V ID=25A. Rg 0.5/1.5/2.6 ohm. VSD 0.70 typ/1.1 max at IS=2.9A. trr 57/80 ns at IF=2.9A but no Qrr, so trr field omitted. Transfer curve not transcribed.",
+  "minutes": 5,
+  "verified": true
+ }
+}

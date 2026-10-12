@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC123N08NS3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC123N08NS3 G OptiMOS 3 Power-Transistor, 80 V, PG-TDSON-8 (Rev. 2.5, 2009-11-04); datasheet spells the part 'BSC123N08NS3 G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate Charge Characteristics; Reverse Diode tables",
+  "vds": 80,
+  "id": 55,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   3.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    33,
+    0.0103,
+    0.0123
+   ],
+   [
+    6,
+    16,
+    0.0141,
+    0.024
+   ]
+  ],
+  "gfs": [
+   44,
+   22,
+   0.81,
+   33
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.43e-09,
+    1.87e-09
+   ],
+   "coss": [
+    3.85e-10,
+    5.17e-10
+   ],
+   "crss": [
+    1.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 20,
+   "qgd": 3.8e-09
+  },
+  "vsd": [
+   33,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   4.5e-08,
+   5.4e-08,
+   20
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "BSC123N08NS3"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc123n08ns3-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 2.5, 2009-11-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "PDF text layer scrambled; values read from rendered table pages 1-3. VGS(th) 2/2.8/3.5 V at ID=33 uA. RDS(on) 10.3 typ / 12.3 max mOhm at VGS=10 V, ID=33 A; 14.1 / 24 mOhm at VGS=6 V, ID=16 A. gfs 22 min / 44 typ S at ID=33 A, |VDS|>2|ID|RDS(on)max (= 0.81 V). Ciss 1430/1870, Coss 385/517, Crss 15 typ pF at VDS=40 V, f=1 MHz. Qg 19 typ / 25 max nC, VGS 0-10 V, VDD=40 V, ID=20 A; Qgd 3.8 nC typ. RG 2 ohm typ. VSD 0.9 typ / 1.2 max at IF=33 A. trr 45 ns, Qrr 54 nC typ at IF=20 A, VR=40 V, 100 A/us. ID 55 A is the VGS=10 V, TC=25 C rating. lambda 0.005 is the library default used for sibling 60-80 V OptiMOS entries.",
+  "minutes": 3,
+  "verified": true
+ }
+}

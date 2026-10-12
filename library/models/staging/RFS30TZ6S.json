@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFS30TZ6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFS30TZ6S Ultra Fast Recovery Diode data sheet (2021/10/19 Rev.001), TO-247-2L (TO-247GE-2L); orderable RFS30TZ6SGC13",
+  "fig": "Absolute Maximum Ratings (VRM 650 V, Io 30 A at Tc = 105 C, IFSM 160 A); Electrical Characteristics table (VF 1.5 min / 1.9 typ / 2.3 max V at IF = 30 A; IR max 5 uA at 650 V; trr 27 typ / 35 max ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' Tj = 25 C curve read at 10 mA / 1 A / 30 A (0.447 / 0.85 / 1.92 V; 30 A reading matches table typ 1.9 V); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C) read at VR = 10 V (92 pF)",
+  "vf": [
+   [
+    0.01,
+    0.447
+   ],
+   [
+    1.0,
+    0.85
+   ],
+   [
+    30.0,
+    1.92
+   ]
+  ],
+  "vf_max": [
+   30.0,
+   2.3
+  ],
+  "ct": [
+   9.2e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2.7e-08,
+   "max": 3.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 650,
+  "iave": 30,
+  "ir_max": [
+   650,
+   5e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFS30TZ6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfs30tz6sgc13-e.pdf",
+  "datasheet_rev": "2021/10/19 Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-247-2L. Forward points digitized from a 400 dpi render of the 25 C VF-IF curve (log IF axis, linear VF in mV; 4th of 5 curves from the left, identified by the label arrow), by pixel row/column scans. Ct read at 10 V off the VR-Ct curve (just under the 100 pF gridline, ~92 pF). Datasheet also gives VF typ 1.5 V at 30 A / Tj=125 C, trr typ 38 ns at IF=30 A, VR=400 V, dIF/dt=-200 A/us, IRp 8.0 A and Qrr 432 nC at Tj=125 C, and tfr 260 ns / VFR 7.3 V; not used (the fitter uses the 25 C IF=0.5 A / IR=1 A trr). Datasheet file is named rfs30tz6sgc13-e.pdf (orderable part with taping code C13).",
+  "minutes": 10,
+  "verified": true
+ }
+}

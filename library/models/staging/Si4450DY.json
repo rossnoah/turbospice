@@ -1,0 +1,86 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4450DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4450DY N-Channel 60-V (D-S) MOSFET, Document Number 70144, S09-0393-Rev. F, 09-Mar-09 (cross-checked against the original Siliconix/TEMIC S-47958 Rev. C, 15-Apr-96)",
+  "fig": "Absolute Maximum Ratings p.1; Specifications table p.2 (Static, Dynamic); Capacitance figure p.3 read at VDS=30 V: Ciss ~1580 pF, Coss ~310 pF, Crss ~90 pF",
+  "vds": 60,
+  "id": 7.5,
+  "vth": [
+   2.0,
+   null,
+   null,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7.5,
+    0.02,
+    0.024
+   ],
+   [
+    6.0,
+    6.5,
+    0.025,
+    0.03
+   ]
+  ],
+  "gfs": [
+   18.5,
+   null,
+   15,
+   7.5
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1.58e-09,
+    null
+   ],
+   "coss": [
+    3.1e-10,
+    null
+   ],
+   "crss": [
+    9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": 5e-08,
+   "vgs": 10,
+   "vds": 30,
+   "id": 7.5,
+   "qgd": 8.3e-09
+  },
+  "vsd": [
+   2.1,
+   0.75,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4450DY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/70144/si4450dy.pdf",
+  "datasheet_rev": "Document 70144, S09-0393-Rev. F, 09-Mar-09",
+  "status": "partial",
+  "missing": [
+   "vth typ",
+   "vth max"
+  ],
+  "defaults_used": [
+   "rg (table gives Rg 1 min / 5.8 max ohm, no typ; library default 2 ohm, inside that range)",
+   "lambda (0.01)"
+  ],
+  "notes": "Current Vishay datasheet (doc 70144 Rev. F, found by the vishay.com/docs URL pattern) still gives VGS(th) as 2 V min only (VDS=VGS, ID=250 uA; no typ/max). The Threshold Voltage figure shows only variance vs temperature, and the linear 0-50 A transfer curve cannot be read at 250 uA, so vth typ/max are missing and the part is partial. Table values are the same as the 1996 TEMIC Rev. C: RDS(on) 20/24 mohm at 10 V/7.5 A, 25/30 mohm at 6 V/6.5 A; gfs 18.5 S at VDS=15 V, ID=7.5 A; VSD 0.75/1.2 V at IS=2.1 A; Qg 31/50 nC, Qgs 7.7, Qgd 8.3 nC at VDS=30 V, VGS=10 V, ID=7.5 A. Rev. F adds Rg 1 to 5.8 ohm (no typ). trr 46/80 ns at IF=2.1 A, 100 A/us but no Qrr, so the trr field is omitted. ID is 7.5 A at TA=25 C. There is no capacitance table, so the Capacitance figure readings were re-checked on Rev. F.",
+  "minutes": 10
+ }
+}

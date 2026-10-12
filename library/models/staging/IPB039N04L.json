@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB039N04L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP039N04L G / IPB039N04L G OptiMOS 3 Power-Transistor, PG-TO263-3 (Rev. 1.2, 2009-12-17); datasheet spells the part IPB039N04L G",
+  "fig": "Maximum ratings, Static characteristics, Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 1-3)",
+  "vds": 40,
+  "id": 80,
+  "vth": [
+   1.2,
+   null,
+   2.0,
+   4.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    80,
+    0.0031,
+    0.0039
+   ],
+   [
+    4.5,
+    80,
+    0.0042,
+    0.0052
+   ]
+  ],
+  "gfs": [
+   151,
+   75,
+   0.624,
+   80
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    4.6e-09,
+    6.1e-09
+   ],
+   "coss": [
+    8.2e-10,
+    1.1e-09
+   ],
+   "crss": [
+    3.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.9e-08,
+   "max": 7.8e-08,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 6.1e-09
+  },
+  "vsd": [
+   80,
+   0.92,
+   1.2
+  ],
+  "trr": [
+   null,
+   5e-08,
+   78
+  ],
+  "rg": 1.6,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPB039N04L"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/702/DOC011702452.pdf (distributor-hosted copy of the Infineon datasheet)",
+  "datasheet_rev": "Rev. 1.2, 2009-12-17",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from tables. VGS(th) 1.2 min / 2.0 max V at ID=45 uA (no typ; null). RDS(on) 3.1/3.9 mOhm at VGS=10 V, ID=80 A and 4.2/5.2 mOhm at 4.5 V, 80 A. gfs 75 min / 151 typ S at ID=80 A, |VDS|>2*ID*RDS(on)max = 0.624 V. Ciss 4600/6100, Coss 820/1100, Crss 39 typ (no max) pF at VDS=25 V, 1 MHz. Qg 59 typ / 78 max nC, Qgd 6.1 nC at VDD=20 V, ID=30 A, VGS 0-10 V (also 28/38 nC at 0-4.5 V). VSD 0.92/1.2 V at IF=80 A. Qrr 50 nC at VR=20 V, IF=IS (IS = 78 A continuous rating), 400 A/us; trr not given (null). Rg 1.6 ohm typ. ID 80 A is the TC=25 C rating. Datasheet covers IPB (TO263) and IPP (TO220) variants with the same electrical tables. lambda 0.005 as other Infineon OptiMOS 3 entries.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS8962C_P",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild FDS8962C Dual N & P-Channel PowerTrench MOSFET (June 2006, FDS8962C Rev. A1); Q2 P-channel half of the N+P dual, catalogued as FDS8962C_P",
+  "fig": "Absolute Maximum Ratings (Q2 column); Electrical Characteristics table (Off, On, Dynamic, Switching, Drain-Source Diode; Q2 rows), pages 1-3",
+  "vds": 30,
+  "id": 5,
+  "vth": [
+   1.0,
+   1.7,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5,
+    0.042,
+    0.052
+   ],
+   [
+    4.5,
+    4,
+    0.065,
+    0.08
+   ]
+  ],
+  "gfs": [
+   10,
+   null,
+   5,
+   5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    5.28e-10,
+    null
+   ],
+   "coss": [
+    1.32e-10,
+    null
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 9.6e-09,
+   "max": 1.3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 5,
+   "qgd": 1.7e-09
+  },
+  "vsd": [
+   1.3,
+   0.88,
+   1.2
+  ],
+  "trr": [
+   1.9e-08,
+   6e-09,
+   5
+  ],
+  "rg": 6.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS8962C_P"
+  ],
+  "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2309151250_onsemi-FDS8962C_C3289784.pdf",
+  "datasheet_rev": "June 2006, Rev. A1",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "FDS8962C is a complementary N+P dual in SO-8; this entry models only Q2, the P-channel device (magnitudes, as other P entries). onsemi URL returned HTML; used the original Fairchild datasheet as mirrored by LCSC (verified PDF, Rev. A1). Q2: VDSS -30 V, ID -5 A (pulsed -20 A). VGS(th) 1/1.7/3 V at 250 uA. RDS(on) 42/52 mOhm at VGS=-10V ID=-5A (57/78 at TJ=125C), 65/80 mOhm at VGS=-4.5V ID=-4A. gFS 10 S typ at VDS=-5V ID=-5A. Ciss/Coss/Crss 528/132/70 pF at VDS=-15V. Rg 6.0 ohm typ. Qg 9.6/13 nC, Qgs 2.2 nC, Qgd 1.7 nC at VDS=-15V ID=-5A VGS=-10V. VSD 0.88/1.2 V at IS=-1.3A. trr 19 ns, Qrr 6 nC at IF=-5A di/dt=100A/us. Switching (VDD=-15V ID=-1A VGS=-10V RGEN=6): td(on) 7, tr 13, td(off) 14, tf 9 ns typ.",
+  "minutes": 4,
+  "verified": true
+ }
+}

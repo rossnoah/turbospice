@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPF060N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPD060N03L G / IPF060N03L G / IPS060N03L G / IPU060N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 1.03, 2008-04-15); IPF variant in PG-TO252-3-23 (catalog name IPF060N03L)",
+  "fig": "Maximum ratings (ID 50 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge characteristics (Qg 0-10 V, Qgd); Reverse diode (VSD)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   null,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.005,
+    0.006
+   ],
+   [
+    4.5,
+    30,
+    0.0072,
+    0.009
+   ]
+  ],
+  "gfs": [
+   69,
+   34,
+   0.54,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.8e-09,
+    2.4e-09
+   ],
+   "coss": [
+    7.2e-10,
+    9.6e-10
+   ],
+   "crss": [
+    3.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.6e-09
+  },
+  "vsd": [
+   30,
+   0.87,
+   1.1
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPF060N03L"
+  ],
+  "datasheet_url": "https://www.rlocman.ru/i/File/dat/Infineon/MOSFETs_Single/IPD060N03L_G.pdf",
+  "datasheet_rev": "Rev. 1.03, 2008-04-15",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived (rlocman-hosted) copy of the Infineon multi-part datasheet covering IPD/IPF/IPS/IPU060N03L G (datasheet spells the part 'IPF060N03L G'); the current Infineon-hosted Rev. 2.2 lists only IPD060N03L G and Infineon IPF URL patterns returned HTML. All values from text-layer tables at Tj=25 C (Rev. 1.03 differs slightly from Rev. 2.2 used for IPD060N03L: gfs typ 69 vs 67, Ciss 1800/2400, Coss 720/960, Crss 37 pF with no max, Qg 23 nC no max, Qgd 2.6 nC, VSD 0.87 V). VGS(th) min 1 / max 2.2 V at 250 uA (no typ). gfs condition |VDS|>2|ID|RDS(on)max at ID=30 A recorded as 0.54 V (2*30 A*9 mOhm); unused by fit. Qg from VGS=0..10 V row (VDD=15 V, ID=30 A); Qgd from the 0..4.5 V rows (plateau 3.2 V). Qrr max 10 nC given but no trr, so 'trr' omitted. RG typ 1.4 ohm.",
+  "minutes": 5,
+  "verified": true
+ }
+}

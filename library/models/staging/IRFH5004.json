@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5004",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier / Infineon IRFH5004PbF StrongIRFET Power MOSFET, PQFN 5x6 (Rev. 2.4, 2020-12-11); datasheet spells the part IRFH5004PbF",
+  "fig": "Absolute Maximum Ratings (page 1); Static, Dynamic and Diode Characteristics tables (page 2); Fig 6 Typical Gate Charge (Qg ~73 nC at VGS = 10 V, VDS = 20 V); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.80 V at 50 A); Fig 10 Gate threshold voltage vs temperature (ID = 150 uA curve: ~2.55 V at 25 C)",
+  "vds": 40,
+  "id": 188,
+  "vth": [
+   2.0,
+   2.55,
+   4.0,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0021,
+    0.0026
+   ]
+  ],
+  "gfs": [
+   null,
+   91,
+   15,
+   50
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    4.49e-09,
+    null
+   ],
+   "coss": [
+    9.7e-10,
+    null
+   ],
+   "crss": [
+    4.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 7.3e-08,
+   "max": 1.1e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 50,
+   "qgd": 2.7e-08
+  },
+  "vsd": [
+   50,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   3.2e-08,
+   1e-07,
+   50
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5004"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh5004pbf.pdf?fileId=5546d462533600a4015355f12d0d1b49",
+  "datasheet_rev": "Rev. 2.4, 2020-12-11",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "Official IR/Infineon datasheet. id = 188 A at Tmb = 25 C (28 A at TA = 25 C). VGS(th) 2.0 min / 4.0 max at ID = 150 uA from table; typ 2.55 V read from Fig 10 (150 uA curve at 25 C). RDS(on) 2.1 typ / 2.6 max mOhm at VGS = 10 V, ID = 50 A (only RDS(on) row). gfs is a table minimum only (91 S at VDS = 15 V, ID = 50 A). Qg 73 typ / 110 max nC at VDS = 20 V, ID = 50 A; the table's conditions column also lists VGS = 4.5V, but Qgs1+Qgs2+Qgd+Qgodr = 73 nC and Fig 6 reaches 73 nC at VGS = 10 V (VDS = 20 V), so vgs = 10 is used. Qgd 27 nC. Caps at VDS = 20 V, 1 MHz. RG 1.2 ohm typ from table. trr 32 ns / Qrr 100 nC at IF = 50 A, di/dt = 300 A/us. VSD max 1.0 V at 50 A; typ ~0.80 V read from Fig 7 (25 C curve at 50 A).",
+  "minutes": 6,
+  "verified": true
+ }
+}

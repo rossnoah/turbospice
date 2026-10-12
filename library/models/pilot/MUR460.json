@@ -1,0 +1,52 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "MUR460",
+    "mfg": "onsemi",
+    "type": "fastrecovery",
+    "ds": "onsemi MUR405-MUR460 (MUR420/D, Rev. 10, June 2005)",
+    "fig": "Electrical Characteristics table (vF max 1.25 V at 3 A, iR max 10 mA at rated VR, trr max 50 ns at IF = 0.5 A, IR = 1 A, IREC = 0.25 A); Fig. 6 'Typical Forward Voltage' and Fig. 10 'Typical Capacitance' (MUR440/MUR460 page, 25 C); trr typical assumed 0.7 x the limit",
+    "vf": [
+      [
+        0.1,
+        0.725
+      ],
+      [
+        1.0,
+        0.885
+      ],
+      [
+        3.0,
+        1.075
+      ]
+    ],
+    "vf_max": [
+      3.0,
+      1.25
+    ],
+    "ct": [
+      1.5e-11,
+      10
+    ],
+    "trr": {
+      "typ": 3.5e-08,
+      "max": 5e-08,
+      "if": 0.5,
+      "ir": 1.0,
+      "irr": 0.25
+    },
+    "vrrm": 600,
+    "iave": 4,
+    "ir_max": [
+      600,
+      0.01
+    ]
+  },
+  "meta": {
+    "datasheet_url": "https://pccomponents.com/datasheets/MOT460.PDF (onsemi-published PDF; onsemi.com and newer mirrors (Rev. 17, Oct 2025, on arrow.com) failed to download)",
+    "datasheet_rev": "Rev. 10, June 2005",
+    "status": "ok",
+    "notes": "Older revision (Rev. 10); the coordinator may want to confirm against Rev. 17 (Oct 2025) if obtainable, though the table values are long-standing. Values from the MUR440/MUR460 curve page (page 5), not the MUR405-420 page. 25 C curve: 0.02 A ~0.65 V, 0.1 A ~0.725 V, 1 A ~0.885 V, 3 A ~1.075 V. CT read at 10 V (15 pF; ~25 pF at 4 V, ~37 pF near 1 V). trr typ not given: 0.7 x 50 ns. Also listed: trr max 75 ns at IF = 1 A, di/dt = 50 A/us (not used).",
+    "minutes": 9
+  }
+}

@@ -1,0 +1,96 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BSC017N04NS",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon BSC017N04NS G OptiMOS 3 Power-Transistor 40 V, PG-TDSON-8, Rev. 1.24 (2009-10-22); datasheet names the part 'BSC017N04NS G'",
+  "fig": "Maximum ratings; Static characteristics; Dynamic characteristics; Gate charge characteristics; Reverse diode; Fig. 7 typ. transfer characteristics (25 C); Fig. 10 typ. gate threshold voltage",
+  "vds": 40,
+  "id": 100,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   8.5e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0014,
+    0.0017
+   ]
+  ],
+  "gfs": [
+   120,
+   60,
+   0.17,
+   50
+  ],
+  "transfer": [
+   [
+    5.5,
+    100
+   ],
+   [
+    6.0,
+    210
+   ],
+   [
+    6.5,
+    350
+   ]
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    6.6e-09,
+    8.8e-09
+   ],
+   "coss": [
+    1.8e-09,
+    2.4e-09
+   ],
+   "crss": [
+    7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.1e-08,
+   "max": 1.08e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 30,
+   "qgd": 1e-08
+  },
+  "vsd": [
+   50,
+   0.84,
+   1.2
+  ],
+  "trr": [
+   null,
+   1e-07,
+   100
+  ],
+  "rg": 1.5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BSC017N04NS"
+  ],
+  "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc017n04ns-g-datasheet-en.pdf",
+  "datasheet_rev": "Rev. 1.24, 2009-10-22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Tables give VGS(th) 2..4 V at 85 uA (no typ); typ 3.0 V read from Fig. 10 at Tj=25 C. RDS(on) 1.4 typ / 1.7 max mOhm at VGS=10 V, ID=50 A (only table point; Fig. 6 shows ~2.3 mOhm at 6 V, not used). gfs 60 min / 120 typ S at ID=50 A, |VDS|>2|ID|RDS(on)max = 0.17 V. Transfer points read from Fig. 7 25 C curve: ~100 A at 5.5 V, ~210 A at 6.0 V, ~350 A at 6.5 V. Crss 70 pF typ, no max. Qg 81/108 nC at VDD=20 V, ID=30 A, VGS 0..10 V; Qgd 10 nC. VSD 0.84/1.2 V at IF=50 A. Qrr 100 nC at IF=IS (100 A), VR=20 V, 400 A/us; trr not given. Rg 1.5 ohm typ. ID 100 A at TC=25 C (package-limited). Part is obsolete (product status per distributors).",
+  "minutes": 6,
+  "verified": true
+ }
+}

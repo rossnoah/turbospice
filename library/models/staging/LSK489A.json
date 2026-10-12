@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSK489A",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LSK489A/B Low Noise, Monolithic Dual N-Channel JFET Amplifier (Linear Systems Data Book, pp. 16-22, Rev no. A01, 01012024); LSK489A is the IDSS bin A; dual part, one device modelled",
+  "fig": "Electrical Characteristics table p.17 (VDG = 15 V, VGS = 0: IDSS(LSK489A) 2.5 / 5.5 typ / 8.5 mA; VGS(off) -1.5..-3.5 V at VDS = 15 V; Gfs >= 1500 uS full-conductance at VGS = 0; GOS 1.8 uS typ at ID = 200 uA; matching table Ciss 4 pF / Crss 2 pF typ at VDS = 15 V, ID = 500 uA); gfs typ from p.19 Fig. 'Drain Current and Transconductance vs. Gate-Source Cutoff Voltage' (IDSS = 5.5 mA at VGS(off) ~ -1.67 V, where gfs ~ 4.4 mS); cgs from p.20 Fig. 'Common-Source Input Capacitance vs VGS' (Ciss ~ 4.1 pF at VDS = 15 V, VGS = 0) minus p.22 Fig. 'Common-Source Reverse Feedback Capacitance vs VGS' (Crss ~ 1.3 pF at VDS = 15 V, VGS = 0); cgd = Crss ~ 1.15 pF at VDS = 0, VGS = -10 V (p.22 fig); lambda from p.22 Fig. 'On-Resistance and Output Conductance vs. Gate-Source Cutoff Voltage' (gos ~ 13 uS at VGS = 0, VDS = 10 V for VGS(off) ~ -1.67 V) divided by IDSS 5.5 mA",
+  "vds": 15,
+  "idss": 0.0055,
+  "gfs": 0.0044,
+  "idss_lim": [
+   0.0025,
+   0.0085
+  ],
+  "vgsoff_lim": [
+   -3.5,
+   -1.5
+  ],
+  "gfs_lim": [
+   0.0015,
+   null
+  ],
+  "cgs": 2.8e-12,
+  "cgd": 1.15e-12,
+  "lambda": 0.0024
+ },
+ "meta": {
+  "parts": [
+   "LSK489A"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/4be30b_607189520e6a46f6a40c6d98393625e8.pdf",
+  "datasheet_rev": "Rev no. A01, 01012024 (Linear Systems Data Book, LSK489A/B pages 16-22)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-JFET; one device modelled. Web search budget was exhausted, so the datasheet was taken from Linear Systems' own Data Book PDF (linked from linearsystems.com, already used by other staged units). IDSS typ from table; gfs, caps and lambda read off typical curves. Table Crss (2 pF typ at ID = 500 uA) is higher than the Crss curve (~1.1-1.3 pF); curve values used for consistency with the LS843 entry.",
+  "minutes": 8,
+  "verified": true
+ }
+}

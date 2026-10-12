@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5302D",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFH5302DPbF HEXFET Power MOSFET (March 17, 2015); datasheet spells the part IRFH5302DPbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.75 V at 50 A)",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   0.0001
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.002,
+    0.0025
+   ],
+   [
+    4.5,
+    50,
+    0.0031,
+    0.0037
+   ]
+  ],
+  "gfs": [
+   null,
+   110,
+   15,
+   50
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    3.635e-09,
+    null
+   ],
+   "coss": [
+    6.8e-10,
+    null
+   ],
+   "crss": [
+    2.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.6e-08,
+   "max": 3.9e-08,
+   "vgs": 4.5,
+   "vds": 15,
+   "id": 50,
+   "qgd": 7.9e-09
+  },
+  "vsd": [
+   50,
+   0.75,
+   1.0
+  ],
+  "trr": [
+   1.9e-08,
+   2.8e-08,
+   50
+  ],
+  "rg": 1.9,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFH5302D"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh5302dpbf.pdf?fileId=5546d462533600a4015356261c5b1fd0",
+  "datasheet_rev": "March 17, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All table values at TJ=25C. ID 100 A is the TC(Bottom)=25C package-limited rating (29 A at TA=25C). gfs is a minimum only (110 S at VDS=15V, ID=50A). Qg row used is the VGS=4.5V one (26 nC typ / 39 max, VDS=15V, ID=50A, Qgd 7.9 nC); a VGS=10V Qg of 55 nC typ is also given. VSD has max only in the table (0.65 V at 5 A, 1.0 V at 50 A); typical 0.75 V at 50 A read off Fig 7 (25 C curve; ~0.48 V at 5 A). The part has an integrated Schottky-like intrinsic body diode (low VF), which the VDMOS junction diode only approximates. trr 19 ns / Qrr 28 nC typ at IF=50A, di/dt=300A/us. Rg 1.9 ohm typ given.",
+  "minutes": 6,
+  "verified": true
+ }
+}

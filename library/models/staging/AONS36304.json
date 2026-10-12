@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS36304",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS36304 30V N-Channel MOSFET (Rev 1.1, December 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 30,
+  "id": 85,
+  "vth": [
+   1.1,
+   1.5,
+   1.9,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0025,
+    0.003
+   ],
+   [
+    4.5,
+    20,
+    0.0028,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   140,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.43e-09,
+    null
+   ],
+   "coss": [
+    4.6e-10,
+    null
+   ],
+   "crss": [
+    7.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4e-08,
+   "max": 6e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 20,
+   "qgd": 6.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   1.3e-08,
+   2.9e-08,
+   20
+  ],
+  "rg": 1.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONS36304"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS36304.pdf",
+  "datasheet_rev": "Rev 1.1 December 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (page 2). ID=85 A at TC=25C (package limited). VGS(th) 1.1/1.5/1.9 V at ID=250uA (pdftotext renders uA as mA). RDS(on) 2.5/3.0 mohm at 10V/20A, 2.8/3.5 mohm at 4.5V/20A. gFS 140 S at VDS=5V ID=20A. Caps typ only at VDS=15V f=1MHz: Ciss 2430 pF, Coss 460 pF, Crss 75 pF. Qg(10V) 40 typ/60 max at VDS=15V ID=20A (Qg(4.5V) 18.5/28 nC); Qgd 6.5 nC typ. Rg 1.4 ohm typ (0.7-2.1). Body diode VSD 0.7 typ / 1 max at IS=1A; trr 13 ns, Qrr 29 nC at IF=20A, di/dt=500A/us.",
+  "minutes": 2,
+  "verified": true
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR502EB",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR502EB / 2SAR502UB / 2SAR502U3 PNP 500mA 30V General purpose transistors (20180802 - Rev.003); EMT3F (SOT-416FL) package of the shared datasheet",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 200-500 at -100 mA, -2 V; VCE(sat) -150/-400 mV at -200 mA/-10 mA; fT 520 MHz at VCE -10 V, IE 100 mA; Cob 4 pF at VCB -10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.75 V at 100 mA, 0.645 V at 10 mA), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = -2 V curve: 513 at 1 mA, 482 at 10 mA, 388 at 100 mA, 310 at 200 mA, 249 at 300 mA, 126 at 500 mA), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.88 V at 200 mA), Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib 25 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    2,
+    388,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    513,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    482,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    310,
+    null,
+    null
+   ],
+   [
+    0.3,
+    2,
+    249,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    126,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.75,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.645
+  ],
+  "vcesat": [
+   [
+    0.2,
+    0.01,
+    0.15,
+    0.4
+   ]
+  ],
+  "vbesat": [
+   [
+    0.2,
+    0.01,
+    0.88,
+    null
+   ]
+  ],
+  "ft": [
+   520000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   4e-12,
+   10
+  ],
+  "cibo": [
+   2.5e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 30,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SAR502EB"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar502u3t106-e.pdf",
+  "datasheet_rev": "20180802 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Single PNP. The datasheet is shared by 2SAR502EB/UB/U3 (same die, one electrical table and one set of curves; only package, Pd (200 mW for all) and SOA figure differ), so the figures match the existing 2SAR502U3 entry; curve readings re-checked on 110 dpi renders of pages 3-5. ROHM's 2sar502eb*-e.pdf URLs return 404; the identical shared PDF was fetched under the 2SAR502U3 orderable name. vaf is the library default (Fig.4 -5 V/-2 V curves coincide below 100 mA, no usable Early data). No switching-time data, so no sw block. icmax is the DC rating 500 mA. Web search budget was exhausted during this run; the datasheet was found by the ROHM datasheet URL pattern (part-name based, not document numbers).",
+  "minutes": 6,
+  "verified": true
+ }
+}

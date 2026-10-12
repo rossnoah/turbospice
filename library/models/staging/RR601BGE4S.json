@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR601BGE4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR601BGE4S Standard Rectifier Diode data sheet, 2020.3.10 - Rev.001 (TO-252GE)",
+  "fig": "Absolute Maximum Ratings (VRM 400 V, VR 400 V, Io 6 A at Tc=98 C, IFSM 40 A); Electrical Characteristics table (VF 0.98 typ / 1.1 max V at IF=6 A, IR 0.05 typ / 10 max uA at VR=400 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 A / 1 A (0.732 / 0.834 V; curve reads 0.989 V at 6 A vs table typ 0.98 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (35.5 pF)",
+  "vf": [
+   [
+    0.1,
+    0.732
+   ],
+   [
+    1.0,
+    0.834
+   ],
+   [
+    6.0,
+    0.98
+   ]
+  ],
+  "vf_max": [
+   6.0,
+   1.1
+  ],
+  "ct": [
+   3.55e-11,
+   10
+  ],
+  "vrrm": 400,
+  "iave": 6,
+  "ir_max": [
+   400,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RR601BGE4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr601bge4s-e.pdf",
+  "datasheet_rev": "2020.3.10 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single standard rectifier (silicon epitaxial planar), TO-252GE. No trr given (standard recovery rectifier), so no trr/tt in the entry. Datasheet URL found via search (Mouser mirror of rr601bge4s-e.pdf) and fetched from Rohm's fscdn datasheet path; verified 4-page PDF datasheet. Curves read by pixel measurement of page 2 at 300 dpi with gridline-calibrated axes (VF linear 0-1600 mV, IF log 0.01-100 A; Ct log 10-1000 pF, VR linear 0-30 V). Other 25 C VF readings: 0.631 V at 10 mA, 0.914 V at 3 A. Ct also reads 81.7 pF at 1 V, 48 pF at 5 V, 26.6 pF at 20 V. The IR unit prints as 'A' in the text layer (mu glyph lost); the VR-IR curve (nA axis) is consistent with uA.",
+  "minutes": 6,
+  "verified": false,
+  "excluded": "no usable LTspice golden for its test circuit (docs/parity/engine-todo.md)"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDS3570",
+  "mfg": "Fairchild",
+  "pol": "N",
+  "ds": "Fairchild FDS3570 80V N-Channel PowerTrench MOSFET (December 2000, FDS3570 Rev. C)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (On, Dynamic, Switching, Drain-Source Diode), page 2",
+  "vds": 80,
+  "id": 9,
+  "vth": [
+   2.0,
+   2.4,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    9,
+    0.015,
+    0.02
+   ],
+   [
+    6,
+    8.4,
+    0.016,
+    0.023
+   ]
+  ],
+  "gfs": [
+   40,
+   null,
+   5,
+   7.6
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    2.75e-09,
+    null
+   ],
+   "coss": [
+    2.8e-10,
+    null
+   ],
+   "crss": [
+    1.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 5.4e-08,
+   "max": 7.6e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 9,
+   "qgd": 1.4e-08
+  },
+  "vsd": [
+   2.1,
+   0.72,
+   1.2
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDS3570"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20070415203514id_/http://www.fairchildsemi.com:80/ds/FD/FDS3570.pdf",
+  "datasheet_rev": "December 2000, Rev. C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Single N-channel, SO-8. onsemi URLs returned HTML (no PDF); archived copy of the original Fairchild datasheet used. VGS(th) 2/2.4/4 V at 250 uA. RDS(on) 15/20 mOhm at VGS=10V ID=9A, 16/23 mOhm at VGS=6V ID=8.4A (27/38 mOhm at TJ=125C). gFS 40 S typ at VDS=5V ID=7.6A. Ciss/Coss/Crss 2750/280/140 pF at VDS=25V. Qg 54/76 nC, Qgs 9.6 nC, Qgd 14 nC at VDS=40V ID=9A VGS=10V. VSD 0.72/1.2 V at IS=2.1A. No Rg and no trr/Qrr given (rg left to the library default; no trr field). ID(on) >= 25 A at VGS=10V VDS=5V could serve as a test check.",
+  "minutes": 4,
+  "verified": true
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PMEG2005EB",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "Nexperia (formerly NXP) PMEG2005EB 20 V, 500 mA low VF Schottky barrier diode, Product data sheet, 6 August 2026",
+  "fig": "Table 7 'Characteristics' (Tamb = 25 C): VF typ 120/180/245/320/430 mV and max 180/240/290/380/480 mV at IF = 0.1/1/10/100/500 mA; IR typ 7 uA, max 30 uA at VR = 10 V; Cd typ 24 pF, max 30 pF at VR = 1 V, f = 1 MHz. Table 5 limiting values: VR 20 V, IF 500 mA. vf points are the typical table values at 0.1 mA, 10 mA and 500 mA.",
+  "vf": [
+   [
+    0.0001,
+    0.12
+   ],
+   [
+    0.01,
+    0.245
+   ],
+   [
+    0.5,
+    0.43
+   ]
+  ],
+  "vf_max": [
+   0.5,
+   0.48
+  ],
+  "ct": [
+   2.4e-11,
+   1
+  ],
+  "ct_max": [
+   3e-11,
+   1
+  ],
+  "vrrm": 20,
+  "iave": 0.5,
+  "ir_max": [
+   10,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PMEG2005EB"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PMEG2005EB.pdf",
+  "datasheet_rev": "Product data sheet, 6 August 2026",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue maker NXP; the part is now sold by Nexperia (NXP's former standard-products division), whose datasheet carries the same mhc456-458 figures. Single diode, SOD523 (SC-79). All forward points are typical table values, so no curve reading was needed; the unused typical points (1 mA 0.18 V, 100 mA 0.32 V) are available for checks.",
+  "minutes": 5,
+  "verified": true
+ }
+}

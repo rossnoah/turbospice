@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RR1LAM4S",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM RR1LAM4S Rectifying Diode (Standard Rectifier) datasheet, 2017.04 Rev.B (PMDTM / SOD-128)",
+  "fig": "Absolute Maximum Ratings (VRM 500 V duty<=0.5, VR 400 V, Io 1 A, IFSM 30 A); Electrical Characteristics table (VF 0.8 min / 0.92 typ / 1.1 max V at IF = 1 A, IR max 10 uA at VR = 400 V); Fig. 'VF-IF CHARACTERISTICS' Tj = 25 C curve read at 10 mA / 100 mA / 1 A (0.666 / 0.775 / 0.914 V); Fig. 'VR-Ct CHARACTERISTICS' (f = 1 MHz, Ta = 25 C) read at VR = 10 V (7.55 pF)",
+  "vf": [
+   [
+    0.01,
+    0.666
+   ],
+   [
+    0.1,
+    0.775
+   ],
+   [
+    1.0,
+    0.914
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   1.1
+  ],
+  "ct": [
+   7.55e-12,
+   10
+  ],
+  "vrrm": 500,
+  "iave": 1.0,
+  "ir_max": [
+   400,
+   1e-05
+  ],
+  "trr_note": "standard rectifier: datasheet gives no trr, so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "RR1LAM4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/rectifier/rr1lam4s-e.pdf",
+  "datasheet_rev": "2017.04 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single standard rectifier diode. Curves read by pixel measurement of page 2 rendered at 300 dpi (VF-IF Tj=25 C curve, 4th of 5; at 1 A the reading 0.914 V matches the table typ 0.92 V; VR-Ct curve). IR unit confirmed as uA from the rendered table (pdftotext shows 'mA'). VR-IR curve gives typ ~12 nA at 400 V, 25 C (not used). vrrm uses VRM = 500 V (repetitive peak), DC VR is 400 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

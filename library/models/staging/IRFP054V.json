@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFP054V",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRFP054V HEXFET Power MOSFET datasheet, PD-94110 (3/30/01)",
+  "fig": "Electrical Characteristics and Source-Drain tables (page 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~1.04 V at 90 A)",
+  "vds": 60,
+  "id": 93,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    54,
+    null,
+    0.009
+   ]
+  ],
+  "gfs": [
+   null,
+   61,
+   25,
+   54
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    4.08e-09,
+    null
+   ],
+   "coss": [
+    8.4e-10,
+    null
+   ],
+   "crss": [
+    1.8e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": null,
+   "max": 1.7e-07,
+   "vgs": 10,
+   "vds": 48,
+   "id": 64,
+   "qgd": 5.9e-08
+  },
+  "vsd": [
+   90,
+   1.04,
+   1.2
+  ],
+  "trr": [
+   7.8e-08,
+   2.5e-07,
+   64
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRFP054V"
+  ],
+  "datasheet_url": "https://web.archive.org/web/2010id_/http://www.irf.com/product-info/datasheets/data/irfp054v.pdf",
+  "datasheet_rev": "PD-94110, 3/30/01",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg",
+   "lambda"
+  ],
+  "notes": "Archived IR datasheet (irf.com via Wayback); the lead-free IRFP054VPbF sheet PD-95500A has the same ratings. Values from page-2 tables, TJ=25C. ID=93 A at TC=25C (package limit 90 A). VGS(th) 2.0-4.0 V at 250uA, no typ. RDS(on) 9.0 mohm max only (no typ) at VGS=10V, ID=54A. gfs 61 S min at VDS=25V, ID=54A. Ciss/Coss/Crss 4080/840/180 pF typ at VDS=25V, 1 MHz. Qg 170 nC max only (no typ); Qgd 59 nC is a max value; ID=64A, VDS=48V, VGS=10V. VSD 1.2 V max at IS=90A; typ ~1.04 V read off Fig 7 (25C curve at 90 A). trr 78 ns typ, Qrr 250 nC typ at IF=64A, di/dt=100A/us. No gate resistance given: library default rg=2; lambda default 0.005.",
+  "minutes": 4,
+  "verified": true
+ }
+}

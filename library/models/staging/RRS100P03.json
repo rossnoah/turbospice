@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RRS100P03",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RRS100P03HZG Pch -30V -10A Power MOSFET (20200207 - Rev.001); catalogue name RRS100P03 is the marking/base part; identical tables in RRS100P03FRA (20190527 - Rev.002)",
+  "fig": "Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.67 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (~26 S at 10 A, 25 C); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.81 V at 10 A)",
+  "vds": 30,
+  "id": 10.0,
+  "vth": [
+   1.0,
+   1.67,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    10.0,
+    0.009,
+    0.0126
+   ],
+   [
+    4.5,
+    5.0,
+    0.0125,
+    0.0175
+   ],
+   [
+    4.0,
+    5.0,
+    0.014,
+    0.0196
+   ]
+  ],
+  "gfs": [
+   26.0,
+   13.0,
+   10,
+   10.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    3.6e-09,
+    null
+   ],
+   "coss": [
+    4.5e-10,
+    null
+   ],
+   "crss": [
+    4.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.9e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 10.0,
+   "qgd": 1.35e-08
+  },
+  "vsd": [
+   10.0,
+   0.81,
+   1.2
+  ],
+  "rg": 3.0,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RRS100P03"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rrs100p03hzgtb-e.pdf",
+  "datasheet_rev": "20200207 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel SOP8; magnitudes (signs dropped for pchan). VGS(th) 1.0-2.5 V at VDS=-10V, ID=-1mA, typ 1.67 V read from Fig.9 (linear 1.83 V at -25 C to 1.33 V at 125 C). RDS(on) typ/max: 9.0/12.6 mohm at -10V/-10A, 12.5/17.5 at -4.5V/-5A, 14.0/19.6 at -4.0V/-5A. |Yfs| min 13 S at VDS=-10V, ID=-10A; typ ~26 S read from Fig.10 at 10 A, 25 C curve. Caps typ at VGS=0, VDS=-10V, 1MHz: Ciss 3600, Coss 450, Crss 450 pF (Coss = Crss as printed; Fig.18 agrees). Qg 39 nC typ (no max) at VDD=-15V, ID=-10A, VGS=-5V; Qgs 8.5, Qgd 13.5 nC. VSD max 1.2 V at IS=-10A; typ ~0.81 V read from Fig.21 25 C curve at 10 A. RG 3.0 ohm typ from table. No trr/Qrr given. Plain 'RRS100P03' datasheet not hosted; HZG (AEC-Q101) and FRA variants carry identical tables.",
+  "minutes": 6,
+  "verified": true
+ }
+}

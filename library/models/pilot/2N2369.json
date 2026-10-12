@@ -1,0 +1,80 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2N2369",
+    "mfg": "NXP",
+    "pol": "NPN",
+    "ds": "Philips Semiconductors (NXP) 2N2369 NPN switching transistor, Product specification 1997 Jun 20 (supersedes data of September 1994)",
+    "fig": "Limiting values and Characteristics table only (hFE 40-120 at 10 mA, 1 V and min 20 at 100 mA, 2 V; VCEsat max 250 mV; VBEsat 700-850 mV; Cc max 4 pF; fT min 500 MHz; ts max 15 ns, Fig.2 switching test circuit). The datasheet has no typical-characteristic figures; hFE typ assumed (geometric mean of the limits), fT is the 500 MHz minimum, Cibo assumed",
+    "hfe": [
+      [
+        0.01,
+        1,
+        69,
+        40,
+        120
+      ],
+      [
+        0.1,
+        2,
+        null,
+        20,
+        null
+      ]
+    ],
+    "hfe_note": "assumed: typ 69 = sqrt(40*120), the geometric mean of the table limits (no typical given or plotted)",
+    "vbe_on": [
+      0.01,
+      1,
+      null,
+      null
+    ],
+    "vcesat": [
+      [
+        0.01,
+        0.001,
+        null,
+        0.25
+      ]
+    ],
+    "vbesat": [
+      [
+        0.01,
+        0.001,
+        0.7,
+        0.85
+      ]
+    ],
+    "ft": [
+      500000000.0,
+      0.01,
+      10
+    ],
+    "cobo": [
+      4e-12,
+      5
+    ],
+    "cibo": [
+      5e-12,
+      0.5
+    ],
+    "cibo_note": "assumed (no table or figure)",
+    "vaf": 100,
+    "sw": {
+      "vcc": 2.7,
+      "ic": 0.01,
+      "ib1": 0.003,
+      "ib2": 0.0015,
+      "ts_max": 1.5e-08
+    },
+    "vceo": 15,
+    "icmax": 0.2
+  },
+  "meta": {
+    "datasheet_url": "https://tronicspro.com/wp-content/uploads/2025/11/2N2369-Datasheet.pdf",
+    "datasheet_rev": "Product specification 1997 Jun 20 (Philips Semiconductors, file under SC04; PDF metadata title '2N2369 PHILIPS | Alldatasheet', i.e. an archived copy of the original Philips Frame/Distiller PDF)",
+    "status": "partial",
+    "notes": "nxp.com no longer hosts the 2N2369 and onsemi's site returns 403 to scripted downloads (the onsemi 2N2369A-D doc could not be fetched; alldatasheet is behind Cloudflare), so the original Philips 1997 product specification was taken from a third-party mirror (tronicspro.com; same text as the alldatasheet Philips 15068 entry). The Philips 2N2369A spec (1998 Mar 03, https://www.triopak.fi/files/product/Philips/2n2369.pdf, despite the filename it is the 2N2369A) was also read but NOT used. The 2N2369 sheet gives only limits and no curves: (1) hFE 40-120 at IC=10 mA, VCE=1 V and >=20 at 100 mA, 2 V; fit_models.typical_hfe needs at least one typ, so typ 69 (geometric mean of limits) is an ASSUMPTION, recorded in hfe_note; for the 100 mA row typical_hfe derives typ = 20*(69/120)*1.5 = 17, which is below the 20 min that discrete_tests will check (same pattern as the 2N3904 entry). (2) VBE(on) not specified: vbe_on [0.01, 1, null, null] like BFR92P, so the fit uses its default 0.7 V at 10 mA. (3) VCE(sat) max 250 mV at 10 mA/1 mA (fit takes 0.5x the limit). (4) VBE(sat) 700-850 mV at 10 mA/1 mA (range). (5) Cc max 4 pF at VCB=5 V entered as cobo (a limit, like 2N3904's 4 pF). (6) fT 500 MHz is the minimum (MPSH10 convention). (7) Cibo not given: 5 pF ASSUMED, flagged in cibo_note; coordinator may prefer another value. (8) vaf=100 library default (no output curves). (9) ts max 15 ns in the Fig.2 circuit: ICon=10 mA, IBon=3 mA, IBoff=-1.5 mA, VCC=2.7 V, RC=270 ohm; ib1 != ib2 here, which fit_models handles, and discrete_tests builds its drive from ib2/ib1 though its comments say IB1 = IB2. No typ ts, so fit uses 0.6x15 ns. VEBO 5 V, ICM 300 mA, Ptot 360 mW, Tj 200 C.",
+    "minutes": 25
+  }
+}

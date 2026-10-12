@@ -1,0 +1,20 @@
+{"family": "zener_families",
+ "entry": {
+  "prefix": "RSB",
+  "mfg": "Rohm",
+  "ds": "Rohm RSB12W Low Capacitance Protection Device (EMD3, bidirectional) Data Sheet, 2011.04 Rev.B",
+  "fig": "Absolute maximum ratings (P = 150 mW); Electrical characteristics table (VZ min 9.6 V / max 14.4 V at IZ = 5 mA, no typ; IR max 0.10 uA at VR = 9 V; Ct typ 1 pF at f = 1 MHz, VR = 0 V); Zz-Iz characteristics curve (typical; read ~9 ohm at 5 mA, ~18 ohm at 0.5 mA, ~60 ohm at 0.1 mA); Vz dispersion map (IZ = 5 mA, n = 30, AVE 13.572 V); VR-Ct curve (~1 pF at 0 V falling to ~0.65 pF at 9 V). vz = centre of the 9.6-14.4 V window (matches the 12 V nominal of the part name); tol = (14.4-9.6)/2/12. ZZT/ZZK are typical curve readings (no max values printed). No forward (VF-IF) data: the device is bidirectional.",
+  "tol": 0.2,
+  "pd": 0.15,
+  "ct": [1e-12, 0],
+  "cols": ["suffix", "vz", "izt", "zzt", "izk", "zzk", "ir", "vr"],
+  "rows": [["12W", 12, 0.005, 9, 0.0005, 18, 1e-07, 9]]
+ },
+ "meta": {"parts": ["RSB12W"],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/zener/rsb12w.pdf",
+  "datasheet_rev": "2011.04 Rev.B",
+  "status": "partial",
+  "missing": ["vf", "vf_max"],
+  "defaults_used": [],
+  "notes": "Bidirectional ESD protection device (two back-to-back junctions in EMD3); the datasheet gives no forward characteristic (no VF limit, no VF-IF curve), which fit_models.zener() needs for its forward fit, and the zener family has no bidirectional model. Breakdown data present: VZ window 9.6-14.4 V at 5 mA (typical parts sit near 13.57 V per the dispersion map), IR, Ct, typical Zz-Iz curve (read from a 150 dpi render; ZZT/ZZK are typical, not max, so the 0.6x typ factor in zener() would double-discount them). Might fit better as a symmetric TVS-style model. prefix 'RSB' + suffix '12W' = RSB12W.",
+  "minutes": 7}}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSS070N05",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSS070N05HZG Nch 45V 7A Power MOSFET, SOP8, marking RSS070N05 (20190508 - Rev.001); identical tables in RSS070N05FRA (20161213 - Rev.001)",
+  "fig": "Absolute maximum ratings (VDSS 45 V, ID 7.0 A); Electrical characteristics table (VGS(th) 1.0/2.5 V at VDS=10 V, ID=1 mA; RDS(on) typ/max 18/25, 23/32, 25/35 mohm at VGS=10, 4.5, 4.0 V, ID=7 A; RG 3.2 ohm typ; |Yfs| 6.0 S min at VDS=10 V, ID=7 A; Ciss/Coss/Crss 1000/230/125 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 12.0 typ / 16.8 max nC at VGS=5 V, VDD=25 V, ID=7 A; Qgd 4.6 nC); Body diode table (VSD max 1.2 V at IS=1.6 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.78 V at 25 C); Fig.10 Forward Transfer Admittance vs. Drain Current (~9 S at 7 A, 25 C); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.80 V at 1.6 A)",
+  "vds": 45,
+  "id": 7.0,
+  "vth": [
+   1.0,
+   1.78,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    7.0,
+    0.018,
+    0.025
+   ],
+   [
+    4.5,
+    7.0,
+    0.023,
+    0.032
+   ],
+   [
+    4.0,
+    7.0,
+    0.025,
+    0.035
+   ]
+  ],
+  "gfs": [
+   9.0,
+   6.0,
+   10,
+   7.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1e-09,
+    null
+   ],
+   "coss": [
+    2.3e-10,
+    null
+   ],
+   "crss": [
+    1.25e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.2e-08,
+   "max": 1.68e-08,
+   "vgs": 5,
+   "vds": 25,
+   "id": 7.0,
+   "qgd": 4.6e-09
+  },
+  "vsd": [
+   1.6,
+   0.8,
+   1.2
+  ],
+  "rg": 3.2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSS070N05"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rss070n05hzgtb-e.pdf",
+  "datasheet_rev": "20190508 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET (SOP8). The original RSS070N05 (Rev.A '4V Drive Nch MOS FET') datasheet is no longer on rohm.com and the third-party mirrors were behind Cloudflare challenges, so ROHM's current RSS070N05HZG datasheet (package marking RSS070N05, ROHM's listed replacement) is used; ROHM's RSS070N05FRA datasheet (2016 Rev.001) has the same tables. Same approach as the existing RSS095N05 entry. VGS(th) typ (Fig.9 at 25 C), gfs typ (Fig.10, 25 C curve at 7 A) and VSD typ (Fig.21, 25 C curve at 1.6 A) are curve readings; everything else is from the tables. Capacitances typ only.",
+  "minutes": 8,
+  "verified": true
+ }
+}

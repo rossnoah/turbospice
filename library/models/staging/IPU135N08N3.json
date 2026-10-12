@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPU135N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPU135N08N3 G OptiMOS(TM)3 Power-Transistor, 80 V, PG-TO251-3, Data Sheet Rev. 2.1 (2008-11-04); datasheet spells the part 'IPU135N08N3 G'",
+  "fig": "Maximum ratings (ID 50 A at TC=25 C); Static characteristics table (p.2: VGS(th) at 33 uA, RDS(on) at 10 V/50 A and 6 V/25 A, RG, gfs); Dynamic characteristics, Gate charge characteristics, Reverse diode tables (p.3)",
+  "vds": 80,
+  "id": 50,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   3.3e-05
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0113,
+    0.0135
+   ],
+   [
+    6,
+    25,
+    0.0155,
+    0.026
+   ]
+  ],
+  "gfs": [
+   51,
+   26,
+   1.35,
+   50
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    1.3e-09,
+    1.73e-09
+   ],
+   "coss": [
+    3.53e-10,
+    4.69e-10
+   ],
+   "crss": [
+    1.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.9e-08,
+   "max": 2.5e-08,
+   "vgs": 10,
+   "vds": 40,
+   "id": 50,
+   "qgd": 4e-09
+  },
+  "vsd": [
+   50,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   5e-08,
+   7.4e-08,
+   45
+  ],
+  "rg": 2.0,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPU135N08N3"
+  ],
+  "datasheet_url": "https://datasheet.datasheetarchive.com/originals/library/Datasheet-075/DSAE0013768.pdf",
+  "datasheet_rev": "Rev. 2.1, 2008-11-04",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Part is obsolete; Infineon no longer hosts the IPU (TO-251) datasheet, so values come from an archived copy of the original Infineon datasheet (9 pages, Infineon layout, Rev. 2.1) on datasheetarchive.com. All values from tables at Tj=25 C (pdftotext). VGS(th) 2/2.8/3.5 V at ID=33 uA. RDS(on) 11.3 typ / 13.5 max mOhm at VGS=10 V, ID=50 A; 15.5/26 mOhm at VGS=6 V, ID=25 A. gfs 26 min / 51 typ at ID=50 A, |VDS|>2|ID|RDS(on)max recorded as 1.35 V (2*50 A*13.5 mOhm). Caps at VDS=40 V, 1 MHz: Ciss 1300/1730, Coss 353/469, Crss 15 typ pF (no max). Qg 19 typ / 25 max nC, VDD=40 V, ID=50 A, VGS 0-10 V; Qgd 4 nC. VSD 1.0/1.2 V at IF=50 A. trr 50 ns, Qrr 74 nC at VR=40 V, IF=45 A, diF/dt=100 A/us. RG 2 ohm typ. Same die as IPD135N08N3 (staged separately; TO-252 sheet rates 45 A, this TO-251 sheet rates 50 A). lambda is the library default for Infineon power MOSFETs (0.005), matching IPD135N08N3.",
+  "minutes": 8,
+  "verified": true
+ }
+}

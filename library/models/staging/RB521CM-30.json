@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB521CM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB521CM-30 Schottky Barrier Diode datasheet (2019/07/16 Rev.006)",
+  "fig": "Absolute Maximum Ratings (VR 30 V, Io 100 mA, IFSM 0.5 A); Characteristics table (VF max 0.35 V at 10 mA; IR max 10 uA at 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.192 V at 1 mA, 0.261 V at 10 mA, 0.385 V at 100 mA); Fig. 'VR-Ct characteristics' (f = 1 MHz, Tj = 25 C: ~3.9 pF at 10 V)",
+  "vf": [
+   [
+    0.001,
+    0.192
+   ],
+   [
+    0.01,
+    0.261
+   ],
+   [
+    0.1,
+    0.385
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.35
+  ],
+  "ct": [
+   3.9e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.1,
+  "ir_max": [
+   10,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB521CM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb521cm-30t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 V / 100 mA Schottky in SOD-923 (VMN2M), marking F. Datasheet gives only reverse voltage VR 30 V (no separate VRM); used as vrrm. Table gives no typical VF and no Ct, so forward points and Ct are curve readings. Forward curve read by pixel measurement of page 2 rendered at 400 dpi, calibrated on the frame and 200 mV / decade gridlines (25 C is the second curve from the right; values log-interpolated between scan rows). Additional 25 C forward readings: ~0.226 V at 3 mA, ~0.244 V at 5.7 mA, ~0.297 V at 25 mA, ~0.334 V at 51 mA; curves for all temperatures converge near 230 mA / 0.49 V. Ct curve readings: ~14 pF at 0.3 V, ~9.6 pF at 1 V, ~7.5 pF at 2 V, ~3.9 pF at 10 V, ~3.0 pF at 20 V, ~2.65 pF at 30 V. Typical IR curve (25 C): ~2.5 uA at 10 V. No trr given. Datasheet fetched from Rohm's part-name datasheet URL (<part>t2r-e.pdf, T2R is the taping code from the packaging table), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

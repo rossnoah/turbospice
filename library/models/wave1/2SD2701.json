@@ -1,0 +1,29 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SD2701",
+    "mfg": "ROHM",
+    "pol": "NPN",
+    "ds": "ROHM 2SD2701 General purpose amplification (30V, 1.5A) (20160906 - Rev.002)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 270-680 at 100 mA, 2 V; VCE(sat) typ 140 / max 350 mV at 1 A/50 mA; fT 300 MHz at IE = -100 mA, VCE = 2 V; Cob 11 pF at 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.676 V at 100 mA); Fig.2 'Typical Output Characteristics' (IB = 1 mA slope 2-4 V: Early ~54 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 2 V curve: 471 @1 mA, 491 @10 mA, 488 @100 mA, 460 @0.5 A, 390 @1 A, 285 @1.2 A, 193 @1.45 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.90 V at 1 A); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 142 pF at 0.5 V)",
+    "hfe": [[0.1, 2, 488, 270, 680], [0.001, 2, 471, null, null], [0.01, 2, 491, null, null], [0.5, 2, 460, null, null], [1.0, 2, 390, null, null], [1.2, 2, 285, null, null], [1.45, 2, 193, null, null]],
+    "vbe_on": [0.1, 2, 0.676, null],
+    "vcesat": [[1.0, 0.05, 0.14, 0.35]],
+    "vbesat": [[1.0, 0.05, 0.90, null]],
+    "ft": [300000000.0, 0.1, 2],
+    "cobo": [1.1e-11, 10],
+    "cibo": [1.42e-10, 0.5],
+    "vaf": 54,
+    "vceo": 30,
+    "icmax": 1.5
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2701-e.pdf",
+    "datasheet_rev": "20160906 - Rev.002",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Curve values read by pixel measurement of 400 dpi renders. hFE from Fig.4 VCE=2V curve (Fig.3 25C curve agrees, ~480 flat). vaf=54 V from Fig.2 IB=1mA trace (0.453 A at 2 V, 0.469 A at 4 V), not a library default. Cob curve (Fig.9) gives 10.8 pF at 10 V, consistent with the 11 pF table value. No switching-time data in the datasheet, so no 'sw'. vbesat 0.90 V is the Fig.7 25C typical at IC/IB=20, placed in the min slot as in other ROHM entries. Part is NRND at distributors.",
+    "minutes": 12
+  }
+}

@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "LS5908",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LS5905 LS5906 LS5907 LS5908 LS5909 Low Leakage Low Drift Monolithic Dual N-Channel JFET Amplifier (Doc 201131 07/24/2019 Rev#A10)",
+  "fig": "Electrical Characteristics table p.1 (common to LS5905-LS5909, VDG = 10 V: IDSS 60 min / 400 typ / 1000 max uA at VGS = 0; Gfss 70 min / 300 typ / 500 max uS at VGS = 0, f = 1 kHz; Gfs 50 / 100 / 200 uS at ID = 30 uA; VGS(off) -0.6 / -2 typ / -4.5 V at VDS = 10 V, ID = 1 nA; LS5908 column: |VGS1-2| <= 10 mV, drift <= 20 uV/C); p.2 continued table (gos 0.1 uS typ at VDG = 10 V, ID = 30 uA; goss <= 5 uS; Ciss <= 3 pF, Crss <= 1.5 pF at VDS = 10 V, VGS = 0, f = 1 MHz, max only). No typical-characteristics figures in the datasheet. idss and gfs are the table typicals at VGS = 0; lambda = gos/ID = 0.1 uS / 30 uA",
+  "vds": 10,
+  "idss": 0.0004,
+  "gfs": 0.0003,
+  "idss_lim": [6e-05, 0.001],
+  "vgsoff_lim": [-4.5, -0.6],
+  "gfs_lim": [7e-05, 0.0005],
+  "lambda": 0.0033
+ },
+ "meta": {"parts": ["LS5908"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_6a0f8ff307e24a46b69dd02ea4a0d47e.pdf",
+  "datasheet_rev": "Doc 201131 07/24/2019 Rev#A10",
+  "status": "partial",
+  "missing": ["cgs", "cgd"],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-channel JFET; one device modelled. IDSS, Gfss, VGS(off) and gos are series-wide (only offset/drift/leakage differ per part). Typical IDSS 400 uA and Gfss 300 uS give Vto = -2.67 V (table typ VGS(off) -2 V, within limits). Capacitances are maxima only (Ciss <= 3 pF, Crss <= 1.5 pF), no typicals or curves, so cgs/cgd are left out rather than invented (same treatment as staging/2N4117.json), hence partial. gfs_lim taken from Gfss (VGS = 0).",
+  "minutes": 6}}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB035N08N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP037N08N3 G / IPI037N08N3 G / IPB035N08N3 G OptiMOS 3 Power-Transistor, 80 V, Rev. 2.4 (2010-06-23); datasheet spells the part 'IPB035N08N3 G' (PG-TO263-3, D2PAK)",
+  "fig": "Maximum ratings; Static characteristics (RDS(on) SMD rows); Dynamic characteristics; Gate charge characteristics; Reverse diode",
+  "vds": 80,
+  "id": 100,
+  "vth": [
+   2.0,
+   2.8,
+   3.5,
+   0.000155
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0028,
+    0.0035
+   ],
+   [
+    6,
+    50,
+    0.0036,
+    0.006
+   ]
+  ],
+  "gfs": [
+   149,
+   75,
+   0.7,
+   100
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    6.1e-09,
+    8.11e-09
+   ],
+   "coss": [
+    1.64e-09,
+    2.18e-09
+   ],
+   "crss": [
+    5.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.8e-08,
+   "max": 1.17e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 100,
+   "qgd": 1.8e-08
+  },
+  "vsd": [
+   100,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   7.3e-08,
+   1.36e-07,
+   100
+  ],
+  "rg": 1.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB035N08N3"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/Infineon-IPP037N08N3-DS-v02_04-EN.pdf?fileId=db3a30431add1d95011ae8426111565b",
+  "datasheet_rev": "Rev. 2.4, 2010-06-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Combined datasheet for IPP037N08N3 G / IPI037N08N3 G / IPB035N08N3 G; all values from tables at Tj=25 C, no curves needed. RDS(on) uses the '(SMD)' rows, which apply to the TO263 IPB035N08N3: 2.8 typ / 3.5 max mOhm at VGS=10 V, ID=100 A and 3.6 / 6.0 mOhm at VGS=6 V, ID=50 A (the TO220/TO262 rows are 3.1/3.75 and 3.9/6.3). VGS(th) 2/2.8/3.5 V at VDS=VGS, ID=155 uA. gfs 75 min / 149 typ S at |VDS|>2|ID|RDS(on)max, ID=100 A, recorded as VDS=0.7 V (2*100 A*3.5 mOhm). ID 100 A continuous at TC=25 C. Ciss 6100/8110, Coss 1640/2180, Crss 59 typ (no max) pF at VDS=40 V, VGS=0, 1 MHz. Qg 88/117 nC VGS 0-10 V, VDD=40 V, ID=100 A; Qgd 18 nC, Qgs 30 nC, Vplateau 5.0 V. VSD 1.0/1.2 V at IF=100 A. trr 73 ns, Qrr 136 nC at VR=40 V, IF=IS (IS rating 100 A), 100 A/us; recorded IF=100 A. RG 1.9 ohm typ.",
+  "minutes": 4,
+  "verified": true
+ }
+}

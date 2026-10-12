@@ -1,0 +1,49 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "FZT849",
+    "mfg": "Zetex",
+    "pol": "NPN",
+    "ds": "Diodes Incorporated FZT849 30V NPN medium-power high-current transistor in SOT223 (DS33173 Rev. 6 - 2, August 2026); Zetex part now published by Diodes Inc.",
+    "fig": "Absolute maximum ratings (VCEO 30 V, IC 7 A continuous, ICM 20 A) and Electrical characteristics table (hFE 100/200/- at 10 mA 1 V, 100/200/300 at 1 A 1 V, 100/150/- at 7 A 1 V, 30/65/- at 20 A 2 V; VCE(sat) typ/max 35/50 mV at 0.5 A/20 mA, 67/110 mV at 1 A/20 mA, 188/215 mV at 2 A/20 mA, max 350 mV at 6.5 A/300 mA; VBE(sat) max 1.2 V at 6.5 A/300 mA; VBE(on) max 1.13 V at 6.5 A, 1 V; fT min 100 MHz at 100 mA, 10 V; Cobo 75 pF typ at VCB 10 V; ton 45 ns / toff 630 ns typ at IC 1 A, IB1 = -IB2 = 100 mA); Fig.6 'hFE v IC' (normalised gain, VCE 1 V curve scaled x210 so it matches the table at 1 A and 7 A: 199 at 0.1 A, 184 at 3 A, 169 at 5 A, 153 at 7 A, 127 at 10 A; 10 mA reads 181 vs table typ 200, table kept; 5 V vs 1 V curve ratio 1.031 at 10 mA, 1.027 at 100 mA, 1.036 at 500 mA -> VA about 128/149/111 V, ~130 V used); Fig.7 'VBE(sat) v IC' (IC/IB = 10: 0.876 V at 1 A, 1.088 V at 5 A, 1.147 V at 6.5 A; IC/IB = 50: 0.809 V at 1 A, 0.988 V at 6.5 A); Fig.8 'VBE(on) v IC' (VCE 1 V: 0.553 V at 1 mA, 0.614 V at 10 mA, 0.677 V at 100 mA, 0.762 V at 1 A, 0.881 V at 5 A, 0.922 V at 6.5 A, 1.015 V at 10 A)",
+    "hfe": [
+      [1.0, 1, 200, 100, 300],
+      [0.01, 1, 200, 100, null],
+      [0.1, 1, 199, null, null],
+      [3.0, 1, 184, null, null],
+      [5.0, 1, 169, null, null],
+      [7.0, 1, 150, 100, null],
+      [10.0, 1, 127, null, null],
+      [20.0, 2, 65, 30, null]
+    ],
+    "vbe_on": [6.5, 1, 0.922, 1.13],
+    "vbe_low": [0.01, 1, 0.614],
+    "vcesat": [
+      [0.5, 0.02, 0.035, 0.05],
+      [1.0, 0.02, 0.067, 0.11],
+      [2.0, 0.02, 0.188, 0.215],
+      [6.5, 0.3, null, 0.35]
+    ],
+    "vbesat": [
+      [6.5, 0.3, null, 1.2],
+      [1.0, 0.1, 0.876, null],
+      [6.5, 0.13, 0.988, null],
+      [6.5, 0.65, 1.147, null]
+    ],
+    "ft": [100000000.0, 0.1, 10],
+    "cobo": [7.5e-11, 10],
+    "vaf": 130,
+    "vceo": 30,
+    "icmax": 7.0
+  },
+  "meta": {
+    "parts": ["FZT849"],
+    "datasheet_url": "https://www.diodes.com/assets/Datasheets/FZT849.pdf",
+    "datasheet_rev": "DS33173 Rev. 6 - 2 (August 2026)",
+    "status": "partial",
+    "missing": ["cibo (no emitter input capacitance Cib/Cibo in the table or any figure; only Cobo 75 pF is given)"],
+    "defaults_used": [],
+    "notes": "Single NPN. Original Zetex part, datasheet now from Diodes Inc. hFE anchor is the table typ at 1 A (200, limits 100-300); the other table typicals (10 mA, 7 A, 20 A at 2 V) are kept, extra points are pixel readings of a 300 dpi render of Fig.6 (normalised gain axis; right 'typical gain' axis labels put 1.0 near 200-205, a x210 scale was used because it reproduces the table at 1 A and 7 A). VBE(on) high-current typ (0.922 V at 6.5 A) and vbe_low (0.614 V at 10 mA) from Fig.8; table gives only the 1.13 V max. VBE(sat) curve typicals from Fig.7 in the min slot as in other entries. fT is the table minimum (100 MHz, no typical or curve), as in other entries that give only a minimum. Features list also says VCE(sat) typ 250 mV at 6.5 A (IB not stated), not used. Switching only gives ton/toff (45/630 ns), no storage time, so no sw block. vaf read from the Fig.6 VCE 5 V vs 1 V gain ratio (not a default). icmax is the 7 A continuous rating.",
+    "minutes": 12
+  }
+}

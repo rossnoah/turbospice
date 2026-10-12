@@ -1,0 +1,86 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "BUK7Y7R640E",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) BUK7Y7R6-40E N-channel 40 V, 7.6 mOhm standard level MOSFET in LFPAK56, product data sheet, 7 May 2013 (catalog name BUK7Y7R640E)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 8 'Transfer characteristics' (VDS = 10 V, Tj = 25 C: ~30 A at VGS = 5.0 V, ~56 A at 5.5 V)",
+  "vds": 40,
+  "id": 79,
+  "vth": [
+   2.4,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0055,
+    0.0076
+   ]
+  ],
+  "transfer": [
+   [
+    5.0,
+    30
+   ],
+   [
+    5.5,
+    56
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    1.238e-09,
+    1.65e-09
+   ],
+   "coss": [
+    2.75e-10,
+    3.3e-10
+   ],
+   "crss": [
+    1.72e-10,
+    2.35e-10
+   ]
+  },
+  "qg": {
+   "typ": 2.62e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 32,
+   "id": 20,
+   "qgd": 8.2e-09
+  },
+  "vsd": [
+   20,
+   0.85,
+   1.2
+  ],
+  "trr": [
+   1.9e-08,
+   9e-09,
+   20
+  ],
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "BUK7Y7R640E"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BUK7Y7R6-40E.pdf",
+  "datasheet_rev": "Product data sheet, 7 May 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Datasheet spells the part BUK7Y7R6-40E (Nexperia, ex-NXP; catalogue mfg NXP kept). ID 79 A at Tmb=25C, VGS=10V. VGS(th) 2.4/3/4 V at ID=1 mA. RDS(on) 5.5 typ / 7.6 max mOhm at VGS=10V, ID=20A (only one table point). No gfs in the table, so Fig. 8 transfer points read off the 25C curve (VDS=10V): ~30 A at 5.0 V, ~56 A at 5.5 V (approximate curve readings). Caps at VDS=25V, f=1MHz typ/max. QG(tot) 26.2 nC typ at VGS=10V, VDS=32V, ID=20A; QGD 8.2 nC. VSD 0.85 typ / 1.2 max at IS=20A. trr 19 ns, Qr 9 nC at IS=20A, dIs/dt=-100A/us. No gate resistance given: rg omitted (fit default).",
+  "minutes": 5,
+  "verified": true
+ }
+}

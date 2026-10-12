@@ -1,0 +1,30 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IRF7832",
+    "mfg": "International_Rectifier",
+    "pol": "N",
+    "ds": "International Rectifier IRF7832PbF HEXFET Power MOSFET (PD-95016A, 06/30/05); datasheet spells the part IRF7832PbF",
+    "fig": "Static/Dynamic/Diode Characteristics tables; Fig 7 (VSD typ at 16 A, 25 C); Fig 10 (VGS(th) typ at 25 C)",
+    "vds": 30,
+    "id": 20,
+    "vth": [1.39, 1.8, 2.32, 0.00025],
+    "ron": [[10, 20, 0.0031, 0.004], [4.5, 16, 0.0037, 0.0048]],
+    "gfs": [null, 77, 15, 16],
+    "caps": {"vds": 15, "ciss": [4.31e-09, null], "coss": [9.9e-10, null], "crss": [4.5e-10, null]},
+    "qg": {"typ": 3.4e-08, "max": 5.1e-08, "vgs": 4.5, "vds": 15, "id": 16, "qgd": 1.2e-08},
+    "vsd": [16, 0.8, 1.0],
+    "trr": [4.1e-08, 3.9e-08, 16],
+    "rg": 1.2,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/dgdl/irf7832pbf.pdf?fileId=5546d462533600a4015355f9b4c41b4a",
+    "datasheet_rev": "PD-95016A, 06/30/05",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["lambda = 0.005 (library default for power MOSFETs)"],
+    "notes": "IR datasheet hosted by Infineon. id = 20 A is the TA=25C rating (SO-8, VGS=10V). VGS(th) typ 1.8 V read off Fig 10 at TJ=25C (table gives min/max only). VSD typ 0.80 V read off Fig 7 25C curve at 16 A (table gives max 1.0 V only). gfs is min only (77 S at VDS=15V, ID=16A). Rg typ 1.2 ohm from table. trr/Qrr typ 41 ns / 39 nC at IF=16 A, di/dt=100 A/us. Caps typ at VDS=15V.",
+    "minutes": 6
+  }
+}

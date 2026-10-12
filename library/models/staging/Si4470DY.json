@@ -1,0 +1,16 @@
+{
+ "family": "mosfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "Si4470DY"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No Si4470DY datasheet found. Vishay's site and the Wayback Machine CDX index of vishay.com/docs and siliconix.com have no si4470dy PDF; web searches, Octopart, datasheetarchive.com ('no results') and a distributor 'datasheet' (ariat-tech, actually a stock page) turn up only listings. The closest part is the Si4470EY (Vishay Siliconix N-Channel 60 V (D-S) MOSFET, SO-8, TrenchFET, 175 C, document number 71606, archived at http://web.archive.org/web/20111125045247id_/http://www.vishay.com:80/docs/71606/71606.pdf). Its datasheet names only Si4470EY and never mentions DY, so its figures were not used. Siliconix DY and EY suffixes are separate products. If the coordinator decides Si4470DY = Si4470EY, that PDF is the source to extract. RETRY PASS: still nothing. Web search again found only Si4470EY datasheets (alldatasheet's SI4470 listing: SI4470EY 26-May-03 and SI4470EY-T1-E3 20-Sep-10) and the EY SPICE model document, which was not opened. datasheet4u's search for si4470dy returns only the Vishay SI4470EY. datasheetarchive.com's SI4470DY hits are only LM5642 controller app notes that use it as an external FET. The y-ic.com 'SI4470DY.pdf' is a 0-page stock listing, not a datasheet. alldatasheet's exact-part search sits behind a Cloudflare challenge. Distributors (NetComponents) list SI4470DY-T1-E3/-GE3 ordering codes, but no hosted datasheet turned up. The turn's shared web-search budget ran out before more distributor or Wayback queries could be tried.",
+  "minutes": 18
+ }
+}

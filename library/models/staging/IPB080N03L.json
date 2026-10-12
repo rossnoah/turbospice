@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB080N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP080N03L G / IPB080N03L G OptiMOS 3 Power-Transistor (Rev. 1.04, 2010-01-19); datasheet spells the part 'IPB080N03L G'",
+  "fig": "Electrical characteristics tables (Static, Dynamic, Gate Charge, Reverse Diode); Fig. 10 'Typ. gate threshold voltage' (VGS(th) typ read at Tj=25 C)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   1.72,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0067,
+    0.008
+   ],
+   [
+    4.5,
+    30,
+    0.0095,
+    0.0119
+   ]
+  ],
+  "gfs": [
+   59,
+   30,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.4e-09,
+    1.9e-09
+   ],
+   "coss": [
+    5.8e-10,
+    7.7e-10
+   ],
+   "crss": [
+    2.9e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.1e-09
+  },
+  "vsd": [
+   30,
+   0.91,
+   1.1
+  ],
+  "rg": 1.3,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB080N03L"
+  ],
+  "datasheet_url": "https://www.rom.by/files/IPB080N03L.pdf",
+  "datasheet_rev": "Rev. 1.04, 2010-01-19",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy (rom.by) of the unmodified Infineon datasheet for IPP080N03L G / IPB080N03L G (PG-TO263-3); infineon.com download was not reachable by curl. VGS(th) table gives only min 1 / max 2.2 V at 250 uA; typ 1.72 V read from Fig. 10 at Tj=25 C. RDS(on) 6.7/8.0 mOhm at VGS=10 V and 9.5/11.9 mOhm at 4.5 V, both ID=30 A. gfs min 30 / typ 59 S at ID=30 A. Caps at VDS=15 V, VGS=0, 1 MHz (Crss typ 29 pF only). Qg 18 nC typ at VGS=0..10 V, VDD=15 V, ID=30 A (no max given); qgd 2.1 nC is from the VGS=0..4.5 V test row (same VDD/ID; Qg 8.7 nC typ at 4.5 V). Rg typ 1.3 ohm. VSD 0.91 typ / 1.1 max at IF=30 A. Qrr given only as max 10 nC with no trr, so trr omitted. ID 50 A is the VGS=10 V, TC=25 C rating.",
+  "minutes": 5,
+  "verified": true
+ }
+}

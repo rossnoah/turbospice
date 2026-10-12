@@ -1,0 +1,132 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR542P",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR542P Midium Power Transistors (30V / 5A), NPN, SOT-89/MPT3 (20150731 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 5 A; hFE 200-500 at 500 mA, VCE 2 V; VCE(sat) 200/400 mV typ/max at IC 2 A, IB 100 mA; fT 250 MHz typ at VCE 10 V, IE -100 mA; Cob 25 pF typ at VCB 10 V; ton/tstg/tf 40/320/25 ns typ at IC 2.5 A, IB1 250 mA, IB2 -250 mA, VCC 10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.546 V at 1 mA, 0.604 V at 10 mA, 0.662 V at 100 mA, 0.717 V at 500 mA, 0.746 V at 1 A, 0.781 V at 2 A); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = 2 V: 318 at 1 mA, 320 at 10 mA, 323 at 100 mA, 316 at 500 mA, 312 at 1 A, 292 at 2 A, 259 at 3 A); Fig.4 (VCE 5 V and 2 V gain curves coincide below ~1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.78 V at 500 mA, 0.87 V at 2 A); Fig.8 (fT about 255 MHz at IE -100 mA, consistent with table); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib about 410 pF at VEB 0.5 V; Cob about 27 pF at 10 V, table value 25 pF used)",
+  "hfe": [
+   [
+    0.5,
+    2,
+    316,
+    200,
+    500
+   ],
+   [
+    0.001,
+    2,
+    318,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    320,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    323,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    312,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    292,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    259,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.717,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.604
+  ],
+  "vcesat": [
+   [
+    2.0,
+    0.1,
+    0.2,
+    0.4
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.78,
+    null
+   ],
+   [
+    2.0,
+    0.1,
+    0.87,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   0.1,
+   10
+  ],
+  "cobo": [
+   2.5e-11,
+   10
+  ],
+  "cibo": [
+   4.1e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 2.5,
+   "ib1": 0.25,
+   "ib2": 0.25,
+   "ts_typ": 3.2e-07
+  },
+  "vceo": 30,
+  "icmax": 5.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR542P"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/051/DOC043051038.pdf",
+  "datasheet_rev": "20150731 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.4 5 V/2 V gain curves coincide below ~1 A and Fig.2 output curves only reach VCE 2 V with a slope too small to read reliably, so no Early voltage can be read; library default)"
+  ],
+  "notes": "Single NPN medium-power transistor. ROHM's fscdn URL for 2SCR542P returns 404; used an archived copy of ROHM's own datasheet (Rev.002, 2015-07-31) hosted by chipdip. hFE points from the Fig.3 25 C curve at VCE = 2 V (table test condition); points above 3 A left out because the temperature curves merge there. VBE(on) at 500 mA plus vbe_low at 10 mA from Fig.1 25 C curve. VBE(sat) from Fig.7 second curve (25 C). Cib read off Fig.9 at 0.5 V. Curve readings are from 300-600 dpi renders, roughly +/-3%.",
+  "minutes": 15,
+  "verified": true
+ }
+}

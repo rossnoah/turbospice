@@ -1,0 +1,74 @@
+{
+  "family": "mosfets",
+  "entry": {
+    "name": "IPP093N06N3",
+    "mfg": "Infineon",
+    "pol": "N",
+    "ds": "Infineon IPB090N06N3 G / IPP093N06N3 G OptiMOS 3 Power-Transistor (Rev. 1.2, 2010-01-20)",
+    "fig": "Static characteristics (TO-220 RDS(on) row), Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (pages 2-3)",
+    "vds": 60,
+    "id": 50,
+    "vth": [
+      2.0,
+      3.0,
+      4.0,
+      3.4e-05
+    ],
+    "ron": [
+      [
+        10,
+        50,
+        0.008,
+        0.0093
+      ]
+    ],
+    "gfs": [
+      55,
+      28,
+      0.93,
+      50
+    ],
+    "caps": {
+      "vds": 30,
+      "ciss": [
+        2.9e-09,
+        null
+      ],
+      "coss": [
+        6.4e-10,
+        null
+      ],
+      "crss": [
+        2.3e-11,
+        null
+      ]
+    },
+    "qg": {
+      "typ": 3.6e-08,
+      "max": null,
+      "vgs": 10,
+      "vds": 30,
+      "id": 50,
+      "qgd": 3e-09
+    },
+    "vsd": [
+      50,
+      1.0,
+      1.2
+    ],
+    "trr": [
+      4.5e-08,
+      4e-08,
+      45
+    ],
+    "rg": 0.7,
+    "lambda": 0.005
+  },
+  "meta": {
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-ipp-b093n06n3-ds-en.pdf",
+    "datasheet_rev": "Rev. 1.2, 2010-01-20",
+    "status": "ok",
+    "notes": "Combined datasheet for IPB090N06N3 G (TO-263) and IPP093N06N3 G (TO-220); used the non-SMD RDS(on) row (8.0 typ / 9.3 max mOhm); the SMD row is 7.7/9.0 if an IPB090N06N3 variant is wanted (same_as). Text layer garbled; values read visually from rendered pages. Caps and Qg typ only (no max). id = 50 A (bondwire limited; chip 74 A). Single RDS(on) point, Kp from gfs (55 S typ at 50 A). trr/Qrr at IF=45 A, VR=30 V, 100 A/us. Datasheet link taken from the Infineon product page; no model files fetched.",
+    "minutes": 7
+  }
+}

@@ -1,0 +1,129 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SAR340Q",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SAR340Q PNP -100mA -400V Middle Power Transistor (20190527 - Rev.002)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 82-270 at -10 mA, -10 V; VCE(sat) -150/-400 mV at -20 mA/-2 mA; Cob 15 pF at -10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = -10 V: VBE 0.625 V at -10 mA); Fig.2 'Typical Output Characteristics' (IB = -0.2 mA: 30.1 mA at 4 V, 32.3 mA at 20 V; IB = -0.4 mA: 55.9 mA at 8 V, 58.8 mA at 20 V -> Early voltage about 220 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = -10 V: 185 at 1-10 mA, 170 at 30 mA, 152 at 60 mA, 92 at 100 mA; VCE = -5 V: 96 at 60 mA); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: 0.086 V at 1 mA, 0.109 V at 10 mA, 0.53 V at 50 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (25 C, IC/IB = 10: 0.67 V at 10 mA, 0.80 V at 100 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (peak 17 MHz at IE = 10 mA, VCE = -10 V); Fig.9 Cib vs VEB (53 pF at 1 V)",
+  "hfe": [
+   [
+    0.01,
+    10,
+    185,
+    82,
+    270
+   ],
+   [
+    0.001,
+    10,
+    185,
+    null,
+    null
+   ],
+   [
+    0.03,
+    10,
+    170,
+    null,
+    null
+   ],
+   [
+    0.06,
+    10,
+    152,
+    null,
+    null
+   ],
+   [
+    0.1,
+    10,
+    92,
+    null,
+    null
+   ],
+   [
+    0.06,
+    5,
+    96,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   10,
+   0.625,
+   null
+  ],
+  "vcesat": [
+   [
+    0.02,
+    0.002,
+    0.15,
+    0.4
+   ],
+   [
+    0.001,
+    0.0001,
+    0.086,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.109,
+    null
+   ],
+   [
+    0.05,
+    0.005,
+    0.53,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.001,
+    0.67,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.8,
+    null
+   ]
+  ],
+  "ft": [
+   17000000.0,
+   0.01,
+   10
+  ],
+  "cobo": [
+   1.5e-11,
+   10
+  ],
+  "cibo": [
+   5.3e-11,
+   1
+  ],
+  "vaf": 220,
+  "vceo": 400,
+  "icmax": 0.1
+ },
+ "meta": {
+  "parts": [
+   "2SAR340Q"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/469/DOC011469068.pdf",
+  "datasheet_rev": "20190527 - Rev.002",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry pass: web search found ROHM's own datasheet (Rev.002, 2019-05-27, ROHM header/footer) hosted by distributor ChipDip; verified with file + pdftotext. Magnitudes stored positive (PNP), as in other ROHM PNP entries. Table gives no hFE typical, so the anchor typ (185) is read from Fig.4 at the table condition. vaf (220 V) is estimated from Fig.2 output slopes, not a default. ft is the Fig.8 peak (17 MHz at IE = 10 mA). Cib at 1 V (lowest bias on Fig.9). VCE(sat) 100 mA point (about 2.3 V, deep quasi-saturation) left out. No switching-time data in the datasheet.",
+  "minutes": 12,
+  "verified": true
+ }
+}

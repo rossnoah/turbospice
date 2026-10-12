@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSQ045N03",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM RSQ045N03 Nch 30V 4.5A Power MOSFET, TSMT6 (Datasheet 2012.10 - Rev.B)",
+  "fig": "Absolute maximum ratings (VDSS 30 V, ID 4.5 A); Electrical characteristics table (VGS(th) 1.0/2.5 V at VDS=10 V, ID=1 mA; RDS(on) typ/max 27/38, 36/51, 40/56 mohm at VGS=10, 4.5, 4.0 V, ID=4.5 A; RG 6 ohm typ; gfs 3.5 min / 7.0 typ S at VDS=10 V, ID=4.5 A; Ciss/Coss/Crss 520/150/95 pF at VDS=10 V, 1 MHz); Gate charge table (Qg 6.8 typ / 9.5 max nC at VGS=5 V, VDD=15 V, ID=4.5 A; Qgd 2.3 nC); Body diode table (VSD max 1.2 V at IS=1.0 A); Fig.9 Gate Threshold Voltage vs. Junction Temperature (~1.57 V at 25 C); Fig.21 Source Current vs. Source Drain Voltage (25 C curve: ~0.70 V at 1.0 A)",
+  "vds": 30,
+  "id": 4.5,
+  "vth": [
+   1.0,
+   1.57,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    4.5,
+    0.027,
+    0.038
+   ],
+   [
+    4.5,
+    4.5,
+    0.036,
+    0.051
+   ],
+   [
+    4.0,
+    4.5,
+    0.04,
+    0.056
+   ]
+  ],
+  "gfs": [
+   7.0,
+   3.5,
+   10,
+   4.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5.2e-10,
+    null
+   ],
+   "coss": [
+    1.5e-10,
+    null
+   ],
+   "crss": [
+    9.5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.8e-09,
+   "max": 9.5e-09,
+   "vgs": 5,
+   "vds": 15,
+   "id": 4.5,
+   "qgd": 2.3e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.2
+  ],
+  "rg": 6,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSQ045N03"
+  ],
+  "datasheet_url": "https://store.comet.bg/download-file.php?id=14004",
+  "datasheet_rev": "2012.10 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.01)"
+  ],
+  "notes": "Single N-channel MOSFET with built-in G-S protection diode (TSMT6). The part is no longer hosted on rohm.com (only the different automotive RSQ045N03HZG is), so the datasheet is an archived copy of ROHM's own RSQ045N03 datasheet (2012.10 Rev.B) from a distributor. VGS(th) typ (Fig.9 at 25 C) and VSD typ (Fig.21, 25 C curve at 1 A) are curve readings; everything else is from the tables. Qg also given as 13 nC typ at VGS=10 V; the VGS=5 V row (with typ and max) is used, matching Qgd's condition. Capacitances typ only.",
+  "minutes": 6,
+  "verified": true
+ }
+}

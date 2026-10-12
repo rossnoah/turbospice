@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FDR840P",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild FDR840P P-Channel 2.5V Specified PowerTrench MOSFET (December 2000, FDR840P Rev C1(W))",
+  "fig": "Electrical Characteristics table (Off, On, Dynamic, Switching, Drain-Source Diode); Absolute Maximum Ratings (ID continuous, Note 1a)",
+  "vds": 20,
+  "id": 10,
+  "vth": [
+   0.6,
+   0.8,
+   1.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    4.5,
+    10,
+    0.01,
+    0.012
+   ],
+   [
+    2.5,
+    8.4,
+    0.014,
+    0.0175
+   ]
+  ],
+  "gfs": [
+   49,
+   null,
+   10,
+   10
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    4.481e-09,
+    null
+   ],
+   "coss": [
+    1.532e-09,
+    null
+   ],
+   "crss": [
+    5.4e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.1e-08,
+   "max": 6e-08,
+   "vgs": 4.5,
+   "vds": 10,
+   "id": 10,
+   "qgd": 1.18e-08
+  },
+  "vsd": [
+   1.5,
+   0.65,
+   1.2
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FDR840P"
+  ],
+  "datasheet_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2309151150_onsemi-FDR840P_C3281951.pdf",
+  "datasheet_rev": "December 2000, Rev C1(W)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "-20 V / -10 A P-channel SuperSOT-8 (obsolete). Original Fairchild datasheet PDF (onsemi/Mouser URLs return HTML to curl; this copy is distributor-hosted, verified as the 8-page Fairchild PDF). All values from the Electrical Characteristics table (magnitudes, P-channel signs dropped): VGS(th) 0.6/0.8/1.5 V at 250 uA; RDS(on) 10/12 mOhm at 4.5 V/10 A, 14/17.5 mOhm at 2.5 V/8.4 A; gFS 49 S typ at VDS=10 V, ID=10 A; Ciss/Coss/Crss 4481/1532/540 pF at VDS=10 V, 1 MHz; Qg 41 typ/60 max nC, Qgd 11.8 nC at VGS=4.5 V, VDS=10 V, ID=10 A; VSD 0.65 typ/1.2 max at IS=1.5 A. id = abs max continuous (Note 1a). No Rg and no trr/Qrr in the datasheet: rg library default 2, trr omitted.",
+  "minutes": 4,
+  "verified": true
+ }
+}

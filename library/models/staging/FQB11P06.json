@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "FQB11P06",
+  "mfg": "Fairchild",
+  "pol": "P",
+  "ds": "Fairchild (now onsemi) FQB11P06 P-Channel QFET MOSFET, -60 V, -11.4 A, 175 mOhm (FQB11P06 Rev. C1, November 2013)",
+  "fig": "Absolute Maximum Ratings; Electrical Characteristics table (Off, On, Dynamic, Switching, Drain-Source Diode); Figure 3 (RDS(on) vs ID and VGS); Figure 4 (body diode forward voltage)",
+  "vds": 60,
+  "id": 11.4,
+  "vth": [
+   2.0,
+   null,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    5.7,
+    0.14,
+    0.175
+   ],
+   [
+    20,
+    5.7,
+    0.12,
+    null
+   ]
+  ],
+  "gfs": [
+   5.1,
+   null,
+   30,
+   5.7
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    4.2e-10,
+    5.5e-10
+   ],
+   "coss": [
+    1.95e-10,
+    2.5e-10
+   ],
+   "crss": [
+    4.5e-11,
+    6e-11
+   ]
+  },
+  "qg": {
+   "typ": 1.3e-08,
+   "max": 1.7e-08,
+   "vgs": 10,
+   "vds": 48,
+   "id": 11.4,
+   "qgd": 6.3e-09
+  },
+  "vsd": [
+   11.4,
+   1.3,
+   4.0
+  ],
+  "trr": [
+   8.3e-08,
+   2.6e-07,
+   11.4
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "FQB11P06"
+  ],
+  "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fqb11p06-d.pdf",
+  "datasheet_rev": "Rev. C1, November 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "-60 V / -11.4 A planar P-channel QFET, D2-PAK. Magnitudes with P-channel signs dropped. Table: VGS(th) 2.0 min/4.0 max at 250 uA (no typ given; the fitter takes the midpoint); RDS(on) 0.14 typ/0.175 max at VGS=10 V, ID=5.7 A; gFS 5.1 S typ at VDS=30 V, ID=5.7 A; Ciss/Coss/Crss 420/195/45 pF typ (550/250/60 max) at VDS=25 V; Qg 13 typ/17 max nC, Qgd 6.3 nC at VDS=48 V, ID=11.4 A, VGS=10 V; VSD max 4.0 V at IS=11.4 A; trr 83 ns, Qrr 0.26 uC at IS=11.4 A, 100 A/us. Curve readings: second RDS(on) point 0.12 Ohm at VGS=20 V, ID=5.7 A from Figure 3 (that curve also reads about 0.14 Ohm at VGS=10 V, matching the table); VSD typ about 1.3 V at 11.4 A, 25 C, from Figure 4 (the table gives only the 4.0 V max). id = abs max continuous at TC=25 C. No Rg in the datasheet. curl was blocked by onsemi's CDN, so the PDF was retrieved via WebFetch and checked to be the 9-page Fairchild datasheet PDF.",
+  "minutes": 6,
+  "verified": true
+ }
+}

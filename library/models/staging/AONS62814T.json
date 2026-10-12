@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONS62814T",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONS62814T 80V N-Channel AlphaSGT (Rev.2.0, January 2025)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 80,
+  "id": 215,
+  "vth": [
+   2.1,
+   2.6,
+   3.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0022,
+    0.0026
+   ],
+   [
+    6,
+    20,
+    0.0028,
+    0.0035
+   ]
+  ],
+  "gfs": [
+   100,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 40,
+   "ciss": [
+    4.94e-09,
+    null
+   ],
+   "coss": [
+    7.7e-10,
+    null
+   ],
+   "crss": [
+    4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 6.8e-08,
+   "max": 1e-07,
+   "vgs": 10,
+   "vds": 40,
+   "id": 20,
+   "qgd": 1.4e-08
+  },
+  "vsd": [
+   1.0,
+   0.68,
+   1.0
+  ],
+  "trr": [
+   3.2e-08,
+   1.68e-07,
+   20
+  ],
+  "rg": 0.7,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AONS62814T"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONS62814T.pdf",
+  "datasheet_rev": "Rev.2.0, January 2025",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN 5x6 single N-channel. VGS(th) test current printed as 'ID=250mA' is the AOS symbol-font rendering of 250uA; used 250uA. ID=215A is the TC=25C absolute maximum. Rg typ 0.7 ohm (0.3-1.2). Qg(10V) typ 68nC max 100nC at VDS=40V ID=20A; Qgd 14nC. trr 32ns, Qrr 168nC at IF=20A, 500A/us. lambda=0.005 library default as other AOS power parts.",
+  "minutes": 2,
+  "verified": true
+ }
+}

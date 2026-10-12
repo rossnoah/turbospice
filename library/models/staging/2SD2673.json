@@ -1,0 +1,137 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2673",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2673 General purpose amplification (30V, 3A), SOT-346T/TSMT3 (20190527 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 3 A; hFE 270-680 at VCE 2 V, IC 200 mA; VCE(sat) 120/250 mV typ/max at IC 1.5 A, IB 30 mA; fT 200 MHz typ at VCE 2 V, IE -200 mA; Cob 40 pF typ at VCB 10 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = 2 V: 473 at 10/50/100 mA, 471 at 200 mA, 464 at 500 mA, 452 at 1 A, 441 at 1.5 A, 431 at 2 A); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = 2 V: 406 at 3 A; VCE 5 V vs 2 V gain ratio about 1.04 at 100 mA: VA about 75 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = 2 V: VBE 0.574 V at 10 mA, 0.637 V at 100 mA, 0.69 V at 500 mA, 0.725 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.787 V at 500 mA, 0.869 V at 1.5 A); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 490 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    471,
+    270,
+    680
+   ],
+   [
+    0.01,
+    2,
+    473,
+    null,
+    null
+   ],
+   [
+    0.05,
+    2,
+    473,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    473,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    464,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    452,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    441,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    431,
+    null,
+    null
+   ],
+   [
+    3.0,
+    2,
+    406,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   1.0,
+   2,
+   0.725,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.574
+  ],
+  "vcesat": [
+   [
+    1.5,
+    0.03,
+    0.12,
+    0.25
+   ]
+  ],
+  "vbesat": [
+   [
+    0.5,
+    0.025,
+    0.787,
+    null
+   ],
+   [
+    1.5,
+    0.075,
+    0.869,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   4e-11,
+   10
+  ],
+  "cibo": [
+   4.9e-10,
+   0.5
+  ],
+  "vaf": 75,
+  "vceo": 30,
+  "icmax": 3.0
+ },
+ "meta": {
+  "parts": [
+   "2SD2673"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2673tl-e.pdf",
+  "datasheet_rev": "20190527 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN transistor. hFE points from the Fig.3 25 C curve at VCE = 2 V (table test condition, curve starts at 10 mA), with the 3 A point from the Fig.4 VCE = 2 V curve (the Fig.3 temperature curves cross there). VBE(on) at 1 A plus vbe_low at 10 mA from Fig.1 so the ohmic drop goes to Rb/Re rather than Is. vaf from the Fig.4 5 V/2 V gain spacing at 100 mA (not a default; Fig.2 output curves are flatter at IB 0.5 mA and steeper at higher IB). Cob from the table (Fig.9 curve reads about 47 pF at 10 V); Cib read off Fig.9 at 0.5 V. No switching times in the datasheet, so no sw block.",
+  "minutes": 14,
+  "verified": true
+ }
+}

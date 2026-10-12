@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBQ10BGE10A",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RBQ10BGE10A Schottky Barrier Diode datasheet (2026/04/20 Rev.003)",
+  "fig": "Absolute Maximum Ratings (VRM 100 V, Io 10 A total = 5 A per diode, IFSM 100 A); Electrical Characteristics table (VF max 0.77 V at 5 A, IR1 max 80 uA at 100 V, per diode); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.304 V at 30 mA, 0.463 V at 1 A, 0.698 V at 5 A) and Fig. 'VR-Ct characteristics' (25 C, 1 MHz, per diode: 146 pF at 5 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.03,
+    0.304
+   ],
+   [
+    1.0,
+    0.463
+   ],
+   [
+    5.0,
+    0.698
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.77
+  ],
+  "ct": [
+   1.46e-10,
+   5
+  ],
+  "vrrm": 100,
+  "iave": 5,
+  "ir_max": [
+   100,
+   8e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBQ10BGE10A"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbq10bge10atl-e.pdf",
+  "datasheet_rev": "2026/04/20 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Cathode-common dual in TO-252; one diode modelled (iave = Io/2 per diode, per the ratings note). VF and Ct points read off the 25 C curves by pixel scan of a 300 dpi render. The trr dispersion map (avg 10 ns at IF 0.5 A / IR 1 A) is not used, as for other Schottky entries.",
+  "minutes": 8,
+  "verified": true
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si4894DY",
+  "mfg": "Vishay",
+  "pol": "N",
+  "ds": "Vishay Siliconix Si4894DY N-Channel 30-V (D-S) MOSFET, SO-8 (Document Number 71162, S-50692-Rev. E, 11-Apr-05)",
+  "fig": "Absolute Maximum Ratings (VDS, ID 12.5 A at TA=25C, 10 s); Specifications table p.2 (VGS(th) min/max, rDS(on) at 10 V/12.5 A and 4.5 V/10.2 A, gfs, VSD, Qg/Qgd at VGS=10 V); Capacitance figure p.3 (Ciss/Coss/Crss read at VDS=15 V)",
+  "vds": 30,
+  "id": 12.5,
+  "vth": [
+   0.8,
+   null,
+   1.8,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    12.5,
+    0.01,
+    0.012
+   ],
+   [
+    4.5,
+    10.2,
+    0.015,
+    0.018
+   ]
+  ],
+  "gfs": [
+   30,
+   null,
+   15,
+   12.5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    9.5e-10,
+    null
+   ],
+   "coss": [
+    3.7e-10,
+    null
+   ],
+   "crss": [
+    1.65e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2e-08,
+   "max": 3e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 12.5,
+   "qgd": 4.5e-09
+  },
+  "vsd": [
+   2.7,
+   0.7,
+   1.1
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "Si4894DY"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20140514075403id_/http://www.vishay.com:80/docs/71162/si4894dy.pdf",
+  "datasheet_rev": "S-50692-Rev. E, 11-Apr-05",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Retry: the Wayback CDX index (prefix query on vishay.com/docs/ filtered for si4894d) listed an archived copy of the original Vishay datasheet, doc 71162, so no document number was guessed. alldatasheet and alltransistors were behind Cloudflare challenges. The 'SPICE Device Model Si4894DY' document 71598 came up in search results and was NOT opened. A web-search summary quoted some of its numbers; none were used, and every value here comes from the 71162 datasheet. Table: VGS(th) 0.8 min / 1.8 max at 250 uA, no typ (the Threshold Voltage figure only plots variance, so typ is left null). rDS(on) 10/12 mOhm at 10 V, 12.5 A and 15/18 mOhm at 4.5 V, 10.2 A. gfs 30 S typ at VDS=15 V, ID=12.5 A. VSD 0.7 typ / 1.1 max at IS=2.7 A. Qg 20 typ / 30 max nC at VGS=10 V, VDS=15 V, ID=12.5 A (11.5/17 nC at VGS=5 V); Qgs 3.0, Qgd 4.5 nC. Rg is only given as 0.5 min / 2.4 max with no typ, so rg stays at the library default of 2. trr 30 ns typ at IF=2.7 A, but no Qrr, so trr is omitted. The table has no capacitances; they are read off the p.3 Capacitance figure at VDS=15 V: Ciss ~950 pF, Coss ~370 pF, Crss ~165 pF. ID 12.5 A is the 10 s rating at TA=25C (8.5 A steady state).",
+  "minutes": 8,
+  "verified": true
+ }
+}

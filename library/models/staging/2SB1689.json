@@ -1,0 +1,111 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1689",
+  "mfg": "ROHM",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1689 General purpose amplification (-12V, -1.5A), SOT-323/UMT3 (20160510 - Rev.003); datasheet file 2sb1689t106-e.pdf",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -1.5 A; hFE 270-680 at IC -200 mA, VCE -2 V; VCE(sat) typ -110 / max -200 mV at -500 mA/-25 mA; fT 400 MHz typ at IE 200 mA, VCE -2 V; Cob 12 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (VCE = -2 V, 25 C curve: VBE 0.72 V at 200 mA, 0.62 V at 10 mA); Fig.2 'Typical Output Characteristics' (Early slope between VCE -1.2 and -1.8 V: IB 0.4 mA 167 -> 175 mA, IB 0.8 mA 307 -> 322 mA, IB 1.0 mA 366 -> 385 mA, VA about 12 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = -2 V curve: 572 at 1 mA, 556 at 10 mA, 495 at 100 mA, 460 at 200 mA, 276 at 1 A, 195 at 1.5 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: 0.18 V at 1 A); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.93 V at 1 A); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 73 pF at 0.5 V; Cob 12 pF at 10 V agrees with the table)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    460,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    572,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    556,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    495,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    276,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    195,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.2,
+   2,
+   0.72,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.025,
+    0.11,
+    0.2
+   ],
+   [
+    1.0,
+    0.05,
+    0.18,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    1.0,
+    0.05,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   400000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   1.2e-11,
+   10
+  ],
+  "cibo": [
+   7.3e-11,
+   0.5
+  ],
+  "vaf": 12,
+  "vceo": 12,
+  "icmax": 1.5
+ },
+ "meta": {
+  "parts": [
+   "2SB1689"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1689t106-e.pdf",
+  "datasheet_rev": "20160510 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP. Catalogue mfg 'Rohm' written as 'ROHM' to match existing entries. Curve values read by pixel measurement of 300 dpi renders of Figs. 1, 2, 4, 6, 7, 9. No switching-time data in the datasheet, so no 'sw' block (fit uses Tr = 50 Tf). vaf from Fig.2 output-curve slopes (11.8-12.4 V for IB 0.4-1.0 mA).",
+  "minutes": 15,
+  "verified": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPP065N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP065N03L G / IPB065N03L G OptiMOS 3 Power-Transistor, 30 V, PG-TO220-3-1 (Rev. 2.0, 2010-04-22); datasheet spells the part IPP065N03L G",
+  "fig": "Maximum ratings (page 1); Static characteristics (page 2); Dynamic characteristics, Gate Charge Characteristics and Reverse Diode tables (page 3); Fig. 10 Typ. gate threshold voltage (25 C: ~1.7 V at 250 uA)",
+  "vds": 30,
+  "id": 50,
+  "vth": [
+   1.0,
+   1.7,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.0054,
+    0.0065
+   ],
+   [
+    4.5,
+    30,
+    0.0076,
+    0.0095
+   ]
+  ],
+  "gfs": [
+   67,
+   34,
+   0.39,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.8e-09,
+    2.4e-09
+   ],
+   "coss": [
+    7.2e-10,
+    9.6e-10
+   ],
+   "crss": [
+    3.7e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.3e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 2.6e-09
+  },
+  "vsd": [
+   30,
+   0.89,
+   1.1
+  ],
+  "trr": [
+   null,
+   1e-08,
+   50
+  ],
+  "rg": 1.4,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IPP065N03L"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/IPP065N03LG-Infineon-datasheet-12544291.pdf",
+  "datasheet_rev": "Rev. 2.0, 2010-04-22",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Distributor-archived copy of Infineon's combined IPP065N03L G (TO-220) / IPB065N03L G (D2PAK) datasheet (Infineon dgdl URLs returned 404; web search budget exhausted, used the URL already recorded for the IPB sibling). PDF text layer is scrambled, values read from rendered pages. Same table as the IPB065N03L entry (one RDS(on) row for both packages, measured drain tab to source pin). VGS(th) 1/2.2 V at 250 uA, typ ~1.7 V read from Fig. 10 at 25 C. RDS(on) 5.4/6.5 mOhm at 10 V, 30 A; 7.6/9.5 mOhm at 4.5 V, 30 A. gfs 34 min / 67 typ S at ID=30 A, VDS = 2*30*0.0065 = 0.39 V. Ciss 1800/2400, Coss 720/960, Crss 37 typ pF at VDS=15 V. Qg 23 nC typ (0-10 V, VDD=15 V, ID=30 A); Qgd 2.6 nC from the 0-4.5 V block at same VDD/ID. VSD 0.89/1.1 V at IF=30 A. Qrr is a max (10 nC) at IF=IS=50 A, VR=15 V, di/dt=400 A/us; no trr given (kept as in the IPB sibling entry). RG 1.4 ohm typ. ID 50 A at TC=25 C.",
+  "minutes": 5,
+  "verified": true
+ }
+}

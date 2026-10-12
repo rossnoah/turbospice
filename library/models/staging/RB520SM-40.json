@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB520SM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB520SM-40 Schottky Barrier Diode data sheet, 2019/07/16 Rev.005 (SOD-523 / SC-79 / EMD2)",
+  "fig": "Absolute Maximum Ratings (VRM 45 V, VR 40 V, Io 200 mA, IFSM 1 A); Characteristics table (VF max 0.39 V at IF=10 mA, 0.55 V at IF=100 mA; IR max 1 uA at VR=10 V, 10 uA at VR=40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.273/0.343/0.481 V; also ~0.206 V at 0.1 mA and 0.391 V at 30 mA, not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (5.65 pF)",
+  "vf": [
+   [
+    0.001,
+    0.273
+   ],
+   [
+    0.01,
+    0.343
+   ],
+   [
+    0.1,
+    0.481
+   ]
+  ],
+  "vf_max": [
+   0.01,
+   0.39
+  ],
+  "ct": [
+   5.65e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.2,
+  "ir_max": [
+   10,
+   1e-06
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB520SM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb520sm-40t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.005",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read from the datasheet curves by pixel measurement of a 400 dpi render (axis frame located from gridlines; Tj=25 C is the 4th curve from the left below the ~200 mA crossover). The 100 mA VF point is read where the 150/125 C curves merge and the curves are shallow, so it carries ~+/-10 mV uncertainty. vrrm uses the 40 V continuous reverse rating (VRM 45 V repetitive peak also given). Second table point VF max 0.55 V at 100 mA is consistent with the curve. No trr is given; no trr/Tt set, as for other Schottky entries.",
+  "minutes": 7,
+  "verified": true
+ }
+}

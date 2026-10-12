@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF2907Z",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF2907ZPbF/IRF2907ZSPbF/IRF2907ZLPbF HEXFET Power MOSFET (PD-95489D, 07/22/10); datasheet spells the part IRF2907ZPbF",
+  "fig": "Static, Dynamic and Diode Characteristics tables (page 2); Fig 14 Threshold Voltage vs Temperature (VGS(th) ~3.3 V typ at 25 C, ID = 250 uA); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.88 V at 75 A)",
+  "vds": 75,
+  "id": 160,
+  "vth": [
+   2.0,
+   3.3,
+   4.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    75,
+    0.0035,
+    0.0045
+   ]
+  ],
+  "gfs": [
+   null,
+   180,
+   25,
+   75
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    7.5e-09,
+    null
+   ],
+   "coss": [
+    9.7e-10,
+    null
+   ],
+   "crss": [
+    5.1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.8e-07,
+   "max": 2.7e-07,
+   "vgs": 10,
+   "vds": 60,
+   "id": 75,
+   "qgd": 6.5e-08
+  },
+  "vsd": [
+   75,
+   0.88,
+   1.3
+  ],
+  "trr": [
+   4.1e-08,
+   5.9e-08,
+   75
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF2907Z"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/046/DOC013046261.pdf",
+  "datasheet_rev": "PD-95489D, 07/22/10",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Archived copy of the official IR datasheet (Infineon direct link returned HTML). id = 160 A wirebond-limited continuous rating (silicon-limited 170 A). VGS(th) table gives only min 2.0 / max 4.0 V at 250 uA; typ 3.3 V read from Fig 14 at 25 C. gfs is a table minimum only (180 S at VDS = 25 V, ID = 75 A). Qg 180 typ/270 max nC at VDS = 60 V, ID = 75 A, VGS = 10 V; Qgs 46 nC, Qgd 65 nC. Caps at VDS = 25 V (Coss also 3640 pF at 1 V, 650 pF at 60 V; Coss eff 1020 pF). trr 41/61 ns, Qrr 59/89 nC at IF = 75 A, di/dt = 100 A/us. VSD max 1.3 V at 75 A; typ 0.88 V read from Fig 7 (25 C curve).",
+  "minutes": 5,
+  "verified": true
+ }
+}

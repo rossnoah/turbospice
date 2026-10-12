@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB521VM-30",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "Rohm RB521VM-30 Schottky Barrier Diode datasheet (2019/07/16 Rev.006)",
+  "fig": "Absolute Maximum Ratings (VRM 30 V, Io 200 mA); Characteristics table (VF max 0.41 V at IF = 100 mA, 0.47 V at IF = 200 mA; IR max 30 uA at VR = 10 V); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.112 V at 0.1 mA, 0.243 V at 10 mA, 0.404 V at 200 mA); Fig. 'VR-Ct characteristics' (1 MHz, Tj = 25 C: 7.26 pF at 10 V)",
+  "vf": [
+   [
+    0.0001,
+    0.112
+   ],
+   [
+    0.01,
+    0.243
+   ],
+   [
+    0.2,
+    0.404
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.41
+  ],
+  "ct": [
+   7.26e-12,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 0.2,
+  "ir_max": [
+   10,
+   3e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB521VM-30"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb521vm-30te-17-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single 30 V / 200 mA super-low-VF Schottky in SOD-323FL (UMD2). Curves read by pixel tracing of pages 2-3 rendered at 400 dpi, calibrated on the axis gridlines (VF axis 0.959 px/mV, 157.8 px/decade; Ct 473.75 px/decade). The Tj = 25 C VF curve is the 3rd from the left at low current (arrow-labelled); the four temperature curves merge/cross near 300-500 mA, so no 25 C reading is taken above 200 mA. Additional 25 C forward reading: ~0.050 V at 10 uA (very low barrier; high leakage, IR curve ~5 uA typ at 10 V). Second VF max point 0.47 V at 200 mA not encoded (vf_max takes one pair). Additional Ct readings: ~10 pF at 5 V, ~4.7 pF at 30 V, ~35 pF near 0 V. No trr in the datasheet, so no trr field. Datasheet fetched from Rohm's part-name datasheet URL pattern (taping code TE-17 from the datasheet), verified as the PDF datasheet. vf holds three points (0.1 mA, 10 mA, 200 mA) because fit_models.diode_iv_fit takes exactly three; the other 25 C readings, 0.176 V at 1 mA and 0.346 V at 100 mA, are kept here only (the 3-point fit reproduces them within 3 mV).",
+  "minutes": 7,
+  "verified": true
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "PMEG2010AEB",
+  "mfg": "NXP",
+  "type": "schottky",
+  "ds": "Nexperia (formerly NXP) PMEG2010AEB 20 V, 1 A low VF Schottky barrier rectifier, Product data sheet v.3, 6 August 2026",
+  "fig": "Table 7 'Characteristics' (Tamb = 25 C): VF typ 30/80/140/230/510 mV and max 60/110/190/290/620 mV at IF = 0.1/1/10/100/1000 mA; IR typ 0.17 mA, max 0.6 mA at VR = 10 V (pulsed); IR typ 0.32 mA, max 1.5 mA at VR = 20 V (pulsed); Cd typ 19 pF, max 25 pF at VR = 1 V, f = 1 MHz. Table 5 limiting values: VR 20 V, IF 1 A (Tsp <= 55 C), IFRM 3.5 A, IFSM 6 A. vf points are the typical table values at 0.1 mA, 10 mA and 1 A.",
+  "vf": [
+   [
+    0.0001,
+    0.03
+   ],
+   [
+    0.01,
+    0.14
+   ],
+   [
+    1.0,
+    0.51
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.62
+  ],
+  "ct": [
+   1.9e-11,
+   1
+  ],
+  "ct_max": [
+   2.5e-11,
+   1
+  ],
+  "vrrm": 20,
+  "iave": 1.0,
+  "ir_max": [
+   10,
+   0.0006
+  ]
+ },
+ "meta": {
+  "parts": [
+   "PMEG2010AEB"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PMEG2010AEB.pdf",
+  "datasheet_rev": "Product data sheet v.3, 6 August 2026",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Catalogue maker NXP; the part is now sold by Nexperia (NXP's former standard-products division). Single diode, SOD523 (SC-79). All forward points are typical table values, so no curve reading was needed; the unused typical points (1 mA 0.08 V, 100 mA 0.23 V) and the 20 V leakage (typ 0.32 mA, max 1.5 mA) are available for checks. Very low barrier: typical leakage 0.17 mA at 10 V.",
+  "minutes": 4,
+  "verified": true
+ }
+}

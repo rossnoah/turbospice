@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFV12TJ6S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RFV12TJ6S Super Fast Recovery Diode data sheet, 2016.07 Rev.B (TO-220ACFP)",
+  "fig": "Absolute Maximum Ratings (VRM 600 V, VR 600 V, Io 12 A at Tc=50 C, IFSM 120 A); Electrical Characteristics table (VF 1.6 min / 2.3 typ / 2.8 max V at IF=12 A, Tj=25 C; IR 0.03 typ / 10 max uA at VR=600 V (micro sign missing in the PDF text; VR-IR curve in nA confirms uA); trr 18 typ / 25 max ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1/1 A (0.66/1.09 V; 12 A reads 2.28 V vs table typ 2.3 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (39 pF)",
+  "vf": [
+   [
+    0.1,
+    0.66
+   ],
+   [
+    1.0,
+    1.09
+   ],
+   [
+    12.0,
+    2.3
+   ]
+  ],
+  "vf_max": [
+   12.0,
+   2.8
+  ],
+  "ct": [
+   3.9e-11,
+   10
+  ],
+  "trr": {
+   "typ": 1.8e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 600,
+  "iave": 12,
+  "ir_max": [
+   600,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFV12TJ6S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rfv12tj6s-e.pdf",
+  "datasheet_rev": "2016.07 Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode. VF and Ct points read from page-2 curves via pixel calibration against grid lines at 250 dpi. Also given but unused: trr 27 typ/45 max ns at IF=12 A, VR=400 V, dIF/dt=200 A/us; IRp 6.0 A, Qrr 180 nC (Tj=125 C); tfr 120 ns; VFp 5.5 V; VF 1.55 V typ at 12 A, Tj=125 C.",
+  "minutes": 6,
+  "verified": true
+ }
+}

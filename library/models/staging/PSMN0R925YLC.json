@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN0R925YLC",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) PSMN0R9-25YLC N-channel 25 V 0.99 mOhm logic level MOSFET in LFPAK using NextPower technology (product data sheet, Rev. 2, 4 July 2011) (catalog name PSMN0R925YLC)",
+  "fig": "Table 6 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 25,
+  "id": 100,
+  "vth": [
+   1.05,
+   1.41,
+   1.95,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00075,
+    0.00099
+   ],
+   [
+    4.5,
+    25,
+    0.00095,
+    0.00125
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    6.775e-09,
+    null
+   ],
+   "coss": [
+    1.437e-09,
+    null
+   ],
+   "crss": [
+    5.73e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.1e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 1.4e-08
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.1
+  ],
+  "trr": [
+   4.8e-08,
+   6e-08,
+   25
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN0R925YLC"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN0R9-25YLC.pdf",
+  "datasheet_rev": "Product data sheet, Rev. 2, 4 July 2011",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Catalogue mfg NXP; datasheet is Nexperia (spelled PSMN0R9-25YLC). All values from Table 6 at Tj=25 C. RG 1.1 ohm typ (AC, 1 MHz) from the table. Kp/Rx from the two RDS(on) points (VGS=10 V and 4.5 V, ID=25 A); no tabulated gfs (only Fig 8 curve, not used). Qg(tot) 110 nC typ at VGS=10 V, VDS=12 V, ID=25 A (also 51 nC at 4.5 V); QGD 14 nC. Capacitances at VDS=12 V, typ only. trr 48 ns / Qr 60 nC at IS=25 A, dIS/dt=-100 A/us.",
+  "minutes": 4,
+  "verified": true
+ }
+}

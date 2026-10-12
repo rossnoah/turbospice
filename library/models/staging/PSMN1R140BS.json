@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN1R140BS",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (ex-NXP) PSMN1R1-40BS N-channel 40 V 1.3 mOhm standard level MOSFET in D2PAK (product data sheet, Rev. 2, 29 February 2012) (catalog name PSMN1R140BS)",
+  "fig": "Table 6 Characteristics (static, dynamic, source-drain diode); Fig 5 forward transconductance vs drain current (gfs read at ID = 30 A)",
+  "vds": 40,
+  "id": 120,
+  "vth": [
+   2,
+   3,
+   4,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00116,
+    0.0013
+   ]
+  ],
+  "gfs": [
+   130,
+   null,
+   25,
+   30
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    9.71e-09,
+    null
+   ],
+   "coss": [
+    2.042e-09,
+    null
+   ],
+   "crss": [
+    9.94e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.36e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 20,
+   "id": 75,
+   "qgd": 3.2e-08
+  },
+  "vsd": [
+   25,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   6.4e-08,
+   1.17e-07,
+   25
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN1R140BS"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN1R1-40BS.pdf",
+  "datasheet_rev": "Product data sheet, Rev. 2, 29 February 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Table 6 values. Only one RDS(on) point at 25 C (10 V, 25 A), so Kp comes from gfs: Fig 5 (Tj = 25 C, VDS = 25 V) read as ~130 S at ID = 30 A (no gfs in tables). Qg 136 nC and QGD 32 nC at VGS=10 V, VDS=20 V, ID=75 A. Rg 1.1 ohm typ given. Catalogue mfg NXP; datasheet is Nexperia (needed a browser User-Agent to download).",
+  "minutes": 6,
+  "verified": true
+ }
+}

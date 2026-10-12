@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB096N03L",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPP096N03L G / IPB096N03L G OptiMOS 3 Power-Transistor, 30 V (Rev. 1.01, 2007-08-07); datasheet spells the part 'IPB096N03L G' (PG-TO263-3)",
+  "fig": "Maximum ratings (ID 35 A at VGS=10 V, TC=25 C); Static characteristics (VGS(th) 1/2.2 V at 250 uA, RDS(on), RG, gfs); Dynamic characteristics (Ciss/Coss/Crss at VDS=15 V); Gate charge (Qg 0-10 V, Qgd); Reverse diode (VSD); Fig. 10 'Typ. gate threshold voltage' (VGS(th) typ read at Tj=25 C)",
+  "vds": 30,
+  "id": 35,
+  "vth": [
+   1.0,
+   1.72,
+   2.2,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    30,
+    0.008,
+    0.0096
+   ],
+   [
+    4.5,
+    30,
+    0.0113,
+    0.0141
+   ]
+  ],
+  "gfs": [
+   53,
+   26,
+   null,
+   30
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.2e-09,
+    1.6e-09
+   ],
+   "coss": [
+    5e-10,
+    6.6e-10
+   ],
+   "crss": [
+    2.4e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 30,
+   "qgd": 1.8e-09
+  },
+  "vsd": [
+   30,
+   0.94,
+   1.2
+  ],
+  "rg": 1.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB096N03L"
+  ],
+  "datasheet_url": "https://datasheet.octopart.com/IPB096N03L-G-Infineon-datasheet-8434090.pdf",
+  "datasheet_rev": "Rev. 1.01, 2007-08-07",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Archived copy (Octopart mirror) of the official Infineon combined IPP096N03L G / IPB096N03L G datasheet, Rev. 1.01; infineon.com no longer hosts it (part obsolete). A later Rev. 2.0 (2010) exists but could not be fetched from a manufacturer or mirror URL. All table values at Tj=25 C. VGS(th) table gives only min 1 / max 2.2 V at 250 uA; typ ~1.72 V read from Fig. 10 (same 250 uA) at Tj=25 C. RDS(on) 8.0/9.6 mOhm at VGS=10 V and 11.3/14.1 mOhm at 4.5 V, both ID=30 A. gfs min 26 / typ 53 S at ID=30 A (|VDS|>2|ID|RDS(on)max; vds field null, unused by fit). Caps at VDS=15 V, VGS=0, 1 MHz (Crss 24 pF typ only). Qg 15 nC typ at VGS=0..10 V, VDD=15 V, ID=30 A (no max); qgd 1.8 nC from the VGS=0..4.5 V rows (same VDD/ID). Also given: Qg 7.4 nC at 4.5 V, Vplateau 3.4 V, Qoss 13 nC. RG typ 1.1 ohm. VSD 0.94 typ / 1.2 max at IF=30 A. Qrr max 10 nC with no trr, so trr omitted. ID 35 A is the TC=25 C, VGS=10 V rating.",
+  "minutes": 8,
+  "verified": true
+ }
+}

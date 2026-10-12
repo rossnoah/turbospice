@@ -1,0 +1,56 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "UMN20N",
+  "mfg": "Rohm",
+  "type": "silicon",
+  "ds": "ROHM UMN20N Switching Diode (Low leakage) data sheet, 2018/06/06 Rev.003 (SOT-363/SC-88/UMD6; three-element array)",
+  "fig": "Absolute Maximum Ratings (VR 80 V, VRM 80 V, Io 100 mA, IFM 225 mA, IFSM 400 mA); Characteristics table, value per element (VF max 1.2 V at 100 mA, IR max 0.01 uA at 20 V, Ct max 5.0 pF at VR=0.5 V/1 MHz, trr not specified); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/100 mA (0.726/0.831/0.990 V); Fig. 'VR-Ct characteristics' (f=1 MHz) read at VR=0.5 V (2.12 pF; 1.83 pF at 1 V, 1.20 pF at 4 V, ~0.69 pF at 20 V)",
+  "vf": [
+   [
+    0.001,
+    0.726
+   ],
+   [
+    0.01,
+    0.831
+   ],
+   [
+    0.1,
+    0.99
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   1.2
+  ],
+  "ct": [
+   2.12e-12,
+   0.5
+  ],
+  "ct_max": [
+   5e-12,
+   0.5
+  ],
+  "vrrm": 80,
+  "iave": 0.1,
+  "ir_max": [
+   20,
+   1e-08
+  ],
+  "trr_note": "datasheet lists trr as '-' (not specified), so no trr block / Tt is set"
+ },
+ "meta": {
+  "parts": [
+   "UMN20N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/switching/umn20ntr-e.pdf",
+  "datasheet_rev": "2018/06/06 Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Three-element low-leakage switching diode array (UMD6, three independent diodes); one element modelled, table values are per element (PD 200 mW is the 3-element total). Io 100 mA used as iave. VF points pixel-read from page 2 rendered at 400 dpi (Ta=25 C is the third curve from the left; 1 mA and 10 mA interpolated between rows either side of the gridline; 100 mA extrapolated ~4 mV from readings at 93/97 mA since 100 mA is the plot's top edge). Ct read off the single VR-Ct curve at the table's 0.5 V condition (curve is steep there). The datasheet gives VR/VRM 80 V; Rohm's product web page reportedly lists 40 V/35 V, but only the datasheet value is used. trr not specified, so Tt unset. Datasheet fetched from Rohm's part-name datasheet URL pattern (taping code TR, as printed on the datasheet; also linked by search via Mouser), verified as the PDF datasheet.",
+  "minutes": 6,
+  "verified": true
+ }
+}

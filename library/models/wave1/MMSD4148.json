@@ -1,0 +1,25 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "MMSD4148",
+    "mfg": "onsemi",
+    "type": "silicon",
+    "ds": "onsemi MMSD4148, SMMSD4148 Switching Diode (MMSD4148T1/D, Rev. 13, June 2016)",
+    "fig": "Maximum Ratings (VR 100 V, IF 200 mA); Electrical Characteristics table (VF max 1.0 V at 10 mA, CD max 4 pF at 0 V, trr max 4 ns at IF = IR = 10 mA, iR(REC) = 1 mA); Fig. 2 'Forward Voltage' (TA = 25 C curve: 0.60 V at 1 mA, 0.71 V at 10 mA, 0.93 V at 100 mA); Fig. 4 'Capacitance' (0.62 pF at VR = 0)",
+    "vf": [[0.001, 0.60], [0.01, 0.71], [0.1, 0.93]],
+    "vf_max": [0.01, 1.0],
+    "ct": [6.2e-13, 0],
+    "ct_max": [4e-12, 0],
+    "vrrm": 100,
+    "iave": 0.2
+  },
+  "meta": {
+    "datasheet_url": "https://www.onsemi.com/pub/Collateral/MMSD4148T1-D.PDF (onsemi blocked curl; identical archived copy fetched from https://web.archive.org/web/2020id_/https://www.onsemi.com/pub/Collateral/MMSD4148T1-D.PDF)",
+    "datasheet_rev": "MMSD4148T1/D Rev. 13, June 2016",
+    "status": "partial",
+    "missing": ["trr.typ"],
+    "defaults_used": [],
+    "notes": "The datasheet gives trr only as a maximum (4 ns at IF = IR = 10 mA, measured at iR(REC) = 1 mA, Figure 1 circuit) with no typical value, and fit_models.py diode_tt() needs trr.typ, so `trr` is left out of the entry. Once a typical value is decided, the full block is {\"typ\": ?, \"max\": 4e-09, \"if\": 0.01, \"ir\": 0.01, \"irr\": 0.001}. VF points were read off the middle (TA = 25 C, arrowed) curve of Fig. 2, rendered at 300 dpi. The CT typical comes from Fig. 4 at VR = 0 (0.62 pF). It is far below the 4 pF table maximum. vrrm = continuous reverse voltage VR 100 V (V(BR) min is also 100 V). iave = continuous forward current IF 200 mA. Single diode in SOD-123.",
+    "minutes": 8
+  }
+}

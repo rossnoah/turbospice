@@ -1,0 +1,107 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IXTK200N10P",
+  "mfg": "IXYS",
+  "pol": "N",
+  "ds": "IXYS PolarHT IXTK 200N10P Power MOSFET (DS99186E(10/05), (c) 2006)",
+  "fig": "Maximum Ratings and Characteristic Values tables; Fig.1 Output Characteristics @25C (VGS=10V: ID=100A at VDS~0.59V -> RDS(on) typ ~5.9 mOhm); Fig.7 Input Admittance (25C curve); Fig.9 Source Current vs Source-To-Drain Voltage (25C: VSD~1.08V at 200A)",
+  "vds": 100,
+  "id": 200,
+  "vth": [
+   2.5,
+   null,
+   5.0,
+   0.0005
+  ],
+  "ron": [
+   [
+    10,
+    100,
+    0.0059,
+    0.0075
+   ],
+   [
+    15,
+    400,
+    0.0055,
+    null
+   ]
+  ],
+  "gfs": [
+   97,
+   60,
+   10,
+   100
+  ],
+  "transfer": [
+   [
+    6.0,
+    30
+   ],
+   [
+    6.5,
+    62
+   ],
+   [
+    7.0,
+    117
+   ],
+   [
+    7.5,
+    160
+   ]
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    7.6e-09,
+    null
+   ],
+   "coss": [
+    2.9e-09,
+    null
+   ],
+   "crss": [
+    8.6e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.4e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 50,
+   "id": 100,
+   "qgd": 1.35e-07
+  },
+  "vsd": [
+   200,
+   1.08,
+   1.5
+  ],
+  "trr": [
+   1e-07,
+   3e-06,
+   25
+  ],
+  "rg": 2,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IXTK200N10P"
+  ],
+  "datasheet_url": "https://www.littelfuse.com/~/media/electronics/datasheets/discrete_mosfets/littelfuse_discrete_mosfets_n-channel_standard_ixtk200n10p_datasheet.pdf.pdf",
+  "datasheet_rev": "DS99186E(10/05)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda",
+   "rg"
+  ],
+  "notes": "Littelfuse blocks curl (Access Denied / 403), so the identical PDF was fetched from Wayback Machine snapshot 20200824030851 of the Littelfuse URL. Datasheet spells the part 'IXTK 200N10P' (TO-264). VGS(th) only min 2.5 / max 5.0 at ID=500uA (typ null). RDS(on): max 7.5 mOhm at VGS=10V, ID=0.5*ID25=100A (typ 5.9 mOhm read off Fig.1 25C VGS=10V curve: 100A at ~0.59V); table typ 5.5 mOhm at VGS=15V, ID=400A (pulsed), no max. gfs 60 min / 97 typ at VDS=10V, ID=100A. Caps typ at VDS=25V. Qg(on) 240 nC typ, Qgd 135 nC at VGS=10V, VDS=0.5VDSS=50V, ID=100A. VSD max 1.5V at IF=IS=200A; typ 1.08V read off Fig.9 25C curve. trr 100 ns typ, QRM 3.0 uC at IF=25A, -di/dt=100A/us. Transfer points read off Fig.7 curve labelled 25C (middle curve; VDS not stated). ID25=200A is the chip rating; external lead current limit ID(RMS)=75A. No Rg in datasheet, library default rg=2; lambda library default 0.01.",
+  "minutes": 12,
+  "verified": true
+ }
+}

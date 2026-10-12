@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AP9465GEM",
+  "mfg": "Advanced_Power_Electronics",
+  "pol": "N",
+  "ds": "Advanced Power Electronics Corp. AP9465GEM-HF N-Channel Enhancement Mode Power MOSFET, SO-8 (doc. 201408264, APEC datasheet package 2022); datasheet spells the part AP9465GEM-HF (halogen-free), catalogue name AP9465GEM",
+  "fig": "Electrical Characteristics table p.2 (VGS(th), RDS(ON) max, gfs, Qg/Qgd, Ciss/Coss/Crss, Rg, VSD max, trr/Qrr); Absolute Maximum Ratings p.1 (VDS 40 V, ID 7.8 A at TA=25C); Fig 6 On-Resistance vs Drain Current (typ RDS(ON): ~20.7 mOhm at VGS=10V ID=7A, ~26 mOhm at VGS=4.5V ID=5A); Fig 5 Reverse Diode Forward Characteristic (typ VSD ~0.72 V at IS=2A, Tj=25C)",
+  "vds": 40,
+  "id": 7.8,
+  "vth": [
+   0.8,
+   null,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    7,
+    0.0207,
+    0.025
+   ],
+   [
+    4.5,
+    5,
+    0.026,
+    0.032
+   ]
+  ],
+  "gfs": [
+   15,
+   null,
+   5,
+   7
+  ],
+  "caps": {
+   "vds": 25,
+   "ciss": [
+    6.1e-10,
+    9.8e-10
+   ],
+   "coss": [
+    9e-11,
+    null
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 8.5e-09,
+   "max": 1.4e-08,
+   "vgs": 4.5,
+   "vds": 30,
+   "id": 7,
+   "qgd": 4.1e-09
+  },
+  "vsd": [
+   2,
+   0.72,
+   1.2
+  ],
+  "trr": [
+   2e-08,
+   1.4e-08,
+   7
+  ],
+  "rg": 1.8,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AP9465GEM"
+  ],
+  "datasheet_url": "http://web.archive.org/web/20220704031401id_/http://www.a-power.com.tw/merge_pdf/AP9465GEM_Datasheet_Package.pdf",
+  "datasheet_rev": "201408264 (APEC datasheet package, PDF created 2022-03-22)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Manufacturer PDF (a-power.com.tw) no longer hosted (404 since 2024); used the Wayback Machine archive of APEC's own AP9465GEM_Datasheet_Package.pdf. Table gives only max RDS(ON) (25 mOhm @10V/7A, 32 mOhm @4.5V/5A); typ values read from Fig 6 curves. VGS(th) has no typ (min 0.8, max 2.5 at 250uA), left null. VSD table gives only max 1.2 V at IS=2A; typ 0.72 V read from Fig 5 at 2A, 25C. Qg 8.5 nC typ / 14 max at VGS=4.5V, VDS=30V, ID=7A; Qgd 4.1 nC. Capacitances at VDS=25V, f=1MHz. Rg typ 1.8 ohm (max 3.6). trr 20 ns, Qrr 14 nC at IS=7A, 100 A/us.",
+  "minutes": 8,
+  "verified": true
+ }
+}

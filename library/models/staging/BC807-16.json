@@ -1,0 +1,16 @@
+{
+ "family": "bjts",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "BC807-16"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No ROHM BC807-16 datasheet found. ROHM's datasheet lookup endpoint (rohm.com/datasheet getDatasheetForProduct) returns an empty pdfURL for BC807-16, BC807-16HZG, BC807-16T116 and BC807-16HZGT116, although it returns PDFs for BC847C, BC857B and BCX17. fscdn.rohm.com patterns (bc807-16t116-e.pdf, bc807-16hzgt116-e.pdf, bc807-16hzg-e.pdf and variants) all give 404, and the Wayback CDX holds no bc807 file under ROHM's bipolar datasheet folders (bc846/847/848/856/857/858 only). ROHM's 2024 shortform catalogue lists BC807-16 (SMT3/SOT-23, HZG, T116) but that is not a datasheet. Datasheets from other makers (Nexperia, Diodes, onsemi, Panjit) were not used because the catalogue mfg is Rohm. RETRY PASS: web searches for 'ROHM BC807-16 datasheet', 'BC807-16HZG', 'BC807-16HZGT116', 'BC807-16T116' returned only other makers' datasheets (Diodes DS11208, Nexperia, onsemi, Panjit, Diotec, Taiwan Semi, MCC) and ROHM shortform catalogues (SF2020/2023/2024: SMT3, 0.2 W, -45 V, -0.8 A, hFE 100-250; not a datasheet). BC807-16HZGT116 appears only in a broker index (chipspulse). ROHM product-page URLs (general-purpose/bc807-16-product, bc807-16hzg-product) and rohm.com search return 404; Digi-Key search 403; LCSC and Mouser search pages expose no ROHM BC807 datasheet link. Wayback CDX queries were rate-limited (429) this pass; the shared web-search budget ran out before alldatasheet/datasheetarchive could be searched for a ROHM copy.",
+  "minutes": 25
+ }
+}

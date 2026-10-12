@@ -1,0 +1,28 @@
+{
+  "family": "jfets",
+  "entry": {
+    "name": "SST175",
+    "mfg": "Vishay",
+    "pol": "P",
+    "ds": "Vishay Siliconix J/SST174/175/176/177 Series (Document 70257, S-04030 Rev. E, 04-Jun-01); datasheet spells it J/SST175",
+    "fig": "Specifications for J/SST174 and J/SST175 table p.9-2 (J/SST175: VGS(off) 3..6 V at VDS = -15 V, IDSS -7..-70 mA at VDS = -15 V, rDS(on) <= 125 ohm; Ciss 20 pF typ at VGS = 0, Crss 5 pF typ at VGS = 10 V, VDS = 0); typ curves p.9-4: vto = 5 V taken from the labelled VGS(off) = 5 V curves; rDS ~56 ohm (On-Resistance vs VGS(off) at VGS(off) = 5 V, ID = -1 mA reads ~60 ohm; On-Resistance vs Drain Current VGS(off) = 5 V curve at -1 mA reads ~52 ohm); lambda ~0.004 from gfs/gos vs VGS(off) (gos ~177 uS at VGS(off) = 5 V) over IDSS vs VGS(off) (~42 mA at 5 V); p.9-5 Capacitance vs VGS (Ciss ~27 pF, Crss ~13 pF at VGS = 0 -> Cgs ~14 pF; Cgd = table Crss 5 pF at 10 V)",
+    "vds": -15,
+    "vto": 5.0,
+    "rds": 56,
+    "idss_lim": [0.007, 0.07],
+    "vgsoff_lim": [3, 6],
+    "rds_max": 125,
+    "cgs": 1.4e-11,
+    "cgd": 5e-12,
+    "lambda": 0.004
+  },
+  "meta": {
+    "datasheet_url": "https://www.farnell.com/datasheets/47521.pdf",
+    "datasheet_rev": "Document 70257, S-04030 Rev. E, 04-Jun-01",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Switch-type JFET, fitted via the vto + rds branch (same approach and same datasheet as the existing J177 entry). Datasheet gives no typical VGS(off) per grade, so vto uses the datasheet's own labelled VGS(off) = 5 V typical curves (inside the J/SST175 3..6 V range); rds 56 ohm is between the two curve readings for that device (60 ohm from rDS vs VGS(off), 52 ohm from rDS vs ID). Cross-check: Beta = 1/(2*5*(56-2)) = 1.85 mA/V^2 gives IDSS ~46 mA vs the curve ~42 mA. Capacitances follow the series capacitance curve (shared by all grades), same values as J177. Catalogue manufacturer is Siliconix; mfg written as Vishay to match the J177 entry from the same document. Archived Vishay datasheet copy hosted by Farnell (vishay.com URL returned HTML).",
+    "minutes": 10
+  }
+}

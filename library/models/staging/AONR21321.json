@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONR21321",
+  "mfg": "AOS",
+  "pol": "P",
+  "ds": "Alpha & Omega AONR21321 30V P-Channel MOSFET (Rev 1.0, November 2017)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 30,
+  "id": 24,
+  "vth": [
+   1.3,
+   1.8,
+   2.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    12,
+    0.0135,
+    0.0165
+   ],
+   [
+    4.5,
+    10,
+    0.023,
+    0.0295
+   ]
+  ],
+  "gfs": [
+   25,
+   null,
+   5,
+   12
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.18e-09,
+    null
+   ],
+   "coss": [
+    1.85e-10,
+    null
+   ],
+   "crss": [
+    1.55e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.1e-08,
+   "max": 3.4e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 12,
+   "qgd": 3e-09
+  },
+  "vsd": [
+   1.0,
+   0.72,
+   1.0
+  ],
+  "trr": [
+   1e-08,
+   1.5e-08,
+   12
+  ],
+  "rg": 5,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONR21321"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONR21321.pdf",
+  "datasheet_rev": "Rev 1.0, November 2017",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel DFN 3x3 EP, VGS max +-25V. All values from the Electrical Characteristics table (magnitudes; signs dropped for pchan). VGS(th) 1.3/1.8/2.3 V at ID=-250uA. RDS(on) typ/max 13.5/16.5 mOhm at VGS=-10V, ID=-12A; 23/29.5 mOhm at VGS=-4.5V, ID=-10A (TJ=125C: 19.5/23.5 mOhm at -10V, not used). gfs 25 S at VDS=-5V, ID=-12A. Caps typ only at VGS=0, VDS=-15V, 1MHz: Ciss 1180, Coss 185, Crss 155 pF. Qg(10V) 21/34 nC at VGS=-10V, VDS=-15V, ID=-12A (Qg(4.5V) 11/18 nC); Qgs 6 nC, Qgd 3 nC. VSD 0.72 typ / 1 max at IS=-1A. trr 10 ns, Qrr 15 nC at IF=-12A, 500A/us. Rg 5 ohm typ (10 max). ID = 24 A at TC=25C (package limited; IDSM 13 A at TA=25C).",
+  "minutes": 2,
+  "verified": true
+ }
+}

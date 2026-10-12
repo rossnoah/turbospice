@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOE66410",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOE66410 40V N-Channel AlphaSGT, DFN 5x6 XSFET (Rev.1.1, July 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C)",
+  "vds": 40,
+  "id": 100,
+  "vth": [
+   1.5,
+   1.9,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.00083,
+    0.001
+   ],
+   [
+    4.5,
+    20,
+    0.00115,
+    0.0015
+   ]
+  ],
+  "gfs": [
+   110,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    9e-09,
+    null
+   ],
+   "coss": [
+    1.6e-09,
+    null
+   ],
+   "crss": [
+    9.2e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.13e-07,
+   "max": 1.65e-07,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 1.1e-08
+  },
+  "vsd": [
+   1.0,
+   0.66,
+   1.0
+  ],
+  "trr": [
+   2.75e-08,
+   1.05e-07,
+   20
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "AOE66410"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOE66410.pdf",
+  "datasheet_rev": "Rev.1.1, July 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table (TJ=25C). VGS(th) test current printed as 250mA in extracted text (micro glyph); 250uA used as in other AOS entries. RDS(on) typ/max 0.83/1.0 mOhm at VGS=10V and 1.15/1.5 mOhm at VGS=4.5V, ID=20A. gFS 110 S at VDS=5V, ID=20A. Caps at VDS=20V. Qg(10V) typ 113nC max 165nC at VDS=20V ID=20A, Qgd 11nC. Rg typ 1.1 ohm (0.5-1.8). trr 27.5ns, Qrr 105nC at IF=20A, di/dt=500A/us. VSD typ 0.66V max 1V at IS=1A. Source-down XSFET package; single device.",
+  "minutes": 2,
+  "verified": true
+ }
+}

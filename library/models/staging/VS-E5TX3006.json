@@ -1,0 +1,52 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "VS-E5TX3006",
+  "mfg": "Vishay",
+  "type": "fastrecovery",
+  "ds": "Vishay VS-E5TX3006-M3 Hyperfast Rectifier, 30 A FRED Pt G5 (Document Number 96754, Revision 18-May-2022); datasheet part number is VS-E5TX3006-M3",
+  "fig": "Absolute Maximum Ratings (VRRM 600 V, IF(AV) 30 A); Electrical Specifications table (VF 1.6 V typ / 2.1 V max at 30 A, 25 C; CT 36 pF typ at VR = 200 V; IR max 20 uA at rated VR, 25 C); Fig. 1 'Typical Forward Voltage Drop Characteristics' TJ = 25 C curve read at 1 A = 0.85 V and 10 A = 1.28 V (curve reads 1.57 V at 30 A; table typ 1.6 V used)",
+  "vf": [
+   [
+    1.0,
+    0.85
+   ],
+   [
+    10.0,
+    1.28
+   ],
+   [
+    30.0,
+    1.6
+   ]
+  ],
+  "vf_max": [
+   30.0,
+   2.1
+  ],
+  "ct": [
+   3.6e-11,
+   200
+  ],
+  "vrrm": 600,
+  "iave": 30,
+  "ir_max": [
+   600,
+   2e-05
+  ],
+  "trr_note": "datasheet gives trr typ 22 ns only under dIF/dt-controlled conditions (IF = 1 A, dIF/dt = 100 A/us, VR = 30 V; also 39/41 ns at IF = 20/30 A, 1000 A/us, VR = 400 V with Irrm 14/16 A and Qrr 253/306 nC), not the IF/IR/Irr charge-control test, so no trr block / Tt is set (as for VS-E5PH3006)"
+ },
+ "meta": {
+  "parts": [
+   "VS-E5TX3006"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/96754/vs-e5tx3006-m3.pdf",
+  "datasheet_rev": "Revision 18-May-2022, Document Number 96754",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single diode, TO-220AC 2L. VF points pixel-traced from Fig. 1 (page 2 rendered at 300 dpi; axes calibrated on gridlines): 25 C curve (third from left of 175/125/25/-40 C) at 1.13 A = 0.872 V extrapolated to 0.85 V at 1 A; 9.8/10.6 A = 1.272/1.29 V -> 1.28 V at 10 A; 30 A curve reading 1.57 V vs table typ 1.6 V (table used). Datasheet URL found by web search (direct PDF), verified as the 7-page PDF datasheet. Recovery data is dI/dt-based, recorded in trr_note only.",
+  "minutes": 5,
+  "verified": true
+ }
+}

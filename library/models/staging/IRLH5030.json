@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRLH5030",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRLH5030PbF HEXFET Power MOSFET, PQFN 5x6 mm (May 19, 2015); datasheet spells the part IRLH5030PbF",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.82 V at 50 A); Fig 10 Threshold Voltage vs. Temperature (ID=150uA, 25 C: ~1.45 V)",
+  "vds": 100,
+  "id": 88,
+  "vth": [
+   1.0,
+   1.45,
+   2.5,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0072,
+    0.009
+   ],
+   [
+    4.5,
+    50,
+    0.0079,
+    0.0099
+   ]
+  ],
+  "gfs": [
+   null,
+   160,
+   50,
+   50
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    5.185e-09,
+    null
+   ],
+   "coss": [
+    3e-10,
+    null
+   ],
+   "crss": [
+    1.5e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.4e-08,
+   "max": 6.6e-08,
+   "vgs": 4.5,
+   "vds": 50,
+   "id": 50,
+   "qgd": 2.2e-08
+  },
+  "vsd": [
+   50,
+   0.82,
+   1.0
+  ],
+  "trr": [
+   3.2e-08,
+   1.9e-07,
+   50
+  ],
+  "rg": 1.2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRLH5030"
+  ],
+  "datasheet_url": "https://www.infineon.com/dgdl/irlh5030pbf.pdf",
+  "datasheet_rev": "May 19, 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda (0.005)"
+  ],
+  "notes": "N-channel 100 V logic-level HEXFET, PQFN 5x6. RDS(on) typ/max 7.2/9.0 mOhm at VGS=10V and 7.9/9.9 mOhm at 4.5V (ID=50A). VGS(th) 1.0-2.5 V at 150 uA; typ 1.45 V read from Fig 10 (150uA curve at 25 C). gfs min 160 S (VDS=50V, ID=50A). Capacitances at VDS=50V, 1 MHz. Qg 44 typ / 66 max nC at VGS=4.5V, VDS=50V, ID=50A with Qgd 22 nC (table also gives Qg 94 nC typ at VGS=10V). VSD max 1.0 V at 50 A; typ ~0.82 V read from Fig 7 (25 C curve). trr/Qrr typ 32 ns / 190 nC at IF=50A, di/dt=500A/us. ID 88 A is at Tmb=25C (package/mounting-base rating; 13 A at TA=25C). Rg 1.2 ohm typ from table.",
+  "minutes": 6,
+  "verified": true
+ }
+}

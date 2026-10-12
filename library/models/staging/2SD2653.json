@@ -1,0 +1,119 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SD2653",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SD2653K Transistors, Low frequency amplifier, SMT3/SC-59/SOT-346 (2-page datasheet, PDF created 2002, modified 2013; no revision number printed); catalogue name 2SD2653, datasheet spells it 2SD2653K",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 2 A; VCE(sat) 90 mV typ / 180 mV max at IC 1 A, IB 50 mA; hFE 270-680 at VCE 2 V, IC 200 mA; fT 360 MHz typ at VCE 2 V, IE -200 mA; Cob 20 pF typ at VCB 10 V); Fig.1 'DC current gain vs. collector current' (25 C, VCE 2 V: 474 at 1 mA, 472 at 10 mA, 462 at 100 mA, 453 at 200 mA, 436 at 500 mA, 414 at 1 A, 391 at 1.5 A, 372 at 2 A); Fig.2 (titled 'Base-emitter saturation voltage' but its axis and values are VCE(sat) at IC/IB = 20; not used for VBE(sat)); Fig.3 'Collector-emitter saturation voltage vs. collector current' (25 C, IC/IB = 20: about 0.017 V at 100 mA, about 0.09 V at 1 A in agreement with the table typ); Fig.4 'Grounded emitter propagation characteristics' (25 C, VCE 2 V: VBE 0.577 V at 2 mA, 0.617 V at 10 mA, 0.686 V at 100 mA, 0.714 V at 200 mA, 0.751 V at 500 mA); Fig.5 fT vs IE (peak about 360 MHz near 300-500 mA, consistent with table); Fig.7 'Collector output capacitance / Emitter input capacitance' (Cib about 141 pF at VEB 0.5 V; Cob curve about 21 pF at 10 V, table 20 pF used)",
+  "hfe": [
+   [
+    0.2,
+    2,
+    453,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    474,
+    null,
+    null
+   ],
+   [
+    0.01,
+    2,
+    472,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    462,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    436,
+    null,
+    null
+   ],
+   [
+    1.0,
+    2,
+    414,
+    null,
+    null
+   ],
+   [
+    1.5,
+    2,
+    391,
+    null,
+    null
+   ],
+   [
+    2.0,
+    2,
+    372,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   2,
+   0.686,
+   null
+  ],
+  "vcesat": [
+   [
+    1.0,
+    0.05,
+    0.09,
+    0.18
+   ],
+   [
+    0.1,
+    0.005,
+    0.017,
+    null
+   ]
+  ],
+  "ft": [
+   360000000.0,
+   0.2,
+   2
+  ],
+  "cobo": [
+   2e-11,
+   10
+  ],
+  "cibo": [
+   1.41e-10,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 12,
+  "icmax": 2.0
+ },
+ "meta": {
+  "parts": [
+   "2SD2653"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2653k.pdf",
+  "datasheet_rev": "ROHM 2SD2653K, PDF dated 2002-01-28 / modified 2013-03-03 (no revision printed)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (no output-characteristics figure in the datasheet; library default)"
+  ],
+  "notes": "Datasheet is for 2SD2653K (SMT3); the catalogue name is 2SD2653. hFE anchor typ (453 at 200 mA, 2 V) read off Fig.1; table only gives the 270-680 limits. VBE(on) typ from Fig.4 (25 C curve), there is no VBE(on) row in the table. The datasheet has no VBE(sat) data: Fig.2 is captioned VBE(sat) but plots VCE(sat) at IC/IB = 20 (5 mV to 0.2 V), so vbesat is left out (optional field). Fig.6 switching times (tstg about 130-400 ns) give no IB1/IB2 conditions, so no sw block. Curve readings come from pixel measurements on a 400 dpi render of page 2.",
+  "minutes": 15,
+  "verified": true
+ }
+}

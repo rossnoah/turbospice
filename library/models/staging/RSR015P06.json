@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "RSR015P06",
+  "mfg": "Rohm",
+  "pol": "P",
+  "ds": "ROHM RSR015P06FRA Pch -60V -1.5A Small Signal MOSFET Datasheet (20180323 - Rev.003); datasheet titled RSR015P06FRA (AEC-Q101 grade of RSR015P06, TSMT3, marking SK), no separate RSR015P06 datasheet is hosted",
+  "fig": "Absolute maximum ratings, Electrical characteristics, Gate charge and Body diode tables; Fig.9 Gate Threshold Voltage vs. Junction Temperature (-VGS(th) ~1.95 V at 25 C, ID = -1 mA); Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~3.7 S at 1.5 A, VDS = -10 V); Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.81 V at 1.5 A)",
+  "vds": 60,
+  "id": 1.5,
+  "vth": [
+   1.2,
+   1.95,
+   3.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    1.5,
+    0.2,
+    0.28
+   ],
+   [
+    4.5,
+    1.5,
+    0.24,
+    0.34
+   ],
+   [
+    4.0,
+    1.5,
+    0.255,
+    0.36
+   ]
+  ],
+  "gfs": [
+   3.7,
+   1.8,
+   10,
+   1.5
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    5e-10,
+    null
+   ],
+   "coss": [
+    7e-11,
+    null
+   ],
+   "crss": [
+    3e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 30,
+   "id": 1.5,
+   "qgd": 1e-09
+  },
+  "vsd": [
+   1.5,
+   0.81,
+   1.2
+  ],
+  "rg": 12,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "RSR015P06"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/rsr015p06fratl-e.pdf",
+  "datasheet_rev": "20180323 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Single P-channel, TSMT3 (SOT-346T). Magnitudes (signs dropped for pchan). The plain RSR015P06(TL) datasheet is not hosted by ROHM (rsr015p06tl-e.pdf 404, not archived); used the RSR015P06FRA datasheet, the AEC-Q101 version of the same part (-60V, -1.5A, 280 mohm max). VGS(th) min/max 1.2/3.0 V at VDS=-10V, ID=-1mA from table; typ ~1.95 V read from Fig.9 at 25 C. RDS(on) typ/max from table at -10V, -4.5V, -4.0V, all ID=-1.5A. |Yfs| min 1.8 S at VDS=-10V, ID=-1.5A (table); typ ~3.7 S read from Fig.10 25 C curve at 1.5 A. Caps typ only at VDS=-10V, VGS=0, 1MHz. Qg 10 nC typ, Qgd 1.0 nC at VDD~-30V, ID=-1.5A, VGS=-10V. VSD max 1.2 V at IS=-1.5A (table); typ ~0.81 V read from Fig.21 25 C curve at 1.5 A. RG 12 ohm typ given in table. No trr/Qrr given.",
+  "minutes": 8,
+  "verified": true
+ }
+}

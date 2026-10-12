@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IPB108N15N3",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon IPB108N15N3 G / IPP111N15N3 G / IPI111N15N3 G OptiMOS 3 Power-Transistor, 150 V, Data Sheet Rev. 2.2 (2017-02-23); datasheet spells the part 'IPB108N15N3 G' (PG-TO263)",
+  "fig": "Maximum ratings (p.1, ID 83 A at TC=25 C); Static characteristics (p.2, VGS(th) 2/3/4 V at 160 uA, RDS(on) TO263 rows, RG, gfs); Dynamic characteristics (p.3, Ciss/Coss/Crss at VDS=75 V); Gate charge characteristics (p.3, Qg 0-10 V, Qgd); Reverse diode (p.3, VSD, trr, Qrr)",
+  "vds": 150,
+  "id": 83,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.00016
+  ],
+  "ron": [
+   [
+    10,
+    83,
+    0.0091,
+    0.0108
+   ],
+   [
+    8,
+    41,
+    0.0092,
+    0.011
+   ]
+  ],
+  "gfs": [
+   94,
+   47,
+   1.79,
+   83
+  ],
+  "caps": {
+   "vds": 75,
+   "ciss": [
+    3.23e-09,
+    null
+   ],
+   "coss": [
+    3.78e-10,
+    null
+   ],
+   "crss": [
+    7e-12,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.1e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 75,
+   "id": 83,
+   "qgd": 7e-09
+  },
+  "vsd": [
+   83,
+   1.0,
+   1.2
+  ],
+  "trr": [
+   1.32e-07,
+   4.15e-07,
+   83
+  ],
+  "rg": 2.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "IPB108N15N3"
+  ],
+  "datasheet_url": "https://static.chipdip.ru/lib/668/DOC011668617.pdf",
+  "datasheet_rev": "Rev. 2.2, 2017-02-23",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Infineon's official URLs did not serve the PDF (returned HTML), so used an archived copy of the unmodified Infineon datasheet (Rev. 2.2, 2017-02-23) hosted by chipdip. Shared datasheet with IPP111N15N3 G / IPI111N15N3 G; only the TO263 (IPB108) RDS(on) rows used: 9.1/10.8 mOhm at VGS=10 V, ID=83 A and 9.2/11 mOhm at VGS=8 V, ID=41 A. All values Tj=25 C, tables only. VGS(th) 2/3/4 V at VDS=VGS, ID=160 uA. gfs 47 min / 94 typ S at |VDS|>2|ID|RDS(on)max, ID=83 A, recorded as VDS=1.79 V (2*83 A*10.8 mOhm). Caps typ only (Ciss 3230, Coss 378, Crss 7 pF at VDS=75 V, 1 MHz), no max. Qg 41/55 nC VGS 0-10 V, VDD=75 V, ID=83 A; Qgd 7 nC, Qgs 18 nC, Vplateau 5.7 V, Qoss 106/141 nC. VSD 1.0/1.2 V at IF=83 A. trr 132 ns, Qrr 415 nC at VR=75 V, IF=IS (83 A), 100 A/us. RG 2.4 ohm typ.",
+  "minutes": 4,
+  "verified": true
+ }
+}

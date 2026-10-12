@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN2R825MLC",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN2R8-25MLC N-channel 25 V 2.8 mOhm logic level MOSFET in LFPAK33 using NextPower Technology, Product data sheet Rev. 3 (15 June 2012; (c) Nexperia 2017 copy) (catalog name PSMN2R825MLC, maker NXP -> Nexperia; datasheet spells it PSMN2R8-25MLC)",
+  "fig": "Table 4 Limiting values (VDS 25 V, ID 70 A package limited); Table 6 Characteristics (VGS(th) 1.45/1.74/2.15 V at 1 mA; RDS(on) at VGS=10 V and 4.5 V, ID=25 A; RG 0.74 ohm typ; QG(tot) 37.7 nC at VGS=10 V, VDS=12.5 V, ID=25 A; QGD 3.9 nC; Ciss/Coss/Crss at VDS=12.5 V, 1 MHz; VSD at IS=25 A; trr/Qr at IS=25 A, -100 A/us); Fig. 8 'Forward transconductance' (Tj=25 C, VDS=10 V: gfs ~125 S at ID=25 A)",
+  "vds": 25,
+  "id": 70,
+  "vth": [
+   1.45,
+   1.74,
+   2.15,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00245,
+    0.0028
+   ],
+   [
+    4.5,
+    25,
+    0.00325,
+    0.00375
+   ]
+  ],
+  "gfs": [
+   125,
+   null,
+   10,
+   25
+  ],
+  "caps": {
+   "vds": 12.5,
+   "ciss": [
+    2.432e-09,
+    null
+   ],
+   "coss": [
+    5.33e-10,
+    null
+   ],
+   "crss": [
+    1.98e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.77e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12.5,
+   "id": 25,
+   "qgd": 3.9e-09
+  },
+  "vsd": [
+   25,
+   0.82,
+   1.1
+  ],
+  "trr": [
+   2.13e-08,
+   1.41e-08,
+   25
+  ],
+  "rg": 0.74,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN2R825MLC"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN2R8-25MLC.pdf",
+  "datasheet_rev": "Product data sheet Rev. 3, 15 June 2012",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Former NXP part, now Nexperia (datasheet spells it PSMN2R8-25MLC). LFPAK33, 25 V, logic level. ID 70 A is package limited (same at Tmb=100 C). No gfs in the tables; gfs ~125 S at ID=25 A read off Fig. 8 (VDS=10 V, 25 C; curve crosses 120 S near 21 A and reaches ~132 S at 30 A). Caps typ only at VDS=12.5 V. QGD 3.9 nC is listed under the VGS=4.5 V gate-charge conditions (same ID=25 A, VDS=12.5 V). Rg typ 0.74 ohm from table. trr 21.3 ns, Qr 14.1 nC at IS=25 A, dIS/dt=-100 A/us, VDS=12.5 V.",
+  "minutes": 6,
+  "verified": true
+ }
+}

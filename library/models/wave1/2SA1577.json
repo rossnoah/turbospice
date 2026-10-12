@@ -1,0 +1,28 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SA1577",
+    "mfg": "ROHM",
+    "pol": "PNP",
+    "ds": "ROHM 2SA1577 Medium Power Transistor (-32V, -500mA) (20150730 - Rev.002)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 120-390 at -10 mA, -3 V; VCE(sat) max -600 mV at -300 mA/-30 mA; fT 200 MHz at IE 20 mA, VCE -5 V; Cob 7.0 pF at -10 V); Fig.1 'Grounded emitter propagation' (25 C, VCE = -3 V: VBE 0.70 V at 10 mA); Fig.2 'Grounded emitter output characteristics (I)' (Early slope, median of IB curves ~60 V); Fig.4/Fig.5 'DC current gain vs. collector current' (VCE = -3 V, 25 C: 150 at 1 mA, 160 at 10 mA, 182 at 100 mA, 140 at 300 mA, 95 at 500 mA); Fig.7 'Collector-emitter saturation voltage vs. collector current (II)' (IC/IB = 10, 25 C: 0.22 V at 300 mA, 0.10 V at 100 mA); Fig.9 'Emitter input capacitance vs. emitter-base voltage' (Cib 44 pF at 0.5 V)",
+    "hfe": [[0.01, 3, 160, 120, 390], [0.001, 3, 150, null, null], [0.1, 3, 182, null, null], [0.3, 3, 140, null, null], [0.5, 3, 95, null, null]],
+    "vbe_on": [0.01, 3, 0.70, null],
+    "vcesat": [[0.3, 0.03, 0.22, 0.6], [0.1, 0.01, 0.10, null]],
+    "ft": [200000000.0, 0.02, 5],
+    "cobo": [7e-12, 10],
+    "cibo": [4.4e-11, 0.5],
+    "vaf": 60,
+    "vceo": 32,
+    "icmax": 0.5
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa1577t106q-e.pdf",
+    "datasheet_rev": "20150730 - Rev.002",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Magnitudes used for PNP (sign dropped), as in existing ROHM entries. hFE anchor typ 160 at 10 mA read from Fig.4/5 (table gives only min/max 120-390, ranks Q 120-270, R 180-390). VBE(on) read from Fig.1 25 C line. VCE(sat) typicals from Fig.7 25 C curve. No VBE(sat) figure or table in the datasheet, so vbesat is omitted (optional in fit_models). No switching times given, so sw omitted. vaf=60 read from Fig.2 output curves (slopes between VCE -2 and -4.7 V vary widely, 50-200 V; median ~60 V), not the library default.",
+    "minutes": 10
+  }
+}

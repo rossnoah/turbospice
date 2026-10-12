@@ -1,0 +1,23 @@
+{"family": "jfets",
+ "entry": {
+  "name": "SST113",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems J/SST111 Series Single N-Channel JFET Switch (Linear Systems Data Book pp. 93-94, Rev no. A01, 01012024); SST113 is the SOT-23 version, J/SST113 column",
+  "fig": "Static Electrical Characteristics p.93, J/SST113 column (no per-part typicals): VGS(off) max -3 V at VDS = 5 V, ID = 1 uA (min column blank); IDSS >= 2 mA at VDS = 15 V, VGS = 0 (pulsed); rDS(on) <= 100 ohm at VGS = 0, VDS = 0.1 V. Dynamic Electrical Characteristics p.94 (series typicals): gfs 6 mS typ and gos 25 uS typ at VDS = 20 V, ID = 1 mA, f = 1 kHz; Ciss 7 pF typ (12 max), Crss 3 pF typ (5 max) at VDS = 0, VGS = -10 V, f = 1 MHz -> cgd 3 pF, cgs = Ciss - Crss = 4 pF; lambda = gos/ID = 25 uS / 1 mA. No typical-characteristics curves in the datasheet",
+  "vds": 15,
+  "idss_lim": [0.002, null],
+  "vgsoff_lim": [-3, null],
+  "rds_max": 100,
+  "cgs": 4e-12,
+  "cgd": 3e-12,
+  "lambda": 0.025
+ },
+ "meta": {"parts": ["SST113"],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/4be30b_607189520e6a46f6a40c6d98393625e8.pdf",
+  "datasheet_rev": "Linear Systems Data Book, J/SST111 Series pages Rev no. A01, 01012024",
+  "status": "partial",
+  "missing": ["vto", "rds"],
+  "defaults_used": [],
+  "notes": "Switch-type JFET (fit path vto + rds). Datasheet taken from the Linear Systems Data Book (manufacturer PDF, pp. 93-94, J/SST111 series sheet); web search budget was exhausted so a standalone J/SST111 sheet was not located. For J/SST113 the sheet gives only VGS(off) <= 3 V magnitude (lower limit blank, no typical) and rDS(on) <= 100 ohm max (no typical), and no curves, so the typical vto and rds that fit_models.py needs are missing (not invented). vgsoff_lim lower bound written as null (only the -3 V limit is printed). The 6 mS gfs typ is at ID = 1 mA, not at VGS = 0, so it is not used as gfs. Capacitances and gos are series typicals (no per-part split).",
+  "minutes": 5}}

@@ -1,0 +1,95 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRF7456",
+  "mfg": "International_Rectifier",
+  "pol": "N",
+  "ds": "International Rectifier IRF7456PbF SMPS HEXFET Power MOSFET, N-channel 20 V SO-8 (PD-95249A, 08/08/08); datasheet spells the part IRF7456PbF",
+  "fig": "Absolute Maximum Ratings; Static, Dynamic and Diode Characteristics tables (p. 2); Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.75 V at 2.5 A)",
+  "vds": 20,
+  "id": 16,
+  "vth": [
+   0.6,
+   null,
+   2.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    16,
+    0.0047,
+    0.0065
+   ],
+   [
+    4.5,
+    13,
+    0.0057,
+    0.0075
+   ],
+   [
+    2.8,
+    3.5,
+    0.011,
+    0.02
+   ]
+  ],
+  "gfs": [
+   null,
+   44,
+   10,
+   16
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    3.64e-09,
+    null
+   ],
+   "coss": [
+    1.57e-09,
+    null
+   ],
+   "crss": [
+    3.3e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 4.1e-08,
+   "max": 6.2e-08,
+   "vgs": 5.0,
+   "vds": 16,
+   "id": 16,
+   "qgd": 1.8e-08
+  },
+  "vsd": [
+   2.5,
+   0.75,
+   1.2
+  ],
+  "trr": [
+   4.8e-08,
+   7.4e-08,
+   2.5
+  ],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "IRF7456"
+  ],
+  "datasheet_url": "https://web.archive.org/web/20151129090657id_/http://www.irf.com:80/product-info/datasheets/data/irf7456pbf.pdf",
+  "datasheet_rev": "PD-95249A, 08/08/08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "rg (no Rg given; 2 ohm)",
+   "lambda (0.005)"
+  ],
+  "notes": "Single N-channel 20 V SO-8 HEXFET. Infineon's own URL is behind a WAF challenge; used the archived irf.com copy of the same datasheet. VGS(th) 0.6 V min / 2.0 V max at VDS=VGS, ID=250uA (no typical given). RDS(on) typ/max 4.7/6.5 mOhm at 10V/16A, 5.7/7.5 mOhm at 4.5V/13A, 11/20 mOhm at 2.8V/3.5A. gfs 44 S min at VDS=10V, ID=16A. Ciss/Coss/Crss 3640/1570/330 pF typ at VDS=15V, 1 MHz. Qg 41/62 nC, Qgs 9.7/15 nC, Qgd 18/27 nC typ/max at ID=16A, VDS=16V, VGS=5.0V (Fig 6 reaches VGS=10V at ~78 nC). VSD max 1.2 V at IS=2.5A; typ ~0.75 V read from Fig 7 at 25 C. trr 48/72 ns, Qrr 74/110 nC typ/max at IF=2.5A, di/dt=100A/us. ID 16 A at TA=25C (13 A at 70 C), IDM 130 A. Fig 3 typical transfer (VDS=15V, 25 C, 20us) readings, not put in the entry: ~0.23 A at 2.0 V, ~0.75 A at 2.1 V, ~2.1 A at 2.2 V, ~4.8 A at 2.3 V, ~11 A at 2.4 V, ~30 A at 2.6 V, ~52 A at 2.8 V, ~80 A at 3.0 V. Fig 4: RDS(on) normalized ~0.8 at -60 C, ~1.45 at 150 C (ID=16A, VGS=10V).",
+  "minutes": 7,
+  "verified": true
+ }
+}

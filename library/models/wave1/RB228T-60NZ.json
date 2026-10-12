@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RB228T-60NZ",
+    "mfg": "Rohm",
+    "type": "schottky",
+    "ds": "ROHM RB228T-60NZ Schottky Barrier Diode data sheet (TO220FN, cathode-common dual), 2017.07 Rev.B",
+    "fig": "Absolute Maximum Ratings (VRM 60 V, Io 30 A total = 15 A per diode); Electrical Characteristics table (VF max 0.83 V at 15 A, IR max 10 uA at 60 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA/1 A/15 A (0.336/0.474/0.735 V); Fig. 'Ct dispersion map' (VR=0 V, f=1 MHz, Ave. 1461 pF)",
+    "vf": [[0.01, 0.336], [1.0, 0.474], [15.0, 0.735]],
+    "vf_max": [15.0, 0.83],
+    "ct": [1.461e-9, 0],
+    "vrrm": 60,
+    "iave": 15,
+    "ir_max": [60, 1e-5],
+    "trr_note": "datasheet gives only a trr dispersion map (Ave. 23 ns at IF=0.5 A, IR=1 A, Irr=0.25*IR); not used, consistent with other Schottky entries (no Tt for a majority-carrier diode)"
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb228t-60nz-e.pdf",
+    "datasheet_rev": "2017.07 Rev.B",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Cathode-common dual in TO220FN; one diode modelled (iave = Io/2 = 15 A per diode, as the ratings table states). VF points read by pixel measurement of a 200 dpi render of the 25 C VF-IF curve (4th curve from the left); the 15 A reading 0.735 V agrees with the VF dispersion map average 738 mV at 15 A. Ct is the Ct dispersion-map average 1461 pF at VR=0 V; the VR-Ct curve reads ~310 pF at 10 V, consistent with M=0.5/Vj=0.4 scaling (~287 pF). IR table unit glyph lost in text extraction; 10 uA max is consistent with the IR dispersion map (Ave. 545 nA at 60 V) and the 25 C VR-IR curve (~0.5 uA at 60 V). No SPICE model link was opened.",
+    "minutes": 8
+  }
+}

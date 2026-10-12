@@ -1,0 +1,150 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR563F3",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR563F3 NPN 6A 50V Middle Power Transistor, DFN2020-3S (HUML2020L3) datasheet (20200722 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 50 V, IC 6 A; hFE 180-450 at IC 500 mA, VCE 3 V; VCE(sat) typ 150 mV / max 350 mV at IC/IB 3 A/150 mA; fT 200 MHz typ at IE -500 mA, VCE 10 V; Cob 40 pF typ at VCB 10 V; tstg 500 ns typ at IC 3 A, IB1 = -IB2 = 300 mA, VCC ~10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (VCE 3 V, 25 C: VBE ~0.52 V at 1 mA, ~0.58 V at 10 mA, ~0.64 V at 100 mA, ~0.67 V at 300 mA, ~0.71 V at 1 A); Fig.2 'Typical Output Characteristics' (Early slope 0.5 -> 1.0 V: IB 1 mA 0.290 -> 0.294 A, IB 2 mA 0.567 -> 0.572 A; VA ~35-57 V, taken as 45 V); Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE 3 V: ~315 at 1 mA, ~325 at 10 mA, ~333 at 100 mA, ~332 at 500 mA, ~325 at 1 A, ~310 at 2 A, ~284 at 3 A, ~241 at 4 A); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 20: ~0.013 V at 100 mA, ~0.058 V at 1 A, ~0.155 V at 3 A, consistent with table); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: ~0.61 V at 10 mA, ~0.81 V at 1 A, ~0.93 V at 3 A); Fig.8 fT vs IE (~200 MHz near 0.5 A, consistent with table); Fig.9 capacitances (Cib ~650 pF at VEB 0.5 V; Cob ~43 pF at 10 V, table 40 pF used)",
+  "hfe": [
+   [
+    0.5,
+    3,
+    332,
+    180,
+    450
+   ],
+   [
+    0.001,
+    3,
+    315,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    325,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    333,
+    null,
+    null
+   ],
+   [
+    1.0,
+    3,
+    325,
+    null,
+    null
+   ],
+   [
+    2.0,
+    3,
+    310,
+    null,
+    null
+   ],
+   [
+    3.0,
+    3,
+    284,
+    null,
+    null
+   ],
+   [
+    4.0,
+    3,
+    241,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.64,
+   null
+  ],
+  "vcesat": [
+   [
+    3.0,
+    0.15,
+    0.15,
+    0.35
+   ],
+   [
+    0.1,
+    0.005,
+    0.013,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.058,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.01,
+    0.0005,
+    0.61,
+    null
+   ],
+   [
+    1.0,
+    0.05,
+    0.81,
+    null
+   ],
+   [
+    3.0,
+    0.15,
+    0.93,
+    null
+   ]
+  ],
+  "ft": [
+   200000000.0,
+   0.5,
+   10
+  ],
+  "cobo": [
+   4e-11,
+   10
+  ],
+  "cibo": [
+   6.5e-10,
+   0.5
+  ],
+  "vaf": 45,
+  "sw": {
+   "vcc": 10,
+   "ic": 3.0,
+   "ib1": 0.3,
+   "ib2": 0.3,
+   "ts_typ": 5e-07
+  },
+  "vceo": 50,
+  "icmax": 6.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR563F3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr563f3tr-e.pdf",
+  "datasheet_rev": "20200722 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single NPN. Table gives hFE limits at 500 mA/3 V, VCE(sat) at 3 A/150 mA, fT, Cob, tstg; hFE typicals (VCE 3 V curve of Fig.4), VBE(on), VBE(sat), Cib and VA are curve readings (pixel-measured at 300 dpi). vcesat lists the table point first so the Rc fit anchors on it. vaf=45 is from Fig.2 output-curve slopes (VCE 0.5-1.0 V only, coarse resolution), not a default. mfg written as catalogue 'Rohm'.",
+  "minutes": 12,
+  "verified": true
+ }
+}

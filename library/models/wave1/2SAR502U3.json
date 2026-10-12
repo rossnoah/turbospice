@@ -1,0 +1,30 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SAR502U3",
+    "mfg": "ROHM",
+    "pol": "PNP",
+    "ds": "ROHM 2SAR502EB / 2SAR502UB / 2SAR502U3 PNP 500mA 30V General purpose transistors (20180802 - Rev.003)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (hFE 200-500 at -100 mA, -2 V; VCE(sat) -150/-400 mV at -200 mA/-10 mA; fT 520 MHz at VCE -10 V, IE 100 mA; Cob 4 pF at VCB -10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.75 V at 100 mA, 0.645 V at 10 mA), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = -2 V curve: 513 at 1 mA, 482 at 10 mA, 388 at 100 mA, 310 at 200 mA, 249 at 300 mA, 126 at 500 mA), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.88 V at 200 mA), Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib 25 pF at 0.5 V)",
+    "hfe": [[0.1, 2, 388, 200, 500], [0.001, 2, 513, null, null], [0.01, 2, 482, null, null], [0.2, 2, 310, null, null], [0.3, 2, 249, null, null], [0.5, 2, 126, null, null]],
+    "vbe_on": [0.1, 2, 0.75, null],
+    "vbe_low": [0.01, 2, 0.645],
+    "vcesat": [[0.2, 0.01, 0.15, 0.4]],
+    "vbesat": [[0.2, 0.01, 0.88, null]],
+    "ft": [520000000.0, 0.1, 10],
+    "cobo": [4e-12, 10],
+    "cibo": [2.5e-11, 0.5],
+    "vaf": 100,
+    "vceo": 30,
+    "icmax": 0.5
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sar502u3t106-e.pdf",
+    "datasheet_rev": "20180802 - Rev.003",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": ["vaf = 100 (library default; no Early-voltage data in datasheet)"],
+    "notes": "Shared datasheet for 2SAR502EB/UB/U3 (same die; U3 is SOT-323/UMT3, PD 200 mW). hFE typ points read from Fig.4 VCE=-2V curve (the curve that is higher below ~100 mA and lower above ~150 mA, consistent with Fig.3 25 C VCE=-2V); anchor typ 388 at 100 mA from the same curve, table gives only min/max. VBE(sat) 0.88 V is the Fig.7 25 C typical, placed in the first slot as in the existing ROHM entries. No switching-time data, so no `sw`. Cob uses the table typ (Fig.9 curve reads ~4.6 pF at 10 V). Magnitudes given as positive SI values per library convention.",
+    "minutes": 12
+  }
+}

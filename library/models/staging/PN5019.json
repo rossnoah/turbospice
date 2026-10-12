@@ -1,0 +1,16 @@
+{
+ "family": "jfets",
+ "entry": {},
+ "meta": {
+  "parts": [
+   "PN5019"
+  ],
+  "datasheet_url": "",
+  "datasheet_rev": "",
+  "status": "no_datasheet",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "No Linear Systems datasheet for PN5019 (TO-92) found. The web search budget was exhausted, so no search engine was used. The Linear Systems JFET-switches pages (jfetswitches, jfetswitches/2n5018-series) and the Linear Systems Data Book PDF were checked; none mentions PN5019. The 2N5018 Series datasheet (Doc 201153 Rev A5, https://www.linearsystems.com/_files/ugd/7e8069_d3ba6c02e495406887f9377cfd8b00c1.pdf) covers only the TO-18 2N5018/2N5019. Even for 2N5019 it gives limits only (VGS(off) <= 5 V, IDSS >= 5 mA, rDS(on) <= 150 ohm, Ciss <= 45 pF, Crss <= 10 pF) with no typicals or curves, so it would only support a partial entry like 2N5018. The 'Spice Model' button was not followed. Retry with web search once the budget allows (e.g. an archived PN5019 datasheet from the original maker). Retry pass: the web search budget was again exhausted, so no new search could be run. Checked the Linear Systems/Micross PN5018 TO-92 sheet found by the PN5018 retry (datasheet4u.com/pdf/700134/PN5018.pdf): it covers PN5018 only, not PN5019. Did not guess datasheet4u/alldatasheet document IDs. Even if found, the PN5018 sheet format (limits only: VGS(off) max, rDS(on) max, Ciss/Crss max, no curves) suggests a PN5019 sheet would only support a partial entry. Next retry: search datasheet4u/alldatasheet for 'PN5019 Micross' or 'PN5019 Linear Systems', or an archived Siliconix PN5019 sheet.",
+  "minutes": 7
+ }
+}

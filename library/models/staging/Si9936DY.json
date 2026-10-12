@@ -1,0 +1,44 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si9936DY",
+  "mfg": "Siliconix",
+  "pol": "N",
+  "ds": "Siliconix Si9936DY Dual N-Channel Enhancement-Mode MOSFET (S-51310, Rev. G, 18-Dec-96; FaxBack #70128); this entry models one of the two N-channel devices",
+  "fig": "Absolute Maximum Ratings; Specifications table (Static, Dynamic); typical Capacitance curve (page 3) read at VDS = 15 V: Ciss ~645 pF, Coss ~285 pF, Crss ~58 pF",
+  "vds": 30,
+  "id": 5.0,
+  "ron": [
+   [10, 5.0, 0.039, 0.050],
+   [4.5, 3.9, 0.052, 0.080]
+  ],
+  "gfs": [10, null, 15, 5.0],
+  "caps": {
+   "vds": 15,
+   "ciss": [6.45E-10, null],
+   "coss": [2.85E-10, null],
+   "crss": [5.8E-11, null]
+  },
+  "qg": {
+   "typ": 1.35E-8,
+   "max": 3.5E-8,
+   "vgs": 10,
+   "vds": 15,
+   "id": 5.0,
+   "qgd": 3E-9
+  },
+  "vsd": [1.7, 0.72, 1.2],
+  "rg": 2,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": ["Si9936DY"],
+  "datasheet_url": "https://www.datasheetarchive.com/datasheet/SI9936DY/Siliconix?term=SI9936DY&version=1",
+  "datasheet_rev": "S-51310, Rev. G, 18-Dec-96",
+  "status": "partial",
+  "missing": ["vth (datasheet gives only VGS(th) min = 1 V at ID = 250 uA; no typical or maximum, so mosfet_fit cannot place Vto)"],
+  "defaults_used": ["rg (no Rg given; 2 ohm)", "lambda (0.005)"],
+  "notes": "Retry pass: found the original Siliconix datasheet (5-page PDF, 4 datasheet pages, verified title/part/document number) as a Datasheet Archive hosted copy (DSA-384522.pdf via the datasheetarchive.com Siliconix SI9936DY entry); the Fairchild, Philips and onsemi Si9936DY second-source sheets and the Vishay Si9936BDY successor were not used. Dual part: one device modelled. Status partial only because VGS(th) has a minimum (1 V) but no typ/max; the Threshold Voltage figure shows variance vs temperature only, and the transfer curve does not resolve 250 uA. Everything else is from the tables except caps (Capacitance curve readings at 15 V). trr = 60 ns typ (IF = 5 A, 100 A/us) is given but no Qrr, so trr is left out. Output curves (for reference): ~3 A at VGS = 3 V and ~16.5 A at VGS = 4 V in saturation; 25 C transfer curve ~16 A at 4 V.",
+  "minutes": 12
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RF101LAM4S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "ROHM RF101LAM4S Super Fast Recovery Diode data sheet, 2017.02 Rev.A (PMDTM / SOD-128; orderable RF101LAM4STR)",
+  "fig": "Absolute Maximum Ratings (VRM 400 V, VR 400 V, Io 1 A at Tl=115 C, IFSM 25 A); Electrical Characteristics table (VF 0.8 min / 1.0 typ / 1.25 max V at IF=1 A, IR max 10 uA at 400 V, trr typ 20 ns / max 25 ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Fig. 'VF-IF characteristics' Tj=25 C curve read at 10 mA / 100 mA (0.591 / 0.746 V; curve reads 0.989 V at 1 A vs table typ 1.0 V); Fig. 'VR-Ct characteristics' (f=1 MHz, Ta=25 C) read at VR=10 V (10.6 pF)",
+  "vf": [
+   [
+    0.01,
+    0.591
+   ],
+   [
+    0.1,
+    0.746
+   ],
+   [
+    1.0,
+    1.0
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   1.25
+  ],
+  "ct": [
+   1.06e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2e-08,
+   "max": 2.5e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 400,
+  "iave": 1,
+  "ir_max": [
+   400,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RF101LAM4S"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf101lam4s-e.pdf",
+  "datasheet_rev": "2017.02 Rev.A",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single super fast recovery diode. Curves read by pixel measurement of page 2 rendered at 300 dpi (gridline-calibrated axes; VF-IF Tj=25 C curve is the 4th from the left; VR-Ct curve). The pdftotext layer shows the IR unit as 'mA'; the rendered table reads uA (10 uA max), matching Rohm's product page (0.01 mA). Datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/fast_recovery/<part>-e.pdf) after the Rohm product page listed a Data Sheet link; verified as a 6-page PDF datasheet.",
+  "minutes": 7,
+  "verified": true
+ }
+}

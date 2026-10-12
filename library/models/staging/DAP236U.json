@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "DAP236U",
+    "mfg": "Rohm",
+    "type": "silicon",
+    "ds": "ROHM DAP236U Band Switching Diodes data sheet, 2019/08/09 Rev.003 (SOT-323/SC-70/UMD3)",
+    "fig": "Absolute Maximum Rating (VR 35 V, PD 150 mW; no IF/Io rating); Characteristic table, value per element (VF max 1.0 V at 10 mA, IR max 10 nA at 25 V, Ct max 1.2 pF at VR 6 V 1 MHz, rF max 0.9 ohm at 2 mA 100 MHz); Fig. 'VF-IF characteristics' Ta=25 C curve read at 1/10/90 mA (0.768/0.840/0.935 V; the curve leaves the plot just under 100 mA); Fig. 'VR-Ct characteristics' (f=1 MHz) read 0.94 pF at VR 6 V (about 2.1 pF at 0 V)",
+    "vf": [[0.001, 0.768], [0.01, 0.840], [0.09, 0.935]],
+    "vf_max": [0.01, 1.0],
+    "ct": [9.4e-13, 6],
+    "ct_max": [1.2e-12, 6],
+    "vrrm": 35,
+    "ir_max": [25, 1e-8]
+  },
+  "meta": {
+    "parts": ["DAP236U"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/band_switching/dap236ut106-e.pdf",
+    "datasheet_rev": "2019/08/09 Rev.003",
+    "status": "partial",
+    "missing": ["iave"],
+    "defaults_used": [],
+    "notes": "Dual common-anode RF band-switching diode (pins 1,2 cathodes, pin 3 anode); one element modelled, table values are per element. Datasheet gives no forward-current rating (IF/Io/IFM) in Absolute Maximum Rating, only PD 150 mW, so iave is missing and left out (not derived from PD); same treatment as DAN235E. No trr given, so no Tt. Curves read by pixel measurement of pages 2-3 rendered at 400 dpi. Web search budget was exhausted; datasheet fetched from Rohm's part-name datasheet URL pattern (fscdn.rohm.com .../diode/band_switching/<part><taping code>-e.pdf, taping code T106 from the datasheet), verified as the PDF datasheet.",
+    "minutes": 9
+  }
+}

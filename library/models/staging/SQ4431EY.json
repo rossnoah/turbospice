@@ -1,0 +1,83 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SQ4431EY",
+  "mfg": "Vishay",
+  "pol": "P",
+  "ds": "Vishay Siliconix SQ4431EY Automotive P-Channel 30 V (D-S) 175 C MOSFET (Document Number 65527, S23-1137-Rev. E, 18-Dec-2023)",
+  "fig": "Absolute Maximum Ratings (VDS, ID at TC=25C); Specifications table (VGS(th), RDS(on), gfs, Ciss/Coss/Crss, Qg/Qgd, Rg, VSD)",
+  "vds": 30,
+  "id": 10.8,
+  "vth": [
+   1.5,
+   2.0,
+   2.5,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    6,
+    0.022,
+    0.03
+   ],
+   [
+    4.5,
+    5,
+    0.045,
+    0.052
+   ]
+  ],
+  "gfs": [
+   25,
+   null,
+   15,
+   6
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.01e-09,
+    1.265e-09
+   ],
+   "coss": [
+    2.43e-10,
+    null
+   ],
+   "crss": [
+    1.67e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.5e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 7.2,
+   "qgd": 5e-09
+  },
+  "vsd": [
+   2.1,
+   0.8,
+   1.1
+  ],
+  "rg": 3.36,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SQ4431EY"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/65527/sq4431ey.pdf",
+  "datasheet_rev": "S23-1137-Rev. E, 18-Dec-2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Specifications table at TC=25C (magnitudes; P-channel). VGS(th) -1.5/-2.0/-2.5 V at ID=-250uA. RDS(on) typ/max 22/30 mOhm @ -10V,-6A; 45/52 mOhm @ -4.5V,-5A. gfs 25 S typ at VDS=-15V, ID=-6A. Caps at VDS=-15V, f=1MHz (Ciss 1010 typ/1265 max pF, Coss 243, Crss 167). Qg 25 nC typ at VGS=-10V, VDS=-15V, ID=-7.2A; Qgd 5 nC. Rg 3.36 ohm typ (1.5-5.5). VSD -0.8 typ/-1.1 max at IF=-2.1A. No trr/Qrr given (trr omitted). lambda default 0.01.",
+  "minutes": 3,
+  "verified": true
+ }
+}

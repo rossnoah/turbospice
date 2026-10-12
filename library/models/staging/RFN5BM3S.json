@@ -1,0 +1,58 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RFN5BM3S",
+  "mfg": "Rohm",
+  "type": "fastrecovery",
+  "ds": "Rohm RFN5BM3S Super Fast Recovery Diode datasheet (2016.02 - Rev.C)",
+  "fig": "Absolute Maximum Ratings (VRM 350 V, Io 5 A at Tc = 95 C, IFSM 50 A); Electrical Characteristics table (VF typ/max 1.1/1.5 V at 5 A; IR typ/max 0.05/10 uA at 350 V; trr typ/max 20/30 ns at IF = 0.5 A, IR = 1 A, Irr = 0.25 x IR); Fig. 'VF-IF characteristics' (Tj = 25 C curve: 0.54 V at 10 mA, 0.85 V at 1 A, 1.06 V at 5 A); Fig. 'VR-Ct characteristics' (f = 1 MHz, Ta = 25 C: 23 pF at 10 V)",
+  "vf": [
+   [
+    0.01,
+    0.54
+   ],
+   [
+    1.0,
+    0.85
+   ],
+   [
+    5.0,
+    1.06
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   1.5
+  ],
+  "ct": [
+   2.3e-11,
+   10
+  ],
+  "trr": {
+   "typ": 2e-08,
+   "max": 3e-08,
+   "if": 0.5,
+   "ir": 1.0,
+   "irr": 0.25
+  },
+  "vrrm": 350,
+  "iave": 5,
+  "ir_max": [
+   350,
+   1e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RFN5BM3S"
+  ],
+  "datasheet_url": "https://uploadcdn.oneyac.com/attachments/files/brand_pdf/rohmsemiconductor/356885.pdf",
+  "datasheet_rev": "2016.02 - Rev.C",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Archived copy (distributor mirror, 'Downloaded From Oneyac.com' stamp) of ROHM's own RFN5BM3S data sheet; the rohm.com fscdn URL by part name returned 404. TO-252 (SC-63), single diode (pin 2 open, tab cathode). Forward points digitized from the 25 C VF-IF curve (log IF axis, linear VF in mV); the 5 A curve reading (1.06 V) is a little below the table VF typ of 1.1 V; curve values kept. Ct digitized from the VR-Ct curve at 10 V (23 pF). The extracted text shows the IR unit as mA; the typ of 0.05 is consistent with the VR-IR curve in nA (about 11 nA at 350 V, 25 C) only as uA, so the unit is taken as uA (as for RFN10BM3S).",
+  "minutes": 6,
+  "verified": true
+ }
+}

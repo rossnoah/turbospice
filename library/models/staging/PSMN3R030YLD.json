@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN3R030YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN3R0-30YLD N-channel 30 V, 3.0 mOhm logic level MOSFET in LFPAK56 using NextPowerS3 Technology (product data sheet, 18 February 2014) (catalog name PSMN3R030YLD)",
+  "fig": "Table 1 Quick reference data (ID); Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 100,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00257,
+    0.0031
+   ],
+   [
+    4.5,
+    25,
+    0.0032,
+    0.004
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    1.959e-09,
+    2.939e-09
+   ],
+   "coss": [
+    1.029e-09,
+    1.543e-09
+   ],
+   "crss": [
+    1.4e-10,
+    2.1e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.1e-08,
+   "max": 4.64e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 4.5e-09
+  },
+  "vsd": [
+   25,
+   0.82,
+   1.2
+  ],
+  "trr": [
+   2.92e-08,
+   1.9e-08,
+   25
+  ],
+  "rg": 0.57,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN3R030YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN3R0-30YLD.pdf",
+  "datasheet_rev": "Product data sheet, 18 February 2014",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet; catalogue mfg NXP kept. LFPAK56, 30 V, ID 100 A (VGS=10 V, Tmb=25 C). VGS(th) 1.2/1.7/2.2 V at ID=1 mA. RDS(on) at ID=25 A, Tj=25 C: 2.57 typ/3.1 max mOhm (VGS=10 V), 3.2/4.0 mOhm (VGS=4.5 V). RG 0.57 typ/1.14 max ohm. Ciss/Coss/Crss 1959/1029/140 pF typ (2939/1543/210 max) at VDS=15 V. QG(tot) 31 typ/46.4 max nC at VGS=10 V, VDS=15 V, ID=25 A (14.5 nC at 4.5 V); QGD 4.5 nC typ (6.7 max). VSD 0.82 typ/1.2 max at IS=25 A. trr 29.2 ns, Qr 19 nC typ at IS=25 A, dIS/dt=-100 A/us (Qr includes capacitive recovery). No gfs in table; transfer curve not used (two RDS(on) points set Kp, as for sibling PSMN1R030YLD). lambda library default 0.005 (as sibling NextPower entries).",
+  "minutes": 4,
+  "verified": true
+ }
+}

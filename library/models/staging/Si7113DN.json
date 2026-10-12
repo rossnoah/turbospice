@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "Si7113DN",
+  "mfg": "Siliconix",
+  "pol": "P",
+  "ds": "Vishay Siliconix Si7113DN P-Channel 100-V (D-S) MOSFET (Document Number 73770, S-81544-Rev. C, 07-Jul-08)",
+  "fig": "Absolute Maximum Ratings and Specifications tables (Static, Dynamic, Drain-Source Body Diode)",
+  "vds": 100,
+  "id": 13.2,
+  "vth": [
+   1.0,
+   null,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    4,
+    0.108,
+    0.134
+   ],
+   [
+    4.5,
+    3,
+    0.119,
+    0.145
+   ]
+  ],
+  "gfs": [
+   25,
+   null,
+   15,
+   4
+  ],
+  "caps": {
+   "vds": 50,
+   "ciss": [
+    1.48e-09,
+    null
+   ],
+   "coss": [
+    8e-11,
+    null
+   ],
+   "crss": [
+    6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.5e-08,
+   "max": 5.5e-08,
+   "vgs": 10,
+   "vds": 50,
+   "id": 4,
+   "qgd": 8e-09
+  },
+  "vsd": [
+   3,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   4.6e-08,
+   9.7e-08,
+   4
+  ],
+  "rg": 5.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "Si7113DN"
+  ],
+  "datasheet_url": "https://www.vishay.com/docs/73770/si7113dn.pdf",
+  "datasheet_rev": "S-81544-Rev. C, 07-Jul-08",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Retry pass: web search found the Vishay product page (vishay.com/en/product/73770/), whose 'Datasheet' link is /docs/73770/si7113dn.pdf (taken from the page, not guessed). Single P-channel PowerPAK 1212-8. Magnitudes, signs dropped. VGS(th) 1-3 V at ID=-250uA (no typ given -> null). RDS(on) 0.108/0.134 at VGS=-10V, ID=-4A and 0.119/0.145 at VGS=-4.5V, ID=-3A. gfs 25 S typ at VDS=-15V, ID=4A. Ciss/Coss/Crss 1480/80/60 pF typ at VDS=-50V, VGS=0, 1 MHz. Qg 35 typ/55 max nC at VGS=-10V, VDS=-50V, ID=-4A; Qgd 8 nC (listed with the VGS=-4.5V, VDS=-50V, ID=-4A conditions). Rg 5.3 ohm typ (8 max). VSD 0.8 typ/1.2 max at IS=-3A. trr 46 ns, Qrr 97 nC at IF=-4A, 100 A/us. ID = 13.2 A at TC=25C (package limited; 3.5 A at TA=25C). lambda is the library default for 100 V power parts.",
+  "minutes": 5,
+  "verified": true
+ }
+}

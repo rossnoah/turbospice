@@ -1,0 +1,121 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SCR582D3",
+  "mfg": "Rohm",
+  "pol": "NPN",
+  "ds": "ROHM 2SCR582D3 NPN 10A 30V Power Transistor (20181211 - Rev.001)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 30 V, IC 10 A; hFE 200-500 at 1 A, 3 V; VCE(sat) 150/350 mV at 4 A/200 mA; fT 250 MHz at IE = -1 A, VCE = 10 V; Cob 85 pF at VCB = 10 V; ton 60 / tstg 250 / tf 150 ns typ at IC = 5 A, IB1 = -IB2 = 500 mA, VCC = 10 V); Fig.1 'Grounded Emitter Propagation Characteristics' (25 C, VCE = 3 V: VBE 0.72 V at 1 A), Fig.4 'DC Current Gain vs. Collector Current (II)' (VCE = 3 V curve: 275 at 1 mA, 289 at 10 mA, 298 at 100 mA, 295 at 1 A, 270 at 3 A, 258 at 5 A, 184 at 10 A), Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.92 V at 4 A), Fig.9 'Emitter input capacitance vs. Emitter-Base Voltage' (Cib about 1070 pF at 0.5 V)",
+  "hfe": [
+   [
+    1.0,
+    3,
+    295,
+    200,
+    500
+   ],
+   [
+    0.001,
+    3,
+    275,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    289,
+    null,
+    null
+   ],
+   [
+    0.1,
+    3,
+    298,
+    null,
+    null
+   ],
+   [
+    3.0,
+    3,
+    270,
+    null,
+    null
+   ],
+   [
+    5.0,
+    3,
+    258,
+    null,
+    null
+   ],
+   [
+    10.0,
+    3,
+    184,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   1.0,
+   3,
+   0.72,
+   null
+  ],
+  "vcesat": [
+   [
+    4.0,
+    0.2,
+    0.15,
+    0.35
+   ]
+  ],
+  "vbesat": [
+   [
+    4.0,
+    0.2,
+    0.92,
+    null
+   ]
+  ],
+  "ft": [
+   250000000.0,
+   1.0,
+   10
+  ],
+  "cobo": [
+   8.5e-11,
+   10
+  ],
+  "cibo": [
+   1.07e-09,
+   0.5
+  ],
+  "vaf": 100,
+  "sw": {
+   "vcc": 10,
+   "ic": 5.0,
+   "ib1": 0.5,
+   "ib2": 0.5,
+   "ts_typ": 2.5e-07
+  },
+  "vceo": 30,
+  "icmax": 10.0
+ },
+ "meta": {
+  "parts": [
+   "2SCR582D3"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2scr582d3tl-e.pdf",
+  "datasheet_rev": "20181211 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf"
+  ],
+  "notes": "Single NPN in TO-252 (DPAK), complement of 2SAR582D3. Typical hFE points read off Fig.4 (VCE = 3 V curve; 2/3/5 V curves nearly coincide); VBE(on) read off Fig.1 25 C curve at 1 A; VBE(sat) at the VCE(sat) test point read off Fig.7 (25 C, IC/IB = 20) and placed in the min slot as the typical, as other ROHM entries do; Cib read off Fig.9 at VEB = 0.5 V. Cob and fT from the table (Fig.9 reads roughly 95-105 pF at 10 V; Fig.8 about 255 MHz at 1 A). vaf is the library default (Fig.2 only spans VCE 0-1 V at small IB, too short for an Early voltage).",
+  "minutes": 10,
+  "verified": true
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "family": "jfets",
+ "entry": {
+  "name": "LSK389C",
+  "mfg": "Linear_Systems",
+  "pol": "N",
+  "ds": "Linear Integrated Systems LSK389 A/B/C/D Ultra-Low Noise Monolithic Dual N-Channel JFET Amplifier (Doc 201122, 06/23/2023, Rev A27, ECN LSK389); LSK389C is the IDSS bin C of the LSK389; dual part, one JFET modelled",
+  "fig": "Electrical Characteristics table p.2 (VDS = 10 V: IDSS(LSK389C) 10-20 mA at VGS = 0; VGS(off) -0.3..-1.6 V at ID = 0.1 uA, all bins; Gfs >= 8 mS / 20 typ at VGS = 0, all bins; Ciss 25 pF typ at VDS = 10 V, VGS = 0; Crss 5.5 pF typ at VDG = 10 V, so Cgs = 25 - 5.5 = 19.5 pF); IDSS typ from p.5 Fig. 11 'ID vs VDS vs VGS, LSK389C' (VGS = 0 curve ~19.8 mA at VDS = 10 V); gfs typ from p.7 Fig. 18 'GFS vs ID, LSK389C & D' (C curve ~29 mS at ID ~20 mA), cross-checked with p.8 Fig. 21 'VGS(cutoff) vs IDSS vs GFS' (~26 mS at IDSS 20 mA); lambda from p.4 Fig. 7 'GOS vs VDS vs ID, LSK389C' (20 mA curve ~120 uS over VDS 10-16 V, lambda = 120 uS / 20 mA = 0.006/V)",
+  "vds": 10,
+  "idss": 0.0198,
+  "gfs": 0.029,
+  "idss_lim": [
+   0.01,
+   0.02
+  ],
+  "vgsoff_lim": [
+   -1.6,
+   -0.3
+  ],
+  "gfs_lim": [
+   0.008,
+   null
+  ],
+  "cgs": 1.95e-11,
+  "cgd": 5.5e-12,
+  "lambda": 0.006
+ },
+ "meta": {
+  "parts": [
+   "LSK389C"
+  ],
+  "datasheet_url": "https://www.linearsystems.com/_files/ugd/7e8069_c90834b817214602abcbf263293295f2.pdf",
+  "datasheet_rev": "Doc 201122 06/23/2023 Rev A27",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Monolithic dual N-JFET; one device modelled. Datasheet found via the Linear Systems product page (jfet-amplifiers-duals/lsk389-series, 'Datasheet' link). Typical IDSS read at the top of the C bin (19.8 mA). Square-law Vto = -2*IDSS/gfs = -1.37 V, within the -0.3..-1.6 V VGS(off) limits. Fig. 20 (ID vs VGS) suggests a somewhat smaller |Vto| (~1.1 V); Fig. 18 gfs was used per the family convention.",
+  "minutes": 8,
+  "verified": true
+ }
+}

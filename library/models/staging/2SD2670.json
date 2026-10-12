@@ -1,0 +1,42 @@
+{
+  "family": "bjts",
+  "entry": {
+    "name": "2SD2670",
+    "mfg": "Rohm",
+    "pol": "NPN",
+    "ds": "ROHM 2SD2670 Low frequency amplifier, TSMT3 (20190527-Rev.D)",
+    "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO 12 V, IC 3 A; hFE 270-680 at 500 mA, 2 V; VCE(sat) 120 mV typ / 250 mV max at IC 1.5 A, IB 30 mA; fT 360 MHz typ at VCE 2 V, IE -500 mA; Cob 30 pF typ at VCB 10 V); Fig.1 'DC current gain vs. collector current' (25 C curve, VCE 2 V (printed -2V): ~345 from 1 mA to 0.1 A, ~340 at 0.5 A, ~335 at 1 A, ~302 at 2 A, ~257 at 4 A); Fig.3 'Base-emitter saturation voltage vs. collector current' (25 C, IC/IB = 20 curve (middle): 0.75 V at 0.1 A, 0.93 V at 1 A); Fig.6 'Emitter input capacitance vs. emitter-base voltage' (Cib ~290 pF at 0.5 V; Cob curve ~32 pF at 10 V agrees with the table)",
+    "hfe": [
+      [0.5, 2, 340, 270, 680],
+      [0.001, 2, 345, null, null],
+      [0.01, 2, 345, null, null],
+      [0.1, 2, 345, null, null],
+      [1, 2, 335, null, null],
+      [2, 2, 302, null, null],
+      [4, 2, 257, null, null]
+    ],
+    "vcesat": [
+      [1.5, 0.03, 0.12, 0.25]
+    ],
+    "vbesat": [
+      [0.1, 0.005, 0.75, null],
+      [1, 0.05, 0.93, null]
+    ],
+    "ft": [360000000.0, 0.5, 2],
+    "cobo": [3e-11, 10],
+    "cibo": [2.9e-10, 0.5],
+    "vaf": 100,
+    "vceo": 12,
+    "icmax": 3
+  },
+  "meta": {
+    "parts": ["2SD2670"],
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sd2670-e.pdf",
+    "datasheet_rev": "20190527-Rev.D",
+    "status": "partial",
+    "missing": ["vbe_on"],
+    "defaults_used": ["vaf=100 (no output-characteristics / Early-voltage data in datasheet)"],
+    "notes": "NPN. hFE anchor typ 340 at 500 mA read off Fig.1 (table gives only 270-680 limits). Datasheet figures have labelling inconsistencies: Fig.1/Fig.5 say VCE=-2V (sign misprint for this NPN); Fig.1 temperature labels are odd ('Ta=40C' bottom); Fig.4 ('Grounded emitter propagation characteristics') is printed with the condition IC/IB=20/1, Pulsed and no VCE; its 25 C curve reads ~0.71 V at 0.1 A (~0.64 V at 10 mA, ~0.575 V at 1 mA), but that is a forced-beta (saturated) condition, not a VBE(on) at a stated VCE, and no usable VCE exists for it (Fig.2 at IC/IB=20 is unusable, see below; the table VCE(sat) is at IC/IB=50). The earlier vbe_on [0.1 A, VCE 2 V, 0.71 V] assumed VCE = 2 V, which is not printed, so vbe_on is removed and listed as missing. (Fig.4 also sits ~40 mV below the Fig.3 IC/IB=20 VBE(sat) curve at 0.1 A, so its legend may be a misprint, but that cannot be confirmed from the datasheet.) Fig.2 VCE(sat) curve (IC/IB=20: ~0.7 V at 1 A, ~3 V at 5 A) contradicts the table (120 mV typ at 1.5 A / 30 mA) by an order of magnitude, so only the table point is used. Fig.3 curve labels are in non-physical order (50/1 on top); the middle curve, labelled 20/1, is used, VBE(sat) typicals placed in the min slot as in other ROHM entries. fT uses the table typical (Fig.5 reads ~340 MHz at 0.5 A). Cib read from Fig.6. No switching-time data, so no sw block.",
+    "minutes": 10
+  }
+}

@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN2R430MLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN2R4-30MLD N-channel 30 V, 2.4 mOhm logic level MOSFET in LFPAK33 using NextPowerS3 Technology (product data sheet, 11 August 2015; (c) Nexperia 2017 copy) (catalog name PSMN2R430MLD, maker NXP -> Nexperia)",
+  "fig": "Table 7 Characteristics (static, dynamic, source-drain diode)",
+  "vds": 30,
+  "id": 70,
+  "vth": [
+   1.2,
+   1.7,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.002,
+    0.0024
+   ],
+   [
+    4.5,
+    25,
+    0.0026,
+    0.0032
+   ]
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    2.176e-09,
+    3.264e-09
+   ],
+   "coss": [
+    1.15e-09,
+    1.725e-09
+   ],
+   "crss": [
+    1.56e-10,
+    2.34e-10
+   ]
+  },
+  "qg": {
+   "typ": 3.4e-08,
+   "max": 5.1e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 25,
+   "qgd": 5.6e-09
+  },
+  "vsd": [
+   20,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   3.12e-08,
+   2.35e-08,
+   25
+  ],
+  "rg": 0.74,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN2R430MLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN2R4-30MLD.pdf",
+  "datasheet_rev": "Product data sheet, 11 August 2015",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) datasheet, spelled PSMN2R4-30MLD; catalogue mfg NXP kept. LFPAK33, 30 V, ID 70 A (VGS=10 V, Tmb=25 C). VGS(th) 1.2/1.7/2.2 V at ID=1 mA. RDS(on) at ID=25 A, Tj=25 C: 2.0 typ/2.4 max mOhm (VGS=10 V), 2.6/3.2 mOhm (VGS=4.5 V). RG 0.74 typ/1.5 max ohm. Ciss/Coss/Crss 2176/1150/156 pF typ (3264/1725/234 max) at VDS=15 V. QG(tot) 34 typ/51 max nC at VGS=10 V, VDS=15 V, ID=25 A (16 nC at 4.5 V); QGD 5.6 nC (given at VGS=4.5 V conditions). VSD 0.8 typ/1.2 max at IS=20 A. trr 31.2 ns, Qr 23.5 nC typ at IS=25 A, dIS/dt=-100 A/us. No gfs in table; two RDS(on) points set Kp (as sibling PSMN1R430YLD). lambda library default 0.005.",
+  "minutes": 3,
+  "verified": true
+ }
+}

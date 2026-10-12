@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AONR32320C",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AONR32320C 30V N-Channel MOSFET (Rev.1.1, November 2023)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters); Absolute Maximum Ratings (ID at TC=25C, package limited)",
+  "vds": 30,
+  "id": 12,
+  "vth": [
+   1.3,
+   1.8,
+   2.3,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    9.5,
+    0.017,
+    0.021
+   ],
+   [
+    4.5,
+    8,
+    0.023,
+    0.03
+   ]
+  ],
+  "gfs": [
+   20,
+   null,
+   5,
+   9.5
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    6.5e-10,
+    null
+   ],
+   "coss": [
+    7e-11,
+    null
+   ],
+   "crss": [
+    5e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.25e-08,
+   "max": 2e-08,
+   "vgs": 10,
+   "vds": 15,
+   "id": 9.5,
+   "qgd": 2.5e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   5e-09,
+   5e-09,
+   9.5
+  ],
+  "rg": 2.1,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AONR32320C"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AONR32320C.pdf",
+  "datasheet_rev": "Rev.1.1, November 2023",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "DFN3x3 EP single N-channel 30V trench MOSFET. All values from the page-2 Electrical Characteristics table. ID=12A is the package-limited TC=25C rating. VGS(th) condition printed as 'ID=250mA' is the datasheet's Symbol-font rendering of 250uA (same font maps ohm to W and A/us to A/ms); used 250uA. RDS(on) 10V/9.5A typ 17 max 21 mOhm; 4.5V/8A typ 23 max 30 mOhm. gFS 20S at VDS=5V ID=9.5A. Caps at VDS=15V: Ciss 650p, Coss 70p, Crss 50p. Qg(10V) typ 12.5nC max 20nC at VDS=15V ID=9.5A, Qgd 2.5nC. trr 5ns, Qrr 5nC at IF=9.5A. Rg typ 2.1 ohm (1-3). lambda=0.01 library default.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "SP8M4_N",
+  "mfg": "Rohm",
+  "pol": "N",
+  "ds": "ROHM SP8M4HZG 30V Nch+Pch Power MOSFET (20200217 - Rev.001); this entry is the N-channel device Tr1 of the complementary dual (catalogue name SP8M4_N; datasheet names the part SP8M4HZG, marking SP8M4)",
+  "fig": "Absolute maximum ratings p.1; Electrical characteristics tables p.2-4 (Tr1 rows); Tr1 Fig.9 Gate Threshold Voltage vs. Junction Temperature (VGS(th) ~1.5 V at 25 C, ID = 1 mA); Tr1 Fig.10 Forward Transfer Admittance vs. Drain Current (25 C: ~15 S at 9 A); Tr1 Fig.21 Source Current vs. Source Drain Voltage (25 C: ~0.80 V at 6.4 A)",
+  "vds": 30,
+  "id": 9.0,
+  "vth": [
+   1.0,
+   1.5,
+   2.5,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    9.0,
+    0.012,
+    0.018
+   ],
+   [
+    4.5,
+    9.0,
+    0.016,
+    0.024
+   ],
+   [
+    4.0,
+    9.0,
+    0.017,
+    0.025
+   ]
+  ],
+  "gfs": [
+   15.0,
+   7.0,
+   10,
+   9.0
+  ],
+  "caps": {
+   "vds": 10,
+   "ciss": [
+    1.19e-09,
+    null
+   ],
+   "coss": [
+    3.4e-10,
+    null
+   ],
+   "crss": [
+    1.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.5e-08,
+   "max": null,
+   "vgs": 5,
+   "vds": 15,
+   "id": 9.0,
+   "qgd": 6.1e-09
+  },
+  "vsd": [
+   6.4,
+   0.8,
+   1.2
+  ],
+  "rg": 2.9,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "SP8M4_N"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/mosfet/sp8m4hzgtb-e.pdf",
+  "datasheet_rev": "20200217 - Rev.001",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Dual complementary N+P part (SOP8); only the N-channel Tr1 is modelled. ROHM's CDN no longer hosts the plain SP8M4 (FU6TB) datasheet (404) and the third-party mirror returned HTML, so the AEC-Q101 SP8M4HZG datasheet (marking SP8M4, same 30 V / 9 A ratings) was used, as for SP8M21_P. VGS(th) 1.0/2.5 V min/max at 1 mA, typ 1.5 V read off Tr1 Fig.9. RDS(on) typ/max 12/18, 16/24, 17/25 mOhm at VGS 10/4.5/4 V, ID 9 A. |Yfs| min 7.0 S at VDS 10 V, ID 9 A (table); typ ~15 S read off Fig.10 25 C curve at 9 A. Caps typ at VDS 10 V: 1190/340/190 pF. Qg 15 nC typ (no max) at VGS 5 V, VDD 15 V, ID 9 A; Qgs 3.0, Qgd 6.1 nC. VSD max 1.2 V at IS 6.4 A, typ ~0.80 V from Fig.21. RG 2.9 Ohm typ. No trr/Qrr given, so trr omitted.",
+  "minutes": 6,
+  "verified": true
+ }
+}

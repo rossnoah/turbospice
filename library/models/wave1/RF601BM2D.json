@@ -1,0 +1,26 @@
+{
+  "family": "diodes",
+  "entry": {
+    "name": "RF601BM2D",
+    "mfg": "Rohm",
+    "type": "fastrecovery",
+    "ds": "ROHM RF601BM2D Super Fast Recovery Diode data sheet, 2018.12 Rev.C",
+    "fig": "Electrical Characteristics table, per diode (VF typ 0.87 V / max 0.93 V at IF=3 A; IR max 10 uA at 200 V; trr typ 14 ns / max 25 ns at IF=0.5 A, IR=1 A, Irr=0.25xIR); Absolute Maximum Ratings (VRM 200 V, Io 6 A total = 3 A per diode); Fig. 'VF-IF characteristics' Tj=25 C curve read at 0.1 A (0.60 V) and 1 A (0.74 V); Fig. 'VR-Ct characteristics' read at 10 V (29 pF)",
+    "vf": [[0.1, 0.60], [1.0, 0.74], [3.0, 0.87]],
+    "vf_max": [3.0, 0.93],
+    "ct": [2.9e-11, 10],
+    "trr": {"typ": 1.4e-08, "max": 2.5e-08, "if": 0.5, "ir": 1.0, "irr": 0.25},
+    "vrrm": 200,
+    "iave": 3,
+    "ir_max": [200, 1e-05]
+  },
+  "meta": {
+    "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/fast_recovery/rf601bm2d-e.pdf",
+    "datasheet_rev": "2018.12 Rev.C",
+    "status": "ok",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "Cathode-common dual in TO-252; ONE diode modelled (all table data and curves are per diode). iave = 3 A per diode (Io 6 A is for the package, 1/2 Io per diode). 3 A point is the table typ (curve reads ~0.86 V, consistent); 0.1 A and 1 A points read off the Tj=25 C (rightmost) VF-IF curve, +/-15 mV reading uncertainty (curve also gives ~0.53 V at 10 mA). Ct read off the VR-Ct curve at 10 V (~29 pF; ~38 pF at 5 V, ~19 pF at 30 V), no Ct in the table. IR typ 0.05 uA at 200 V.",
+    "minutes": 7
+  }
+}

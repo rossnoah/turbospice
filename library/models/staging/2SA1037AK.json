@@ -1,0 +1,124 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA1037AK",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA2029 / 2SA1774EB / 2SA1774 / 2SA1576UB / 2SA1576A / 2SA1037AK General purpose Transistor (-50V, -150mA) datasheet (20150909 - Rev.003); 2SA1037AK is the SOT-346 (SMT3) member of this shared datasheet",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -50 V, IC -150 mA; hFE 120-560 at IC -1 mA, VCE -6 V (Q 120-270 / R 180-390 / S 270-560); VCE(sat) max -500 mV at -50 mA/-5 mA; fT 140 MHz typ at IE 2 mA, VCE -12 V; Cob 4.0 pF typ / 5.0 pF max at VCB -12 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -6 V: VBE about 0.63 V at 1 mA, 0.70 V at 10 mA, 0.76 V at 100 mA); Fig.4 'DC Current Gain vs. Collector Current (II)' (25 C, VCE = -6 V: 231 at 1 mA, 222 at 10 mA, 200 at 50 mA, 177 at 100 mA, 135 at 150 mA; Fig.3 25 C curve ~235 at 1 mA agrees); Fig.6 'Collector-Emitter Saturation Voltage vs. Collector Current (II)' (IC/IB = 10: 0.057 V at 10 mA, 0.11 V at 50 mA, 0.16 V at 100 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 10, 25 C: 0.73 V at 10 mA, 0.85 V at 50 mA, 0.90 V at 100 mA); Fig.8 'Gain Bandwidth Product vs. Emitter Current' (VCE -12 V: about 150 MHz at 2 mA, peak about 380 MHz near 30 mA); Fig.9 capacitance curves (Cib 15 pF at VEB 0.5 V; Cob about 3.7 pF at 12 V, table 4.0 pF used); Fig.2 'Typical Output Characteristics' (IB = -50 uA: 12.3 -> 12.6 mA from 1 to 5 V, VA ~165 V; IB = -100 uA: 25.2 -> 26.3 mA from 2 to 5 V, VA ~65 V)",
+  "hfe": [
+   [
+    0.001,
+    6,
+    231,
+    120,
+    560
+   ],
+   [
+    0.01,
+    6,
+    222,
+    null,
+    null
+   ],
+   [
+    0.05,
+    6,
+    200,
+    null,
+    null
+   ],
+   [
+    0.1,
+    6,
+    177,
+    null,
+    null
+   ],
+   [
+    0.15,
+    6,
+    135,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.01,
+   6,
+   0.7,
+   null
+  ],
+  "vcesat": [
+   [
+    0.05,
+    0.005,
+    0.11,
+    0.5
+   ],
+   [
+    0.01,
+    0.001,
+    0.057,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.16,
+    null
+   ]
+  ],
+  "vbesat": [
+   [
+    0.05,
+    0.005,
+    0.85,
+    null
+   ],
+   [
+    0.1,
+    0.01,
+    0.9,
+    null
+   ],
+   [
+    0.01,
+    0.001,
+    0.73,
+    null
+   ]
+  ],
+  "ft": [
+   140000000.0,
+   0.002,
+   12
+  ],
+  "cobo": [
+   4e-12,
+   12
+  ],
+  "cibo": [
+   1.5e-11,
+   0.5
+  ],
+  "vaf": 100,
+  "vceo": 50,
+  "icmax": 0.15
+ },
+ "meta": {
+  "parts": [
+   "2SA1037AK"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa1576at106q-e.pdf",
+  "datasheet_rev": "20150909 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "vaf=100 (Fig.2 output curves give inconsistent Early slopes, ~165 V at IB = -50 uA and ~65 V at IB = -100 uA, bracketing the library default; Fig.4 -6 V/-1 V gain curves coincide below ~20 mA)"
+  ],
+  "notes": "Single PNP (complement of 2SC2412K); magnitudes stored positive as for other PNP entries. The per-part URLs 2sa1037ak-e.pdf and 2sa1037akt146q-e.pdf 404; ROHM's shared datasheet for the 2SA1576A group (which lists 2SA1037AK, SOT-346, PD 200 mW) was used. Table gives only hFE limits at 1 mA/6 V, VCE(sat) max, fT, Cob; hFE typicals, VBE(on), VCE(sat)/VBE(sat) typicals and Cib are curve readings from 450 dpi renders. VBE(sat) curve typicals placed in the min slot as in other ROHM entries. No switching-time data, so no sw block. icmax is the DC rating 150 mA (ICP 200 mA pulsed).",
+  "minutes": 10,
+  "verified": true
+ }
+}

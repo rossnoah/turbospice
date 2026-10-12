@@ -1,0 +1,82 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN2R025YLD",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia PSMN2R0-25YLD N-channel 25 V, 2.09 mOhm, 179 A logic level MOSFET in LFPAK56 using NextPowerS3 Technology (Product data sheet, 23 April 2021); datasheet spells the part PSMN2R0-25YLD",
+  "fig": "Table 7 Characteristics (Static, Dynamic, Source-drain diode) at Tj=25C; Ciss/Coss/Crss at VDS=12 V from Table 7 (Fig. 14)",
+  "vds": 25,
+  "id": 179,
+  "vth": [
+   1.2,
+   1.68,
+   2.2,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    25,
+    0.00182,
+    0.00209
+   ],
+   [
+    4.5,
+    25,
+    0.00241,
+    0.00291
+   ]
+  ],
+  "caps": {
+   "vds": 12,
+   "ciss": [
+    2.485e-09,
+    null
+   ],
+   "coss": [
+    1.142e-09,
+    null
+   ],
+   "crss": [
+    1.52e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 3.41e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 12,
+   "id": 25,
+   "qgd": 3.6e-09
+  },
+  "vsd": [
+   20,
+   0.8,
+   1.2
+  ],
+  "trr": [
+   2.6e-08,
+   1.68e-08,
+   25
+  ],
+  "rg": 0.849,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "PSMN2R025YLD"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN2R0-25YLD.pdf",
+  "datasheet_rev": "Product data sheet, 23 April 2021",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Nexperia (ex-NXP) part; catalogue mfg NXP kept. All values from Table 7 at Tj=25C. No gfs is printed, so the two RDSon points (10 V and 4.5 V at ID=25 A) set Kp/Rx; gfs omitted. QG(tot) 34.1 nC typ at VGS=10 V, VDS=12 V, ID=25 A (also 15.7 nC at 4.5 V); QGD 3.6 nC (given at the 4.5 V condition). RG 0.849 ohm typ at 1 MHz. Body diode is Nexperia 'SchottkyPlus'; VSD 0.8 typ/1.2 max at IS=20 A; trr 26 ns, Qr 16.8 nC (includes capacitive recovery) at IS=25 A, dIS/dt=-100 A/us. ID 179 A is the VGS=10 V, Tmb=25C rating. Fig. 9 transfer curve not used. Datasheet fetched with a browser User-Agent (plain curl got 403).",
+  "minutes": 4,
+  "verified": true
+ }
+}

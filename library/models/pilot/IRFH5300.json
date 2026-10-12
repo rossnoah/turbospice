@@ -1,0 +1,80 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "IRFH5300",
+  "mfg": "Infineon",
+  "pol": "N",
+  "ds": "Infineon/IR IRFH5300PbF (Rev. 2.4, 2021-01-29)",
+  "fig": "Static, Dynamic and Diode Characteristics tables; Fig 7 Typical Source-Drain Diode Forward Voltage (25 C: ~0.8 V at 50 A)",
+  "vds": 30,
+  "id": 336,
+  "vth": [
+   1.35,
+   1.8,
+   2.35,
+   0.00015
+  ],
+  "ron": [
+   [
+    10,
+    50,
+    0.0011,
+    0.0014
+   ],
+   [
+    4.5,
+    50,
+    0.0017,
+    0.0021
+   ]
+  ],
+  "gfs": [
+   null,
+   190,
+   15,
+   50
+  ],
+  "caps": {
+   "vds": 15,
+   "ciss": [
+    7.2e-09,
+    null
+   ],
+   "coss": [
+    1.36e-09,
+    null
+   ],
+   "crss": [
+    5.9e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 1.2e-07,
+   "max": null,
+   "vgs": 10,
+   "vds": 15,
+   "id": 50,
+   "qgd": 1.6e-08
+  },
+  "vsd": [
+   50,
+   0.8,
+   1.0
+  ],
+  "trr": [
+   3.4e-08,
+   6.8e-08,
+   50
+  ],
+  "rg": 1.3,
+  "lambda": 0.005
+ },
+ "meta": {
+  "datasheet_url": "https://www.infineon.com/dgdl/irfh5300pbf.pdf?fileId=5546d462533600a4015356169ac420d9",
+  "datasheet_rev": "Rev. 2.4, 2021-01-29",
+  "status": "ok",
+  "notes": "Table values except VSD typ: table gives only max 1.0 V at 50 A; typ ~0.8 V read from Fig 7 (25 C curve, log axis, +-0.03 V). Qg also given at VGS = 4.5 V (50 typ / 75 max nC); used the 10 V row (120 nC typ, no max). Qgd 16 nC is from the 4.5 V row conditions (VDS 15 V, ID 50 A). gfs min 190 S only. trr/Qrr at di/dt = 200 A/us (typ 34 ns / 68 nC). id = 336 A is the TC(bottom)=25 C silicon rating (TA=25 C rating is 40 A). VGS(th) test current 150 uA.",
+  "minutes": 7
+ }
+}

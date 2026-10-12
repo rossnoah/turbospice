@@ -1,0 +1,88 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "AOL1454",
+  "mfg": "AOS",
+  "pol": "N",
+  "ds": "Alpha & Omega AOL1454 40V N-Channel Enhancement Mode FET, Ultra SO-8 (Rev 1, June 2008)",
+  "fig": "Electrical Characteristics table (Static, Dynamic, Switching parameters), TJ=25C",
+  "vds": 40,
+  "id": 50,
+  "vth": [
+   1.0,
+   2.0,
+   3.0,
+   0.00025
+  ],
+  "ron": [
+   [
+    10,
+    20,
+    0.0075,
+    0.009
+   ],
+   [
+    4.5,
+    20,
+    0.0103,
+    0.013
+   ]
+  ],
+  "gfs": [
+   47,
+   null,
+   5,
+   20
+  ],
+  "caps": {
+   "vds": 20,
+   "ciss": [
+    1.6e-09,
+    1.92e-09
+   ],
+   "coss": [
+    3.2e-10,
+    null
+   ],
+   "crss": [
+    1e-10,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.2e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 20,
+   "id": 20,
+   "qgd": 4.8e-09
+  },
+  "vsd": [
+   1.0,
+   0.7,
+   1.0
+  ],
+  "trr": [
+   3.1e-08,
+   3.3e-08,
+   20
+  ],
+  "rg": 3.4,
+  "lambda": 0.01
+ },
+ "meta": {
+  "parts": [
+   "AOL1454"
+  ],
+  "datasheet_url": "https://www.aosmd.com/res/datasheets/AOL1454.pdf",
+  "datasheet_rev": "Rev1 June 2008",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "All values from the Electrical Characteristics table. ID=50 A at TC=25C (bond-wire limited). VGS(th) 1/2/3 V at 250uA. RDS(on) 7.5/9.0 mOhm at 10V 20A, 10.3/13 mOhm at 4.5V 20A. gFS 47 S at VDS=5V ID=20A. Ciss 1600 typ/1920 max, Coss 320, Crss 100 pF at VDS=20V. Rg typ 3.4 ohm. Qg(10V) 22 nC (Qg(4.5V) 10.5 nC), Qgd 4.8 nC at VDS=20V ID=20A. Body diode VSD 0.7 typ/1 max at IS=1A; trr 31 ns, Qrr 33 nC at IF=20A, di/dt=100A/us. ESD-protected gate.",
+  "minutes": 3,
+  "verified": true
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "family": "mosfets",
+ "entry": {
+  "name": "PSMN059150Y",
+  "mfg": "NXP",
+  "pol": "N",
+  "ds": "Nexperia (formerly NXP) PSMN059-150Y N-channel TrenchMOS SiliconMAX standard level FET, LFPAK56 (product data sheet, 3 October 2013) (catalog name PSMN059150Y)",
+  "fig": "Table 5 Limiting values; Table 7 Characteristics (static, dynamic, source-drain diode); Fig. 5 Output characteristics, Tj = 25 C (saturation current ~3.8 A at VGS = 4.5 V, ~14.3 A at 5 V, ~30 A at 5.5 V)",
+  "vds": 150,
+  "id": 43,
+  "vth": [
+   2.0,
+   3.0,
+   4.0,
+   0.001
+  ],
+  "ron": [
+   [
+    10,
+    12,
+    0.046,
+    0.059
+   ]
+  ],
+  "transfer": [
+   [
+    4.5,
+    3.8
+   ],
+   [
+    5.0,
+    14.3
+   ],
+   [
+    5.5,
+    30
+   ]
+  ],
+  "caps": {
+   "vds": 30,
+   "ciss": [
+    1.529e-09,
+    null
+   ],
+   "coss": [
+    2.08e-10,
+    null
+   ],
+   "crss": [
+    6.6e-11,
+    null
+   ]
+  },
+  "qg": {
+   "typ": 2.79e-08,
+   "max": null,
+   "vgs": 10,
+   "vds": 75,
+   "id": 12,
+   "qgd": 9.1e-09
+  },
+  "vsd": [
+   12,
+   0.9,
+   1.2
+  ],
+  "trr": [
+   6.7e-08,
+   2.26e-07,
+   12
+  ],
+  "rg": 1.1,
+  "lambda": 0.005
+ },
+ "meta": {
+  "parts": [
+   "PSMN059150Y"
+  ],
+  "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PSMN059-150Y.pdf",
+  "datasheet_rev": "Product data sheet, 3 October 2013",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [
+   "lambda"
+  ],
+  "notes": "Only one RDS(on) point and no gfs in the tables, so the transfer points come from the Fig. 5 saturation plateaus at 25 C (4.5/5/5.5 V); Fig. 6 transfer curve agrees (~13 A at 5 V, ~42 A at 6 V). RG 1.1 ohm typ from table. Datasheet spells the part PSMN059-150Y; now a Nexperia part (catalogue mfg NXP).",
+  "minutes": 8,
+  "verified": true
+ }
+}

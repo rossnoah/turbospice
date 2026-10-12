@@ -1,0 +1,16 @@
+{
+  "family": "mosfets",
+  "entry": {},
+  "meta": {
+    "parts": [
+      "BSF050N03MQ3"
+    ],
+    "datasheet_url": "",
+    "datasheet_rev": "",
+    "status": "no_datasheet",
+    "missing": [],
+    "defaults_used": [],
+    "notes": "No manufacturer datasheet found for BSF050N03MQ3 (G) (Infineon OptiMOS 3 M-Series, CanPAK/MG-WDSON-2). Tried Infineon dgdl/assets URL patterns (all return HTML 404 pages), the Infineon product page (404), DigiKey mm.digikey.com docus pattern, DigiKey/Mouser/Octopart searches and web searches; only siblings (BSF050N03LQ3 G, BSF045N03MQ3 G) turned up, and their values must not be substituted. Part appears discontinued and delisted. Retry pass: Wayback CDX prefix searches of www.infineon.com/dgdl/BSF0* and /dgdl/Infineon-BSF0* list archived datasheets for siblings (BSF030NE2LQ, BSF035NE2LQ, BSF045N03MQ3 G, BSF053N03LT G, BSF083N03LQ G) but none for BSF050N03MQ3; Wayback has no snapshot of the product page; alldatasheet, datasheetarchive, datasheetspdf, datasheet4u and alltransistors searches return no BSF050N03MQ3 document (only BSF050N03LQ3 G, a different part); web searches for 'BSF050N03MQ3 G datasheet' and 'BSF050N03MQ3G datasheet' found only siblings.",
+    "minutes": 18
+  }
+}

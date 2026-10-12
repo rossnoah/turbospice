@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RB520CM-40",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RB520CM-40 Schottky Barrier Diode data sheet, 2019/07/16 Rev.006 (SOD-923 / VMN2M)",
+  "fig": "Absolute Maximum Ratings (VRM 40 V, VR 40 V, Io 100 mA, IFSM 1 A); Characteristics table (VF max 0.71 V at IF=100 mA, IR max 15 uA at VR=40 V); Fig. 'VF-IF characteristics' Tj=25 C curve read at 1/10/100 mA (0.283/0.361/0.56 V; also 0.222 V at 0.1 mA, not used); Fig. 'VR-Ct characteristics' (f=1 MHz, Tj=25 C) read at VR=10 V (3.1 pF)",
+  "vf": [
+   [
+    0.001,
+    0.283
+   ],
+   [
+    0.01,
+    0.361
+   ],
+   [
+    0.1,
+    0.56
+   ]
+  ],
+  "vf_max": [
+   0.1,
+   0.71
+  ],
+  "ct": [
+   3.1e-12,
+   10
+  ],
+  "vrrm": 40,
+  "iave": 0.1,
+  "ir_max": [
+   40,
+   1.5e-05
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RB520CM-40"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb520cm-40t2r-e.pdf",
+  "datasheet_rev": "2019/07/16 Rev.006",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single Schottky. VF-IF and Ct values read from the datasheet curves by pixel measurement of a 400 dpi render (axis frame and major gridlines located: 0.9475 px/mV, 157.7 px/decade). The 100 mA VF point lies where the five temperature curves converge (25 C and -25 C traces merge just below 100 mA); 25 C trace extrapolated from its track above 50 mA, so it carries ~+/-10 mV uncertainty. Ct read at VR=10 V: 3.08 pF. No trr given in the datasheet; no trr/Tt set, as for other Schottky entries.",
+  "minutes": 9,
+  "verified": true
+ }
+}

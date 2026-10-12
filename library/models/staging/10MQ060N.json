@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "10MQ060N",
+  "mfg": "International_Rectifier",
+  "type": "schottky",
+  "ds": "International Rectifier 10MQ060N Schottky Rectifier 2.1 Amp (Bulletin PD-20519 rev. I 03/03)",
+  "fig": "Electrical Specifications table (VFM max 0.63 V at 1 A / 0.71 V at 1.5 A, 25 C; IRM max 0.5 mA at rated VR, 25 C; CT typ 31 pF at 10 V); Fig. 1 'Maximum Forward Voltage Drop Characteristics' TJ=25 C curve read at 0.1 A -> 0.40 V, 1 A -> 0.64 V, 4 A -> 1.00 V; Absolute Maximum Ratings IF(AV) 1.5 A",
+  "vf": [
+   [
+    0.1,
+    0.4
+   ],
+   [
+    1.0,
+    0.64
+   ],
+   [
+    4.0,
+    1.0
+   ]
+  ],
+  "vf_max": [
+   1.0,
+   0.63
+  ],
+  "ct": [
+   3.1e-11,
+   10
+  ],
+  "vrrm": 60,
+  "iave": 1.5,
+  "ir_max": [
+   60,
+   0.0005
+  ]
+ },
+ "meta": {
+  "parts": [
+   "10MQ060N"
+  ],
+  "datasheet_url": "https://docs.rs-online.com/9f16/0900766b802f2f76.pdf",
+  "datasheet_rev": "PD-20519 rev. I 03/03",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Retry: found IR's own datasheet (PD-20519 rev. I) hosted by RS Components (also Farnell copy of rev. D at farnell.com/datasheets/55444.pdf, not used). Fig. 1 is the MAXIMUM forward characteristic (IR publishes no typical curve), so vf points are max-curve readings; 25 C curve at 1 A reads 0.64 V vs table max 0.63 V. IF(DC) rating 2.1 A; iave uses IF(AV) 1.5 A. Fig. 3 CT curve (~31 pF at 10 V) agrees with the table.",
+  "minutes": 6,
+  "verified": true
+ }
+}

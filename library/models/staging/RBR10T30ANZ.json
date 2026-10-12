@@ -1,0 +1,51 @@
+{
+ "family": "diodes",
+ "entry": {
+  "name": "RBR10T30ANZ",
+  "mfg": "Rohm",
+  "type": "schottky",
+  "ds": "ROHM RBR10T30ANZ Schottky Barrier Diode datasheet, TO-220FN cathode-common dual (2017.07 - Rev.B; file rbr10t30anz-e.pdf)",
+  "fig": "Absolute Maximum Ratings (VRM/VR 30 V, Io 10 A total = 5 A per diode, IFSM 50 A per diode); Electrical and Thermal Characteristics table (VF max 0.55 V at IF=5 A, IR max 100 uA at VR=30 V); VF-IF Characteristics Tj=25 C curve (~0.240 V at 12 mA, ~0.296 V at 0.1 A, ~0.330 V at 0.3 A, ~0.373 V at 1 A, ~0.439 V at 3 A, ~0.486 V at 5 A); VF dispersion map (IF=5 A, avg 496 mV); VR-Ct Characteristics (Tj=25 C, f=1 MHz: ~334 pF at 1 V, ~189 pF at 4 V, ~119 pF at 10 V, ~94 pF at 20 V, ~76 pF at 30 V; Ct dispersion map avg 602 pF at 0 V); per diode of the common-cathode pair",
+  "vf": [
+   [
+    0.012,
+    0.24
+   ],
+   [
+    0.3,
+    0.33
+   ],
+   [
+    5.0,
+    0.486
+   ]
+  ],
+  "vf_max": [
+   5.0,
+   0.55
+  ],
+  "ct": [
+   1.19e-10,
+   10
+  ],
+  "vrrm": 30,
+  "iave": 5,
+  "ir_max": [
+   30,
+   0.0001
+  ]
+ },
+ "meta": {
+  "parts": [
+   "RBR10T30ANZ"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rbr10t30anz-e.pdf",
+  "datasheet_rev": "2017.07 - Rev.B",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Dual common-cathode 30 V Schottky in TO-220FN; one diode modelled (iave = Io/2 = 5 A, as for RBQ10T45ANZ). Table gives no typical VF, so all three VF points are read off the Tj=25 C curve (second from right; -25 C is rightmost) of the VF-IF figure by pixel measurement of a 200 dpi render (log axis 0.01..10 A, linear 0..700 mV); 5 A reading 0.486 V is consistent with the VF dispersion-map average 496 mV and the 0.55 V max. Ct read from the VR-Ct figure at 10 V; that figure's axis is labelled 'nF' but the curve (~550-600 at 0 V) matches the Ct dispersion map's 602 pF at 0 V, so the unit is pF (datasheet typo).",
+  "minutes": 7,
+  "verified": true
+ }
+}

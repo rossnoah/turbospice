@@ -11,7 +11,7 @@
 * check: ir max 1e-5 | IR at VR = 3 V (limit)
 * check: vf max 1.2 | VF at IF = 0.2 A (limit)
 * tspice: tier=tolerance vars=any signals=V(z),V(za),V(zb),V(ka),V(kb),V(fm)
-.model 1N4735A D(Is=4.146e-15 N=1 Rs=0.6468 Cjo=1e-10 M=0.33 Vj=0.7 BV=6.173 IBV=0.041 NBV=1 Iave=0.1613 Vpk=6.2 mfg=Vishay type=zener)
+.model 1N4735A D(Is=4.146e-15 N=1 Rs=0.6468 Cjo=1e-10 M=0.33 Vj=0.7 BV=6.173 IBV=0.041 NBV=0.8769 Iave=0.1613 Vpk=6.2 mfg=Vishay type=zener)
 * zener voltage at IZT and the dynamic impedance around IZT and IZK
 Iz 0 z 0.041
 Dz 0 z 1N4735A

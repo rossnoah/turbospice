@@ -1,0 +1,109 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SA2119K",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SA2030 / 2SA2018 / 2SA2119K Low frequency transistor (-12V, -500mA), 2SA2119K = SMT3/SOT-346 (20150910 - Rev.003)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -12 V, IC -500 mA; hFE 270-680 at -10 mA, -2 V; VCE(sat) -100/-250 mV typ/max at -200 mA/-10 mA; fT 260 MHz typ at VCE -2 V, IE 10 mA; Cob 6.5 pF typ at VCB -10 V); Fig.1 'Ground Emitter Propagation Characteristics' (25 C, VCE = -2 V: VBE 0.588 V at 1 mA, 0.656 V at 10 mA, 0.728 V at 100 mA, 0.816 V at 500 mA); Fig.2 'Typical Output Characteristics' (25 C: IB -100 uA 37.8 -> 41.1 mA, IB -200 uA 69.2 -> 76.9 mA, IB -300 uA 98.3 -> 109.9 mA from VCE -0.4 V to -2 V: VA about 13-18 V); Fig.3 'DC Current Gain vs. Collector Current (I)' (25 C, VCE = -2 V: 380 at 1 mA, 362 at 10 mA, 305 at 100 mA, 262 at 200 mA, 175 at 500 mA); Fig.7 'Base-Emitter Saturation Voltage vs. Collector Current' (IC/IB = 20, 25 C: 0.764 V at 100 mA, 0.957 V at 500 mA); Fig.9 'Emitter Input Capacitance vs. Emitter-Base Voltage' (Cib 34.5 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.01,
+    2,
+    362,
+    270,
+    680
+   ],
+   [
+    0.001,
+    2,
+    380,
+    null,
+    null
+   ],
+   [
+    0.1,
+    2,
+    305,
+    null,
+    null
+   ],
+   [
+    0.2,
+    2,
+    262,
+    null,
+    null
+   ],
+   [
+    0.5,
+    2,
+    175,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.5,
+   2,
+   0.816,
+   null
+  ],
+  "vbe_low": [
+   0.01,
+   2,
+   0.656
+  ],
+  "vcesat": [
+   [
+    0.2,
+    0.01,
+    0.1,
+    0.25
+   ]
+  ],
+  "vbesat": [
+   [
+    0.1,
+    0.005,
+    0.764,
+    null
+   ],
+   [
+    0.5,
+    0.025,
+    0.957,
+    null
+   ]
+  ],
+  "ft": [
+   260000000.0,
+   0.01,
+   2
+  ],
+  "cobo": [
+   6.5e-12,
+   10
+  ],
+  "cibo": [
+   3.45e-11,
+   0.5
+  ],
+  "vaf": 15,
+  "vceo": 12,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SA2119K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sa2119kt146-e.pdf",
+  "datasheet_rev": "20150910 - Rev.003",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Single PNP small-signal transistor; shared datasheet with 2SA2030 (VMT3) and 2SA2018 (EMT3), same electrical table, 2SA2119K differs only in PD 200 mW. hFE from Fig.3 25 C curve at VCE = -2 V (table condition); 1 A point (ICP pulse rating) omitted. VBE(on) at 500 mA plus vbe_low at 10 mA from Fig.1. vaf = 15 V read from Fig.2 output-curve slopes (three IB curves give 13-18 V); note Fig.4 VCE -1/-2/-5 V gain curves nearly coincide below 100 mA, which would suggest a higher VA, but they are too close to read. Cob uses the table typ (Fig.9 curve reads lower, ~5 pF at 10 V). No switching times in datasheet, so no sw block. All magnitudes positive as in other PNP entries.",
+  "minutes": 10,
+  "verified": true
+ }
+}

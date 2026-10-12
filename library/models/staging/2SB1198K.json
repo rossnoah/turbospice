@@ -1,0 +1,103 @@
+{
+ "family": "bjts",
+ "entry": {
+  "name": "2SB1198K",
+  "mfg": "Rohm",
+  "pol": "PNP",
+  "ds": "ROHM 2SB1198K Low-frequency Transistor (-80V, -0.5A), SMT3 (document 96-136-B93, pages 229-231)",
+  "fig": "Absolute maximum ratings and Electrical characteristics table (VCEO -80 V, IC -0.5 A; hFE 120-390 at -0.1 A, -3 V (ranks Q 120-270, R 180-390); VCE(sat) typ -0.2 / max -0.5 V at -0.5 A/-50 mA; fT 180 MHz typ at VCE -10 V, IE 50 mA; Cob 11 pF typ at VCB -10 V); Fig.1 'Grounded emitter propagation characteristics' (VCE = -3 V, 25 C: VBE 0.70 V at 100 mA); Fig.2 'Grounded emitter output characteristics' (Early slope of the IB = 0.5 and 1.0 mA curves between VCE 1.2 and 2.0 V: VA about 18 V); Fig.3 'DC current gain vs. collector current' (VCE = -3 V, 25 C: 215 flat from 1 mA to 100 mA, 208 at 200 mA, 195 at 300 mA, 143 at 500 mA); Fig.5 'Collector-emitter saturation voltage vs. collector current (II)' (IC/IB = 10, 25 C: 0.07 V at 100 mA, 0.195 V at 500 mA); Fig.9 'Emitter input capacitance vs. emitter-base voltage' (Cib 110 pF at 0.5 V)",
+  "hfe": [
+   [
+    0.1,
+    3,
+    215,
+    120,
+    390
+   ],
+   [
+    0.001,
+    3,
+    215,
+    null,
+    null
+   ],
+   [
+    0.01,
+    3,
+    215,
+    null,
+    null
+   ],
+   [
+    0.2,
+    3,
+    208,
+    null,
+    null
+   ],
+   [
+    0.3,
+    3,
+    195,
+    null,
+    null
+   ],
+   [
+    0.5,
+    3,
+    143,
+    null,
+    null
+   ]
+  ],
+  "vbe_on": [
+   0.1,
+   3,
+   0.7,
+   null
+  ],
+  "vcesat": [
+   [
+    0.5,
+    0.05,
+    0.2,
+    0.5
+   ],
+   [
+    0.1,
+    0.01,
+    0.07,
+    null
+   ]
+  ],
+  "ft": [
+   180000000.0,
+   0.05,
+   10
+  ],
+  "cobo": [
+   1.1e-11,
+   10
+  ],
+  "cibo": [
+   1.1e-10,
+   0.5
+  ],
+  "vaf": 18,
+  "vceo": 80,
+  "icmax": 0.5
+ },
+ "meta": {
+  "parts": [
+   "2SB1198K"
+  ],
+  "datasheet_url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/bipolar/2sb1198k.pdf",
+  "datasheet_rev": "96-136-B93 (PDF created 1998-11-18)",
+  "status": "ok",
+  "missing": [],
+  "defaults_used": [],
+  "notes": "Old ROHM databook datasheet; tables are images, values read from 600 dpi renders. PNP magnitudes stored positive as in existing entries. No switching times or VBE(sat) in the datasheet, so sw/vbesat omitted (optional). VA from Fig.2 low-IB curves (higher-IB curves are dominated by quasi-saturation). Cob from table (Fig.9 reads ~13 pF at 10 V). Fig.3 25 C curve identified as the one ending at 143 at 0.5 A (the 100 C curve drops steepest).",
+  "minutes": 12,
+  "verified": true
+ }
+}
