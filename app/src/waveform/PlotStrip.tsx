@@ -32,7 +32,7 @@ const ACTIONS: { command: string; label: string }[] = [
 
 const STYLES: { command: string; label: string }[] = [
   { command: "wave.plotTheme.app", label: "TurboSpice" },
-  { command: "wave.plotTheme.ltspice", label: "LTspice" },
+  { command: "wave.plotTheme.classic", label: "Classic" },
   { command: "wave.plotTheme.publication", label: "Publication" },
 ];
 
@@ -68,7 +68,7 @@ function StripButton({ doc, command, label }: { doc: WaveformController; command
 function ReadoutControls({ doc }: { doc: WaveformController }): JSX.Element {
   const prefs = useStore(wavePrefs);
   const folded = prefs.readoutCollapsed;
-  const shared = prefs.plotTheme === "ltspice" ? null : sharedTrace([doc.cursorReading(0), doc.cursorReading(1)].filter((r): r is CursorReading => !!r));
+  const shared = prefs.plotTheme === "classic" ? null : sharedTrace([doc.cursorReading(0), doc.cursorReading(1)].filter((r): r is CursorReading => !!r));
   return (
     <span className="wv-strip-readout" role="group" aria-label="Cursor readout">
       <span className="wv-strip-readout-title">Cursors</span>

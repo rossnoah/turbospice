@@ -106,7 +106,7 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
             </PaneSlot>
           ))}
         </div>
-        {docked && <ReadoutRail doc={doc} lt={C.style.theme === "ltspice"} />}
+        {docked && <ReadoutRail doc={doc} classic={C.style.theme === "classic"} />}
       </div>
       {!docked && (
         <>
@@ -139,14 +139,14 @@ const RAIL_MAX = 520;
  * integrate card, resizable from its left edge and foldable to a thin strip
  * (both remembered). Only shown while there are cursors or an integration.
  */
-function ReadoutRail({ doc, lt }: { doc: WaveformController; lt: boolean }) {
+function ReadoutRail({ doc, classic }: { doc: WaveformController; classic: boolean }) {
   const prefs = useStore(wavePrefs);
   const drag = useRef<{ sx: number; w: number } | null>(null);
   // The column only grows while it is open: values that get narrower (Bode
   // dB → phase, a cursor moved) must not shift the plot. Reset on resize.
   const rail = useRef<HTMLDivElement>(null);
   const [floor, setFloor] = useState(0);
-  useEffect(() => setFloor(0), [lt, prefs.readoutCollapsed]);
+  useEffect(() => setFloor(0), [classic, prefs.readoutCollapsed]);
   useEffect(() => {
     const el = rail.current;
     if (!el) return;
@@ -158,7 +158,7 @@ function ReadoutRail({ doc, lt }: { doc: WaveformController; lt: boolean }) {
   }, [prefs.readoutCollapsed]);
   if (prefs.readoutCollapsed) {
     return (
-      <div className={`wv-rail collapsed${lt ? " lt" : ""}`} data-testid="readout-rail">
+      <div className={`wv-rail collapsed${classic ? " classic" : ""}`} data-testid="readout-rail">
         <button className="wv-rail-expand" onClick={() => updateWavePrefs({ readoutCollapsed: false })} title="Show the cursor readout" aria-label="Show the cursor readout">
           <PanelRightOpen size={14} />
           <span>Cursors</span>
@@ -170,7 +170,7 @@ function ReadoutRail({ doc, lt }: { doc: WaveformController; lt: boolean }) {
   const minWidth = Math.max(width, floor);
   return (
     // The column is at least the chosen width and grows to fit its table (AC has three columns), up to the CSS cap.
-    <div ref={rail} className={`wv-rail${lt ? " lt" : ""}`} data-testid="readout-rail" style={{ "--rail-w": `${minWidth}px` } as React.CSSProperties}>
+    <div ref={rail} className={`wv-rail${classic ? " classic" : ""}`} data-testid="readout-rail" style={{ "--rail-w": `${minWidth}px` } as React.CSSProperties}>
       <div
         className="wv-rail-resize"
         title="Drag to resize"

@@ -126,7 +126,7 @@ const BY_NAME: Record<string, [Hue, boolean]> = {
   exportPdf: ["red", true],
   exportImage: ["green", true],
   "plotTheme.app": ["blue", true],
-  "plotTheme.ltspice": ["green", true],
+  "plotTheme.classic": ["green", true],
   "plotTheme.publication": ["navy", true],
   autoPlotLabelled: ["gold", true],
   createSymbol: ["purple", true],

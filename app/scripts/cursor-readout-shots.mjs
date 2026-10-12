@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Screenshots of the cursor readout in every plot style (TurboSpice light
- * and dark, LTspice style, Publication) for transient and AC data, docked and
+ * and dark, Classic, Publication) for transient and AC data, docked and
  * floating (and a stepped run, docked), plus a 2x crop of the traces for comparing line widths. Drives
  * the browser dev build with Playwright; uses only our own fixtures.
  *
@@ -35,7 +35,7 @@ const browser = await chromium.launch();
 const CONFIGS = [
   { name: "turbospice", theme: "light", plotTheme: "app" },
   { name: "turbospice-dark", theme: "dark", plotTheme: "app" },
-  { name: "ltspice", theme: "light", plotTheme: "ltspice" },
+  { name: "classic", theme: "light", plotTheme: "classic" },
   { name: "publication", theme: "light", plotTheme: "publication" },
 ];
 const SCENES = [

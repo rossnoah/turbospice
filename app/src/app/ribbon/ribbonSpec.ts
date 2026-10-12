@@ -557,7 +557,7 @@ function viewTab(ctx: Context | null): RibbonTab {
 }
 
 /** Plot styles, as one dropdown (the button shows the current style). */
-export const PLOT_STYLE_COMMANDS = ["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"];
+export const PLOT_STYLE_COMMANDS = ["wave.plotTheme.app", "wave.plotTheme.classic", "wave.plotTheme.publication"];
 
 const waveformTab: RibbonTab = {
   id: "waveform",
@@ -583,7 +583,7 @@ const waveformTab: RibbonTab = {
     group("axes", "Axes", L("wave.autorangeY", "Autoscale Y", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline), S("wave.grid", "Grid", Grid3x3)),
     group("cursors", "Cursors", L("wave.placeCursor", "Place Cursor", Crosshair), S("wave.minMaxCursors", "Min/Max", ChevronsUpDown), S("wave.clearCursors", "Clear", Eraser), S("wave.labelCursor", "Label", Tag)),
     group("analysis", "Analysis", L("wave.fft", "FFT", AudioWaveform)),
-    group("plotStyle", "Plot Style", S("wave.plotTheme.app", "TurboSpice"), S("wave.plotTheme.ltspice", "LTspice Style"), S("wave.plotTheme.publication", "Publication")),
+    group("plotStyle", "Plot Style", S("wave.plotTheme.app", "TurboSpice"), S("wave.plotTheme.classic", "Classic"), S("wave.plotTheme.publication", "Publication")),
     group("export", "Export", L("wave.exportImage", "Export Image"), L("wave.exportCsv", "Export Data", FileSpreadsheet), S("wave.copyImage", "Copy Image")),
     group("plotSettings", "Plot Settings", S("wave.savePlt", "Save .plt", Save), S("wave.openPlt", "Open .plt", FolderOpen)),
   ],

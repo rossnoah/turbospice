@@ -718,21 +718,21 @@
 }
 
 /*
- * ---- LTspice style: the readout is LTspice's cursor window, a light grey
+ * ---- Classic style: the readout is LTspice's cursor window, a light grey
  * dialog with a group per cursor and boxed, labelled fields.
  */
-.wv-rail.lt {
+.wv-rail.classic {
   background: #e4e4e4;
   border-left-color: #a0a0a0;
 }
-.wv-rail.lt .wv-rail-expand {
+.wv-rail.classic .wv-rail-expand {
   color: #333;
 }
-.wv-rail.lt .wv-rail-expand:hover {
+.wv-rail.classic .wv-rail-expand:hover {
   background: #d6d6d6;
   color: #000;
 }
-.wv-readout.lt {
+.wv-readout.classic {
   background: #f0f0f0;
   color: #000;
   border: 1px solid #a0a0a0;
@@ -742,69 +742,69 @@
   font-family: "Segoe UI", Tahoma, Arial, sans-serif;
   min-width: 250px;
 }
-.wv-readout.lt.docked {
+.wv-readout.classic.docked {
   background: #f0f0f0;
   border-color: #a0a0a0;
   border-radius: 0;
   box-shadow: none;
 }
-.wv-readout.lt .wv-readout-head {
+.wv-readout.classic .wv-readout-head {
   background: #fff;
   color: #333;
   font-weight: 400;
   border-bottom: 1px solid #d0d0d0;
 }
-.wv-readout.lt .wv-readout-close {
+.wv-readout.classic .wv-readout-close {
   color: #555;
 }
-.wv-readout.lt .wv-readout-close:hover {
+.wv-readout.classic .wv-readout-close:hover {
   background: #e0e0e0;
   color: #000;
 }
-.lt-readout {
+.classic-readout {
   padding: 2px 6px 6px;
   font-size: 12px;
 }
-.lt-group + .lt-group {
+.classic-group + .classic-group {
   border-top: 1px solid #c8c8c8;
   margin-top: 4px;
 }
-.lt-title {
+.classic-title {
   padding: 3px 2px 1px;
   color: #000;
 }
-.lt-trace {
+.classic-trace {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 15px;
   color: #000;
 }
-.lt-trace > span:first-child {
+.classic-trace > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lt-row {
+.classic-row {
   display: flex;
   gap: 6px;
   padding: 2px 0;
 }
-.lt-field {
+.classic-field {
   flex: 1;
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
 }
-.lt-label {
+.classic-label {
   flex: 0 0 auto;
   min-width: 31px;
   text-align: right;
   color: #000;
   white-space: nowrap;
 }
-.lt-box {
+.classic-box {
   flex: 1;
   min-width: 0;
   background: #fff;
@@ -818,15 +818,15 @@
   text-overflow: ellipsis;
   user-select: text;
 }
-.lt-box.na {
+.classic-box.na {
   background: #f0f0f0;
   border-color: #b8b8b8;
   color: #8a8a8a;
 }
-.wv-readout.lt .wv-readout-run {
+.wv-readout.classic .wv-readout-run {
   color: #333;
 }
-.wv-readout.lt .wv-readout-run button:hover {
+.wv-readout.classic .wv-readout-run button:hover {
   background: #e0e0e0;
   color: #000;
 }
@@ -980,10 +980,10 @@
  * Docked in the rail, the readout is part of the rail, not a window: no
  * frame, shadow or title bar (its heading and buttons are in the plot strip
  * above). TurboSpice and Publication values sit straight on the rail; the
- * LTspice style keeps LTspice's cursor window.
+ * Classic style keeps LTspice's cursor window.
  */
 .wv-readout.docked,
-.wv-readout.docked.lt,
+.wv-readout.docked.classic,
 .wv-readout.docked.pub {
   background: none;
   border: 0;
@@ -994,7 +994,7 @@
   min-width: 0;
   overflow: visible;
 }
-.wv-readout.docked.lt .lt-readout {
+.wv-readout.docked.classic .classic-readout {
   background: #f0f0f0;
   border: 1px solid #a0a0a0;
   color: #000;

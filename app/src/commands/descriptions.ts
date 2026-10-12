@@ -305,7 +305,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "wave.exportSvg": "Save the plot as a scalable SVG vector image.",
   "wave.exportPdf": "Save the plot as a vector PDF figure.",
   "wave.plotTheme.app": "Draw plots in the TurboSpice style, following the app theme.",
-  "wave.plotTheme.ltspice": "Draw plots like LTspice: black background, dotted grid, bold labels.",
+  "wave.plotTheme.classic": "Draw plots in the classic style, like LTspice: black background, dotted grid, bold labels.",
   "wave.plotTheme.publication": "Draw plots as clean white figures for papers and reports.",
   "wave.autoPlotLabelled": "After a run with no .plt, plot the nets you labelled instead of opening an empty plot.",
   "wave.plotDefs": "Edit the user functions and constants available in trace expressions.",

@@ -141,8 +141,8 @@ const ICONS: Record<string, OfficeIcon> = {
       <path d="M4.5 19c3-2.5 6-3 8.5-2s3.5.3 6.5-2" stroke={C.orange} strokeWidth="1.6" />
     </>,
   ),
-  // LTspice style: the classic black plot with a bright green trace and grey grid.
-  "plotTheme.ltspice": pic(
+  // Classic style: the LTspice-like black plot with a bright green trace and grey grid.
+  "plotTheme.classic": pic(
     <>
       <rect x="2" y="3" width="20" height="18" rx=".5" fill="#000000" stroke={C.gray} strokeWidth="1.1" />
       <path d="M2 9h20M2 15h20M8.7 3v18M15.3 3v18" stroke="#9a9a9a" strokeWidth=".7" strokeDasharray="1 1.2" />

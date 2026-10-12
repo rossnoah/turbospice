@@ -154,11 +154,11 @@ registerSettingsPane({
   title: "Waveforms",
   icon: LineChart,
   order: 50,
-  keywords: "waveform plot style ltspice publication trace width cursor grid background palette radians degrees readout dock auto-plot labelled nets marching live plot.defs",
+  keywords: "waveform plot style classic ltspice publication trace width cursor grid background palette radians degrees readout dock auto-plot labelled nets marching live plot.defs",
   searchText: [
     "Plot style",
     "TurboSpice",
-    "LTspice",
+    "Classic",
     "Publication",
     "Background",
     "Trace colors",

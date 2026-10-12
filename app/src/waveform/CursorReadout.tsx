@@ -5,7 +5,7 @@
  * Freq | Mag | Phase for AC (group delay optional, from the readout menu).
  *
  * Two layouts of it:
- * - LTspice style: LTspice's cursor window. A group per cursor ("Cursor 1",
+ * - Classic style: LTspice's cursor window. A group per cursor ("Cursor 1",
  *   the trace name, then labelled boxed fields: Horz/Vert, or Freq, Mag,
  *   Phase), then "Diff (Cursor2 − Cursor1)" (Ratio for AC) with the deltas
  *   and, for time data, Freq (1/Δt) and Slope.
@@ -234,16 +234,16 @@ export function CursorReadout({ doc, docked: dockedProp }: { doc: WaveformContro
   if (!a && !b) return null;
   const readings = [a, b].filter((r): r is CursorReading => !!r);
   const grid = readoutGrid(a, b, { groupDelay: prefs.readoutGroupDelay });
-  const lt = prefs.plotTheme === "ltspice";
+  const classic = prefs.plotTheme === "classic";
   const pub = prefs.plotTheme === "publication";
   const pos = float.pos;
   const complex = readings.some((r) => r.complex);
-  const shared = lt ? null : sharedTrace(readings);
+  const shared = classic ? null : sharedTrace(readings);
 
   return (
     <div
       ref={float.ref}
-      className={`wv-readout${docked ? " docked" : ""}${lt ? " lt" : ""}${pub ? " pub" : ""}`}
+      className={`wv-readout${docked ? " docked" : ""}${classic ? " classic" : ""}${pub ? " pub" : ""}`}
       style={docked ? undefined : pos ? { right: pos.right, top: pos.top } : { right: 14, top: 40, visibility: "hidden" }}
       onPointerDown={(e) => e.stopPropagation()}
       data-testid="cursor-readout"
@@ -271,7 +271,7 @@ export function CursorReadout({ doc, docked: dockedProp }: { doc: WaveformContro
           </button>
         </div>
       )}
-      {lt ? <LtReadout grid={grid} readings={readings} doc={doc} complex={complex} /> : <FigReadout grid={grid} readings={readings} doc={doc} complex={complex} variant={pub ? "figure" : "app"} />}
+      {classic ? <ClassicReadout grid={grid} readings={readings} doc={doc} complex={complex} /> : <FigReadout grid={grid} readings={readings} doc={doc} complex={complex} variant={pub ? "figure" : "app"} />}
     </div>
   );
 }
@@ -323,7 +323,7 @@ function FigureSwatch({ r, doc }: { r: CursorReading; doc: WaveformController })
 }
 
 /** LTspice's names for the readout quantities. */
-export const LT_NAMES: Record<string, string> = {
+export const CLASSIC_NAMES: Record<string, string> = {
   Time: "Horz",
   Value: "Vert",
   X: "Horz",
@@ -332,12 +332,12 @@ export const LT_NAMES: Record<string, string> = {
 };
 
 /** LTspice-style number: 6 significant digits, no space before the unit, ASCII minus. */
-export function ltFmt(n: { v: number; unit: string; text?: string } | null | undefined): string | null {
+export function classicFmt(n: { v: number; unit: string; text?: string } | null | undefined): string | null {
   return n ? (n.text ?? asciiMinus(formatEngLabel(n.v, n.unit, 6))) : null;
 }
 
 /** Fields into LTspice's rows: Horz + Vert on one row; with several values, x alone then values in pairs. */
-export function ltRows<T>(fields: T[]): T[][] {
+export function classicRows<T>(fields: T[]): T[][] {
   if (fields.length <= 2) return [fields];
   const out: T[][] = [[fields[0]]];
   for (let i = 1; i < fields.length; i += 2) out.push(fields.slice(i, i + 2));
@@ -345,21 +345,21 @@ export function ltRows<T>(fields: T[]): T[][] {
 }
 
 /**
- * LTspice-style layout (plot theme "LTspice style"): a group per cursor with
+ * Classic layout (plot theme "classic"): a group per cursor with
  * the trace name and boxed fields, then the Cursor2 − Cursor1 group. A cursor
  * that isn't placed shows "--  N/A  --" boxes, as in LTspice.
  */
-function LtReadout({ grid, readings, doc, complex }: { grid: ReadoutGrid; readings: CursorReading[]; doc: WaveformController; complex: boolean }) {
-  const names = grid.cols.map((c) => LT_NAMES[c] ?? c);
+function ClassicReadout({ grid, readings, doc, complex }: { grid: ReadoutGrid; readings: CursorReading[]; doc: WaveformController; complex: boolean }) {
+  const names = grid.cols.map((c) => CLASSIC_NAMES[c] ?? c);
   const field = (label: string, value: string | null, key: string) => (
-    <span className="lt-field" key={key}>
-      <span className="lt-label">{label}:</span>
-      <span className={`lt-box${value === null ? " na" : ""}`}>{value ?? "--  N/A  --"}</span>
+    <span className="classic-field" key={key}>
+      <span className="classic-label">{label}:</span>
+      <span className={`classic-box${value === null ? " na" : ""}`}>{value ?? "--  N/A  --"}</span>
     </span>
   );
   const rowsOf = (vals: (string | null)[], labels: string[], key: string) =>
-    ltRows(vals.map((v, i) => ({ v, l: labels[i], i }))).map((pair, k) => (
-      <div className="lt-row" key={`${key}${k}`}>
+    classicRows(vals.map((v, i) => ({ v, l: labels[i], i }))).map((pair, k) => (
+      <div className="classic-row" key={`${key}${k}`}>
         {pair.map((f) => field(f.l, f.v, `${key}${f.i}`))}
       </div>
     ));
@@ -367,14 +367,14 @@ function LtReadout({ grid, readings, doc, complex }: { grid: ReadoutGrid; readin
     const r = readings.find((x) => x.index === i);
     const row = grid.rows.find((x) => x.kind === "cursor" && x.index === i);
     return (
-      <div className="lt-group" key={i}>
-        <div className="lt-title">Cursor {i + 1}</div>
-        <div className="lt-trace">
+      <div className="classic-group" key={i}>
+        <div className="classic-title">Cursor {i + 1}</div>
+        <div className="classic-trace">
           <span title={r?.traceName}>{r?.traceName ?? ""}</span>
           {r && <RunSwitch r={r} doc={doc} />}
         </div>
         {rowsOf(
-          names.map((_, k) => ltFmt(row?.vals[k])),
+          names.map((_, k) => classicFmt(row?.vals[k])),
           names,
           `c${i}-`,
         )}
@@ -388,23 +388,23 @@ function LtReadout({ grid, readings, doc, complex }: { grid: ReadoutGrid; readin
   const slopeVals = slope ? slope.vals.slice(1) : names.slice(1).map(() => null);
   const slopeNames = names.length > 2 ? names.slice(1).map((n) => `Slope ${n}`) : ["Slope"];
   return (
-    <div className="lt-readout" data-testid="readout-grid">
+    <div className="classic-readout" data-testid="readout-grid">
       {group(0)}
       {group(1)}
-      <div className="lt-group">
-        <div className="lt-title">{complex ? "Ratio (Cursor2 / Cursor1)" : "Diff (Cursor2 − Cursor1)"}</div>
+      <div className="classic-group">
+        <div className="classic-title">{complex ? "Ratio (Cursor2 / Cursor1)" : "Diff (Cursor2 − Cursor1)"}</div>
         {rowsOf(
-          names.map((_, k) => ltFmt(delta?.vals[k])),
+          names.map((_, k) => classicFmt(delta?.vals[k])),
           names,
           "d-",
         )}
         {time && (
-          <div className="lt-row">
-            {field("Freq", ltFmt(freq?.vals[0]), "f")}
-            {slopeNames.length === 1 && field("Slope", ltFmt(slopeVals[0]), "s")}
+          <div className="classic-row">
+            {field("Freq", classicFmt(freq?.vals[0]), "f")}
+            {slopeNames.length === 1 && field("Slope", classicFmt(slopeVals[0]), "s")}
           </div>
         )}
-        {time && slopeNames.length > 1 && rowsOf(slopeVals.map(ltFmt), slopeNames, "s-")}
+        {time && slopeNames.length > 1 && rowsOf(slopeVals.map(classicFmt), slopeNames, "s-")}
       </div>
     </div>
   );
@@ -445,7 +445,7 @@ function FigReadout({ grid, readings, doc, complex, variant }: { grid: ReadoutGr
     </span>
   );
   const rowsOf = (vals: (string | null)[], labels: string[], key: string) =>
-    ltRows(vals.map((v, i) => ({ v, l: labels[i], i }))).map((pair, k) => (
+    classicRows(vals.map((v, i) => ({ v, l: labels[i], i }))).map((pair, k) => (
       <div className="fr-row" key={`${key}${k}`}>
         {pair.map((f) => field(f.l, f.v, `${key}${f.i}`))}
       </div>
@@ -455,7 +455,7 @@ function FigReadout({ grid, readings, doc, complex, variant }: { grid: ReadoutGr
   const group = (i: 0 | 1) => {
     const r = readings.find((x) => x.index === i);
     const row = grid.rows.find((x) => x.kind === "cursor" && x.index === i);
-    // Only placed cursors get a group (LTspice's N/A boxes stay in the LTspice style).
+    // Only placed cursors get a group (LTspice's N/A boxes stay in the classic style).
     if (!r) return null;
     return (
       <div className="fr-group" key={i} style={app ? ({ "--cur": C.cursor[i] } as React.CSSProperties) : undefined}>

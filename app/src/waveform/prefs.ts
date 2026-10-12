@@ -14,13 +14,13 @@ export type PaletteId = "theme" | "classic" | "colorblind";
 /**
  * Plot look. "app" (TurboSpice) spreads the trace names above the plot in
  * their colour, with a dotted grid, unit-suffixed tick labels, no axis titles
- * and crosshair cursors, in colours that follow the app theme. "ltspice"
- * reproduces LTspice's black window for those who prefer it. "publication" is a journal
+ * and crosshair cursors, in colours that follow the app theme. "classic"
+ * reproduces LTspice's black window (the default). "publication" is a journal
  * figure: white, black frame with inward ticks on all sides, faint grid,
  * axis titles carrying the units, a boxed legend inside the plot, and line
  * styles that survive greyscale printing.
  */
-export type PlotThemeId = "app" | "ltspice" | "publication";
+export type PlotThemeId = "app" | "classic" | "publication";
 /** What to plot when results open with no saved plot settings (.plt). */
 export type AutoPlot = "none" | "labelled";
 
@@ -73,7 +73,7 @@ export const DEFAULT_PREFS: WavePrefs = {
   plotDefs: "",
   readoutDock: "right",
   marching: true,
-  plotTheme: "app",
+  plotTheme: "classic",
   autoPlot: "none",
   readoutGroupDelay: false,
   readoutPos: null,
@@ -89,6 +89,8 @@ function load(): WavePrefs {
     const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
     if (raw) {
       const saved = JSON.parse(raw) as Partial<WavePrefs>;
+      // The classic plot style was called "ltspice".
+      if ((saved.plotTheme as string) === "ltspice") saved.plotTheme = "classic";
       // Before plot themes the readout floated over the data by default (REVIEW-1 R1-05): dock it.
       if (saved.plotTheme === undefined) delete saved.readoutDock;
       return { ...DEFAULT_PREFS, ...saved };
@@ -196,7 +198,7 @@ export interface PlotStyle {
   /** The style's trace width in CSS px at the default Trace width preference (null: the preference). */
   traceWidth: number | null;
   /** Tick labels: LTspice keeps the shared prefix on zero ("0ms"), uses fixed decimals and a hyphen minus. */
-  ltspiceTicks: boolean;
+  classicTicks: boolean;
   /** Cursor line dash pattern. */
   cursorDash: number[];
   /** Cursor number tags at the top of the plot. */
@@ -234,7 +236,7 @@ export interface PlotStyle {
 /** Theme choices for menus and settings. */
 export const PLOT_THEMES: { id: PlotThemeId; label: string }[] = [
   { id: "app", label: "TurboSpice" },
-  { id: "ltspice", label: "LTspice" },
+  { id: "classic", label: "Classic" },
   { id: "publication", label: "Publication" },
 ];
 
@@ -256,7 +258,7 @@ export const APP_STYLE: PlotStyle = {
   tickDir: "out",
   mirrorTicks: false,
   traceWidth: null,
-  ltspiceTicks: true,
+  classicTicks: true,
   cursorDash: [4, 3],
   cursorTags: false,
   cursorMarker: "tag",
@@ -272,8 +274,8 @@ export const APP_STYLE: PlotStyle = {
   legendBand: null,
 };
 
-export const LTSPICE_STYLE: PlotStyle = {
-  theme: "ltspice",
+export const CLASSIC_STYLE: PlotStyle = {
+  theme: "classic",
   font: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
   tickSize: 14,
   tickWeight: 700,
@@ -288,7 +290,7 @@ export const LTSPICE_STYLE: PlotStyle = {
   tickDir: "out",
   mirrorTicks: false,
   traceWidth: null,
-  ltspiceTicks: true,
+  classicTicks: true,
   cursorDash: [3, 3],
   cursorTags: false,
   cursorMarker: "number",
@@ -323,7 +325,7 @@ export const PUBLICATION_STYLE: PlotStyle = {
   tickDir: "in",
   mirrorTicks: true,
   traceWidth: 1.5,
-  ltspiceTicks: false,
+  classicTicks: false,
   // A crosshair as a figure draws it: dark grey dashed hairlines
   // through each crossing, the cursor number boxed beside it.
   cursorDash: [4, 3],
@@ -341,8 +343,8 @@ export const PUBLICATION_STYLE: PlotStyle = {
   legendBand: null,
 };
 
-/** LTspice-style trace colour order on black: green, blue (lightened to read on black), red, teal, magenta, grey, … */
-export const LTSPICE_TRACES = ["#00ff00", "#5078ff", "#ff0000", "#00b4b4", "#ff00ff", "#909090", "#c8c800", "#008c00", "#8080ff", "#c85000"];
+/** Classic trace colour order (LTspice's) on black: green, blue (lightened to read on black), red, teal, magenta, grey, … */
+export const CLASSIC_TRACES = ["#00ff00", "#5078ff", "#ff0000", "#00b4b4", "#ff00ff", "#909090", "#c8c800", "#008c00", "#8080ff", "#c85000"];
 /**
  * Publication: the Okabe–Ito colour-blind-safe palette, blue then orange;
  * with the per-trace dashes they stay apart in greyscale.
@@ -400,8 +402,8 @@ export function stepPalette(i: number, dark: boolean): string {
   return oklch([lo, mid, hi][k % 3], 0.14, (k * 137.508) % 360);
 }
 
-function fixedColors(id: "ltspice" | "publication"): PlotColors {
-  if (id === "ltspice")
+function fixedColors(id: "classic" | "publication"): PlotColors {
+  if (id === "classic")
     return {
       bg: "#000000",
       grid: "#646464",
@@ -411,11 +413,11 @@ function fixedColors(id: "ltspice" | "publication"): PlotColors {
       cursor: ["#ffffff", "#ffffff"],
       accent: "#ffffff",
       dark: true,
-      trace: (i, rgb) => rgb || LTSPICE_TRACES[((i % 10) + 10) % 10],
+      trace: (i, rgb) => rgb || CLASSIC_TRACES[((i % 10) + 10) % 10],
       // LTspice colours the steps in its trace order (green, blue, red, …);
       // past its palette the step palette continues, so no two steps share a colour.
-      step: (i) => (i >= 0 && i < LTSPICE_TRACES.length ? LTSPICE_TRACES[i] : stepPalette(i, true)),
-      style: LTSPICE_STYLE,
+      step: (i) => (i >= 0 && i < CLASSIC_TRACES.length ? CLASSIC_TRACES[i] : stepPalette(i, true)),
+      style: CLASSIC_STYLE,
     };
   return {
     bg: "#ffffff",
@@ -465,8 +467,8 @@ function mix(a: string, b: string, t: number): string {
  * theme (image export in print colours uses "white").
  */
 export function plotColors(override?: PlotBackground | PlotThemeId, prefs: WavePrefs = wavePrefs.get()): PlotColors {
-  const themeId: PlotThemeId = override === "ltspice" || override === "publication" || override === "app" ? override : override ? "app" : prefs.plotTheme;
-  if (themeId === "ltspice" || themeId === "publication") return fixedColors(themeId);
+  const themeId: PlotThemeId = override === "classic" || override === "publication" || override === "app" ? override : override ? "app" : prefs.plotTheme;
+  if (themeId === "classic" || themeId === "publication") return fixedColors(themeId);
   const bgPref: PlotBackground = override && override !== "app" ? (override as PlotBackground) : prefs.background;
   const themeBg = cssVar("--wave-bg");
   const themeDark = luminance(themeBg) < 0.5;

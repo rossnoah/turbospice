@@ -220,7 +220,7 @@ export const TRACE_DASHES: number[][] = [[], [10, 4], [10, 3, 2, 3], [18, 4], [1
 export const PHASE_DASHES: number[][] = [[1, 3], [1, 3, 6, 3], [1, 3, 1, 3, 6, 3], [1, 3, 12, 3], [1, 2]];
 const DASH = [6, 4];
 /** LTspice draws the phase (right axis) as a dotted line. */
-const LT_PHASE_DASH = [2, 2];
+const CLASSIC_PHASE_DASH = [2, 2];
 
 /**
  * Dash pattern of the `i`-th trace's magnitude (or plain) curve, or of its
@@ -237,7 +237,7 @@ export function lineDash(i: number, phase: boolean, multi: boolean, style?: stri
     return phase ? PHASE_DASHES[k % PHASE_DASHES.length] : st.traceDashes[k % st.traceDashes.length];
   }
   if (!phase) return [];
-  return theme === "ltspice" || theme === "app" ? LT_PHASE_DASH : DASH;
+  return theme === "classic" || theme === "app" ? CLASSIC_PHASE_DASH : DASH;
 }
 
 /** Legend text of one curve of a complex trace: "|V(out)| (dB)", "∠V(out) (°)", "Re V(out)". */
@@ -323,9 +323,9 @@ export function tickLabels(t: Ticks, unit: string, log: boolean, style?: PlotSty
     const { scale } = axisPrefix(t, unit, log);
     return formatScaledTicks(t.major, t.step, scale);
   }
-  const lt = !!style?.ltspiceTicks;
-  if (log || t.step === 0) return t.major.map((v) => (lt ? asciiMinus(formatEngLabel(v, unit, 3)) : formatEngLabel(v, unit, 3)));
-  return formatLinearTicks(t.major, t.step, unit, { ltspice: lt });
+  const classic = !!style?.classicTicks;
+  if (log || t.step === 0) return t.major.map((v) => (classic ? asciiMinus(formatEngLabel(v, unit, 3)) : formatEngLabel(v, unit, 3)));
+  return formatLinearTicks(t.major, t.step, unit, { classic });
 }
 
 /** Canvas font string for a plot style. */
@@ -552,7 +552,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     const dash = lineDash(traceIds.indexOf(line.trace.id), !!line.dashed, stepped && traceIds.length > 1, S);
     for (const run of order) {
       let color = stepColor(C, line, run, m.stepCount);
-      let width = (line.trace.id === o.activeTrace && !stepped && S.theme !== "ltspice" ? traceW * 1.28 : traceW) * traceScale;
+      let width = (line.trace.id === o.activeTrace && !stepped && S.theme !== "classic" ? traceW * 1.28 : traceW) * traceScale;
       // The focused run is drawn thicker and on top. The others keep their
       // colour under a cursor (as exported); hovering a
       // run only softens them a little, to show which curve is meant.

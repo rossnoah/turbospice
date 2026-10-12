@@ -91,7 +91,7 @@ describe("ribbon spec", () => {
   it("has the three plot style buttons on the Waveform tab and keeps every action in the ribbon", () => {
     const wave = ribbonTabs("waveform").find((t) => t.id === "waveform")!;
     const ids = wave.groups.flatMap((g) => g.items.map((b) => b.command));
-    for (const id of ["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"]) expect(ids).toContain(id);
+    for (const id of ["wave.plotTheme.app", "wave.plotTheme.classic", "wave.plotTheme.publication"]) expect(ids).toContain(id);
     const all = allRibbonCommands();
     // De-slop removes text, never actions (REQUIREMENTS rule 10).
     for (const id of [

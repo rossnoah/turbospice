@@ -5,7 +5,7 @@
  *
  *   node scripts/plot-visual-test.mjs [--update] [--port N] [--out dir]
  *
- * For every plot theme (TurboSpice dark and light, LTspice style,
+ * For every plot theme (TurboSpice dark and light, Classic,
  * Publication) and scene (stepped transient with two traces and a cursor,
  * two-pane AC Bode from rc_ac.plt, plain transient):
  *  1. Golden images of the live view (1x; 2x for the stepped scene) and of
@@ -55,7 +55,7 @@ const ok = (m) => console.log("ok  ", m);
 const THEMES = [
   { id: "app-dark", plotTheme: "app", theme: "dark" },
   { id: "app-light", plotTheme: "app", theme: "light" },
-  { id: "ltspice", plotTheme: "ltspice", theme: "light" },
+  { id: "classic", plotTheme: "classic", theme: "light" },
   { id: "publication", plotTheme: "publication", theme: "light" },
 ];
 
@@ -260,13 +260,13 @@ try {
   else fail(`stepped legend colours ${JSON.stringify(legend)} (want ${fgRgb})`);
   await p2.close();
 
-  // G-12: the LTspice style has no step key; steps take LTspice's trace
+  // G-12: the classic style has no step key; steps take LTspice's trace
   // order (green, blue, red) and names keep their trace colour.
   const pl = await browser.newPage({ viewport: { width: 1100, height: 600 }, deviceScaleFactor: 1 });
   pl.on("pageerror", (e) => fail(`page error ${e.message}`));
   await openScene(pl, { ...SCENES[0], plot: "V(out)" }, THEMES[2]);
-  const ltKey = await pl.locator('[data-testid="step-key"]').count();
-  const lt = await pl.evaluate(async () => {
+  const classicKey = await pl.locator('[data-testid="step-key"]').count();
+  const classic = await pl.evaluate(async () => {
     const r = await import("/src/waveform/render.ts");
     const p = await import("/src/waveform/prefs.ts");
     const doc = window.__wave;
@@ -274,8 +274,8 @@ try {
     const C = p.plotColors();
     return { steps: m.runs.map((run) => r.stepColor(C, m.lines[0], run, m.stepCount)), name: getComputedStyle(document.querySelector(".wv-legend-item")).color };
   });
-  if (ltKey === 0 && JSON.stringify(lt.steps) === '["#00ff00","#0000ff","#ff0000"]' && lt.name === "rgb(0, 255, 0)") ok("LTspice style: no step key, steps green/blue/red, V(out) named in green");
-  else fail(`LTspice stepped look: key ${ltKey}, ${JSON.stringify(lt)}`);
+  if (classicKey === 0 && JSON.stringify(classic.steps) === '["#00ff00","#0000ff","#ff0000"]' && classic.name === "rgb(0, 255, 0)") ok("Classic style: no step key, steps green/blue/red, V(out) named in green");
+  else fail(`Classic stepped look: key ${classicKey}, ${JSON.stringify(classic)}`);
   await pl.close();
 
   // Floating readout picks a corner with no data and remembers a drag.
@@ -327,13 +327,13 @@ try {
   if (ptxt.startsWith("%PDF-1.4") && ptxt.trimEnd().endsWith("%%EOF")) ok(`PDF export (${pdf.length} bytes)`);
   else fail("PDF export malformed");
   writeFileSync(join(outDir, "export-publication.pdf"), pdf);
-  const png = await exportImage(p3, { format: "png", palette: "ltspice", width: 800, height: 400, dpi: 300 });
+  const png = await exportImage(p3, { format: "png", palette: "classic", width: 800, height: 400, dpi: 300 });
   const phys = png.indexOf("pHYs");
   const ppm = phys > 0 ? png.readUInt32BE(phys + 4) : 0;
   const w = png.readUInt32BE(16);
   if (w === 2500 && Math.abs(ppm - 300 / 0.0254) < 1) ok("PNG at 300 DPI: 2500 px wide, pHYs set");
   else fail(`PNG 300 DPI: width ${w}, ppm ${ppm}`);
-  writeFileSync(join(outDir, "export-ltspice-300dpi.png"), png);
+  writeFileSync(join(outDir, "export-classic-300dpi.png"), png);
   await p3.close();
 } finally {
   await browser.close();

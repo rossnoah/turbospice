@@ -256,7 +256,7 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
     ...(
       [
         ["app", "TurboSpice Plot Style", Palette, "app theme default"],
-        ["ltspice", "LTspice Plot Style", Monitor, "black classic screenshot look"],
+        ["classic", "Classic Plot Style", Monitor, "black ltspice screenshot look"],
         ["publication", "Publication Plot Style", BookOpenText, "white paper figure print journal"],
       ] as [PlotThemeId, string, CommandDef["icon"], string][]
     ).map(([id, title, icon, kw]) =>

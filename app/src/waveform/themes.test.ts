@@ -5,7 +5,7 @@ import { exportSizeNote } from "./ExportDialog";
 import { imageSizePresets, setPngDpi } from "./exportImage";
 import { cardSpots, traceCoverage } from "./floating";
 import { buildPaneModel } from "./plotmodel";
-import { LTSPICE_TRACES, plotColors, stepPalette } from "./prefs";
+import { CLASSIC_TRACES, plotColors, stepPalette } from "./prefs";
 import { axisPrefix, axisTitleFor, curveLabel, drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
 import * as S from "./state";
 import { RecordingContext, parseCss, parseFont, pdfText, toPdf, toSvg } from "./vector";
@@ -34,10 +34,10 @@ function stepped(): WaveDataset {
 }
 
 describe("plot themes", () => {
-  it("LTspice style: black, LTspice trace order, bold labels, no axis titles", () => {
-    const C = plotColors("ltspice");
+  it("Classic style: black, LTspice trace order, bold labels, no axis titles", () => {
+    const C = plotColors("classic");
     expect(C.bg).toBe("#000000");
-    expect(C.trace(0)).toBe(LTSPICE_TRACES[0]);
+    expect(C.trace(0)).toBe(CLASSIC_TRACES[0]);
     expect(C.trace(1)).toBe("#5078ff");
     expect(C.trace(2)).toBe("#ff0000");
     expect(C.style.titleSize).toBeNull();
@@ -54,7 +54,7 @@ describe("plot themes", () => {
     expect(C.style.titleSize).toBeGreaterThan(0);
   });
   it("LTspice tick labels keep the prefix on zero, fixed decimals and a hyphen", () => {
-    const S2 = plotColors("ltspice").style;
+    const S2 = plotColors("classic").style;
     expect(tickLabels(linearTicks(0, 10e-3, 5), "s", false, S2)).toEqual(["0ms", "2ms", "4ms", "6ms", "8ms", "10ms"]);
     expect(tickLabels(linearTicks(0, 3, 10), "V", false, S2).slice(0, 3)).toEqual(["0.0V", "0.2V", "0.4V"]);
     expect(tickLabels(linearTicks(-20, 0, 2), "dB", false, S2)[0]).toBe("-20dB");
@@ -72,10 +72,10 @@ describe("plot themes", () => {
     expect(C.style.legend).toBe("spread");
     expect(C.style.titleSize).toBeNull();
     expect(C.style.gridDash.length).toBeGreaterThan(0);
-    expect(C.style.ltspiceTicks).toBe(true);
+    expect(C.style.classicTicks).toBe(true);
     expect(C.style.cursorMarker).toBe("tag");
     expect(C.style.cursorHorizontal).toBe(true);
-    expect(C.trace(0)).not.toBe(LTSPICE_TRACES[0]);
+    expect(C.trace(0)).not.toBe(CLASSIC_TRACES[0]);
   });
   it("Publication cursors are a dashed grey crosshair with boxed numbers", () => {
     const C = plotColors("publication");
@@ -108,7 +108,7 @@ describe("plot themes", () => {
     expect(axisTitleFor("Voltage", "V", linearTicks(0, 5, 5), false, P)).toBe("Voltage (V)");
     expect(axisTitleFor("Magnitude", "dB", linearTicks(-20, 0, 2), false, P)).toBe("Magnitude (dB)");
     // Other styles keep engineering ticks under a plain unit.
-    const S2 = plotColors("ltspice").style;
+    const S2 = plotColors("classic").style;
     expect(axisTitleFor("Time", "s", t, false, S2)).toBe("Time (s)");
     expect(tickLabels(t, "s", false, S2)[1]).toBe("1ms");
   });
@@ -120,13 +120,13 @@ describe("plot themes", () => {
     expect(imageSizePresets(2)[0].height).toBeGreaterThan(col.height);
   });
   it("publication geometry leaves room for a centred x title", () => {
-    expect(paneGeom(800, 400, 1, false, true, plotColors("publication").style).b).toBeLessThan(paneGeom(800, 400, 1, false, true, plotColors("ltspice").style).b);
+    expect(paneGeom(800, 400, 1, false, true, plotColors("publication").style).b).toBeLessThan(paneGeom(800, 400, 1, false, true, plotColors("classic").style).b);
   });
 });
 
 describe("step colours (R1-04)", () => {
   it("every step has its own hue, the same in every trace", () => {
-    const C = plotColors("ltspice");
+    const C = plotColors("classic");
     const ds = stepped();
     const cache = new SeriesCache(ds);
     let st = S.initialState();
@@ -142,7 +142,7 @@ describe("step colours (R1-04)", () => {
     expect(traceDash(1, false)).toEqual([]);
   });
   it("a step keeps its hue when other steps are hidden", () => {
-    const C = plotColors("ltspice");
+    const C = plotColors("classic");
     const ds = stepped();
     let st = S.initialState();
     st = S.addTraces(st, ["V(out)"]);
@@ -169,7 +169,7 @@ describe("step colours (R1-04)", () => {
     for (let i = 0; i < 5; i++) expect(lineDash(i, false, true)[0] ?? 99).toBeGreaterThanOrEqual(10);
     // Unstepped panes keep solid magnitudes and the theme's phase dash.
     expect(lineDash(1, false, false)).toEqual([]);
-    expect(lineDash(1, true, false, "ltspice")).toEqual([2, 2]);
+    expect(lineDash(1, true, false, "classic")).toEqual([2, 2]);
   });
 });
 
@@ -209,15 +209,15 @@ describe("step palette", () => {
     });
   }
   it("every plot theme uses it, so step 1 and step 11 differ", () => {
-    for (const t of ["ltspice", "publication"] as const) {
+    for (const t of ["classic", "publication"] as const) {
       const C = plotColors(t);
       expect(C.step(0)).not.toBe(C.step(10));
       expect(C.step(1)).not.toBe(C.step(11));
     }
   });
-  it("LTspice style (G-12): steps start in LTspice's trace order, names keep their colour, no step key", () => {
-    const C = plotColors("ltspice");
-    expect([0, 1, 2].map((i) => C.step(i))).toEqual(LTSPICE_TRACES.slice(0, 3));
+  it("Classic style (G-12): steps start in LTspice's trace order, names keep their colour, no step key", () => {
+    const C = plotColors("classic");
+    expect([0, 1, 2].map((i) => C.step(i))).toEqual(CLASSIC_TRACES.slice(0, 3));
     const later = Array.from({ length: 30 }, (_, i) => C.step(i));
     expect(new Set(later).size).toBe(later.length);
     expect(traceLabelColor(C, { color: 0 }, true)).toBe(C.trace(0));
@@ -274,7 +274,7 @@ describe("readout placement (R1-05)", () => {
 });
 
 describe("vector export", () => {
-  const record = (theme: "ltspice" | "publication") => {
+  const record = (theme: "classic" | "publication") => {
     const ds = stepped();
     const cache = new SeriesCache(ds);
     let st = S.initialState();
@@ -285,7 +285,7 @@ describe("vector export", () => {
     return rec;
   };
   it("SVG has the background, trace paths and tick labels", () => {
-    const svg = toSvg(record("ltspice"));
+    const svg = toSvg(record("classic"));
     expect(svg).toMatch(/^<\?xml/);
     expect(svg).toContain('fill="rgb(0,0,0)"');
     expect(svg).toContain("stroke-dasharray");
