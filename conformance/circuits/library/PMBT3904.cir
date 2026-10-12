@@ -16,7 +16,7 @@
 * check: vbesat0 range 0.65 0.85 | VBE(sat) at IC = 0.01 A, IB = 0.001 A (limits)
 * check: vbesat1 max 0.95 | VBE(sat) at IC = 0.05 A, IB = 0.005 A (limit)
 * check: ts max 2e-7 | storage time ts (limit), VCC = 3 V, IC = 0.01 A, IB1 = IB2 = 0.001 A
-* tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),I(Vce3),I(Vb3),I(Vce4),I(Vb4),V(ev),V(cs0),V(bs0),V(cs1),V(bs1),V(sw),V(cw)
+* tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),I(Vce3),I(Vb3),I(Vce4),I(Vb4),V(ev),V(cs0),V(bs0),V(cs1),V(bs1),V(sw),V(cw) edge_level=0 edge_signals=V(cw)
 .model PMBT3904 NPN(Is=8.298e-15 Bf=180 Nf=1 Vaf=100 Ikf=0.2502 Ise=3.863e-14 Ne=1.5 Br=4 Rb=17.8 Rc=4.087 Cje=9.469e-12 Mje=0.33 Vje=0.75 Cjc=7.834e-12 Mjc=0.33 Vjc=0.75 Tf=4.858e-10 Tr=4.784e-8 Xtb=1.5 Vceo=40 Icrating=0.2 mfg=Nexperia)
 * hFE and VBE: base held at 0 V, emitter current forced, collector at VCE - 0.72 V
 Vb0 b0 0 0

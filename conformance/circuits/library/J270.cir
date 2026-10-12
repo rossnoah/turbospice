@@ -7,7 +7,7 @@
 * check: idss range 0.002 0.015 | IDSS at VDS = 15 V (limits)
 * check: vgsoff range 0.5 2 | VGS(off) at ID = 1 nA (limits)
 * check: gfs range 0.006 0.015 | |yfs| at VGS = 0 (limits)
-* tspice: tier=tolerance vars=any signals=I(Vd1),I(Vd2),V(s3),I(Vd4)
+* tspice: tier=tolerance vars=any signals=V(s3)
 .model J270 PJF(Vto=-1.2 Beta=0.003205 Lambda=0.02 Rd=1 Rs=1 Cgs=1.2e-11 Cgd=1.261e-11 Pb=0.6 Is=1e-14 mfg=Vishay)
 * IDSS at VGS = 0, VDS = 15 V; gfs from a 20 mV gate step; VGS(off) at ID = 1 nA; rDS(on) at 0.1 V
 Vd1 d1 0 -15

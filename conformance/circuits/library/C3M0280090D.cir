@@ -16,7 +16,7 @@
 * check: crss typ 3e-12 0.15 | Crss at VDS = 600 V (typical)
 * check: qg typ 9.7e-9 0.25 | Qg to VGS = 15 V, VDS = 400 V, ID = 7.5 A (typical)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd),V(bv),V(gq)
-.model C3M0280090D VDMOS(Rd=0.1697 Rs=0.05658 Rg=23.5 Vto=2.647 Kp=0.864 Lambda=0.002 Cgdmax=1.957e-10 Cgdmin=1.742e-12 A=0.1 Cgs=2.01e-10 Cjo=6.738e-10 M=0.5 Vj=0.7 Is=3.093e-15 N=4 Rb=0.3 BV=990 Vds=900 Ron=0.32 Qg=9.7e-9 mfg=Wolfspeed)
+.model C3M0280090D VDMOS(Rd=0.1993 Rs=0.0664 Rg=23.5 Vto=2.66 Kp=1.492 Lambda=0.002 Cgdmax=1.957e-10 Cgdmin=1.742e-12 A=0.1 Cgs=2.01e-10 Cjo=6.738e-10 M=0.5 Vj=0.7 Is=3.093e-15 N=4 Rb=0.3 BV=990 Vds=900 Ron=0.32 Qg=9.7e-9 mfg=Wolfspeed)
 * VGS(th): gate tied to drain, ID = 0.0012 A
 Ith 0 th 0.0012
 Mth th th 0 C3M0280090D

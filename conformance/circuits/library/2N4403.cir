@@ -17,7 +17,7 @@
 * check: vbesat1 max 1.3 | VBE(sat) at IC = 0.5 A, IB = 0.05 A (limit)
 * check: ts max 2.25e-7 | storage time ts (limit), VCC = 30 V, IC = 0.15 A, IB1 = IB2 = 0.015 A
 * LTspice's own 2N4403 model on the same fixtures (oracle, for comparison): hfe0=186, hfe1=204.6, hfe2=210.4, hfe3=190.7, hfe4=148.1, vbe=0.8662, vcesat0=0.1487, vcesat1=0.4057, vbesat0=1.018, vbesat1=1.406, ts=2.494e-7
-* tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),I(Vce3),I(Vb3),I(Vce4),I(Vb4),V(ev),V(cs0),V(bs0),V(cs1),V(bs1),V(sw),V(cw)
+* tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),I(Vce3),I(Vb3),I(Vce4),I(Vb4),V(ev),V(cs0),V(bs0),V(cs1),V(bs1),V(sw),V(cw) edge_level=0 edge_signals=V(cw)
 .model 2N4403 PNP(Is=1.774e-15 Bf=165 Nf=1 Vaf=90 Ikf=3.423 Ise=4.759e-14 Ne=1.5 Br=4 Rb=6.114 Rc=1.095 Cje=3.551e-11 Mje=0.33 Vje=0.75 Cjc=2.047e-11 Mjc=0.33 Vjc=0.75 Tf=7.234e-10 Tr=5.431e-8 Xtb=1.5 Vceo=40 Icrating=0.6 mfg=onsemi)
 * hFE and VBE: base held at 0 V, emitter current forced, collector at VCE - 0.83 V
 Vb0 b0 0 0

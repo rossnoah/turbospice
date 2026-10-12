@@ -16,7 +16,7 @@
 * check: vbesat1 typ 0.9 0.1 | VBE(sat) at IC = 0.1 A, IB = 0.005 A (typical)
 * LTspice's own BC546B model on the same fixtures (oracle, for comparison): hfe0=295.2, hfe1=300.8, hfe2=178.4, vbe=0.6558, vcesat0=0.05778, vcesat1=0.1925, vbesat0=0.7142, vbesat1=0.8359
 * tspice: tier=tolerance vars=any signals=I(Vce0),I(Vb0),I(Vce1),I(Vb1),I(Vce2),I(Vb2),V(ev),V(cs0),V(bs0),V(cs1),V(bs1)
-.model BC546B NPN(Is=7.852e-14 Bf=344.9 Nf=1 Vaf=63 Ikf=0.0996 Ise=1.639e-13 Ne=1.5 Br=4 Rb=32.16 Rc=4.106 Cje=1.184e-11 Mje=0.33 Vje=0.75 Cjc=4.093e-12 Mjc=0.33 Vjc=0.75 Tf=4.893e-10 Tr=2.447e-8 Xtb=1.5 Vceo=65 Icrating=0.1 mfg=onsemi)
+.model BC546B NPN(Is=7.852e-14 Bf=344.9 Nf=1 Vaf=63 Ikf=0.0996 Ise=1.639e-13 Ne=1.5 Br=1.163 Rb=32.16 Rc=1.222 Cje=1.184e-11 Mje=0.33 Vje=0.75 Cjc=4.093e-12 Mjc=0.33 Vjc=0.75 Tf=4.893e-10 Tr=2.447e-8 Xtb=1.5 Vceo=65 Icrating=0.1 mfg=onsemi)
 * hFE and VBE: base held at 0 V, emitter current forced, collector at VCE - 0.62 V
 Vb0 b0 0 0
 Ie0 e0 0 1.007e-5
