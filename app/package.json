@@ -11,6 +11,7 @@
     "dev:web": "pnpm build:wasm && pnpm build:raster && vite --mode web",
     "build:web": "pnpm build:wasm && pnpm build:raster && tsc -b && vite build --mode web --outDir dist-web",
     "preview:web": "vite preview --mode web --outDir dist-web",
+    "deploy:web": "node scripts/deploy-web.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e:edit": "node tests/e2e/schematic-edit/run.mjs",
@@ -60,6 +61,7 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.1",
     "vite": "^8.3.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "wrangler": "4.149.0"
   }
 }

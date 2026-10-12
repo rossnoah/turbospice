@@ -1,0 +1,22 @@
+// turbospice.net: the browser build (`pnpm build:web` → dist-web) served as
+// static assets by the `turbospice-web` Worker. There is no Worker script.
+// Response headers (cross-origin isolation, caching) come from dist-web/_headers,
+// written by build/webEngine.ts. Deploy with `pnpm deploy:web`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "turbospice-web",
+  "account_id": "390f7477744c86070d83044c87978617",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist-web",
+    // Unknown paths serve index.html (the app routes on the client).
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "turbospice.net", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true }
+  }
+}
