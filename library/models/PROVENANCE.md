@@ -59,6 +59,36 @@ Per-part options in `datasheet_figures.json` (library-2 additions):
 - The MPSH10/MMBTH10 datasheet prints a vendor SPICE model. It was not used: the fit takes
   only the table limits and the typical-characteristics figures, like every other part.
 
+Library-3 (the LTspice-catalogue sweep, 2026-10) adds about 1,950 parts. Their figures were
+read by one agent per part (or per zener series) following `library/tools/extraction_brief.md`,
+checked value by value against the datasheet by a second agent that downloaded it on its own,
+and disputed values settled by a third. Only parts the checker confirmed are merged; parts
+whose datasheet lacks a field the fit needs are left out, never filled in. A merged part ships
+only if its fitted model meets every datasheet check; the others are listed under `held` in
+`datasheet_figures.json` (with the checks they miss) and `fit_models.py` skips them. The per-part
+records, with datasheet URLs and notes, are in `library/models/staging/` (and `pilot/`,
+`wave1/`). The part *names* follow LTspice's catalogue so existing schematics resolve; every
+number comes from the manufacturer's datasheet. Fitting additions for these parts:
+
+- **MOSFET `mtriode`:** when two RDS(on) points and gfs disagree on one square law by more
+  than 15%, Kp comes from gfs (saturation) and VDMOS's `mtriode` carries the triode
+  conductance the RDS(on) points need.
+- **MOSFET source degeneration:** where Rs = Rx/4 would pull the measured gfs = g/(1 + g Rs)
+  more than 15% below the datasheet (high-voltage parts, mostly drift resistance), Rs is
+  kept below 0.3/gfs and Kp comes from the intrinsic g = gfs/(1 − gfs Rs).
+- **MOSFET transfer curves:** VGS(th) is weighted like 25 transfer points when the plain fit
+  misses a datasheet typical by more than 15%.
+- **BJT VCE(sat) curves:** with two or more typical VCE(sat) points, Br (the intrinsic
+  Ebers-Moll part, which sets VCE(sat) at low current) and Rc are fitted to all of them.
+- **Rectifiers with forward data only at amperes:** when the three-point fit needs an Is
+  above a fifth of the leakage limit (or 1 µA), it is refitted with N ≤ 2, Is under that
+  bound and SPICE's high-injection knee `Ikf`.
+- **Zener NBV below 1:** sharp low-voltage zeners need it to meet ZZK at IZK.
+- **Diode trr calibration:** `library/tools/calibrate_trr.py` sets Tt by simulating the
+  datasheet trr circuit when the charge-control estimate misses the typical (the junction
+  capacitance dominates Schottky and small fast diodes); the result is stored as `tt` with a
+  `tt_note`, as for 1N4148.
+
 Where a datasheet gives only a limit, the fit uses a fraction of it. The fraction is stated
 in the fitting code: 0.8 × the limit for RDS(on), 0.75 × for Qg, and 0.5 × for VCE(sat). The
 test then checks the limit itself.
