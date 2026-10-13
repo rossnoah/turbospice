@@ -10,7 +10,7 @@ A circuit simulator and schematic editor. It reads LTspice and KiCad designs tod
   - published literature (SPICE3, Nagel, Kundert, the device model manuals);
   - permissively licensed reference code, with attribution;
   - black-box oracle runs.
-- **Never read decompiled or disassembled output:** `re/notes/` (local, untracked), `*.asm`, Ghidra projects. Never transcribe binary logic into code.
+- **Never read decompiled or disassembled output** (`*.asm`, Ghidra projects, reverse-engineering notes). None of it is kept in the repo. Never transcribe binary logic into code.
 - **Never ship ADI's files:** symbols, models, help text, examples or icons. Our tests use our own circuits.
 - **Never decrypt vendor-encrypted models.**
 
