@@ -147,6 +147,26 @@ function num(v: PltValue | undefined): number | null {
   return null;
 }
 
+/** LTspice's key for each setting we read or write. They must match for files to round-trip. */
+const FILE_KEY = {
+  real: "PltReal",
+  imag: "PltImag",
+  representation: "Representation",
+  nyquistLegacy: "Nyquist",
+  magnitude: "PltMag",
+  phase: "PltPhi",
+  groupDelay: "PltDel",
+  grid: "GridStyle",
+  xExpression: "Parametric",
+  eye: "EyeDiagram",
+  eyeBaudRate: "Baudrate",
+  eyePeriodLegacy: "EyeDiagPeriod",
+  eyeDelay: "EyeDiagDelay",
+  eyePeriods: "NeyeDiagPeriods",
+  eyeStart: "TeyeStart",
+  stepLegend: "StepLegend",
+} as const;
+
 const dB = (v: number) => 20 * Math.log10(v);
 
 const STYLE_IDX: LineStyle[] = ["solid", "dash", "dot", "dashdot"];
@@ -244,14 +264,14 @@ export function applyPlotSettings(base: ViewState, doc: PlotSettingsDoc, ds: Wav
     }
     const log = ints(get(pp.props, "Log"));
     if (xLog === null && log.length) xLog = log[0] === 1;
-    const real = ints(get(pp.props, "PltReal"))[0] ?? 0;
-    const imag = ints(get(pp.props, "PltImag"))[0] ?? 0;
-    const rep = ints(get(pp.props, "Representation"))[0] ?? (ints(get(pp.props, "Nyquist"))[0] ? 1 : 0);
+    const real = ints(get(pp.props, FILE_KEY.real))[0] ?? 0;
+    const imag = ints(get(pp.props, FILE_KEY.imag))[0] ?? 0;
+    const rep = ints(get(pp.props, FILE_KEY.representation))[0] ?? (ints(get(pp.props, FILE_KEY.nyquistLegacy))[0] ? 1 : 0);
     if (ds.complex) {
       pane.complexMode = rep === 1 || rep === 2 ? "nyquist" : rep === 3 || real || imag ? "reim" : "bode";
       pane.yScale = log[1] === 2 ? "db" : log[1] === 1 ? "log" : pane.complexMode === "bode" && log.length ? "lin" : pane.yScale;
-      const phi = ints(get(pp.props, "PltPhi"));
-      const del = ints(get(pp.props, "PltDel"))[0] ?? 0;
+      const phi = ints(get(pp.props, FILE_KEY.phase));
+      const del = ints(get(pp.props, FILE_KEY.groupDelay))[0] ?? 0;
       pane.phase = del ? "groupDelay" : phi.length && phi[0] === 0 ? "none" : "phase";
       pane.unwrap = (phi[1] ?? 0) === 1;
     } else {
@@ -270,16 +290,16 @@ export function applyPlotSettings(base: ViewState, doc: PlotSettingsDoc, ds: Wav
     if (pane.y2 && pane.y2Scale === "log" && !(pane.y2.min > 0)) pane.y2 = null;
     pane.ticks = { x: xTick, y: pane.yScale === "lin" || !ds.complex ? axisTick(get(pp.props, "Y[0]")) : null, y2: axisTick(get(pp.props, "Y[1]")) };
     if (pane.yScale !== "lin" && !ds.complex) pane.ticks.y = null;
-    const grid = ints(get(pp.props, "GridStyle"))[0];
+    const grid = ints(get(pp.props, FILE_KEY.grid))[0];
     if (grid !== undefined) base = { ...base, grid: grid !== 0 };
-    const par = get(pp.props, "Parametric");
+    const par = get(pp.props, FILE_KEY.xExpression);
     if (!xExpr && par?.kind === "str" && par.value.trim()) xExpr = par.value.trim();
-    if (!eye && (ints(get(pp.props, "EyeDiagram"))[0] ?? 0) === 1) {
-      const baud = num(get(pp.props, "Baudrate"));
-      const period = baud && baud > 0 ? 1 / baud : num(get(pp.props, "EyeDiagPeriod"));
-      if (period && period > 0) eye = { period, delay: num(get(pp.props, "EyeDiagDelay")) ?? 0, periods: ints(get(pp.props, "NeyeDiagPeriods"))[0] ?? 2, start: num(get(pp.props, "TeyeStart")) ?? 0 };
+    if (!eye && (ints(get(pp.props, FILE_KEY.eye))[0] ?? 0) === 1) {
+      const baud = num(get(pp.props, FILE_KEY.eyeBaudRate));
+      const period = baud && baud > 0 ? 1 / baud : num(get(pp.props, FILE_KEY.eyePeriodLegacy));
+      if (period && period > 0) eye = { period, delay: num(get(pp.props, FILE_KEY.eyeDelay)) ?? 0, periods: ints(get(pp.props, FILE_KEY.eyePeriods))[0] ?? 2, start: num(get(pp.props, FILE_KEY.eyeStart)) ?? 0 };
     }
-    if (get(pp.props, "StepLegend")) annotateSteps = true;
+    if (get(pp.props, FILE_KEY.stepLegend)) annotateSteps = true;
     const w = num(get(pp.props, "PaneWeight"));
     if (w && w > 0) pane.weight = w;
     readAnnotations(pp, pane);
@@ -394,7 +414,7 @@ export function sectionFor(state: ViewState, ds: WaveDataset, cache: SeriesCache
     });
     if (cols.some((c) => c !== null)) props.push({ key: "TraceColors", value: { kind: "raw", value: cols.map((c, i) => c ?? String((color - cols.length + i) % 10)).join(" ") } });
     if (pane.traces.some((t) => t.radix)) props.push({ key: "TraceRadix", value: { kind: "raw", value: pane.traces.map((t) => t.radix ?? "-").join(" ") } });
-    if (state.xExpr && win.kind === "param") props.push({ key: "Parametric", value: { kind: "str", value: state.xExpr } });
+    if (state.xExpr && win.kind === "param") props.push({ key: FILE_KEY.xExpression, value: { kind: "str", value: state.xExpr } });
     // A range is "manual" (flag 1) only when it differs from what autoscaling gives.
     const runs = selectedRuns(ds, state, pane);
     const xAuto = m.xKind === "axis" ? fullX(ds, cache, runs, m.xLog) : null;
@@ -412,31 +432,31 @@ export function sectionFor(state: ViewState, ds: WaveDataset, cache: SeriesCache
     props.push({ key: "Y[1]", value: axisValue(m.axes[1]?.range ?? null, !!m.axes[1]?.log, y1Manual ? 1 : 0, m.axes[1]?.tick ?? null) });
     const ylog = complex ? (pane.complexMode === "bode" ? (pane.yScale === "db" ? 2 : pane.yScale === "log" ? 1 : 0) : 0) : pane.yScale === "log" ? 1 : 0;
     props.push({ key: "Log", value: { kind: "ints", value: [m.xLog ? 1 : 0, ylog, !complex && pane.y2Scale === "log" ? 1 : 0] } });
-    props.push({ key: "GridStyle", value: { kind: "int", value: state.grid ? 1 : 0 } });
+    props.push({ key: FILE_KEY.grid, value: { kind: "int", value: state.grid ? 1 : 0 } });
     if (complex) {
       if (bode) {
-        props.push({ key: "PltMag", value: { kind: "int", value: 1 } });
-        if (pane.phase !== "none") props.push({ key: "PltPhi", value: { kind: "ints", value: [pane.phase === "phase" ? 1 : 0, pane.unwrap ? 1 : 0] } });
-        else props.push({ key: "PltPhi", value: { kind: "ints", value: [0, pane.unwrap ? 1 : 0] } });
-        if (pane.phase === "groupDelay") props.push({ key: "PltDel", value: { kind: "int", value: 1 } });
+        props.push({ key: FILE_KEY.magnitude, value: { kind: "int", value: 1 } });
+        if (pane.phase !== "none") props.push({ key: FILE_KEY.phase, value: { kind: "ints", value: [pane.phase === "phase" ? 1 : 0, pane.unwrap ? 1 : 0] } });
+        else props.push({ key: FILE_KEY.phase, value: { kind: "ints", value: [0, pane.unwrap ? 1 : 0] } });
+        if (pane.phase === "groupDelay") props.push({ key: FILE_KEY.groupDelay, value: { kind: "int", value: 1 } });
       } else if (pane.complexMode === "reim") {
-        props.push({ key: "PltReal", value: { kind: "int", value: 1 } });
-        props.push({ key: "PltImag", value: { kind: "int", value: 1 } });
-        props.push({ key: "Representation", value: { kind: "int", value: REP.reim } });
+        props.push({ key: FILE_KEY.real, value: { kind: "int", value: 1 } });
+        props.push({ key: FILE_KEY.imag, value: { kind: "int", value: 1 } });
+        props.push({ key: FILE_KEY.representation, value: { kind: "int", value: REP.reim } });
       } else {
-        props.push({ key: "Representation", value: { kind: "int", value: REP.nyquist } });
+        props.push({ key: FILE_KEY.representation, value: { kind: "int", value: REP.nyquist } });
       }
     }
     if (state.eye && win.kind === "eye") {
-      props.push({ key: "EyeDiagram", value: { kind: "int", value: 1 } });
-      props.push({ key: "Baudrate", value: { kind: "raw", value: g15(1 / state.eye.period) } });
-      props.push({ key: "EyeDiagDelay", value: { kind: "raw", value: g15(state.eye.delay) } });
-      props.push({ key: "NeyeDiagPeriods", value: { kind: "int", value: state.eye.periods } });
-      props.push({ key: "TeyeStart", value: { kind: "raw", value: g15(state.eye.start) } });
+      props.push({ key: FILE_KEY.eye, value: { kind: "int", value: 1 } });
+      props.push({ key: FILE_KEY.eyeBaudRate, value: { kind: "raw", value: g15(1 / state.eye.period) } });
+      props.push({ key: FILE_KEY.eyeDelay, value: { kind: "raw", value: g15(state.eye.delay) } });
+      props.push({ key: FILE_KEY.eyePeriods, value: { kind: "int", value: state.eye.periods } });
+      props.push({ key: FILE_KEY.eyeStart, value: { kind: "raw", value: g15(state.eye.start) } });
     }
     if (weights.size > 1) props.push({ key: "PaneWeight", value: { kind: "raw", value: g15(pane.weight) } });
     for (const a of pane.annotations) props.push(annotationProp(a));
-    if (state.annotateSteps && ds.runs.length > 1 && pane.id === state.panes[0].id) props.push({ key: "StepLegend", value: { kind: "point", value: [0, 0] } });
+    if (state.annotateSteps && ds.runs.length > 1 && pane.id === state.panes[0].id) props.push({ key: FILE_KEY.stepLegend, value: { kind: "point", value: [0, 0] } });
     return { props };
   });
   const props: PltProp[] = [{ key: "Npanes", value: { kind: "int", value: panes.length } }];
