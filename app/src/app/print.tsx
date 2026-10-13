@@ -1,16 +1,21 @@
 /**
  * Print, Print Preview and Export PDF.
  *
- * The active document is rendered at full extent into an off-screen canvas
- * (schematics and symbols through the schematic renderer, plots from their
- * canvases, netlists as text pages), in print colours, optionally in black
- * and white and with a title block. Export PDF writes those page images into
- * a PDF (printPdf.ts), which works the same in the browser and the desktop
- * app. Print puts the pages in a print-only layer and calls the browser's
- * print, so the shell (ribbon, docks) never reaches the paper.
+ * The active document is rendered at full extent as SVG pages (schematics
+ * and symbols through the schematic renderer, plots through the plot image
+ * recorder, netlists as text pages), in print colours, optionally in black
+ * and white and with a title block. Export PDF turns those pages into a
+ * vector PDF in raster.wasm (svg2pdf), which works the same in the browser
+ * and the desktop app. Print puts the pages in a print-only layer and calls
+ * the browser's print, so the shell (ribbon, docks) never reaches the paper.
+ *
+ * Nothing here reads pixels back from a canvas: browsers can block that
+ * (Firefox's `privacy.resistFingerprinting` and canvas randomisation), which
+ * once made Export PDF save a placeholder image. Only builds without
+ * raster.wasm fall back to drawing the SVG into a canvas for a JPEG PDF.
  *
  * Extension point: a document may implement `printPages(opts)` to render its
- * own pages (the waveform viewer's plot image API, P1-47).
+ * own pages.
  */
 import { Download, Printer } from "lucide-react";
 import { useEffect, useState, type JSX } from "react";
@@ -28,6 +33,10 @@ import { Dialog, openModal } from "../ui/modal";
 import { notify } from "../ui/toast";
 import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
+import { svgsToPdf } from "../raster/raster";
+import { WaveformController } from "../waveform/controller";
+import { recordPlot } from "../waveform/exportImage";
+import { parseCss, toSvg } from "../waveform/vector";
 import { buildPdf, dataUrlBytes, PAGE_SIZES } from "./printPdf";
 
 export interface PrintOptions {
@@ -47,9 +56,16 @@ export const defaultPrintOptions = (): PrintOptions => ({
   scale: 3,
 });
 
+/** One page: an SVG document of `width` × `height` px. */
+export interface PrintPage {
+  svg: string;
+  width: number;
+  height: number;
+}
+
 /** Documents that render their own print pages. */
 interface Printable {
-  printPages(opts: PrintOptions): Promise<HTMLCanvasElement[]>;
+  printPages(opts: PrintOptions): Promise<PrintPage[]>;
 }
 
 const MAX_PX = 4200;
@@ -71,18 +87,7 @@ function drawFitted(ctx: CanvasRenderingContext2D, scene: Scene, f: ReturnType<t
   withTheme("light", () => renderScene(ctx, { w: f.w, h: f.h, dpr: 1 }, scene, { scale: f.s, ox: f.ox, oy: f.oy }, emptyOverlay(), { grid: false, unconnPins: false, anchors: false }));
 }
 
-/** Fit a scene's extent into a canvas (print colours, no grid or editing marks). */
-export function renderSceneImage(scene: Scene, scale: number, maxPx = MAX_PX): HTMLCanvasElement {
-  const f = fitScene(scene, scale, maxPx);
-  const canvas = document.createElement("canvas");
-  canvas.width = f.w;
-  canvas.height = f.h;
-  const ctx = canvas.getContext("2d");
-  if (ctx) drawFitted(ctx, scene, f);
-  return canvas;
-}
-
-/** The same image as `renderSceneImage`, as an SVG document. */
+/** A scene's extent (print colours, no grid or editing marks) as an SVG document. */
 export function renderSceneSvg(scene: Scene, scale: number, maxPx = MAX_PX): string {
   const f = fitScene(scene, scale, maxPx);
   const svg = new SvgContext(f.w, f.h);
@@ -102,19 +107,25 @@ export async function renderSchematicSvgDoc(sch: Schematic, opts: { scale?: numb
   return renderSceneSvg(buildScene(sch, lib.get), opts.scale ?? 2, opts.maxPx ?? MAX_PX);
 }
 
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 /** Black and white: anything darker than near-white becomes a shade of black. */
-export function toMonochrome(canvas: HTMLCanvasElement): void {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    const v = lum > 235 ? 255 : Math.round(lum * 0.3);
-    d[i] = d[i + 1] = d[i + 2] = v;
-  }
-  ctx.putImageData(img, 0, 0);
+export function monochromeColor(c: string): string {
+  const v = c.trim();
+  if (!v || v === "none" || v.startsWith("url(") || v === "currentColor") return c;
+  const p = parseCss(v);
+  const lum = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
+  const g = lum > 235 ? 255 : Math.round(lum * 0.3);
+  return `rgb(${g},${g},${g})`;
 }
+
+/** An SVG document with every fill and stroke colour made black and white. */
+export function monochromeSvg(svg: string): string {
+  return svg.replace(/\b(fill|stroke|stop-color)="([^"]*)"/g, (_, attr: string, c: string) => `${attr}="${monochromeColor(c)}"`);
+}
+
+/** The content of an SVG document without its XML declaration, for nesting. */
+const svgBody = (svg: string) => svg.replace(/^\s*<\?xml[^>]*\?>\s*/, "");
 
 function paperAspect(opts: PrintOptions, w: number, h: number): { pw: number; ph: number } {
   const p = PAGE_SIZES[opts.paper];
@@ -123,35 +134,32 @@ function paperAspect(opts: PrintOptions, w: number, h: number): { pw: number; ph
 }
 
 /** White page background plus an optional title block strip at the bottom. */
-function finishPage(img: HTMLCanvasElement, doc: DocController, opts: PrintOptions, page: number, pages: number): HTMLCanvasElement {
+export function finishPage(img: PrintPage, label: string, opts: PrintOptions, page: number, pages: number, date = new Date()): PrintPage {
   const strip = opts.titleBlock ? Math.max(36, Math.round(img.height * 0.045)) : 0;
-  const out = document.createElement("canvas");
-  out.width = img.width;
-  out.height = img.height + strip;
-  const ctx = out.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, out.width, out.height);
-  ctx.drawImage(img, 0, 0);
+  const w = img.width;
+  const h = img.height + strip;
+  const parts = [`<rect width="${w}" height="${h}" fill="#ffffff"/>`, svgBody(img.svg)];
   if (strip) {
     const y = img.height;
-    ctx.strokeStyle = "#222";
-    ctx.lineWidth = Math.max(1, strip / 30);
-    ctx.strokeRect(ctx.lineWidth, y + ctx.lineWidth, out.width - 2 * ctx.lineWidth, strip - 2 * ctx.lineWidth);
-    ctx.fillStyle = "#111";
+    const lw = Math.max(1, strip / 30);
     const fs = Math.round(strip * 0.42);
-    ctx.font = `600 ${fs}px Arial, sans-serif`;
-    ctx.textBaseline = "middle";
-    ctx.fillText(doc.path ?? doc.title(), strip * 0.4, y + strip / 2, out.width * 0.6);
-    ctx.font = `${fs}px Arial, sans-serif`;
-    ctx.textAlign = "right";
-    const right = `${new Date().toLocaleDateString()}  ·  ${pages > 1 ? `page ${page} of ${pages}  ·  ` : ""}TurboSpice`;
-    ctx.fillText(right, out.width - strip * 0.4, y + strip / 2);
+    const ty = y + strip / 2;
+    const right = `${date.toLocaleDateString()}  ·  ${pages > 1 ? `page ${page} of ${pages}  ·  ` : ""}TurboSpice`;
+    // Keep the label inside 60% of the width (about 0.55 em per character).
+    const room = Math.floor((w * 0.6) / (fs * 0.55));
+    const name = label.length > room ? `…${label.slice(label.length - room + 1)}` : label;
+    parts.push(
+      `<rect x="${lw * 1.5}" y="${y + lw * 1.5}" width="${w - 3 * lw}" height="${strip - 3 * lw}" fill="none" stroke="#222222" stroke-width="${lw}"/>`,
+      `<text x="${strip * 0.4}" y="${ty}" font-family="Arial, sans-serif" font-size="${fs}" font-weight="600" fill="#111111" dominant-baseline="central" xml:space="preserve">${esc(name)}</text>`,
+      `<text x="${w - strip * 0.4}" y="${ty}" font-family="Arial, sans-serif" font-size="${fs}" fill="#111111" text-anchor="end" dominant-baseline="central" xml:space="preserve">${esc(right)}</text>`,
+    );
   }
-  if (opts.monochrome) toMonochrome(out);
-  return out;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n${parts.join("\n")}\n</svg>\n`;
+  if (opts.monochrome) svg = monochromeSvg(svg);
+  return { svg, width: w, height: h };
 }
 
-function netlistPages(text: string, opts: PrintOptions): HTMLCanvasElement[] {
+export function netlistPages(text: string, opts: PrintOptions): PrintPage[] {
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
   const p = PAGE_SIZES[opts.paper];
   const portrait = opts.orientation !== "landscape";
@@ -160,64 +168,78 @@ function netlistPages(text: string, opts: PrintOptions): HTMLCanvasElement[] {
   const fs = 18;
   const lh = Math.round(fs * 1.35);
   const per = Math.floor((ph - 80) / lh);
-  const out: HTMLCanvasElement[] = [];
+  const h = ph - (opts.titleBlock ? 40 : 0);
+  const out: PrintPage[] = [];
   for (let i = 0; i < Math.max(1, lines.length); i += per) {
-    const c = document.createElement("canvas");
-    c.width = pw;
-    c.height = ph - (opts.titleBlock ? 40 : 0);
-    const ctx = c.getContext("2d")!;
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = "#111";
-    ctx.font = `${fs}px Menlo, Consolas, monospace`;
-    ctx.textBaseline = "top";
-    lines.slice(i, i + per).forEach((l, j) => ctx.fillText(l.replace(/\t/g, "    "), 40, 40 + j * lh, pw - 80));
-    out.push(c);
+    const rows = lines
+      .slice(i, i + per)
+      .map((l, j) => `<text x="40" y="${40 + j * lh}" dominant-baseline="hanging" xml:space="preserve">${esc(l.replace(/\t/g, "    "))}</text>`);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${h}" viewBox="0 0 ${pw} ${h}">\n<rect width="${pw}" height="${h}" fill="#ffffff"/>\n<g font-family="Menlo, Consolas, monospace" font-size="${fs}" fill="#111111">\n${rows.join("\n")}\n</g>\n</svg>\n`;
+    out.push({ svg, width: pw, height: h });
   }
   return out;
 }
 
-/** The plot canvases of a document's view, stacked (until the plot image API lands). */
-function viewCanvases(doc: DocController): HTMLCanvasElement[] {
-  const host = document.querySelector(`[data-doc-view="${doc.id}"]`);
-  const cs = host ? [...host.querySelectorAll("canvas")].filter((c) => c.width > 0 && c.height > 0) : [];
-  if (!cs.length) return [];
-  const w = Math.max(...cs.map((c) => c.width));
-  const h = cs.reduce((s, c) => s + c.height, 0);
-  const out = document.createElement("canvas");
-  out.width = w;
-  out.height = h;
-  const ctx = out.getContext("2d")!;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, w, h);
-  let y = 0;
-  for (const c of cs) {
-    ctx.drawImage(c, 0, y);
-    y += c.height;
-  }
-  return [out];
-}
-
 /** Render the pages of a document for printing or PDF. */
-export async function printPages(doc: DocController, opts: PrintOptions): Promise<HTMLCanvasElement[]> {
-  let raw: HTMLCanvasElement[];
+export async function printPages(doc: DocController, opts: PrintOptions): Promise<PrintPage[]> {
+  let raw: PrintPage[];
   const own = doc as unknown as Partial<Printable>;
   if (typeof own.printPages === "function") raw = await own.printPages(opts);
   else if (doc instanceof SchematicController) {
     await Promise.all(doc.schematic.symbols.map((s) => doc.loadSymbol(s.name)));
-    raw = [renderSceneImage(doc.scene(), opts.scale)];
+    const f = fitScene(doc.scene(), opts.scale, MAX_PX);
+    raw = [{ svg: renderSceneSvg(doc.scene(), opts.scale), width: f.w, height: f.h }];
   } else if (doc instanceof NetlistController) raw = netlistPages(doc.text(), opts);
-  else raw = viewCanvases(doc);
-  return raw.map((c, i) => finishPage(c, doc, opts, i + 1, raw.length));
+  else if (doc instanceof WaveformController) {
+    const rec = recordPlot(doc, { format: "svg", palette: "print" });
+    raw = [{ svg: toSvg(rec), width: rec.width, height: rec.height }];
+  } else raw = [];
+  const label = doc.path ?? doc.title();
+  return raw.map((c, i) => finishPage(c, label, opts, i + 1, raw.length));
 }
 
-/** PDF bytes for the given pages. */
-export function pagesToPdf(pages: HTMLCanvasElement[], opts: PrintOptions, title?: string): Uint8Array {
+/** A blob URL showing a page (for `<img>`); revoke it when done. */
+const pageUrl = (p: PrintPage) => URL.createObjectURL(new Blob([p.svg], { type: "image/svg+xml" }));
+
+/** JPEG bytes of a page drawn into a canvas: only for builds without raster.wasm. */
+async function pageJpeg(p: PrintPage): Promise<Uint8Array> {
+  const url = pageUrl(p);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(2, 4200 / Math.max(p.width, p.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(p.width * scale));
+    c.height = Math.max(1, Math.round(p.height * scale));
+    const ctx = c.getContext("2d");
+    if (!ctx) throw new Error("no 2D canvas available");
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return dataUrlBytes(c.toDataURL("image/jpeg", 0.92));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+const PDF_MARGIN = 28;
+
+/** PDF bytes for the given pages: vector through raster.wasm, else JPEG pages. */
+export async function pagesToPdf(pages: PrintPage[], opts: PrintOptions, title?: string): Promise<Uint8Array> {
   const first = pages[0];
   const { pw, ph } = paperAspect(opts, first?.width ?? 1, first?.height ?? 1);
+  const pdf = await svgsToPdf(
+    pages.map((p) => p.svg),
+    { pageWidth: pw, pageHeight: ph, margin: PDF_MARGIN },
+    title,
+  );
+  if (pdf) return pdf;
+  const jpegs = await Promise.all(pages.map(pageJpeg));
   return buildPdf(
-    pages.map((c) => ({ jpeg: dataUrlBytes(c.toDataURL("image/jpeg", 0.92)), width: c.width, height: c.height })),
-    { pageWidth: pw, pageHeight: ph, title },
+    pages.map((p, i) => {
+      const scale = Math.min(2, 4200 / Math.max(p.width, p.height));
+      return { jpeg: jpegs[i], width: Math.max(1, Math.round(p.width * scale)), height: Math.max(1, Math.round(p.height * scale)) };
+    }),
+    { pageWidth: pw, pageHeight: ph, margin: PDF_MARGIN, title },
   );
 }
 
@@ -235,13 +257,13 @@ export async function exportPdf(doc: DocController | null = workspace.activeDoc(
   }
   const path = await bridge.saveDialog({ title: "Export PDF", filters: [{ name: "PDF", extensions: ["pdf"] }], defaultPath: pdfName(doc), export: true });
   if (!path) return null;
-  await bridge.writeFile(path, pagesToPdf(pages, opts, doc.title()));
+  await bridge.writeFile(path, await pagesToPdf(pages, opts, doc.title()));
   notify(`Exported ${basename(path)}`, "success", 2200);
   return path;
 }
 
 /** Print through the browser: pages go into a print-only layer; the shell is hidden by print CSS. */
-export function printCanvases(pages: HTMLCanvasElement[], opts: PrintOptions): void {
+export function printSvgPages(pages: PrintPage[], opts: PrintOptions): void {
   const layer = document.createElement("div");
   layer.className = "ts-print-layer";
   const style = document.createElement("style");
@@ -254,37 +276,48 @@ export function printCanvases(pages: HTMLCanvasElement[], opts: PrintOptions): v
 }
 @media screen { .ts-print-layer { display: none; } }`;
   layer.appendChild(style);
-  for (const c of pages) {
+  const urls = pages.map(pageUrl);
+  const imgs = urls.map((url) => {
     const img = document.createElement("img");
-    img.src = c.toDataURL("image/png");
+    img.src = url;
     layer.appendChild(img);
-  }
+    return img;
+  });
   document.body.appendChild(layer);
+  let done = false;
   const cleanup = () => {
+    if (done) return;
+    done = true;
     layer.remove();
+    urls.forEach((u) => URL.revokeObjectURL(u));
     window.removeEventListener("afterprint", cleanup);
   };
   window.addEventListener("afterprint", cleanup);
-  // Images decode asynchronously; print on the next frame.
-  requestAnimationFrame(() => {
-    window.print();
-    setTimeout(cleanup, 60_000);
-  });
+  // Print once the page images have decoded.
+  void Promise.allSettled(imgs.map((i) => i.decode())).then(() =>
+    requestAnimationFrame(() => {
+      window.print();
+      setTimeout(cleanup, 60_000);
+    }),
+  );
 }
 
 function PrintDialog({ doc, onClose }: { doc: DocController; onClose: () => void }): JSX.Element {
   const [opts, setOpts] = useState<PrintOptions>(defaultPrintOptions);
-  const [pages, setPages] = useState<HTMLCanvasElement[] | null>(null);
+  const [pages, setPages] = useState<PrintPage[] | null>(null);
   const [preview, setPreview] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
+    let urls: string[] = [];
     void printPages(doc, opts).then((p) => {
       if (!live) return;
+      urls = p.map(pageUrl);
       setPages(p);
-      setPreview(p.map((c) => c.toDataURL("image/png")));
+      setPreview(urls);
     });
     return () => {
       live = false;
+      urls.forEach((u) => URL.revokeObjectURL(u));
     };
   }, [doc, opts]);
   const set = (patch: Partial<PrintOptions>) => {
@@ -318,7 +351,7 @@ function PrintDialog({ doc, onClose }: { doc: DocController; onClose: () => void
             className="ts-btn primary"
             disabled={!pages?.length}
             onClick={() => {
-              if (pages) printCanvases(pages, opts);
+              if (pages) printSvgPages(pages, opts);
               onClose();
             }}
           >

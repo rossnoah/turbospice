@@ -1,9 +1,11 @@
-//! SVG to PNG for the app's image export (schematic and plot PNG, Copy Image).
+//! SVG to PNG for the app's image export (schematic and plot PNG, Copy Image),
+//! and SVG pages to a vector PDF (Export PDF).
 //!
-//! The app already writes every drawing as SVG; rasterising that here instead
-//! of reading pixels back from a browser canvas keeps PNG export working where
-//! the browser blocks canvas readback (Firefox's `privacy.resistFingerprinting`
-//! returns a placeholder image), and makes the output identical everywhere.
+//! The app already writes every drawing as SVG; converting that here instead
+//! of reading pixels back from a browser canvas keeps PNG and PDF export
+//! working where the browser blocks canvas readback (Firefox's
+//! `privacy.resistFingerprinting` and canvas randomisation return a
+//! placeholder or noisy image), and makes the output identical everywhere.
 //!
 //! Text uses the bundled Arimo (SIL OFL 1.1), subset to Latin-1, Greek and
 //! common symbols, with a DejaVu Sans symbols subset for the glyphs Arimo
@@ -36,6 +38,10 @@ pub enum RasterError {
     TooLarge(u32, u32),
     #[error("PNG encoding failed: {0}")]
     Png(String),
+    #[error("PDF conversion failed: {0}")]
+    Pdf(String),
+    #[error("invalid page size {0} × {1} pt")]
+    Page(f32, f32),
 }
 
 fn fonts() -> Arc<fontdb::Database> {
@@ -57,17 +63,96 @@ fn fonts() -> Arc<fontdb::Database> {
     .clone()
 }
 
-/// Rasterise an SVG document at `scale` output pixels per SVG pixel and encode it as PNG.
-pub fn svg_to_png(svg: &[u8], scale: f32) -> Result<Vec<u8>, RasterError> {
-    if !(scale.is_finite() && scale > 0.0) {
-        return Err(RasterError::Scale(scale));
-    }
+fn parse(svg: &[u8]) -> Result<usvg::Tree, RasterError> {
     let opt = usvg::Options {
         font_family: FAMILY.into(),
         fontdb: fonts(),
         ..Default::default()
     };
-    let tree = usvg::Tree::from_data(svg, &opt)?;
+    Ok(usvg::Tree::from_data(svg, &opt)?)
+}
+
+/// Paper for [`svgs_to_pdf`], in points (1/72 in).
+#[derive(Debug, Clone, Copy)]
+pub struct PdfLayout {
+    pub page_width: f32,
+    pub page_height: f32,
+    /// Blank border on every side.
+    pub margin: f32,
+}
+
+/// A vector PDF with one page per SVG document: each drawing scaled to fit
+/// inside the margins (keeping its aspect ratio) and centred. Text stays text,
+/// in the bundled font (subset and embedded).
+pub fn svgs_to_pdf(
+    pages: &[&[u8]],
+    layout: PdfLayout,
+    title: Option<&str>,
+) -> Result<Vec<u8>, RasterError> {
+    use pdf_writer::{Content, Finish, Name, Pdf, Rect, Ref, TextStr};
+
+    let PdfLayout {
+        page_width: pw,
+        page_height: ph,
+        margin,
+    } = layout;
+    let avail_w = pw - 2.0 * margin;
+    let avail_h = ph - 2.0 * margin;
+    if !(avail_w.is_finite() && avail_h.is_finite() && avail_w > 0.0 && avail_h > 0.0) {
+        return Err(RasterError::Page(pw, ph));
+    }
+    let mut alloc = Ref::new(1);
+    let catalog = alloc.bump();
+    let tree_id = alloc.bump();
+    let info = alloc.bump();
+    let mut pdf = Pdf::new();
+    let mut kids = Vec::with_capacity(pages.len());
+    for svg in pages {
+        let tree = parse(svg)?;
+        let (chunk, root) = svg2pdf::to_chunk(&tree, svg2pdf::ConversionOptions::default())
+            .map_err(|e| RasterError::Pdf(e.to_string()))?;
+        let mut map = std::collections::HashMap::new();
+        let chunk = chunk.renumber(|old| *map.entry(old).or_insert_with(|| alloc.bump()));
+        let image = map[&root];
+        let size = tree.size();
+        let s = (avail_w / size.width()).min(avail_h / size.height());
+        let (w, h) = (size.width() * s, size.height() * s);
+        let page_id = alloc.bump();
+        let content_id = alloc.bump();
+        let name = Name(b"S0");
+        let mut page = pdf.page(page_id);
+        page.media_box(Rect::new(0.0, 0.0, pw, ph));
+        page.parent(tree_id);
+        page.contents(content_id);
+        page.resources().x_objects().pair(name, image);
+        page.finish();
+        let mut content = Content::new();
+        content
+            .save_state()
+            .transform([w, 0.0, 0.0, h, (pw - w) / 2.0, (ph - h) / 2.0])
+            .x_object(name)
+            .restore_state();
+        pdf.stream(content_id, &content.finish());
+        pdf.extend(&chunk);
+        kids.push(page_id);
+    }
+    pdf.catalog(catalog).pages(tree_id);
+    pdf.pages(tree_id).count(kids.len() as i32).kids(kids);
+    let mut doc = pdf.document_info(info);
+    doc.producer(TextStr("TurboSpice"));
+    if let Some(t) = title {
+        doc.title(TextStr(t));
+    }
+    doc.finish();
+    Ok(pdf.finish())
+}
+
+/// Rasterise an SVG document at `scale` output pixels per SVG pixel and encode it as PNG.
+pub fn svg_to_png(svg: &[u8], scale: f32) -> Result<Vec<u8>, RasterError> {
+    if !(scale.is_finite() && scale > 0.0) {
+        return Err(RasterError::Scale(scale));
+    }
+    let tree = parse(svg)?;
     let size = tree.size();
     let w = (size.width() * scale).ceil().max(1.0) as u32;
     let h = (size.height() * scale).ceil().max(1.0) as u32;
@@ -121,6 +206,39 @@ mod wasm {
         let svg = unsafe { std::slice::from_raw_parts(ptr, len) };
         let (status, out) = match super::svg_to_png(svg, scale) {
             Ok(png) => (0, png),
+            Err(e) => (1, e.to_string().into_bytes()),
+        };
+        OUT.with(|o| *o.borrow_mut() = out);
+        status
+    }
+
+    /// Input: the title, then each page's SVG, separated by NUL bytes.
+    ///
+    /// # Safety
+    /// `ptr` must point at `len` initialised bytes (a `raster_alloc` buffer).
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn raster_svgs_to_pdf(
+        ptr: *const u8,
+        len: usize,
+        page_width: f32,
+        page_height: f32,
+        margin: f32,
+    ) -> u32 {
+        // SAFETY: the caller wrote `len` bytes at `ptr`, allocated by raster_alloc.
+        let input = unsafe { std::slice::from_raw_parts(ptr, len) };
+        let mut parts = input.split(|&b| b == 0);
+        let title = parts
+            .next()
+            .and_then(|t| std::str::from_utf8(t).ok())
+            .filter(|t| !t.is_empty());
+        let pages: Vec<&[u8]> = parts.collect();
+        let layout = super::PdfLayout {
+            page_width,
+            page_height,
+            margin,
+        };
+        let (status, out) = match super::svgs_to_pdf(&pages, layout, title) {
+            Ok(pdf) => (0, pdf),
             Err(e) => (1, e.to_string().into_bytes()),
         };
         OUT.with(|o| *o.borrow_mut() = out);
@@ -207,6 +325,48 @@ mod tests {
                 decode(&svg_to_png(text_svg("Arial", "normal", text).as_bytes(), 1.0).unwrap());
             assert!(ink(&px) > 20, "{text}: not drawn");
         }
+    }
+
+    const LETTER: PdfLayout = PdfLayout {
+        page_width: 612.0,
+        page_height: 792.0,
+        margin: 28.0,
+    };
+
+    #[test]
+    fn pdf_has_a_page_per_svg_with_embedded_text() {
+        let a = text_svg("Arial", "normal", "R1 1k µΩ");
+        let b = text_svg("Menlo", "bold", "V1 in 0 5");
+        let pdf = svgs_to_pdf(&[a.as_bytes(), b.as_bytes()], LETTER, Some("dpt")).unwrap();
+        let s = String::from_utf8_lossy(&pdf);
+        assert!(s.starts_with("%PDF-"));
+        assert!(s.contains("/Count 2"), "two pages");
+        assert_eq!(
+            s.matches("/Type /Page\n").count() + s.matches("/Type /Page ").count(),
+            2
+        );
+        assert!(s.contains("/MediaBox [0 0 612 792]"));
+        assert!(s.contains("/FontFile2"), "font embedded");
+        assert!(s.contains("(dpt)"), "title");
+        // 200 × 40 drawing fit to 556 pt wide, centred.
+        assert!(s.contains("556 0 0 111.2 28 340.4 cm"), "{s}");
+    }
+
+    #[test]
+    fn pdf_rejects_bad_input() {
+        assert!(matches!(
+            svgs_to_pdf(&[b"not svg"], LETTER, None),
+            Err(RasterError::Svg(_))
+        ));
+        let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>"#;
+        let tiny = PdfLayout {
+            margin: 400.0,
+            ..LETTER
+        };
+        assert!(matches!(
+            svgs_to_pdf(&[svg], tiny, None),
+            Err(RasterError::Page(..))
+        ));
     }
 
     #[test]

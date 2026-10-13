@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Build `raster.wasm` (crates/tspice-raster: SVG → PNG with resvg) for
+ * Build `raster.wasm` (crates/tspice-raster: SVG → PNG with resvg, SVG → PDF with svg2pdf) for
  * `wasm32-unknown-unknown`, profile `raster-wasm`. The app loads it on the
- * first PNG export (src/raster/raster.ts); build/raster.ts serves and emits it.
+ * first PNG or PDF export (src/raster/raster.ts); build/raster.ts serves and emits it.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";

@@ -1,6 +1,6 @@
 [package]
 name = "tspice-raster"
-description = "SVG to PNG with resvg and a bundled font, for image export without a browser canvas"
+description = "SVG to PNG (resvg) and PDF (svg2pdf) with a bundled font, for image export and printing without a browser canvas"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,6 +13,9 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 resvg = { version = "0.45", default-features = false, features = ["text"] }
+# Vector PDF for Export PDF; versions match svg2pdf's own (usvg 0.45, pdf-writer 0.12).
+svg2pdf = { version = "0.13", default-features = false, features = ["text"] }
+pdf-writer = "0.12"
 thiserror.workspace = true
 
 [dev-dependencies]

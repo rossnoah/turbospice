@@ -1,6 +1,6 @@
 /**
  * Vite plugin: serves and emits `tspice/raster.wasm` (crates/tspice-raster,
- * SVG → PNG) in every mode, for PNG export (src/raster/raster.ts). The web
+ * SVG → PNG and PDF) in every mode, for PNG and PDF export (src/raster/raster.ts). The web
  * build requires it; the desktop and dev builds fall back to canvas PNGs
  * without it.
  *
