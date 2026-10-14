@@ -960,73 +960,7 @@ code {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
-/* settings */
-.ts-settings {
-  display: flex;
-  gap: 18px;
-  min-height: 460px;
-}
-.ts-settings-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 170px;
-  flex: none;
-}
-.ts-settings-nav button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--fg-1);
-  text-align: left;
-}
-.ts-settings-nav button:hover {
-  background: var(--bg-2);
-}
-.ts-settings-nav button.active {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent);
-}
-.ts-settings-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.ts-settings-body h3 {
-  margin: 4px 0 0;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--fg-2);
-}
-.ts-pathlist {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.ts-pathrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 8px 6px 10px;
-  border-bottom: 1px solid var(--border);
-}
-.ts-pathrow:last-child {
-  border-bottom: 0;
-}
-.ts-pathrow code {
-  background: transparent;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* settings: the dialog and its rows are styled in settings/prefs.css */
 .ts-keytable {
   flex: 1;
   overflow: auto;
