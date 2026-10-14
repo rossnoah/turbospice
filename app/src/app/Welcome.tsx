@@ -20,6 +20,7 @@ import { ProfileSelect } from "./keyboardPane";
 import { contextMenuFor } from "./menuSpec";
 import { RevealIcon, revealLabel, revealPath } from "./platformOps";
 import { ColorIcon } from "./ribbon/Ribbon";
+import { phoneLayout } from "./phone/phone";
 
 /** First run: pick the keyboard profile your hands already know (non-modal; Settings > Keyboard changes it later). */
 function KeyProfileChoice() {
@@ -195,6 +196,8 @@ const isScratch = (p: string) => /[\\/]TurboSpice[\\/]untitled-[^\\/]+[\\/]/.tes
 
 export function Welcome(): JSX.Element {
   const s = useStore(settings);
+  // A keyboard profile means nothing on a phone.
+  const phone = useStore(phoneLayout);
   const recent = orderedRecent(s.recentFiles, s.pinnedRecent)
     .filter((p) => !isScratch(p))
     .slice(0, 16);
@@ -211,7 +214,7 @@ export function Welcome(): JSX.Element {
             <div className="ts-logo" />
             <span>TurboSpice</span>
           </div>
-          {!s.keymapChosen && <KeyProfileChoice />}
+          {!s.keymapChosen && !phone && <KeyProfileChoice />}
           <section aria-label="New">
             <h2>New</h2>
             <div className="ts-home-tiles">

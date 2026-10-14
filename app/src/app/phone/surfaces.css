@@ -1,0 +1,422 @@
+/* Phone layout: the shared surfaces (dialogs, toasts, palette, File menu,
+   home page, Settings) adapted for a small touch screen. Everything is
+   scoped to .ts-phone, so desktop and tablet are untouched. */
+
+/* iOS zooms the page into any field under 16px; and a finger needs a bigger target. */
+.ts-phone :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea),
+.ts-phone .cm-content {
+  font-size: 16px !important;
+}
+.ts-phone .ts-input,
+.ts-phone select {
+  min-height: 40px;
+}
+.ts-phone input[type="checkbox"],
+.ts-phone input[type="radio"] {
+  width: 20px;
+  height: 20px;
+}
+.ts-phone .ts-btn {
+  min-height: 40px;
+  padding-left: 16px;
+  padding-right: 16px;
+  font-size: 15px;
+}
+.ts-phone .ts-icon-btn {
+  width: 40px;
+  height: 40px;
+}
+/* Hover tooltips have no place on a touch screen. */
+.ts-phone .ts-tip {
+  display: none !important;
+}
+
+/* ---------- dialogs: full screen, header and footer fixed ---------- */
+.ts-phone .ts-modal-backdrop {
+  align-items: stretch;
+  backdrop-filter: none;
+}
+.ts-phone .ts-dialog {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  border: 0;
+  border-radius: 0;
+  animation: ph-dialog-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ph-dialog-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.ts-phone .ts-dialog-header {
+  flex: none;
+  gap: 8px;
+  min-height: calc(52px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) calc(4px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
+  font-size: 17px;
+  background: var(--bg-0);
+}
+.ts-phone .ts-dialog-header > span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ts-phone .ts-dialog-header .ts-icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.ts-phone .ts-dialog-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px calc(16px + env(safe-area-inset-right, 0px)) 20px calc(16px + env(safe-area-inset-left, 0px));
+  font-size: 15px;
+  overscroll-behavior: contain;
+}
+.ts-phone .ts-dialog-footer {
+  flex: none;
+  padding: 10px calc(16px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  background: var(--bg-0);
+}
+.ts-phone .ts-dialog-footer > .ts-btn {
+  flex: 1 1 auto;
+}
+/* Field rows stack: label over the field. */
+.ts-phone .ts-dialog-body .ts-row {
+  flex-wrap: wrap;
+}
+
+/* ---------- toasts: a snackbar over the tool bar ---------- */
+.ts-phone .ts-toasts {
+  left: calc(10px + env(safe-area-inset-left, 0px));
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--ph-tool, 58px) + env(safe-area-inset-bottom, 0px) + 10px);
+  max-width: none;
+  align-items: stretch;
+}
+.ts-phone:not(:has(.ph-toolbar)) .ts-toasts {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .ts-phone .ts-toasts {
+    left: auto;
+    right: calc(84px + env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: min(420px, 60vw);
+  }
+}
+.ts-phone .ts-toast {
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.ts-phone .ts-toast-message {
+  align-self: center;
+  margin: 10px 0;
+  padding: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+.ts-phone .ts-toast-action {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+/* With a full-screen dialog up, toasts sit under its header. */
+body:has(.ts-modal-backdrop) .ts-phone .ts-toasts {
+  top: calc(60px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  transform: none;
+}
+
+/* ---------- command palette: full width from the top ---------- */
+.ts-phone .ts-palette-backdrop {
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  background: rgba(0, 0, 0, 0.4);
+}
+.ts-phone .ts-palette {
+  width: calc(100vw - 16px);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+}
+.ts-phone .ts-palette-input {
+  min-height: 52px;
+}
+.ts-phone .ts-palette-list {
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.ts-phone .ts-palette-list :is(kbd, .enter, .sub) {
+  display: none;
+}
+.ts-phone .ts-palette-list > * {
+  min-height: 46px;
+}
+.ts-phone .ts-palette-list .title {
+  font-size: 15px;
+}
+
+/* ---------- home page ---------- */
+.ts-phone .ts-home-col {
+  padding: 0 calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
+}
+.ts-phone .ts-home-band {
+  padding: 4px 0 16px;
+}
+.ts-phone .ts-home-brand {
+  display: none;
+}
+.ts-phone .ts-home h2 {
+  margin: 16px 0 10px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.ts-phone .ts-home-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+.ts-phone .ts-home-tile {
+  width: auto;
+  min-width: 0;
+}
+.ts-phone .ts-home-tile .thumb {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+}
+.ts-phone .ts-home-tile .label {
+  font-size: 14px;
+}
+/* The four blank documents: one row of compact tiles. */
+.ts-phone section[aria-label="New"] .ts-home-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.ts-phone section[aria-label="New"] .ts-home-tile .thumb {
+  aspect-ratio: 1;
+}
+.ts-phone section[aria-label="New"] .ts-home-tile .label {
+  font-size: 12.5px;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .ts-phone .ts-home-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ts-phone section[aria-label="New"] .ts-home-tiles {
+    grid-template-columns: repeat(4, minmax(0, 120px));
+  }
+}
+.ts-phone .ts-home-table {
+  border-radius: 12px;
+}
+.ts-phone .ts-home-row {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas: "ic name date" "ic dir date";
+  height: auto;
+  min-height: 56px;
+  padding: 6px 12px 6px 0;
+  font-size: 15px;
+}
+.ts-phone .ts-home-row .ic {
+  grid-area: ic;
+}
+.ts-phone .ts-home-row .name {
+  grid-area: name;
+}
+.ts-phone .ts-home-row .dir {
+  grid-area: dir;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.ts-phone .ts-home-row .date {
+  grid-area: date;
+  font-size: 12.5px;
+  padding-right: 0;
+}
+.ts-phone .ts-home-row.head,
+.ts-phone .ts-home-row .tools {
+  display: none;
+}
+
+/* ---------- File (backstage): commands as a strip across the top, the page under it ---------- */
+.ts-phone .bs-root {
+  flex-direction: column;
+  font-size: 15px;
+}
+.ts-phone .bs-nav {
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  width: auto;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 6px calc(6px + env(safe-area-inset-left, 0px));
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.ts-phone .bs-nav::-webkit-scrollbar {
+  display: none;
+}
+.ts-phone .bs-back {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0 4px 0 0;
+}
+.ts-phone .bs-nav-item {
+  flex: none;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  font-size: 15px;
+}
+.ts-phone .bs-nav-item.active {
+  box-shadow: none;
+}
+.ts-phone .bs-nav-item kbd,
+.ts-phone .bs-fill {
+  display: none;
+}
+.ts-phone .bs-sep {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+}
+.ts-phone .bs-main {
+  padding: 14px calc(16px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+}
+.ts-phone .bs-main h1 {
+  font-size: 26px;
+}
+.ts-phone .bs-info-cols,
+.ts-phone .bs-open-cols,
+.ts-phone .bs-new-cols {
+  flex-direction: column;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.ts-phone .bs-tiles {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Settings: pages as chips, rows stacked ---------- */
+.ts-phone .ts-dialog.ts-settings-dialog .ts-dialog-header {
+  height: auto;
+  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  font-size: 17px;
+}
+.ts-phone .ts-settings-find {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 38px;
+  border-radius: 10px;
+}
+.ts-phone .ts-settings-find kbd {
+  display: none;
+}
+.ts-phone .ts-settings-dialog .ts-dialog-header > span:first-child {
+  flex: none;
+}
+.ts-phone .ts-settings-dialog .ts-settings {
+  flex-direction: column;
+}
+.ts-phone .ts-settings-dialog .ts-settings-nav {
+  flex-direction: row;
+  gap: 6px;
+  width: auto;
+  padding: 8px 12px;
+  border-right: 0;
+  border-bottom: 1px solid var(--border-strong);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ts-phone .ts-settings-dialog .ts-settings-nav::-webkit-scrollbar {
+  display: none;
+}
+.ts-phone .ts-settings-dialog .ts-settings-nav button {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 17px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ts-phone .ts-settings-dialog .ts-settings-nav :is(hr, .ts-settings-sep) {
+  display: none;
+}
+.ts-phone .pf {
+  font-size: 15px;
+}
+.ts-phone .pf-group {
+  padding: 10px 16px 12px;
+}
+.ts-phone .pf-head {
+  height: 28px;
+  font-size: 12px;
+}
+.ts-phone .pf-row {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2px;
+  padding: 6px 0;
+}
+.ts-phone .pf-label {
+  height: auto;
+  min-height: 22px;
+  white-space: normal;
+}
+.ts-phone .pf-ctl {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.ts-phone .pf-select,
+.ts-phone .pf-select select,
+.ts-phone .pf-ctl .ts-input:not(.num):not(.pf-hex) {
+  width: 100%;
+  max-width: 100%;
+}
+.ts-phone .pf-select select,
+.ts-phone .pf-ctl .ts-input {
+  height: 40px;
+}
+.ts-phone .pf-box {
+  width: 22px;
+  height: 22px;
+}
+.ts-phone .pf-check {
+  min-height: 36px;
+}
+
+/* ---------- plot: the cursor readout pins to the bottom of the plot ---------- */
+.ts-phone .wv-readout:not(.docked) {
+  left: 8px !important;
+  right: 8px !important;
+  top: auto !important;
+  bottom: 8px;
+  width: auto !important;
+  max-height: 45%;
+  overflow: auto;
+  visibility: visible !important;
+  border-radius: 12px;
+}
+.ts-phone .wv-readout-grip {
+  display: none;
+}

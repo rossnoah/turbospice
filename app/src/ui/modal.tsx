@@ -9,6 +9,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Emitter, Store, useStore } from "../util/store";
+import { isPhone } from "../app/phone/phone";
 
 interface ModalEntry {
   id: number;
@@ -83,6 +84,11 @@ export function Dialog({ title, children, footer, onClose, onSubmit, width, clas
     if (active instanceof HTMLElement && active !== el && el.contains(active) && !(active.closest(".ts-dialog-header") && active instanceof HTMLButtonElement)) {
       // The focused value is pre-selected, so typing replaces it.
       if (active instanceof HTMLInputElement && SELECTABLE.has(active.type)) active.select();
+      return;
+    }
+    // Phones: focusing a field brings up the keyboard over half the dialog; wait for a tap.
+    if (isPhone()) {
+      el.focus({ preventScroll: true });
       return;
     }
     const first =

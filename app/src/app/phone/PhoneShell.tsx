@@ -70,6 +70,7 @@ import { WorkspaceView } from "../WorkspaceView";
 import { closePhoneSheet, openPhoneSheet, phoneSheet, phoneSplit } from "./phone";
 import { Sheet } from "./Sheet";
 import "./phone.css";
+import "./surfaces.css";
 
 // ---------------------------------------------------------------- helpers
 
