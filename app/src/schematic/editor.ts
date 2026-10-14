@@ -159,10 +159,14 @@ export interface PointerInput {
   primary: boolean;
   shift: boolean;
   alt: boolean;
+  /** From a finger: a bigger pick tolerance, and a drag pans unless it starts on the selection. */
+  touch?: boolean;
 }
 
 /** Pick tolerance and drag threshold, in CSS pixels. */
 export const HIT_PX = 6;
+/** Pick tolerance for a finger. */
+export const TOUCH_HIT_PX = 14;
 const DRAG_PX = 4;
 
 const MODE_LABELS: Record<ModeKind, string> = {
@@ -836,8 +840,21 @@ export class Editor {
 
   // ------------------------------------------------------------ pointer input
 
+  /** The last input came from a finger. */
+  private touch = false;
+
   private tol(): number {
-    return HIT_PX / this.host.zoomScale();
+    return (this.touch ? TOUCH_HIT_PX : HIT_PX) / this.host.zoomScale();
+  }
+
+  /** A finger drag became a pinch: drop what the press started (nothing is committed). */
+  cancelPress(): void {
+    const pr = this.press;
+    this.press = null;
+    this.rubber = null;
+    this.dragFloat = null;
+    this.probeEnd = null;
+    if (pr) this.host.repaint();
   }
 
   private snapFor(p: Point, primary: boolean): Point {
@@ -857,6 +874,7 @@ export class Editor {
   }
 
   pointerDown(e: PointerInput): void {
+    this.touch = !!e.touch;
     this.updateCursor(e);
     const press: Press = { button: e.button, screen: e.screen, last: e.screen, world: e.world, moved: false, shift: e.shift, action: "none", hit: null };
     this.press = press;
@@ -887,7 +905,9 @@ export class Editor {
           break;
         }
         press.hit = hitTest(scene, e.world, this.tol());
-        press.action = press.hit ? "dragItem" : e.shift || viewPrefs.get().dragEmpty === "select" ? "rubber" : "pan";
+        // A finger moves only what is already selected; elsewhere it pans (a tap still selects).
+        const grab = press.hit && (!e.touch || this.sel.some((h) => h.id === press.hit!.id));
+        press.action = grab ? "dragItem" : press.hit || e.touch ? "pan" : e.shift || viewPrefs.get().dragEmpty === "select" ? "rubber" : "pan";
         break;
       }
       case "wire":
@@ -938,6 +958,7 @@ export class Editor {
   }
 
   pointerMove(e: PointerInput): void {
+    this.touch = !!e.touch;
     this.updateCursor(e);
     const pr = this.press;
     if (pr) {
@@ -947,6 +968,11 @@ export class Editor {
       if (!pr.moved && Math.hypot(e.screen.x - pr.screen.x, e.screen.y - pr.screen.y) > DRAG_PX) {
         pr.moved = true;
         if (pr.action === "dragItem" && pr.hit) this.dragFloat = this.dragPick(pr.hit, snapPoint(pr.world));
+      }
+      // A finger dragged off a probe target pans instead.
+      if (pr.action === "probe" && e.touch && pr.moved) {
+        pr.action = "pan";
+        this.probeEnd = null;
       }
       if (pr.action === "pan") this.host.panBy(dx, dy);
       if (pr.action === "rubber" && pr.moved) this.rubber = rectFromPoints(pr.world, e.world);
@@ -1007,7 +1033,8 @@ export class Editor {
     } else if (pr.action === "probe" && pr.probe) {
       this.finishProbe(pr.probe, pr.moved, e);
     } else if (pr.action === "pan" && !pr.moved && pr.button === 0 && m.kind === "none") {
-      this.select(null);
+      if (pr.hit) this.clickItem(pr.hit, pr.shift);
+      else this.select(null);
     } else if (pr.action === "dragItem") {
       if (!pr.moved && pr.hit) this.clickItem(pr.hit, pr.shift);
       if (this.dragFloat) {

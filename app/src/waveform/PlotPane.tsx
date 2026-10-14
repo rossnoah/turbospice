@@ -40,11 +40,13 @@ import { openSelectStepsDialog } from "./dialogs";
 import { fitChips } from "./stepkey";
 import type { Annotation, PaneState, ViewState, YScale } from "./state";
 import { platformText } from "../commands/platformText";
+import { attachTouchGestures } from "../ui/touchGestures";
+import { coarsePointer } from "../app/phone/phone";
 
 type Drag =
   | { kind: "box"; x0: number; y0: number; moved: boolean }
   | { kind: "minmax"; x0: number; traceId: string; moved: boolean }
-  | { kind: "pan"; sx: number; sy: number; base: ViewState; lock: "x" | "y" | null; moved: boolean; button: number }
+  | { kind: "pan"; sx: number; sy: number; base: ViewState; lock: "x" | "y" | null; moved: boolean; button: number; touch?: boolean }
   | { kind: "axis"; axis: "x" | 0 | 1; sx: number; sy: number; base: ViewState; moved: boolean }
   | { kind: "cursor"; index: 0 | 1; base: ViewState }
   | { kind: "draw"; tool: Annotation["kind"]; ax: number; ay: number; bx: number; by: number }
@@ -75,6 +77,8 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
   const paneRef = useRef<HTMLDivElement>(null);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
   const drag = useRef<Drag | null>(null);
+  /** The pointer event being handled came from a finger (via the gesture layer). */
+  const touchRef = useRef(false);
   const frame = useRef(0);
   const preview = useRef<Annotation | null>(null);
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
@@ -435,6 +439,11 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
         return;
       }
     }
+    if (reg === "plot" && touchRef.current && doc.mode !== "zoomArea") {
+      // A finger pans the plot (pinch zooms); a tap still picks the trace under it.
+      drag.current = { kind: "pan", sx: x, sy: y, base: doc.state, lock: null, moved: false, button: 0, touch: true };
+      return;
+    }
     if (reg === "plot") {
       canvas.setPointerCapture(e.pointerId);
       drag.current = { kind: "box", x0: x, y0: y, moved: false };
@@ -613,6 +622,12 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
       hoverStatus(x, y, g);
     } else if (d.kind === "pan") {
       canvas.style.cursor = "crosshair";
+      if (!d.moved && d.touch) {
+        const hit = hitTrace(m, doc.cache, sc, x, y);
+        if (hit) doc.setActiveTrace(hit.traceId);
+        hoverStatus(x, y, g);
+        return;
+      }
       if (!d.moved && d.button === 2) {
         // Right click (no drag): the plot menu.
         const at = region(x, y, g) === "plot" && m.xKind === "axis" ? sc.x.fromPx(x) : undefined;
@@ -657,6 +672,62 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
       }
     }
   };
+
+  // Touch: forwarded to the pointer handlers above (one finger), plus pinch, long-press and double-tap.
+  const handlers = useRef({ onPointerDown, onPointerMove, onPointerUp, onDoubleClick: (_e: PointerEvent) => {} });
+  useEffect(() => {
+    handlers.current = { onPointerDown, onPointerMove, onPointerUp, onDoubleClick: (e) => onDoubleClick(e as unknown as React.MouseEvent<HTMLCanvasElement>) };
+  });
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    type PE = React.PointerEvent<HTMLCanvasElement>;
+    const fwd = (fn: (e: PE) => void) => (e: PointerEvent) => {
+      touchRef.current = true;
+      try {
+        fn(e as unknown as PE);
+      } finally {
+        touchRef.current = false;
+      }
+    };
+    const geomNow = () => {
+      const s = size.current;
+      const g = paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels, plotColors().style, peersRef.current ?? modelRef.current);
+      return { g, sc: scalesFor(g, modelRef.current) };
+    };
+    return attachTouchGestures(canvas, {
+      down: fwd((e) => handlers.current.onPointerDown(e)),
+      move: fwd((e) => handlers.current.onPointerMove(e)),
+      up: fwd((e) => handlers.current.onPointerUp(e)),
+      cancel: () => {
+        const d = drag.current;
+        drag.current = null;
+        doc.setOverlay(null);
+        preview.current = null;
+        if (d && "base" in d) doc.endLive(d.base, true);
+      },
+      pinch: (c, k, dx) => {
+        const { g, sc } = geomNow();
+        const anchor = sc.x.fromPx(Math.min(Math.max(c.x, g.l), g.r));
+        doc.zoomX(pane.id, 1 / k, anchor);
+        if (dx) {
+          const { sc: sc2 } = geomNow();
+          const dT = -(dx / (g.r - g.l)) * (sc2.x.t1 - sc2.x.t0);
+          doc.commit(doc.panXFrom(doc.state, pane.id, dT), { coalesce: `px${pane.id}`, zoom: true });
+        }
+      },
+      longPress: (at) => {
+        const r = canvas.getBoundingClientRect();
+        const { g, sc } = geomNow();
+        const x = at.clientX - r.left;
+        const xAt = region(x, at.clientY - r.top, g) === "plot" && modelRef.current.xKind === "axis" ? sc.x.fromPx(x) : undefined;
+        drag.current = null;
+        openWaveMenu(at.clientX, at.clientY, paneMenu(doc, pane.id, xAt));
+      },
+      doubleTap: (e) => handlers.current.onDoubleClick(e),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc, pane.id, rightAxis, xLabels]);
 
   // Wheel needs a non-passive listener to prevent page scroll.
   useEffect(() => {
@@ -783,10 +854,10 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
           ref={canvasRef}
           className="wv-canvas"
           data-testid="wave-canvas"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
+          onPointerDown={(e) => e.pointerType !== "touch" && onPointerDown(e)}
+          onPointerMove={(e) => e.pointerType !== "touch" && onPointerMove(e)}
+          onPointerUp={(e) => e.pointerType !== "touch" && onPointerUp(e)}
+          onPointerCancel={(e) => e.pointerType !== "touch" && onPointerUp(e)}
           onPointerLeave={() => {
             if (!drag.current) {
               doc.setHover("");
@@ -797,7 +868,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
               }
             }
           }}
-          onDoubleClick={onDoubleClick}
+          onDoubleClick={(e) => (e.nativeEvent as PointerEvent).pointerType !== "touch" && onDoubleClick(e)}
           onContextMenu={(e) => e.preventDefault()}
         />
         {boxed && pane.traces.length > 0 && (
@@ -817,7 +888,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
         )}
         {pane.traces.length === 0 && (
           <div className="wv-empty">
-            <span>{doc.state.panes.length === 1 ? "Click a wire or part in the schematic to plot it" : "No traces in this pane"}</span>
+            <span>{doc.state.panes.length === 1 ? `${coarsePointer() ? "Tap" : "Click"} a wire or part in the schematic to plot it` : "No traces in this pane"}</span>
             <button className="wv-empty-btn" onClick={() => void openAddTraceDialog(doc)}>
               Add traces…
             </button>

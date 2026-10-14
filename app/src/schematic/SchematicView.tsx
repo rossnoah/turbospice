@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type JSX } from "react";
 import { isMac } from "../commands/keymap";
 import { settings } from "../settings/settings";
 import { hideTip, showTipAt } from "../ui/tooltip";
+import { attachTouchGestures, isTouch } from "../ui/touchGestures";
 import { useStore } from "../util/store";
 import type { SchematicController } from "./controller";
 import type { PointerInput } from "./editor";
@@ -227,7 +228,44 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       else hideTip();
     };
 
+    // ---- touch: the gesture layer feeds the same handlers, and pinches, long-presses and double-taps.
+    let touchAt = 0;
+    const touched = (e: Event) => {
+      if (isTouch(e as PointerEvent)) touchAt = performance.now();
+      return performance.now() - touchAt < 800;
+    };
+    const touchInput = (e: PointerEvent): PointerInput => ({ ...input(e), touch: true });
+    const detachTouch = attachTouchGestures(canvas, {
+      down: (e) => {
+        hoverTip("");
+        canvas.focus({ preventScroll: true });
+        doc.editor.pointerDown(touchInput(e));
+      },
+      move: (e) => {
+        const i = touchInput(e);
+        lastScreen = i.screen;
+        lastInput = i;
+        doc.editor.pointerMove(i);
+        maybeAutoScroll();
+      },
+      up: (e) => doc.editor.pointerUp(touchInput(e)),
+      cancel: () => doc.editor.cancelPress(),
+      pinch: (c, k, dx, dy) => {
+        doc.zoomAt(c, k, true);
+        doc.panBy(dx, dy);
+      },
+      longPress: (at) => {
+        const r = canvas.getBoundingClientRect();
+        const sx = at.clientX - r.left;
+        const sy = at.clientY - r.top;
+        const i: PointerInput = { world: doc.toWorld(sx, sy), screen: { x: sx, y: sy }, button: 2, primary: false, shift: false, alt: false, touch: true };
+        doc.contextMenuAt(i, { x: at.clientX, y: at.clientY }, true);
+      },
+      doubleTap: (e) => doc.editor.doubleClick(touchInput(e)),
+    });
+
     const onDown = (e: PointerEvent) => {
+      if (touched(e)) return;
       hoverTip("");
       // macOS Ctrl+click is a right click; it arrives as a contextmenu event.
       if (e.button === 2 || (isMac && e.button === 0 && e.ctrlKey)) return;
@@ -238,6 +276,7 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       doc.editor.pointerDown(input(e));
     };
     const onMove = (e: PointerEvent) => {
+      if (isTouch(e)) return;
       const i = input(e);
       lastScreen = i.screen;
       lastInput = i;
@@ -248,14 +287,19 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       maybeAutoScroll();
     };
     const onUp = (e: PointerEvent) => {
+      if (isTouch(e)) return;
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       panning = false;
       if (e.button === 2) return;
       doc.editor.pointerUp(input(e));
     };
-    const onDbl = (e: MouseEvent) => doc.editor.doubleClick(input(e));
+    const onDbl = (e: MouseEvent) => {
+      if (!touched(e)) doc.editor.doubleClick(input(e));
+    };
     const onContext = (e: MouseEvent) => {
       e.preventDefault();
+      // A long press is handled by the gesture layer (Android also sends this event for it).
+      if (touched(e)) return;
       const i = input(e);
       // Ctrl+right-click (Cmd on macOS) opens the full attribute table; Shift always shows the menu.
       i.primary = e.metaKey || (e.ctrlKey && e.button === 2);
@@ -279,7 +323,8 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       }
       doc.editor.pointerMove(i);
     };
-    const onLeave = () => {
+    const onLeave = (e: PointerEvent) => {
+      if (isTouch(e)) return;
       doc.editor.pointerLeave();
       doc.diagnostics.hoverAt(null);
       hoverTip("");
@@ -337,6 +382,7 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
     mq.addEventListener?.("change", resize);
 
     return () => {
+      detachTouch();
       ro.disconnect();
       io?.disconnect();
       cancelAnimationFrame(raf);

@@ -408,3 +408,54 @@ describe("drafting options (P1-14)", () => {
     expect(HIT_PX).toBe(6);
   });
 });
+
+describe("touch input", () => {
+  let h: Host & { pans: [number, number][] };
+  let ed: Editor;
+  beforeEach(() => {
+    const base = host(circuit());
+    h = Object.assign(base, { pans: [] as [number, number][] });
+    h.panBy = ((dx: number, dy: number) => void h.pans.push([dx, dy])) as typeof base.panBy;
+    ed = new Editor(h as unknown as EditorHost);
+  });
+  const finger = { touch: true };
+  const fingerDrag = (a: Point, b: Point) => {
+    ed.pointerDown(ptr(a, finger));
+    ed.pointerMove(ptr({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, finger));
+    ed.pointerMove(ptr(b, finger));
+    ed.pointerUp(ptr(b, finger));
+  };
+
+  it("a finger dragged across an unselected part pans instead of moving it", () => {
+    fingerDrag({ x: 112, y: 56 }, { x: 160, y: 90 });
+    expect(h.commits).toBe(0);
+    expect(h.pans.length).toBeGreaterThan(0);
+    expect(ed.selection()).toBeNull();
+  });
+
+  it("a tap selects the part; then a drag moves it", () => {
+    ed.pointerDown(ptr({ x: 112, y: 56 }, finger));
+    ed.pointerUp(ptr({ x: 112, y: 56 }, finger));
+    expect(ed.selection()?.id).toBe("r1");
+    fingerDrag({ x: 112, y: 56 }, { x: 176, y: 56 });
+    expect(h.commits).toBe(1);
+    expect(h.schematic.symbols.find((s) => s.id === "r1")!.x).not.toBe(96);
+  });
+
+  it("a finger picks with a bigger tolerance than the mouse", () => {
+    // 7 units (10.5 px) below the top wire: past the mouse's 6 px, inside a finger's 14.
+    const off = { x: 50, y: 16 + 7 };
+    expect(ed.hitAt(off)).toBeNull();
+    ed.pointerDown(ptr(off, finger));
+    ed.pointerUp(ptr(off, finger));
+    expect(ed.selection()?.id).toBe("wt");
+  });
+
+  it("cancelPress drops a drag without committing (a pinch took over)", () => {
+    ed.pointerDown(ptr({ x: 112, y: 56 }));
+    ed.pointerMove(ptr({ x: 140, y: 56 }));
+    ed.cancelPress();
+    ed.pointerUp(ptr({ x: 160, y: 56 }));
+    expect(h.commits).toBe(0);
+  });
+});
