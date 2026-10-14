@@ -684,11 +684,7 @@
 }
 
 /* ---- settings */
-.wv-settings {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+/* Settings › Waveforms rows are settings/prefs rows; these are its own controls. */
 .wv-range {
   display: flex;
   align-items: center;
@@ -698,7 +694,9 @@
   font-variant-numeric: tabular-nums;
 }
 .wv-range input {
-  flex: 1;
+  flex: none;
+  width: 168px;
+  margin: 0;
   accent-color: var(--accent);
 }
 .wv-defs {
@@ -1002,14 +1000,16 @@
   min-width: 250px;
 }
 
-.wv-settings .wv-range {
-  min-width: 200px;
+.wv-defs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 420px;
 }
 .wv-settings .wv-defs {
   display: block;
   min-height: 76px;
-  border: 0;
-  border-radius: 7px;
   resize: vertical;
 }
 .wv-off {

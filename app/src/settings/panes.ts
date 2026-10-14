@@ -8,8 +8,9 @@
  *     reset: () => drafting.reset(),
  *   });
  *
- * The dialog lists panes by `order`, searches their title, keywords and
- * `searchText`, and shows a Reset button that calls `reset`.
+ * The dialog lists panes by `order` and shows a Reset button that calls
+ * `reset`. Its search filters the rows of every pane (settings/prefs.tsx);
+ * `searchPanes` matches whole panes by title, keywords and `searchText`.
  */
 import type { ComponentType, ReactNode } from "react";
 import { Emitter } from "../util/store";
@@ -25,6 +26,14 @@ export interface SettingsPane {
   /** Labels of the individual settings, so a search can say which pane has them. */
   searchText?: string[];
   render: () => ReactNode;
+  /**
+   * The pane's settings as plain rows, for search across panes and the
+   * Changed view (default: `render`). Panes laid out around a canvas or a
+   * table give their rows here.
+   */
+  rows?: () => ReactNode;
+  /** Extra footer content while the pane is shown (Simulator: its .options line). */
+  footer?: () => ReactNode;
   /** Put this pane's settings back to their defaults. */
   reset?: () => void;
 }

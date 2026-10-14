@@ -1,12 +1,12 @@
 /**
  * Settings panes owned by the schematic renderer:
- *  - Colors: palette (Modern / Classic), a clickable sample schematic and
- *    sample plot, a picker and hex value per colour role, Reset and
- *    import/export. Changes apply live and persist (renderSettings).
- *  - Drafting: schematic font (face, size, bold), pen thickness, page view,
- *    hidden attribute text and info badges.
+ *  - Colors: palette (Modern / Classic) with import/export, a swatch and
+ *    hex value per colour role, and a live sample schematic and plot (click
+ *    an item to pick its colour). Changes apply live and persist
+ *    (renderSettings).
+ *  - Drafting: schematic font (face, size, bold) and pen thickness.
  */
-import { Download, RotateCcw, Upload } from "lucide-react";
+import { Download, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { bridge } from "../bridge";
 import { emptySchematic, newId, type Schematic, type SymbolDef } from "../model/schematic";
@@ -17,8 +17,8 @@ import { builtinSymbol } from "./builtinSymbols";
 import { distToSegment, fitScale, rectContainsPoint } from "./geometry";
 import { hitTest } from "./hit";
 import { emptyOverlay, parseColor, renderScene, toHex } from "./render";
-import { PrefGroup, PrefRow, PrefSelect, PrefSwitch, type PrefOption } from "../settings/prefs";
-import { clampPen, renderSettings, updateRenderSettings, type PaletteId } from "./renderSettings";
+import { modOf, optionLabel, PrefChecks, PrefGroup, PrefRow, PrefSelect, type PrefOption } from "../settings/prefs";
+import { clampPen, DEFAULT_FONT, DEFAULT_RENDER_SETTINGS, renderSettings, updateRenderSettings, type PaletteId } from "./renderSettings";
 import { buildScene, type Scene } from "./scene";
 import "./schematic.css";
 
@@ -291,98 +291,139 @@ export function parseColorsFile(text: string): ColorsFile {
   return { kind: "turbospice-colors", version: 1, palette: v.palette === "classic" ? "classic" : "modern", colors };
 }
 
-export function ColorsPane(): JSX.Element {
+const PALETTES: PrefOption<PaletteId>[] = [
+  { value: "modern", label: "Modern", tip: "Follows the light or dark theme" },
+  { value: "classic", label: "Classic", tip: "Grey page, blue wires, navy parts, black bold text" },
+];
+
+async function exportColors(): Promise<void> {
+  const s = renderSettings.get();
+  const file: ColorsFile = { kind: "turbospice-colors", version: 1, palette: s.palette, colors: Object.fromEntries(COLOR_ROLES.map((r) => [r.name, exportedRoleColor(r.name)])) };
+  const path = await bridge.saveDialog({ title: "Export colors", defaultPath: "colors.json", filters: [{ name: "Colors", extensions: ["json"] }], export: true });
+  if (!path) return;
+  await bridge.writeFile(path, new TextEncoder().encode(JSON.stringify(file, null, 2)));
+  notify("Colors exported", "info");
+}
+
+async function importColors(): Promise<void> {
+  const paths = await bridge.openDialog({ title: "Import colors", filters: [{ name: "Colors", extensions: ["json"] }] });
+  if (!paths?.length) return;
+  try {
+    const f = parseColorsFile(new TextDecoder().decode(await bridge.readFile(paths[0])));
+    const k = overrideKey(f.palette, resolvedTheme());
+    updateRenderSettings({ palette: f.palette, overrides: { ...renderSettings.get().overrides, [k]: f.colors } });
+    notify("Colors imported", "info");
+  } catch (e) {
+    notify(`Couldn't import colors: ${String(e)}`, "warn");
+  }
+}
+
+/** The palette row with the colours file's Import and Export. */
+function PaletteGroup({ title }: { title?: string }): JSX.Element {
   const s = useStore(renderSettings);
+  const d = DEFAULT_RENDER_SETTINGS.palette;
+  return (
+    <PrefGroup title={title}>
+      <PrefRow label="Palette" keywords="modern classic scheme colors file import export" mod={{ changed: s.palette !== d, reset: () => updateRenderSettings({ palette: d }), def: optionLabel(PALETTES, d) }}>
+        <PrefSelect<PaletteId> label="Palette" value={s.palette} options={PALETTES} onChange={(palette) => updateRenderSettings({ palette })} />
+        <button className="ts-btn" title="Read a colors file" onClick={() => void importColors()}>
+          <Upload size={13} /> Import…
+        </button>
+        <button className="ts-btn" title="Save these colors to a file" onClick={() => void exportColors()}>
+          <Download size={13} /> Export…
+        </button>
+      </PrefRow>
+    </PrefGroup>
+  );
+}
+
+/** A hex field that commits on Enter or when it loses focus. */
+function HexField({ value, label, onCommit }: { value: string; label: string; onCommit: (hex: string) => void }): JSX.Element {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft !== null && parseColor(draft)) onCommit(draft);
+    setDraft(null);
+  };
+  return (
+    <input
+      className={`ts-input mono pf-hex${draft !== null && !parseColor(draft) ? " invalid" : ""}`}
+      value={draft ?? value}
+      aria-label={label}
+      spellCheck={false}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") commit();
+        else if (e.key === "Escape" && draft !== null) {
+          e.preventDefault();
+          setDraft(null);
+        }
+      }}
+    />
+  );
+}
+
+function RoleRow({ role, active, onSelect }: { role: ColorRole; active?: boolean; onSelect?: (name: string) => void }): JSX.Element {
+  const s = useStore(renderSettings);
+  const overridden = !!s.overrides[overrideKey(s.palette, resolvedTheme())]?.[role.name];
+  const hex = roleHex(role.name);
+  return (
+    <PrefRow label={role.label} keywords={`color colour ${role.group}`} className={active ? "active" : undefined} mod={{ changed: overridden, reset: () => setRole(role.name, null) }}>
+      <input type="color" className="pf-swatch" data-role={role.name} value={hex} aria-label={`${role.label} color`} onFocus={() => onSelect?.(role.name)} onChange={(e) => setRole(role.name, e.target.value)} />
+      <HexField value={hex} label={`${role.label} hex color`} onCommit={(v) => setRole(role.name, v)} />
+    </PrefRow>
+  );
+}
+
+function RoleGroups({ active, onSelect }: { active?: string; onSelect?: (name: string) => void }): JSX.Element {
   useEmitter(themeChanged);
-  const [group, setGroup] = useState<ColorRole["group"]>("schematic");
+  return (
+    <>
+      {(["schematic", "waveform"] as const).map((g) => (
+        <PrefGroup key={g} title={g === "schematic" ? "Schematic" : "Waveform"}>
+          {COLOR_ROLES.filter((r) => r.group === g).map((r) => (
+            <RoleRow key={r.name} role={r} active={active === r.name} onSelect={onSelect} />
+          ))}
+        </PrefGroup>
+      ))}
+    </>
+  );
+}
+
+/** The Colors settings as plain rows (search and the Changed view). */
+export function ColorRows(): JSX.Element {
+  return (
+    <>
+      <PaletteGroup title="Palette" />
+      <RoleGroups />
+    </>
+  );
+}
+
+/**
+ * Settings › Colors: the palette, every colour role with its swatch, and a
+ * live sample schematic and plot; clicking an item in a sample picks its colour.
+ */
+export function ColorsPane(): JSX.Element {
   const [role, setRoleSel] = useState("sch-wire");
-  const roles = COLOR_ROLES.filter((r) => r.group === group);
-  const current = COLOR_ROLES.find((r) => r.name === role) ?? roles[0];
-  const hex = roleHex(current.name);
-  const key = overrideKey(s.palette, resolvedTheme());
-  const overridden = !!s.overrides[key]?.[current.name];
-  const pick = (r: string) => {
-    setRoleSel(r);
-    setGroup(r.startsWith("sch-") ? "schematic" : "waveform");
+  const listRef = useRef<HTMLDivElement>(null);
+  const pick = (name: string) => {
+    setRoleSel(name);
+    const input = listRef.current?.querySelector<HTMLInputElement>(`input[data-role="${name}"]`);
+    input?.closest(".pf-row")?.scrollIntoView({ block: "nearest" });
+    input?.click();
   };
-  const palettes: PrefOption<PaletteId>[] = [
-    { value: "modern", label: "Modern", tip: "Follows the light or dark theme" },
-    { value: "classic", label: "Classic", tip: "Grey page, blue wires, navy parts, black bold text" },
-  ];
-
-  const exportFile = async () => {
-    const file: ColorsFile = { kind: "turbospice-colors", version: 1, palette: s.palette, colors: Object.fromEntries(COLOR_ROLES.map((r) => [r.name, exportedRoleColor(r.name)])) };
-    const path = await bridge.saveDialog({ title: "Export colors", defaultPath: "colors.json", filters: [{ name: "Colors", extensions: ["json"] }], export: true });
-    if (!path) return;
-    await bridge.writeFile(path, new TextEncoder().encode(JSON.stringify(file, null, 2)));
-    notify("Colors exported", "info");
-  };
-  const importFile = async () => {
-    const paths = await bridge.openDialog({ title: "Import colors", filters: [{ name: "Colors", extensions: ["json"] }] });
-    if (!paths?.length) return;
-    try {
-      const f = parseColorsFile(new TextDecoder().decode(await bridge.readFile(paths[0])));
-      const k = overrideKey(f.palette, resolvedTheme());
-      updateRenderSettings({ palette: f.palette, overrides: { ...renderSettings.get().overrides, [k]: f.colors } });
-      notify("Colors imported", "info");
-    } catch (e) {
-      notify(`Couldn't import colors: ${String(e)}`, "warn");
-    }
-  };
-
   return (
     <div className="pf cp-pane">
-      <PrefGroup>
-        <PrefRow label="Palette">
-          <PrefSelect<PaletteId> label="Palette" value={s.palette} options={palettes} onChange={(palette) => updateRenderSettings({ palette })} />
-        </PrefRow>
-        <PrefRow label="Colors file">
-          <button className="ts-btn" onClick={() => void importFile()}>
-            <Upload size={13} /> Import…
-          </button>
-          <button className="ts-btn" onClick={() => void exportFile()}>
-            <Download size={13} /> Export…
-          </button>
-        </PrefRow>
-      </PrefGroup>
-      <div className="cp-tabs" role="tablist">
-        {(["schematic", "waveform"] as const).map((g) => (
-          <button
-            key={g}
-            role="tab"
-            aria-selected={group === g}
-            className={group === g ? "active" : ""}
-            onClick={() => {
-              setGroup(g);
-              setRoleSel(COLOR_ROLES.find((r) => r.group === g)!.name);
-            }}
-          >
-            {g === "schematic" ? "Schematic" : "Waveform"}
-          </button>
-        ))}
-      </div>
-      <div className="cp-body">
-        <div className="cp-left">{group === "schematic" ? <SampleSchematic onPick={pick} active={current.name} /> : <SamplePlot onPick={pick} />}</div>
-        <div className="cp-right">
-          <PrefGroup>
-            <PrefRow label="Item">
-              <select className="ts-input" value={current.name} onChange={(e) => setRoleSel(e.target.value)} aria-label="Color item">
-                {roles.map((r) => (
-                  <option key={r.name} value={r.name}>
-                    {r.label}
-                    {s.overrides[key]?.[r.name] ? " •" : ""}
-                  </option>
-                ))}
-              </select>
-            </PrefRow>
-            <PrefRow label="Color">
-              <input type="color" className="cp-swatch" value={hex} aria-label={`${current.label} color`} onChange={(e) => setRole(current.name, e.target.value)} />
-              <input className="ts-input mono cp-hex" value={hex} aria-label="Hex color" onChange={(e) => parseColor(e.target.value) && setRole(current.name, e.target.value)} />
-              <button className="ts-icon-btn" disabled={!overridden} onClick={() => setRole(current.name, null)} title="Palette color" aria-label="Reset item">
-                <RotateCcw size={13} />
-              </button>
-            </PrefRow>
-          </PrefGroup>
+      <PaletteGroup />
+      <div className="cp-split">
+        <div className="cp-roles" ref={listRef}>
+          <RoleGroups active={role} onSelect={setRoleSel} />
+        </div>
+        <div className="cp-preview">
+          <h4 className="pf-head">Preview</h4>
+          <SampleSchematic onPick={pick} active={role} />
+          <SamplePlot onPick={pick} />
         </div>
       </div>
     </div>
@@ -401,42 +442,31 @@ function fontScaleOptions(cur: number): { value: number; label: string }[] {
   return list.map((v) => ({ value: v, label: `${Math.round(v * 100)}%${v === 1 ? " (default)" : ""}` }));
 }
 
+const PENS: PrefOption<number>[] = Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: `${i + 1} px` }));
+
+/** Schematic text and line drawing, in Settings › Drafting. */
 export function DraftingPane(): JSX.Element {
   const s = useStore(renderSettings);
   const f = s.font;
+  const m = modOf(f, DEFAULT_FONT, (p) => updateRenderSettings({ font: { ...renderSettings.get().font, ...p } }));
+  const faces = FONT_FACES.includes(f.family) ? FONT_FACES : [...FONT_FACES, f.family];
   return (
-    <div className="pf cp-pane">
-      <PrefGroup title="Drawing">
-        <PrefRow label="Font">
-          <select className="ts-input" aria-label="Font face" value={FONT_FACES.includes(f.family) ? f.family : ""} onChange={(e) => updateRenderSettings({ font: { ...f, family: e.target.value || f.family } })}>
-            {FONT_FACES.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-            {!FONT_FACES.includes(f.family) && <option value="">{f.family}</option>}
-          </select>
-        </PrefRow>
-        <PrefRow label="Text size" tip="Scale of the file's text sizes">
-          <PrefSelect<number>
-            label="Font size"
-            value={f.sizeScale}
-            onChange={(sizeScale) => updateRenderSettings({ font: { ...f, sizeScale } })}
-            width={130}
-            options={fontScaleOptions(f.sizeScale)}
-          />
-        </PrefRow>
-        <PrefSwitch label="Bold text" checked={f.bold} onChange={(bold) => updateRenderSettings({ font: { ...f, bold } })} />
-        <PrefRow label="Pen thickness" tip="Wide shapes are drawn twice as thick">
-          <PrefSelect<number>
-            label="Pen thickness"
-            value={s.penThickness}
-            onChange={(n) => updateRenderSettings({ penThickness: clampPen(n) })}
-            width={90}
-            options={Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: `${i + 1} px` }))}
-          />
-        </PrefRow>
-      </PrefGroup>
-    </div>
+    <PrefGroup title="Text and lines">
+      <PrefRow label="Font" keywords="drawing font face family" mod={m("family", DEFAULT_FONT.family)}>
+        <PrefSelect<string> label="Font face" value={f.family} options={faces.map((n) => ({ value: n, label: n }))} onChange={(family) => updateRenderSettings({ font: { ...f, family } })} />
+      </PrefRow>
+      <PrefRow label="Text size" tip="Scale of the file's text sizes" keywords="drawing font size" mod={m("sizeScale", "100%")}>
+        <PrefSelect<number> label="Font size" value={f.sizeScale} onChange={(sizeScale) => updateRenderSettings({ font: { ...f, sizeScale } })} options={fontScaleOptions(f.sizeScale)} />
+      </PrefRow>
+      <PrefChecks items={[{ label: "Bold text", keywords: "drawing font", checked: f.bold, onChange: (bold) => updateRenderSettings({ font: { ...f, bold } }), mod: m("bold") }]} />
+      <PrefRow
+        label="Pen thickness"
+        tip="Wide shapes are drawn twice as thick"
+        keywords="drawing line width"
+        mod={{ changed: s.penThickness !== DEFAULT_RENDER_SETTINGS.penThickness, reset: () => updateRenderSettings({ penThickness: DEFAULT_RENDER_SETTINGS.penThickness }), def: `${DEFAULT_RENDER_SETTINGS.penThickness} px` }}
+      >
+        <PrefSelect<number> label="Pen thickness" value={s.penThickness} onChange={(n) => updateRenderSettings({ penThickness: clampPen(n) })} options={PENS} />
+      </PrefRow>
+    </PrefGroup>
   );
 }

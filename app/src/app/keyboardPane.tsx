@@ -4,7 +4,7 @@
  * conflict detection and resolution, and a "…" menu with Import/Export as
  * JSON and the printable cheat sheet.
  */
-import { AlertTriangle, Download, Eraser, Keyboard, MoreHorizontal, MousePointer2, Plus, Printer, RotateCcw, Search, Upload, X } from "lucide-react";
+import { AlertTriangle, ChevronDown, Download, Eraser, Keyboard, MoreHorizontal, MousePointer2, Plus, Printer, RotateCcw, Search, Upload, X } from "lucide-react";
 import { useMemo, useState, type JSX, type MouseEvent as ReactMouseEvent } from "react";
 import { bridge } from "../bridge";
 import {
@@ -26,7 +26,8 @@ import {
 import { parseKeymap, serializeKeymap } from "../commands/keymapFile";
 import { PROFILES, profileInfo } from "../commands/presets";
 import { allCommands, CONTEXT_LABELS, CONTEXTS, getCommand, type Context } from "../commands/registry";
-import { settings, updateSettings, type KeymapPresetId } from "../settings/settings";
+import { DEFAULT_SETTINGS, settings, updateSettings, type KeymapPresetId } from "../settings/settings";
+import { PrefGroup, PrefRow, PrefSelect, rowMatches, usePrefFilter, type PrefMod } from "../settings/prefs";
 import { confirmDialog } from "../ui/modal";
 import { openContextMenu } from "../ui/contextMenu";
 import { notify } from "../ui/toast";
@@ -93,19 +94,43 @@ export async function assignKey(context: Context, command: string, key: string, 
 }
 
 /** The keyboard profile dropdown; each profile's description is the item's tooltip. */
-export function ProfileSelect({ value, onPick }: { value: KeymapPresetId; onPick: (id: KeymapPresetId) => void }): JSX.Element {
+export function ProfileSelect({ value, onPick, plain }: { value: KeymapPresetId; onPick: (id: KeymapPresetId) => void; plain?: boolean }): JSX.Element {
   const tip = (id: KeymapPresetId) => {
     const p = profileInfo(id);
     return `${p.blurb}\n${p.sample.map((x) => `${formatKey(x.key)} ${x.label}`).join(" · ")}`;
   };
-  return (
-    <select className="ts-input ts-keyprofile" aria-label="Keyboard profile" value={value} title={tip(value)} onChange={(e) => onPick(e.target.value as KeymapPresetId)}>
+  const select = (
+    <select className={plain ? "ts-keyprofile" : "ts-input ts-keyprofile"} aria-label="Keyboard profile" value={value} title={tip(value)} onChange={(e) => onPick(e.target.value as KeymapPresetId)}>
       {PROFILES.map((p) => (
         <option key={p.id} value={p.id} title={tip(p.id)} data-profile={p.id}>
           {p.label}
         </option>
       ))}
     </select>
+  );
+  // In Settings: the bevelled select of the other panes.
+  return plain ? (
+    <span className="pf-select">
+      {select}
+      <ChevronDown size={12} aria-hidden />
+    </span>
+  ) : (
+    select
+  );
+}
+
+/** The keyboard profile row of Settings › Keyboard (and its search and Changed rows). */
+function ProfileRow({ children }: { children?: JSX.Element }): JSX.Element {
+  const s = useStore(settings);
+  const def = DEFAULT_SETTINGS.keymapPreset;
+  const mod: PrefMod = { changed: s.keymapPreset !== def, reset: () => setProfile(def), def: profileInfo(def).label };
+  return (
+    <PrefGroup title="Profile">
+      <PrefRow label="Keyboard profile" keywords="preset ltspice kicad eeschema classic turbospice" mod={mod}>
+        <ProfileSelect plain value={s.keymapPreset} onPick={setProfile} />
+        {children}
+      </PrefRow>
+    </PrefGroup>
   );
 }
 
@@ -232,14 +257,12 @@ export function KeyboardPane(): JSX.Element {
 
   return (
     <div className="ts-keypane">
-      <div className="ts-keyhead">
-        <span className="ts-keyhead-label">Keyboard profile</span>
-        <ProfileSelect value={s.keymapPreset} onPick={setProfile} />
-        <span className="grow" />
-        <button className="ts-icon-btn ts-keymore" aria-label="More keyboard actions" title="Import, export, cheat sheet" onClick={moreMenu}>
-          <MoreHorizontal size={16} />
+      <ProfileRow>
+        <button className="ts-btn ts-keymore" aria-label="More keyboard actions" title="Import, export, cheat sheet" onClick={moreMenu}>
+          <MoreHorizontal size={15} />
         </button>
-      </div>
+      </ProfileRow>
+      <div className="ts-keybody">
       <div className="ts-keytools">
         <div className="ts-keysearch">
           <Search size={13} />
@@ -272,19 +295,24 @@ export function KeyboardPane(): JSX.Element {
             <Keyboard size={14} />
           </button>
         </div>
-        <select className="ts-input ts-keyctx" aria-label="Editor" value={ctxFilter} onChange={(e) => setCtxFilter(e.target.value as Context | "all")}>
-          <option value="all">All editors</option>
-          {CONTEXTS.map((c) => (
-            <option key={c} value={c}>
-              {CONTEXT_LABELS[c]}
-            </option>
-          ))}
-        </select>
-        <select className="ts-input ts-keyshow" aria-label="Show" value={show} onChange={(e) => setShow(e.target.value as KeyFilter)}>
-          <option value="all">All commands</option>
-          <option value="custom">Customized{s.keyOverrides.length ? ` (${s.keyOverrides.length})` : ""}</option>
-          <option value="conflicts">Conflicts{clashes.length ? ` (${clashes.length})` : ""}</option>
-        </select>
+        <PrefSelect<Context | "all">
+          label="Editor"
+          className="ts-keyctx"
+          value={ctxFilter}
+          onChange={setCtxFilter}
+          options={[{ value: "all", label: "All editors" }, ...CONTEXTS.map((c) => ({ value: c, label: CONTEXT_LABELS[c] }))]}
+        />
+        <PrefSelect<KeyFilter>
+          label="Show"
+          className="ts-keyshow"
+          value={show}
+          onChange={setShow}
+          options={[
+            { value: "all", label: "All commands" },
+            { value: "custom", label: `Customized${s.keyOverrides.length ? ` (${s.keyOverrides.length})` : ""}` },
+            { value: "conflicts", label: `Conflicts${clashes.length ? ` (${clashes.length})` : ""}` },
+          ]}
+        />
       </div>
       <ConflictList list={clashes} />
       <div className="ts-keytable">
@@ -389,6 +417,55 @@ export function KeyboardPane(): JSX.Element {
           </div>
         )}
       </div>
+      </div>
     </div>
+  );
+}
+
+/** Most shortcut rows a search lists (the Keyboard page has them all). */
+const SEARCH_ROWS = 30;
+
+/**
+ * Settings › Keyboard as plain rows, for search across panes and the Changed
+ * view: the profile, then commands with their keys (customized ones in the
+ * Changed view).
+ */
+export function KeyboardRows(): JSX.Element {
+  const s = useStore(settings);
+  const f = usePrefFilter();
+  const bindings = useMemo(() => effectiveBindings(s.keymapPreset, s.keyOverrides), [s.keymapPreset, s.keyOverrides]);
+  const base = useMemo(() => presetBindings(s.keymapPreset), [s.keymapPreset]);
+  const overridden = new Set(s.keyOverrides.map((o) => `${o.context}|${o.command}`));
+  const rows: (Row & { custom: boolean; text: string[] })[] = [];
+  for (const b of bindings) {
+    const c = getCommand(b.command);
+    if (!c || c.hidden) continue;
+    const custom = overridden.has(`${b.context}|${b.command}`);
+    const text = [c.title, c.category, CONTEXT_LABELS[b.context], b.keys.map((k) => formatKey(k)).join(" ")];
+    if (rowMatches(f, "Shortcuts", text, custom)) rows.push({ context: b.context, command: b.command, title: c.title, category: c.category, keys: b.keys, custom, text });
+  }
+  const shown = f && !f.changedOnly ? rows.slice(0, SEARCH_ROWS) : rows;
+  return (
+    <>
+      <ProfileRow />
+      <PrefGroup title="Shortcuts">
+        {shown.map((r) => {
+          const profileKeys = base.find((b) => b.context === r.context && b.command === r.command)?.keys ?? [];
+          return (
+            <PrefRow
+              key={`${r.context}|${r.command}`}
+              label={r.title.replace(/…$/, "")}
+              tip={`${r.category} · ${CONTEXT_LABELS[r.context]}`}
+              keywords={r.text.join(" ")}
+              mod={{ changed: r.custom, reset: () => resetBinding(r.context, r.command), def: profileKeys.map((k) => formatKey(k)).join(", ") || "none" }}
+            >
+              <span className="pf-keys">{r.keys.length ? r.keys.map((k) => <kbd key={k}>{formatKey(k)}</kbd>) : <span className="pf-none">None</span>}</span>
+              <span className="pf-none">{CONTEXT_LABELS[r.context]}</span>
+            </PrefRow>
+          );
+        })}
+        {shown.length < rows.length && <div className="pf-more">{rows.length - shown.length} more on the Keyboard page</div>}
+      </PrefGroup>
+    </>
   );
 }

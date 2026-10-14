@@ -193,140 +193,48 @@
   color: var(--accent);
 }
 
-/* ---------- Settings > Colors and Drafting (colorsPane.tsx) ---------- */
+/* ---------- Settings > Colors (colorsPane.tsx): the palette row, then the
+   colour list beside a live sample schematic and plot ---------- */
 .cp-pane {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  min-height: 0;
 }
 
-.cp-pane h3 {
-  margin: 4px 0 0;
-}
-
-.cp-tabs {
+.cp-split {
+  flex: 1;
   display: flex;
-  gap: 2px;
-  margin-top: 4px;
-  border-bottom: 1px solid var(--border-strong);
+  min-height: 0;
 }
 
-.cp-tabs button {
-  padding: 5px 14px;
-  border: 1px solid transparent;
+.cp-roles {
+  --pf-label-w: 140px;
+  flex: none;
+  width: 312px;
+  overflow: auto;
+  border-right: 1px solid var(--border);
+}
+
+.cp-roles .pf-group:last-child {
   border-bottom: 0;
-  border-radius: 5px 5px 0 0;
-  background: transparent;
-  color: var(--fg-1);
-  font: inherit;
-  cursor: pointer;
 }
 
-.cp-tabs button.active {
-  margin-bottom: -1px;
-  border-color: var(--border-strong);
-  background: linear-gradient(var(--head-top, var(--bg-2)), var(--bg-1));
-  color: var(--fg-0);
-  font-weight: 600;
-}
-
-.cp-body {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-
-.cp-left {
+.cp-preview {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  flex: none;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 14px 12px;
+  overflow: auto;
 }
 
 .cp-sample {
   display: block;
+  flex: none;
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: 2px;
   box-shadow: inset 0 1px 3px var(--well-shadow, rgba(0, 0, 0, 0.2)), 0 1px 0 var(--etch-light, transparent);
   cursor: pointer;
-}
-
-.cp-caption {
-  color: var(--fg-2);
-  font-size: 12px;
-  text-align: center;
-}
-
-.cp-right {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-
-.cp-pick {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.cp-pick input[type="color"] {
-  width: 44px;
-  height: 30px;
-  padding: 2px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--bg-2);
-  cursor: pointer;
-}
-
-.cp-hex {
-  width: 96px;
-}
-
-.cp-mix {
-  margin: 0;
-  padding: 6px 10px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-}
-
-.cp-mix legend {
-  padding: 0 4px;
-  color: var(--fg-2);
-  font-size: 12px;
-}
-
-.cp-slider {
-  display: grid;
-  grid-template-columns: 44px 1fr 30px;
-  align-items: center;
-  gap: 6px;
-  color: var(--fg-1);
-  font-size: 12px;
-}
-
-.cp-slider .mono {
-  text-align: right;
-}
-
-.cp-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cp-row {
-  display: flex;
-  gap: 12px;
-  align-items: flex-end;
-}
-
-.cp-bold {
-  padding-bottom: 6px;
-}
-
-.cp-narrow {
-  max-width: 200px;
 }

@@ -1,258 +1,598 @@
-/* Settings rows (prefs.tsx): macOS-style grouped boxes of label + control rows. */
+/* Settings rows (prefs.tsx): Office style sections of label + control rows.
+   One label column, one control column; changed rows get an accent bar. */
 
-.ts-settings-dialog .ts-settings-body {
-  gap: 14px;
-}
-.pf-group {
+.pf {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  min-height: 0;
+  font-size: 12px;
+  color: var(--fg-0);
+}
+
+/* ---- sections */
+.pf-group {
+  padding: 5px 14px 7px;
+  border-bottom: 1px solid var(--border);
 }
 .pf-head {
-  margin: 0 0 0 2px;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 21px;
+  margin: 0;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--fg-0);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-2);
   cursor: default;
 }
-.pf-headrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 18px;
+.pf-head[title] {
+  cursor: help;
 }
-.pf-headrow .ts-icon-btn {
-  margin: -4px 2px -4px 0;
+.pf-crumb {
+  font-weight: 500;
+  opacity: 0.75;
 }
-.pf-box {
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--bg-2);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+/* Search and the Changed view hide sections and panes left without rows. */
+.pf-group:not(:has(.pf-row)) {
+  display: none;
 }
-.pf-box.cols2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.pf-box.cols2 > .pf-row:nth-child(odd) {
-  border-right: 1px solid var(--border);
-}
-.pf-box.cols2 > .pf-row:nth-child(-n + 2) {
-  border-top: 0;
-}
+
+/* ---- rows */
 .pf-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 32px;
-  padding: 3px 10px;
-  border-top: 1px solid var(--border);
-  font-size: 12.5px;
-  color: var(--fg-0);
-}
-.pf-row:first-child {
-  border-top: 0;
-}
-.pf-row.wide {
-  flex-wrap: wrap;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--pf-label-w, 150px) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 8px;
 }
 .pf-label {
-  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
   min-width: 0;
+  color: var(--fg-1);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .pf-label[title] {
   cursor: help;
 }
-.pf-label code,
-.pf-label .pf-tag {
-  margin-left: 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-2);
+.pf-label-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-row.mod .pf-label {
+  color: var(--fg-0);
+}
+.pf-row.mod::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.pf-reset {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
   background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.pf-reset:hover {
+  background: linear-gradient(var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+  color: var(--fg-0);
 }
 .pf-ctl {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: none;
+  min-width: 0;
+  min-height: 22px;
+  padding: 2px 0;
 }
-.pf-row.wide > .pf-ctl {
-  flex: 1 1 260px;
-  justify-content: flex-end;
+.pf-ctl.stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 1px 0;
 }
-.pf-ctl .ts-input {
+.pf-ctl.stack > .pf-check {
   height: 24px;
+}
+.pf-default {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.pf-ctl.stack .pf-default {
+  margin-left: 0;
+  padding-left: 19px;
+}
+.pf mark {
+  border-radius: 2px;
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  color: inherit;
+}
+
+/* ---- checkbox, Office style: bevelled box, accent fill when on */
+.pf-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  white-space: nowrap;
+  cursor: default;
+}
+.pf-check.disabled {
+  color: var(--fg-2);
+}
+.pf-box {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  background: linear-gradient(var(--rb-top), var(--rb-bottom));
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.06);
+}
+.pf-box:checked {
+  border-color: var(--accent-strong);
+  background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #fff), var(--accent));
+}
+.pf-box:checked::after {
+  content: "";
+  width: 3px;
+  height: 7px;
+  border: solid #fff;
+  border-width: 0 1.6px 1.6px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.pf-box:disabled {
+  opacity: 0.5;
+}
+.pf-box:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+/* ---- select: bevelled like a ribbon button, with our own chevron */
+.pf-select {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  min-width: 168px;
+}
+.pf-select select {
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  padding: 0 22px 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: linear-gradient(var(--rb-top), var(--rb-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--etch-light),
+    0 1px 1px rgba(0, 0, 0, 0.05);
+  color: var(--fg-0);
+  font: 12px var(--font-ui);
+  outline: none;
+  cursor: default;
+}
+.pf-select select:hover:not(:disabled) {
+  background: linear-gradient(var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+}
+.pf-select select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.pf-select select:disabled {
+  opacity: 0.55;
+}
+.pf-select svg {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  color: var(--fg-2);
+  pointer-events: none;
+}
+
+/* ---- text and number fields, buttons */
+.pf-ctl .ts-input {
+  height: 22px;
   padding: 0 7px;
-  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
   font-size: 12px;
-  background: var(--bg-1);
 }
 .pf-ctl .ts-input:focus {
+  border-color: var(--accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .pf-ctl .ts-input.mono {
+  font-family: var(--font-mono);
   font-size: 11.5px;
 }
 .pf-ctl .ts-input.mono::placeholder {
   font-family: var(--font-ui);
+  font-size: 12px;
 }
 .pf-ctl .ts-input.num {
   width: 64px;
   text-align: right;
 }
 .pf-ctl .ts-input.path {
-  flex: 1;
-  min-width: 180px;
-}
-.pf-ctl select.ts-input,
-.pf-select {
-  min-width: 150px;
-  padding-right: 4px;
-}
-.pf-ctl .ts-btn {
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 5px;
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  width: 300px;
+  min-width: 0;
+  flex: 0 1 300px;
 }
 .pf-ctl .ts-input.invalid {
   border-color: var(--danger);
 }
-.pf-toggle {
-  cursor: pointer;
+.pf-ctl textarea.ts-input {
+  height: auto;
+  padding: 4px 7px;
+  line-height: 1.4;
 }
-.pf-toggle.disabled {
-  cursor: default;
+.pf-ctl .ts-btn,
+.pf-actions .ts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 var(--etch-light);
 }
-.pf-toggle.disabled .pf-label {
-  color: var(--fg-2);
+.pf-ctl .ts-icon-btn {
+  width: 22px;
+  height: 22px;
 }
 
-/* A small switch, as in macOS settings. */
-.pf-switch {
-  appearance: none;
-  position: relative;
-  width: 28px;
-  height: 16px;
-  margin: 0;
-  border-radius: 8px;
+/* ---- folder lists (Search Paths): a list box of folders and an Add button */
+.pf-list-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  max-width: 400px;
+}
+.pf-list {
+  align-self: stretch;
   border: 1px solid var(--border-strong);
-  background: var(--bg-3);
-  cursor: pointer;
-  transition: background 0.12s;
+  border-radius: 3px;
+  background: var(--bg-2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
 }
-.pf-switch::after {
-  content: "";
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  transition: transform 0.12s;
+.pf-list-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 4px 0 7px;
+  border-top: 1px solid var(--border);
 }
-.pf-switch:checked {
-  background: var(--accent);
-  border-color: var(--accent);
+.pf-list-item:first-child {
+  border-top: 0;
 }
-.pf-switch:checked::after {
-  transform: translateX(12px);
-}
-.pf-switch:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.pf-switch:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
-  outline-offset: 1px;
-}
-
-/* Folder lists (Search Paths): one row per folder inside the group box. */
-.pf-path {
-  gap: 8px;
-}
-.pf-path code {
+.pf-list-item code {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   background: transparent;
 }
-.pf-path.off code {
+.pf-list-item.off code {
   color: var(--fg-2);
   text-decoration: line-through;
 }
-.pf-path .ts-icon-btn {
+.pf-list-item .ts-icon-btn {
   visibility: hidden;
+  width: 20px;
+  height: 20px;
 }
-.pf-path:hover .ts-icon-btn,
-.pf-path .ts-icon-btn:focus-visible {
+.pf-list-item:hover .ts-icon-btn,
+.pf-list-item .ts-icon-btn:focus-visible {
   visibility: visible;
 }
-.pf-empty {
-  color: var(--fg-2);
-}
 
-/* Footer-style row of buttons below a group. */
-.pf-actions {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.pf-actions .ts-btn {
-  height: 24px;
-  padding: 0 9px;
-  font-size: 12px;
+/* ---- read-only key chips (Keyboard rows in search and the Changed view) */
+.pf-keys {
   display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pf-none {
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.pf-ctl > .pf-none + .ts-btn {
+  margin-left: 8px;
 }
 
-/* Colors pane: swatch + hex in a row. */
-.pf-ctl .cp-swatch {
-  width: 32px;
-  height: 22px;
-  padding: 1px;
+/* ---- colour swatch + hex (Colors) */
+.pf-swatch {
+  flex: none;
+  width: 30px;
+  height: 20px;
+  padding: 2px;
   border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--bg-1);
+  border-radius: 3px;
+  background: linear-gradient(var(--rb-top), var(--rb-bottom));
   cursor: pointer;
 }
-.pf-ctl .cp-hex {
-  width: 78px;
+.pf-swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
 }
-.cp-pane .cp-right .pf-ctl select.ts-input {
-  min-width: 130px;
+.pf-swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.pf-ctl .ts-input.pf-hex {
+  width: 76px;
+  text-transform: uppercase;
 }
 
-/* The pane scrolls on its own, inside a fixed-size dialog; the Keyboard pane scrolls only its table. */
-.ts-settings-dialog .ts-settings {
+/* ---- the Settings dialog (app/settingsDialogs.tsx): header search, page
+   list on the left, pages on a raised sheet. These override the older
+   .ts-settings rules in app.css and workspace.css. */
+.ts-dialog.ts-settings-dialog .ts-dialog-header {
+  gap: 10px;
+  padding: 0 6px 0 14px;
+  height: 36px;
+  font-size: 13px;
+}
+.ts-settings-dialog .ts-dialog-header > span:first-child {
   flex: 1;
-  min-height: 0;
 }
-.ts-settings-dialog .ts-settings-body {
-  overflow: auto;
-  padding: 0 4px 4px 0;
-}
-.ts-settings-dialog .ts-settings-body[data-pane="keyboard"] {
+.ts-settings-dialog .ts-dialog-body {
+  display: flex;
+  padding: 0;
   overflow: hidden;
 }
-.ts-settings-body[data-pane="keyboard"] > .ts-keypane {
-  flex: 1;
+.ts-settings-dialog .ts-dialog-footer {
+  gap: 6px;
+  padding: 9px 12px;
+  border-top-color: var(--border-strong);
 }
-.pf {
+.ts-settings-dialog .ts-settings {
+  flex: 1;
+  display: flex;
+  gap: 0;
+  min-height: 0;
+}
+.ts-settings-find {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 240px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  color: var(--fg-2);
+  font-weight: 400;
+}
+.ts-settings-find:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.ts-settings-dialog .ts-settings-find input,
+.ts-settings-dialog .ts-settings-find input:focus,
+.ts-settings-dialog .ts-settings-find input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.ts-settings-find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg-0);
+  font: 12px var(--font-ui);
+}
+.ts-settings-find kbd {
+  margin-right: 3px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--fg-2);
+  font: 10.5px var(--font-ui);
+}
+.ts-settings-find .ts-icon-btn {
+  width: 18px;
+  height: 18px;
+}
+
+.ts-settings-dialog .ts-settings-nav {
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 1px;
+  width: 168px;
+  box-sizing: border-box;
+  padding: 6px;
+  overflow: auto;
+  background: var(--bg-1);
+  border-right: 1px solid var(--border-strong);
+}
+.ts-settings-dialog .ts-settings-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--fg-1);
+  font: 12.5px var(--font-ui);
+  text-align: left;
+}
+.ts-settings-dialog .ts-settings-nav button svg {
+  flex: none;
+  color: var(--fg-2);
+}
+.ts-settings-dialog .ts-settings-nav button:hover {
+  background: linear-gradient(var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+  color: var(--fg-0);
+}
+.ts-settings-dialog .ts-settings-nav button.active {
+  background: linear-gradient(var(--btn-on-top), var(--btn-on-bottom));
+  border-color: var(--btn-on-border);
+  box-shadow: inset 0 1px 0 var(--etch-light);
+  color: var(--fg-0);
+}
+.ts-settings-dialog .ts-settings-nav button.active svg {
+  color: var(--accent);
+}
+.ts-settings-dialog .ts-settings-nav button.hit {
+  color: var(--fg-0);
+}
+.ts-settings-dialog .ts-settings-nav button.dim {
+  opacity: 0.5;
+}
+.ts-settings-nav .n {
+  margin-left: auto;
+  color: var(--fg-2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.ts-settings-sep {
+  flex: none;
+  height: 0;
+  margin: 4px 2px;
+  border-top: 1px solid var(--etch-dark);
+  border-bottom: 1px solid var(--etch-light);
+  opacity: 0.55;
+}
+
+.ts-settings-dialog .ts-settings-body {
+  flex: 1;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  overflow: auto;
+  background: var(--bg-2);
+}
+.ts-settings-dialog .ts-settings-body[data-pane="keyboard"],
+.ts-settings-dialog .ts-settings-body[data-pane="colors"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ts-settings-body[data-pane="keyboard"] > .ts-keypane,
+.ts-settings-body[data-pane="colors"] > .cp-pane {
+  flex: 1;
+}
+.pf-result:not(:has(.pf-row)) {
+  display: none;
+}
+.ts-settings-dialog .ts-settings-none {
+  padding: 14px;
+  color: var(--fg-2);
+  font-size: 12px;
+}
+.pf-more {
+  padding: 3px 0 2px;
+  color: var(--fg-2);
+}
+.ts-settings-more {
+  padding: 0 7px;
+}
+
+/* The .options line Simulator settings add (footer). */
+.pf-options {
+  min-width: 0;
+  max-width: 340px;
+  height: 22px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  color: var(--fg-1);
+  font: 11px var(--font-mono);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pf-options.none {
+  color: var(--fg-2);
+  font-family: var(--font-ui);
+}
+
+/* Tolerances: three columns of name + field. */
+.pf-tol {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 4px 14px;
+}
+.pf-tol label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pf-tol label > span {
+  width: 44px;
+  color: var(--fg-1);
+  font: 11.5px var(--font-mono);
+}
+
+/* The Colors pane's selected item. */
+.pf-row.active {
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--btn-hover-top), var(--btn-hover-bottom));
+  box-shadow: inset 0 0 0 1px var(--btn-hover-border);
+}
+.pf-row.active.mod::before {
+  left: -3px;
+}
+.pf-select-narrow {
+  min-width: 0;
 }
