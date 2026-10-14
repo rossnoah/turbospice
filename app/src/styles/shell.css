@@ -904,6 +904,13 @@ textarea.pp-input {
   padding: 12px 14px;
   color: var(--fg-2);
 }
+.op-note p {
+  margin: 0 0 8px;
+}
+.op-note-actions {
+  display: flex;
+  gap: 6px;
+}
 .op-pre {
   margin: 0;
   padding: 6px 10px;

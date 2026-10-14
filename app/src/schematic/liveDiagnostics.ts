@@ -219,9 +219,7 @@ export class LiveDiagnostics {
     this.ensureModels();
     this.ensureNets(sch);
     // Dangling wire ends are opt-in (View > Dangling Wires).
-    const found = analyzeSchematic({ sch, scene, nets, models: this.models }).filter((p) => dangling || p.kind !== "dangling-wire").map((p) =>
-      p.kind === "no-analysis" ? { ...p, fix: { label: "Add .op", run: () => this.doc.addDirective(".op") } } : p,
-    );
+    const found = analyzeSchematic({ sch, scene, nets, models: this.models }).filter((p) => dangling || p.kind !== "dangling-wire");
     this.setList(bySeverity([...found, ...runExtraRules({ doc: this.doc, sch, scene, nets }, false)]));
   }
 

@@ -22,6 +22,7 @@ import {
   openLocation,
   opResultFor,
   plotSteppedMeasurements,
+  runActive,
   runMeasFile,
   showLogDocument,
 } from "../simulate";
@@ -33,6 +34,11 @@ function activeSchematic(): SchematicController | null {
   const d = workspace.activeDoc();
   if (!(d instanceof SchematicController) || d.kind !== "schematic") return null;
   return d.instance ? d.instance.parent : d;
+}
+
+/** Whether any directive line on the sheet is an analysis (comment lines start with `;`). */
+function hasAnalysis(doc: SchematicController): boolean {
+  return doc.schematic.texts.some((t) => t.kind === "directive" && /^\s*\.(tran|ac|dc|op|noise|tf|fra)\b/im.test(t.text));
 }
 
 const Note = ({ children }: { children: React.ReactNode }) => <div className="op-note">{children}</div>;
@@ -252,7 +258,31 @@ export function OpTab(): JSX.Element {
   const ds = opResultFor(active);
   const doc = activeSchematic();
   const rows = ds ? opRows(ds) : doc?.opData ? [...doc.opData.entries()].map(([name, value]) => ({ name, value, kind: /^v\(/i.test(name) ? "voltage" : "device_current" })).sort((a, b) => a.name.localeCompare(b.name)) : [];
-  if (!rows.length) return <Note>Run an .op or .tf analysis (or any run) to see node voltages and device currents here.</Note>;
+  if (!rows.length) {
+    if (doc && !hasAnalysis(doc)) {
+      const add = () => doc.addDirective(".op");
+      return (
+        <div className="op-note">
+          <p>This schematic has no analysis yet. Add a .op directive to see its DC operating point here: node voltages and device currents.</p>
+          <div className="op-note-actions">
+            <button
+              className="ts-btn primary small"
+              onClick={() => {
+                add();
+                void runActive();
+              }}
+            >
+              Add .op and run
+            </button>
+            <button className="ts-btn small" onClick={add}>
+              Add .op
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return <Note>Run an .op or .tf analysis (or any run) to see node voltages and device currents here.</Note>;
+  }
   const title = ds?.analysis === "tf" ? "Transfer Function" : "Operating Point";
   return (
     <div className="op-wrap" data-testid="op-tab">
