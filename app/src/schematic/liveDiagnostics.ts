@@ -215,7 +215,10 @@ export class LiveDiagnostics {
     if (scene.symbols.some((g) => g.def === undefined)) return;
     this.ensureModels();
     this.ensureNets(sch);
-    this.setList(bySeverity([...analyzeSchematic({ sch, scene, nets, models: this.models }), ...runExtraRules({ doc: this.doc, sch, scene, nets }, false)]));
+    const found = analyzeSchematic({ sch, scene, nets, models: this.models }).map((p) =>
+      p.kind === "no-analysis" ? { ...p, fix: { label: "Add .op", run: () => this.doc.addDirective(".op") } } : p,
+    );
+    this.setList(bySeverity([...found, ...runExtraRules({ doc: this.doc, sch, scene, nets }, false)]));
   }
 
   private ensureModels(): void {

@@ -1110,6 +1110,15 @@ export class SchematicController extends DocController implements EditorHost {
     } else this.replaceDirectiveLine(existing, line, next, opts);
   }
 
+  /** Add a directive just below the drawing (grid-aligned), as one undo step. */
+  addDirective(text: string): void {
+    const b = this.scene().bounds;
+    const snap = (v: number) => Math.round(v / 16) * 16;
+    const empty = rectIsEmpty(b);
+    const item: TextItem = { id: newId("t"), x: empty ? 0 : snap(b.x0), y: empty ? 0 : snap(b.y1) + 32, just: "Left", size: 2, kind: "directive", text };
+    this.commit({ ...this.schematic, texts: [...this.schematic.texts, item] }, `Add ${text}`);
+  }
+
   /** The `.step` helper: edits `textId`'s `.step` line, or places a new one. */
   async editStep(textId?: string, opts: SetupOpts = {}): Promise<void> {
     const existing = textId ? this.schematic.texts.find((t) => t.id === textId) : undefined;
