@@ -6,7 +6,7 @@
  *
  * Also the commands that toggle them (registered with `renderCommands`).
  */
-import { Eye, FileImage, ClipboardCopy, Image as ImageIcon, Info, StickyNote, type LucideIcon } from "lucide-react";
+import { Eye, FileImage, ClipboardCopy, Image as ImageIcon, Info, StickyNote, Unplug, type LucideIcon } from "lucide-react";
 import type { CommandDef } from "../commands/registry";
 import { Store } from "../util/store";
 
@@ -36,6 +36,8 @@ export interface RenderSettings {
   showHiddenText: boolean;
   /** Show info-level live-diagnostic badges on the canvas. */
   infoBadges: boolean;
+  /** Report wire ends that touch nothing (live diagnostics). */
+  danglingWires: boolean;
   /**
    * Nudge symbol attribute text that lands on a wire, a net or data label or
    * another part's text (display only; the file keeps the symbol's windows).
@@ -53,6 +55,7 @@ export const DEFAULT_RENDER_SETTINGS: RenderSettings = {
   pageView: false,
   showHiddenText: false,
   infoBadges: false,
+  danglingWires: false,
   declutter: true,
 };
 
@@ -121,7 +124,7 @@ export interface RenderCommandHost {
  * (or null); toggles work without one.
  */
 export function renderCommands(getActive: () => RenderCommandHost | null): CommandDef[] {
-  const toggle = (id: string, title: string, key: "showHiddenText" | "pageView" | "infoBadges" | "declutter", icon: LucideIcon, keywords: string): CommandDef => ({
+  const toggle = (id: string, title: string, key: "showHiddenText" | "pageView" | "infoBadges" | "danglingWires" | "declutter", icon: LucideIcon, keywords: string): CommandDef => ({
     id,
     title,
     category: "View",
@@ -148,6 +151,7 @@ export function renderCommands(getActive: () => RenderCommandHost | null): Comma
     toggle("sch.showHiddenText", "Show Hidden Attribute Text", "showHiddenText", Eye, "invisible attributes windows reveal"),
     toggle("sch.pageView", "Page View", "pageView", StickyNote, "sheet paper page border"),
     toggle("sch.infoBadges", "Show Info Badges", "infoBadges", Info, "diagnostics hints markers"),
+    toggle("sch.danglingWires", "Flag Dangling Wires", "danglingWires", Unplug, "diagnostics warnings wire end unconnected open stub"),
     toggle("sch.declutter", "Tidy Attribute Labels", "declutter", Eye, "label overlap crowding collision text placement nudge"),
     withDoc("sch.copyImage", "Copy Schematic Image", ClipboardCopy, "clipboard picture bitmap png", (h) => h.copyImage()),
     withDoc("sch.exportPng", "Export Schematic as PNG…", ImageIcon, "image picture bitmap save", (h) => h.exportImage("png")),

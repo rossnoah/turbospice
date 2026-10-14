@@ -104,6 +104,7 @@ import {
   AppWindow,
   Printer,
   FileDown,
+  Unplug,
   type LucideIcon,
 } from "lucide-react";
 import type { Context } from "../../commands/registry";
@@ -510,6 +511,7 @@ function viewTab(ctx: Context | null): RibbonTab {
             S("sch.showHiddenText", "Hidden Text", Eye),
             S("sch.pageView", "Page View", StickyNote),
             S("sch.infoBadges", "Info Badges", Info),
+            S("sch.danglingWires", "Dangling Wires", Unplug),
             S("sch.declutter", "Tidy Labels", Eye),
           ];
   return {

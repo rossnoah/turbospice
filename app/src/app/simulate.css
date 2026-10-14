@@ -48,21 +48,6 @@
   align-items: center;
   gap: 3px;
 }
-.ts-toast-action {
-  margin-left: 8px;
-  padding: 1px 8px;
-  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-  border-radius: 3px;
-  background: linear-gradient(to bottom, color-mix(in srgb, white 30%, transparent), transparent);
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.ts-toast-action:hover {
-  background: color-mix(in srgb, currentColor 14%, transparent);
-}
-
 /* LTspice netlister markers in the live netlist (see netlisterMarkers). */
 .nl-section-sign {
   opacity: 0.45;

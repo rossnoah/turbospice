@@ -16,6 +16,7 @@ interface Toast {
 }
 
 const toasts = new Store<Toast[]>([]);
+const GLYPH: Record<ToastKind, string> = { info: "i", success: "✓", error: "✕", warn: "!" };
 let seq = 0;
 
 /** Show a transient notification in the corner of the window. */
@@ -37,20 +38,27 @@ export function ToastHost() {
     <div className="ts-toasts" aria-live="polite">
       {list.map((t) => (
         <div key={t.id} className={`ts-toast ${t.kind}`} onClick={() => toasts.set((l) => l.filter((x) => x.id !== t.id))}>
-          {t.message}
-          {t.actions?.map((a) => (
-            <button
-              key={a.label}
-              className="ts-toast-action"
-              onClick={(e) => {
-                e.stopPropagation();
-                toasts.set((l) => l.filter((x) => x.id !== t.id));
-                a.run();
-              }}
-            >
-              {a.label}
-            </button>
-          ))}
+          <span className="ts-toast-icon" aria-hidden>
+            {GLYPH[t.kind]}
+          </span>
+          <div className="ts-toast-message">{t.message}</div>
+          {t.actions && (
+            <div className="ts-toast-actions">
+              {t.actions.map((a) => (
+                <button
+                  key={a.label}
+                  className="ts-toast-action"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toasts.set((l) => l.filter((x) => x.id !== t.id));
+                    a.run();
+                  }}
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </div>

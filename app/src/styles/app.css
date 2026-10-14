@@ -1192,27 +1192,80 @@ code {
   z-index: 200;
   max-width: 440px;
 }
+/* Office 2010 style: the ribbon's glossy gradient, with a bevelled tile
+   in the kind's colour on the left. */
 .ts-toast {
-  padding: 10px 14px;
-  border-radius: 9px;
-  background: var(--bg-2);
+  --kind: var(--accent);
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 0 10px 0 0;
+  border-radius: 4px;
+  background: linear-gradient(var(--rb-top), var(--rb-bottom));
   border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--accent);
-  box-shadow: var(--shadow);
-  white-space: pre-wrap;
+  box-shadow:
+    inset 0 1px 0 var(--etch-light),
+    0 4px 14px var(--dock-shadow);
   line-height: 1.45;
-  animation: ts-pop 0.15s ease-out;
+  animation: ts-toast-in 0.18s ease-out;
   cursor: default;
   user-select: text;
 }
 .ts-toast.success {
-  border-left-color: var(--ok);
+  --kind: var(--ok);
 }
 .ts-toast.error {
-  border-left-color: var(--danger);
+  --kind: var(--danger);
 }
 .ts-toast.warn {
-  border-left-color: var(--warn);
+  --kind: #d99a06;
+}
+.ts-toast-icon {
+  flex: none;
+  width: 26px;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(color-mix(in srgb, var(--kind) 72%, #fff), var(--kind));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+  user-select: none;
+}
+.ts-toast-message {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  white-space: pre-wrap;
+}
+.ts-toast-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ts-toast-action {
+  padding: 1px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: linear-gradient(var(--rb-top), var(--rb-bottom));
+  box-shadow: inset 0 1px 0 var(--etch-light);
+  color: var(--fg-0);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ts-toast-action:hover {
+  background: linear-gradient(var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+}
+@keyframes ts-toast-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
 }
 
 @media print {

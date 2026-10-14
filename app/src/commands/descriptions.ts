@@ -271,6 +271,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   // ---- Rendering, editing, simulation and hierarchy commands (merged workstreams)
   "sch.showHiddenText": "Show attribute text that is set to invisible, dimmed (Ctrl+Alt+Shift+U).",
   "sch.pageView": "Draw the drawing sheet as a page on a desk instead of an endless canvas.",
+  "sch.danglingWires": "Warn about wire ends that aren't connected to anything. Off by default.",
   "sch.infoBadges": "Show informational hints from live diagnostics on the canvas, not just warnings and errors.",
   "sch.declutter": "Move part names and values off wires and other labels on screen; the saved schematic keeps their positions.",
   "sch.exportPng": "Save a picture of the whole schematic as a PNG image.",

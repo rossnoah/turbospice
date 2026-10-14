@@ -119,6 +119,7 @@ const BY_NAME: Record<string, [Hue, boolean]> = {
   showHiddenText: ["purple", false],
   pageView: ["gold", true],
   infoBadges: ["blue", true],
+  danglingWires: ["orange", false],
   declutter: ["teal", false],
   copyImage: ["teal", true],
   exportPng: ["green", true],

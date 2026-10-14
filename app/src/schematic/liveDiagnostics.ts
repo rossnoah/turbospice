@@ -15,6 +15,7 @@ import { panelLayout, showBottomTab, toggleDock } from "../app/layout/panelLayou
 import type { SchematicController } from "./controller";
 import { analyzeSchematic, runProblems, type ModelDb, type ModelLetter, type Problem } from "./diagnostics";
 import { badgePos, badgeVisible } from "./diagnosticsOverlay";
+import { renderSettings } from "./renderSettings";
 import type { Scene } from "./scene";
 import { emptyRect, rectAdd, rectInflate, rectIsEmpty, rectUnion, type Rect } from "./geometry";
 
@@ -126,7 +127,7 @@ export class LiveDiagnostics {
   private list: Problem[] = [];
   private runTimer: ReturnType<typeof setTimeout> | null = null;
   private netTimer: ReturnType<typeof setTimeout> | null = null;
-  private lastInput: { sch: Schematic; ver: number; on: boolean; nets: NetMap | null; models: ModelDb | null } | null = null;
+  private lastInput: { sch: Schematic; ver: number; on: boolean; nets: NetMap | null; models: ModelDb | null; dangling: boolean } | null = null;
   private nets: { sch: Schematic; map: NetMap } | null = null;
   private netsPending: Schematic | null = null;
   private models: ModelDb | null = null;
@@ -144,6 +145,7 @@ export class LiveDiagnostics {
         if (settings.get().ltspiceLib !== this.modelRoot) this.models = null;
         this.schedule();
       }),
+      renderSettings.subscribe(() => this.schedule()),
       diagnosticRulesChanged.subscribe(() => {
         this.lastInput = null;
         this.schedule();
@@ -172,7 +174,7 @@ export class LiveDiagnostics {
   private schedule(): void {
     const sch = this.doc.schematic;
     const l = this.lastInput;
-    if (l && l.sch === sch && l.ver === this.doc.symbols.changed.version && l.on === this.enabled() && l.nets === this.netsFor(sch) && l.models === this.models) {
+    if (l && l.sch === sch && l.ver === this.doc.symbols.changed.version && l.on === this.enabled() && l.nets === this.netsFor(sch) && l.models === this.models && l.dangling === renderSettings.get().danglingWires) {
       return;
     }
     if (this.runTimer) return;
@@ -200,7 +202,8 @@ export class LiveDiagnostics {
     const ver = this.doc.symbols.changed.version;
     const on = this.enabled();
     const nets = this.netsFor(sch);
-    this.lastInput = { sch, ver, on, nets, models: this.models };
+    const dangling = renderSettings.get().danglingWires;
+    this.lastInput = { sch, ver, on, nets, models: this.models, dangling };
     if (!on) {
       this.setList([]);
       return;
@@ -215,7 +218,8 @@ export class LiveDiagnostics {
     if (scene.symbols.some((g) => g.def === undefined)) return;
     this.ensureModels();
     this.ensureNets(sch);
-    const found = analyzeSchematic({ sch, scene, nets, models: this.models }).map((p) =>
+    // Dangling wire ends are opt-in (View > Dangling Wires).
+    const found = analyzeSchematic({ sch, scene, nets, models: this.models }).filter((p) => dangling || p.kind !== "dangling-wire").map((p) =>
       p.kind === "no-analysis" ? { ...p, fix: { label: "Add .op", run: () => this.doc.addDirective(".op") } } : p,
     );
     this.setList(bySeverity([...found, ...runExtraRules({ doc: this.doc, sch, scene, nets }, false)]));
