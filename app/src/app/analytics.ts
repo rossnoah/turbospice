@@ -10,10 +10,15 @@
  *
  * Events are queued until it loads. Circuit contents and file names are never
  * sent: events carry kinds, extensions and counts only.
+ *
+ * There are no accounts, so each install is one anonymous person (its random
+ * PostHog id). Its profile carries the setup (platform, version, keyboard
+ * profile, theme, ...) and lifetime counts kept in localStorage, so users can
+ * be told apart and segmented without anything that identifies them.
  */
 import type { PostHogInterface as PostHog } from "posthog-js/dist/module.full.no-external";
 import { isTauri, isWeb } from "../bridge";
-import { defineSettings } from "../settings/settings";
+import { defineSettings, settings } from "../settings/settings";
 
 export const analyticsPrefs = defineSettings("analytics", { enabled: true });
 
@@ -28,10 +33,121 @@ const queue: [string, Record<string, unknown> | undefined][] = [];
 
 export const platform = isTauri ? "desktop" : isWeb ? "web" : "dev";
 
+// ---------------------------------------------------------------- person profile
+
+const STATS_KEY = "tspice.analytics.stats.v1";
+
+/** Lifetime counts for this install, sent as person properties. */
+interface Stats {
+  first_seen: string;
+  sessions: number;
+  simulations: number;
+  simulations_ok: number;
+  simulations_failed: number;
+  agent_simulations: number;
+  files_opened: number;
+  files_saved: number;
+  documents_created: number;
+  examples_opened: number;
+  last_simulation_at?: string;
+  [key: string]: string | number | undefined;
+}
+
+function loadStats(): Stats {
+  const fresh: Stats = { first_seen: new Date().toISOString(), sessions: 0, simulations: 0, simulations_ok: 0, simulations_failed: 0, agent_simulations: 0, files_opened: 0, files_saved: 0, documents_created: 0, examples_opened: 0 };
+  try {
+    const raw = localStorage.getItem(STATS_KEY);
+    if (raw) return { ...fresh, ...(JSON.parse(raw) as Partial<Stats>) };
+  } catch {
+    /* storage unavailable or corrupt */
+  }
+  return fresh;
+}
+
+let stats: Stats | null = null;
+
+function saveStats(): void {
+  try {
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Count an event into the lifetime stats; returns the stats it changed (none for other events). */
+function bump(event: string, props: Record<string, unknown> | undefined): Partial<Stats> | null {
+  const s = (stats ??= loadStats());
+  const changed: Partial<Stats> = {};
+  const inc = (k: keyof Stats) => (changed[k] = s[k] = ((s[k] as number) || 0) + 1);
+  switch (event) {
+    case "simulation_run":
+      inc("simulations");
+      inc(props?.ok ? "simulations_ok" : "simulations_failed");
+      if (props?.agent) inc("agent_simulations");
+      if (typeof props?.analysis === "string") inc(`simulations_${props.analysis}`);
+      changed.last_simulation_at = s.last_simulation_at = new Date().toISOString();
+      break;
+    case "file_opened":
+      inc("files_opened");
+      break;
+    case "file_saved":
+      inc("files_saved");
+      break;
+    case "document_created":
+      inc("documents_created");
+      break;
+    case "example_opened":
+      inc("examples_opened");
+      break;
+    default:
+      return null;
+  }
+  saveStats();
+  return changed;
+}
+
+/** How this install is set up: preferences only, never paths or file names. */
+function setupProps(): Record<string, unknown> {
+  const s = settings.get();
+  return {
+    platform,
+    app_version: __APP_VERSION__,
+    locale: navigator.language,
+    theme: s.theme,
+    keymap_profile: s.keymapPreset,
+    custom_keys: s.keyOverrides.length,
+    ui_mode: s.uiMode,
+    symbol_style: s.symbolStyle,
+    icon_size: s.iconSize,
+    live_diagnostics: s.liveDiagnostics,
+    uses_ltspice_library: !!s.ltspiceLib,
+    symbol_folders: s.symbolPaths.length,
+    library_folders: s.libraryPaths.length,
+    recent_files: s.recentFiles.length,
+  };
+}
+
+let lastSetup = "";
+
+/** Send the setup to the person profile when it changed since last sent. */
+function syncProfile(): void {
+  if (!client || client.has_opted_out_capturing()) return;
+  const props = setupProps();
+  const json = JSON.stringify(props);
+  if (json === lastSetup) return;
+  lastSetup = json;
+  client.setPersonProperties(props);
+}
+
 /** Start analytics (called once at startup). */
 export function initAnalytics(): void {
   if (!AVAILABLE) return;
   analyticsPrefs.subscribe(sync);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  settings.subscribe(() => {
+    clearTimeout(timer);
+    timer = setTimeout(syncProfile, 2000);
+  });
   sync();
 }
 
@@ -55,7 +171,8 @@ async function load(): Promise<void> {
   posthog.init(KEY!, {
     api_host: HOST,
     ui_host: "https://us.posthog.com",
-    person_profiles: "identified_only",
+    // No accounts: every install gets a (anonymous) person profile.
+    person_profiles: "always",
     capture_pageview: true,
     capture_pageleave: true,
     autocapture: true,
@@ -74,6 +191,14 @@ async function load(): Promise<void> {
       ph.register({ platform, app_version: __APP_VERSION__ });
       if (!analyticsPrefs.get().enabled) ph.opt_out_capturing();
       client = ph;
+      const s = (stats ??= loadStats());
+      s.sessions++;
+      saveStats();
+      ph.setPersonProperties(
+        { ...setupProps(), ...s },
+        { first_seen: s.first_seen, first_platform: platform, first_app_version: __APP_VERSION__ },
+      );
+      lastSetup = JSON.stringify(setupProps());
       for (const [event, props] of queue.splice(0)) ph.capture(event, props);
     },
   });
@@ -82,6 +207,8 @@ async function load(): Promise<void> {
 /** Record an event. A no-op when analytics is off. */
 export function track(event: string, props?: Record<string, unknown>): void {
   if (!AVAILABLE || !analyticsPrefs.get().enabled) return;
+  const changed = bump(event, props);
+  if (changed) props = { ...props, $set: changed };
   if (client) client.capture(event, props);
   else if (queue.length < 100) queue.push([event, props]);
 }
