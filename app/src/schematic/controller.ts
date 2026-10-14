@@ -734,8 +734,8 @@ export class SchematicController extends DocController implements EditorHost {
     this.zoomToItem(m.id);
   }
 
-  /** Zoom so item `id` fills a comfortable part of the view. */
-  zoomToItem(id: string): void {
+  /** The drawn extent of item `id` (a part with its name and value), or null. */
+  private itemRect(id: string): Rect | null {
     const sc = this.scene();
     let r: Rect | null = null;
     const g = sc.symbolById.get(id);
@@ -749,6 +749,12 @@ export class SchematicController extends DocController implements EditorHost {
     if (t) r = { ...t.placed.box };
     const w = sc.sch.wires.find((x) => x.id === id);
     if (w) r = { x0: Math.min(w.x1, w.x2), y0: Math.min(w.y1, w.y2), x1: Math.max(w.x1, w.x2), y1: Math.max(w.y1, w.y2) };
+    return r;
+  }
+
+  /** Zoom so item `id` fills a comfortable part of the view. */
+  zoomToItem(id: string): void {
+    const r = this.itemRect(id);
     if (!r) return;
     // Show the match with some context around it, not filling the screen.
     const pad = 160;
@@ -793,6 +799,23 @@ export class SchematicController extends DocController implements EditorHost {
   isEmpty(): boolean {
     const s = this.schematic;
     return !s.symbols.length && !s.wires.length && !s.flags.length && !s.texts.length && !s.shapes.length && !s.dataflags.length;
+  }
+
+  /** View > Zoom to Selection: fit the selected items, no closer than Zoom to Fit goes. */
+  zoomToSelection(): void {
+    let r: Rect | null = null;
+    for (const id of this.editor.selectedIds()) {
+      const b = this.itemRect(id);
+      if (b) r = r ? rectUnion(r, b) : b;
+    }
+    if (!r) return;
+    const pad = 48;
+    this.autoFit = false;
+    this.zoomToRect({ x0: r.x0 - pad, y0: r.y0 - pad, x1: r.x1 + pad, y1: r.y1 + pad });
+    if (this.view.scale > FIT_AUTO_CAP) {
+      this.view = { ...this.view, scale: FIT_AUTO_CAP };
+      this.recenterAt({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 });
+    }
   }
 
   /** Zoom by a factor about the canvas centre (zoom buttons). */

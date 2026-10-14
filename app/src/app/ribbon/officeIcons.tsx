@@ -249,6 +249,7 @@ const ICONS: Record<string, OfficeIcon> = {
   ),
   zoomIn: pic(magnifier(<path d="M6.8 9.5h5.4M9.5 6.8v5.4" stroke={C.green} strokeWidth="1.8" />)),
   zoomBack: pic(magnifier(<path d="M6.6 9.5h5.8" stroke={C.red} strokeWidth="1.8" />)),
+  zoomSelection: pic(magnifier(<rect x="7" y="7" width="5" height="5" fill={C.blueLight} stroke={C.blue} strokeWidth="1.3" />)),
   find: pic(magnifier()),
   wire: pic(
     <>

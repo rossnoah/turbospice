@@ -195,7 +195,10 @@ function schematicMenus(): MenuSpec[] {
     {
       label: "View",
       items: [
+        c("sch.zoomIn", "Zoom In"),
+        c("sch.zoomOut", "Zoom Out"),
         c("sch.zoomArea", "Zoom Area"),
+        c("sch.zoomSelection", "Zoom to Selection"),
         c("sch.zoomBack", "Zoom Back"),
         c("sch.zoomFit", "Zoom to Fit"),
         c("sch.recenter", "Recenter"),

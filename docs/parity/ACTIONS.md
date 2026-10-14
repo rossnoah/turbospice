@@ -4,13 +4,13 @@ Every LTspice menu item, right-click menu entry, toolbar button, keyboard shortc
 
 **Status.** *done*: the command is registered and reachable from a menu, the ribbon or a right-click menu (keys: bound to the same key in both presets). *partial*: registered but not everywhere LTspice has it, or behaviour incomplete. *planned*: the command id is reserved and its owner workstream implements it; menus show it as soon as it is registered. *excluded*: deliberately not reproduced, with the reason. *unmapped*: no plan yet.
 
-**Totals:** 435 actions · 391 done · 3 partial · 24 planned · 17 excluded · 0 unmapped.
+**Totals:** 435 actions · 392 done · 3 partial · 23 planned · 17 excluded · 0 unmapped.
 
 **Keys.** The key columns are LTspice's own two sets, which the *LTspice 26* and *LTspice classic (XVII/IV)* keyboard profiles reproduce (checked by `commands/profiles.test.ts`). The default *TurboSpice* profile keeps the LTspice 26 keys and adds the platform's conventions (⇧⌘Z / Ctrl+Y redo, Select All, ⌘Q / Ctrl+Q, Ctrl+F4 on Windows); the *KiCad (eeschema)* profile maps our commands to KiCad's hotkeys. On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS reserves are remapped there: `Ctrl+Space` (Spotlight) becomes ⇧⌘Space and `Ctrl+H` (Hide) becomes ⌃H. Next/previous tab use ⌃Tab / ⌃⇧Tab and ⇧⌘] / ⇧⌘[.
 
 ## Remaining gaps
 
-Every LTspice action that isn't fully reproduced yet (27), from the tables below. *partial* means it works but not everywhere LTspice has it; *planned* means there is no equivalent yet.
+Every LTspice action that isn't fully reproduced yet (26), from the tables below. *partial* means it works but not everywhere LTspice has it; *planned* means there is no equivalent yet.
 
 | Kind | Where | LTspice action | Status | Owner | Notes |
 |---|---|---|---|---|---|
@@ -32,7 +32,6 @@ Every LTspice action that isn't fully reproduced yet (27), from the tables below
 | Menu items | Netlist editor | View › Set Font... | planned | netlist-hier |  |
 | Menu items | Netlist editor | View › Tabstop Width | planned | netlist-hier |  |
 | Menu items | Waveform › Plot Settings | Notes & Annotations › Line Style/Color | planned | waveform |  |
-| Menu items | Symbol editor | View › Zoom In | planned | netlist-hier |  |
 | Right-click menus | Right-click › schematic | View › Show .op Data Flags | planned | simulate |  |
 | Right-click menus | Right-click › waveform | Notes › Draw Nyquist Unit Circle | planned | waveform |  |
 | Toolbar buttons | Toolbar | Pick Visible Traces | planned | waveform |  |
@@ -222,7 +221,7 @@ Every LTspice action that isn't fully reproduced yet (27), from the tables below
 | Symbol editor | Draw › Arc | `sym.drawArc` | done | platform | menuSpec.test (registered, in a menu) |
 | Symbol editor | Draw › Line Style | `sym.lineStyle` | done | netlist-hier | menuSpec.test (registered, in a menu) |
 | Symbol editor | Draw › Text | `sym.text` | done | platform | menuSpec.test (registered, in a menu) |
-| Symbol editor | View › Zoom In | `sym.zoomIn` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
+| Symbol editor | View › Zoom In | `sym.zoomIn` | done | netlist-hier | menuSpec.test (registered, in a menu) |
 | Symbol editor | View › Zoom to Fit | `sym.zoomFit` | done | platform | menuSpec.test (registered, in a menu) |
 | Symbol editor | View › Zoom Out | `sym.zoomBack` | done | platform | menuSpec.test (registered, in a menu) |
 | Symbol editor | View › Anchor Points | `sym.anchors` | done | platform | menuSpec.test (registered, in a menu) |

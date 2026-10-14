@@ -172,6 +172,9 @@ export const LTSPICE_TABLE: PresetEntry[] = [
   e("schematic", "sch.recenter", [], []),
   e("schematic", "sch.attrWindow", [], []),
   e("schematic", "sch.draftingOptions", [], []),
+  e("schematic", "sch.zoomIn", ["Ctrl+="], ["Ctrl+="]), // app
+  e("schematic", "sch.zoomOut", ["Ctrl+-"], ["Ctrl+-"]), // app
+  e("schematic", "sch.zoomSelection", [], []), // app
 
   // ---- Symbol editor (AsyKeyBoardShortCut)
   e("symbol", "sym.anchors", ["O"], ["O"]),
@@ -194,6 +197,8 @@ export const LTSPICE_TABLE: PresetEntry[] = [
   e("symbol", "sym.zoomFit", ["Space"], ["Space"]), // app
   e("symbol", "sym.zoomArea", ["Z"], ["Ctrl+Z"]), // app
   e("symbol", "sym.zoomBack", ["Shift+Z"], ["Ctrl+B"]),
+  e("symbol", "sym.zoomIn", ["Ctrl+="], ["Ctrl+="]), // app
+  e("symbol", "sym.zoomOut", ["Ctrl+-"], ["Ctrl+-"]), // app
   e("symbol", "sym.grid", ["Ctrl+G"], ["Ctrl+G"]), // app
   e("symbol", "sym.escape", ["Escape"], ["Escape"]), // app: leave the current mode
   e("symbol", "sym.selectAll", [], []), // app
