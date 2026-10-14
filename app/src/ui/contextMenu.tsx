@@ -28,6 +28,8 @@ export interface ActionItem {
   icon?: LucideIcon;
   /** Command id whose icon colour to use (defaults to a neutral navy). */
   iconCommand?: string;
+  /** An icon colour of its own (a CSS colour), e.g. a problem's severity. */
+  color?: string;
   shortcut?: string;
   disabled?: boolean;
   checked?: boolean;
@@ -41,6 +43,8 @@ export interface CommandItem {
   command: string;
   label?: string;
   bold?: boolean;
+  /** Override the command's own checked state (e.g. the active tool). */
+  checked?: boolean;
   /** Run this instead of the command (the command still supplies icon, shortcut and enabled state). */
   run?: () => void;
 }
@@ -155,7 +159,7 @@ function resolve(it: ContextItem, ctx: Context | undefined): Resolved | null {
       fill: st.fill,
       shortcut: k ? formatKey(k) : "",
       enabled: !!cmd && isEnabled(it.command),
-      checked: !!cmd?.checked?.(),
+      checked: it.checked ?? !!cmd?.checked?.(),
       bold: !!it.bold,
       description: cmd ? (cmd as { description?: string }).description : undefined,
       run: it.run ?? (() => void executeCommand(it.command)),
@@ -166,7 +170,7 @@ function resolve(it: ContextItem, ctx: Context | undefined): Resolved | null {
     return {
       label: it.label,
       icon: it.icon ?? (it.iconCommand ? getCommand(it.iconCommand)?.icon : undefined),
-      color: st.color,
+      color: it.color ?? st.color,
       fill: st.fill,
       shortcut: it.shortcut ?? "",
       enabled: !it.disabled,

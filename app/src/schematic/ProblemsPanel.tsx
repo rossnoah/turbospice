@@ -138,9 +138,12 @@ export function ProblemCounts(props: { doc: SchematicController }): JSX.Element 
   );
 }
 
-/** Status bar item: error/warning counts of the active schematic; toggles the panel. */
-export function ProblemsIndicator(props: { doc: SchematicController }): JSX.Element | null {
-  const { doc } = props;
+/**
+ * Status bar item: error/warning counts of the active schematic. Clicking it
+ * runs `onOpen` (the status bar's problems menu), or toggles the panel.
+ */
+export function ProblemsIndicator(props: { doc: SchematicController; onOpen?: (el: HTMLElement) => void; menuOpen?: boolean }): JSX.Element | null {
+  const { doc, onOpen, menuOpen } = props;
   useEmitter(doc.diagnostics.changed);
   const s = useStore(settings);
   const open = useStore(problemsPanelOpen);
@@ -148,7 +151,12 @@ export function ProblemsIndicator(props: { doc: SchematicController }): JSX.Elem
   const c = countBySeverity(doc.diagnostics.problems());
   const label = `${c.error} error${c.error === 1 ? "" : "s"}, ${c.warning} warning${c.warning === 1 ? "" : "s"}`;
   return (
-    <span className={`ts-status-item link sch-prob-status${open ? " open" : ""}`} onClick={() => toggleProblemsPanel()} title={`${label} · click to ${open ? "hide" : "show"} problems`}>
+    <span
+      className={`ts-status-item link sch-prob-status${open ? " open" : ""}${menuOpen ? " menu-open" : ""}`}
+      onClick={(e) => (onOpen ? onOpen(e.currentTarget) : toggleProblemsPanel())}
+      title={onOpen ? `${label}: click for the list` : `${label} · click to ${open ? "hide" : "show"} problems`}
+      aria-haspopup={onOpen ? "menu" : undefined}
+    >
       <CircleX size={13} className={c.error ? "sch-prob-ic error" : "sch-prob-ic"} /> {c.error}
       <TriangleAlert size={13} className={c.warning ? "sch-prob-ic warning" : "sch-prob-ic"} /> {c.warning}
     </span>

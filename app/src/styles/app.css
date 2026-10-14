@@ -685,6 +685,12 @@ code {
   background: var(--bg-3);
   color: var(--fg-0);
 }
+/* An item whose pop-up menu is open (app/statusMenus.ts) shows pressed. */
+.ts-status-item.menu-open,
+.ts-status-item.menu-open:hover {
+  background: var(--accent-soft);
+  color: var(--fg-0);
+}
 .ts-status-item.running {
   color: var(--accent);
 }

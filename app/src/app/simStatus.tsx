@@ -4,17 +4,21 @@
  * Paused, "Stopped at t = …" (neutral), Done or Failed.
  */
 import { CheckCircle2, CirclePause, CircleStop, Loader2, Pause, Play, Square, XCircle } from "lucide-react";
-import { useEffect, useState, type JSX } from "react";
+import { useEffect, useState, type JSX, type MouseEvent } from "react";
 import { basename } from "../bridge";
 import { useStore } from "../util/store";
 import { runDeduped } from "./keyboard";
 import { formatElapsed, progressText } from "./simHelpers";
-import { showLog, simState, stoppedLabel } from "./simulate";
+import { simState, stoppedLabel } from "./simulate";
+import { openStatusMenu, simMenu, statusMenuOpen } from "./statusMenus";
+import { workspace } from "../workspace/workspace";
 import "./simulate.css";
 import { platformText } from "../commands/platformText";
 
 export function SimStatusSegment(): JSX.Element {
   const s = useStore(simState);
+  const menuOpen = useStore(statusMenuOpen) === "sim" ? " menu-open" : "";
+  const menu = (e: MouseEvent<HTMLElement>) => openStatusMenu("sim", e.currentTarget, simMenu(s), workspace.activeDoc()?.context);
   const [, tick] = useState(0);
   useEffect(() => {
     if (!s.running) return;
@@ -29,7 +33,7 @@ export function SimStatusSegment(): JSX.Element {
     const elapsed = s.elapsedMs ?? Date.now() - s.startedAt;
     const text = progressText({ kind: s.kind ?? null, x: s.x ?? null, xEnd: s.xEnd ?? null, step: s.step ?? 0, steps: s.steps ?? 0, elapsedMs: elapsed, fraction: s.progress });
     return (
-      <span className={`ts-status-item running sim-seg${s.paused ? " paused" : ""}`} data-testid="sim-status" title={platformText("Run ([[sim.run]]) pauses or resumes · Stop ([[sim.stop]]) keeps the results so far", undefined, "schematic")}>
+      <span className={`ts-status-item running link sim-seg${s.paused ? " paused" : ""}${menuOpen}`} data-testid="sim-status" aria-haspopup="menu" onClick={menu} title={platformText("Run ([[sim.run]]) pauses or resumes · Stop ([[sim.stop]]) keeps the results so far", undefined, "schematic")}>
         {s.paused ? <CirclePause size={13} /> : <Loader2 size={13} className="spin" />}
         <span className="sim-label">{s.paused ? "Paused" : "Simulating"}</span>
         <span className="sim-file">{s.source ? basename(s.source) : ""}</span>
@@ -41,10 +45,10 @@ export function SimStatusSegment(): JSX.Element {
         <span className="sim-detail mono">{text}</span>
         {run}
         {more}
-        <button className="ts-status-stop sim-btn" onClick={() => runDeduped("sim.pause")} aria-label={s.paused ? "Resume simulation" : "Pause simulation"}>
+        <button className="ts-status-stop sim-btn" onClick={(e) => (e.stopPropagation(), runDeduped("sim.pause"))} aria-label={s.paused ? "Resume simulation" : "Pause simulation"}>
           {s.paused ? <Play size={11} /> : <Pause size={11} />} {s.paused ? "Resume" : "Pause"}
         </button>
-        <button className="ts-status-stop sim-btn" onClick={() => runDeduped("sim.stop")} aria-label="Stop simulation">
+        <button className="ts-status-stop sim-btn" onClick={(e) => (e.stopPropagation(), runDeduped("sim.stop"))} aria-label="Stop simulation">
           <Square size={10} /> Stop
         </button>
       </span>
@@ -53,7 +57,7 @@ export function SimStatusSegment(): JSX.Element {
   if (s.last) {
     if (s.last.stopped) {
       return (
-        <span className="ts-status-item link sim-seg stopped" data-testid="sim-status" onClick={() => void showLog(undefined, true)} title="Stopped by you; the results so far are kept. Click to show or hide the log.">
+        <span className={`ts-status-item link sim-seg stopped${menuOpen}`} data-testid="sim-status" aria-haspopup="menu" onClick={menu} title="Stopped by you; the results so far are kept. Click for the log and results.">
           <CircleStop size={13} /> {stoppedLabel(s)}
           {run}
           {more}
@@ -61,14 +65,14 @@ export function SimStatusSegment(): JSX.Element {
       );
     }
     return s.last.ok ? (
-      <span className="ts-status-item ok link sim-seg" data-testid="sim-status" onClick={() => void showLog(undefined, true)} title="Show or hide the log">
+      <span className={`ts-status-item ok link sim-seg${menuOpen}`} data-testid="sim-status" aria-haspopup="menu" onClick={menu} title="Click for the log and results">
         <CheckCircle2 size={13} /> Done in {formatElapsed(s.last.elapsedMs)}
         {s.last.warnings ? <span className="sim-warn">{s.last.warnings} warning{s.last.warnings > 1 ? "s" : ""}</span> : null}
         {run}
         {more}
       </span>
     ) : (
-      <span className="ts-status-item err link sim-seg" data-testid="sim-status" onClick={() => void showLog(undefined, true)} title={s.last.message ?? "Show or hide the log"}>
+      <span className={`ts-status-item err link sim-seg${menuOpen}`} data-testid="sim-status" aria-haspopup="menu" onClick={menu} title={s.last.message ? `${s.last.message} (click for the log)` : "Click for the log"}>
         <XCircle size={13} /> Simulation failed
         {s.last.message && <span className="sim-msg">{s.last.message}</span>}
         {more}
@@ -76,7 +80,7 @@ export function SimStatusSegment(): JSX.Element {
     );
   }
   return (
-    <span className="ts-status-item dim sim-seg" data-testid="sim-status">
+    <span className={`ts-status-item dim link sim-seg${menuOpen}`} data-testid="sim-status" aria-haspopup="menu" onClick={menu} title="Click to run or set up the simulation">
       Not simulated{more}
     </span>
   );
