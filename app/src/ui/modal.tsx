@@ -59,6 +59,8 @@ export interface DialogProps {
   width?: number;
   /** Extra class on the dialog element (sizing, layout). */
   className?: string;
+  /** Controls in the header, before the close button (Settings: its search field). */
+  headerExtra?: ReactNode;
 }
 
 /** Input types whose text can be selected (`select()` is a no-op or throws on others). */
@@ -70,14 +72,15 @@ function isMultiline(t: EventTarget | null): boolean {
   return t instanceof HTMLElement && !!t.closest(".cm-editor");
 }
 
-export function Dialog({ title, children, footer, onClose, onSubmit, width, className }: DialogProps) {
+export function Dialog({ title, children, footer, onClose, onSubmit, width, className, headerExtra }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     // A field that focused itself (React autoFocus) wins; otherwise the first field.
     const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== el && el.contains(active) && !active.closest(".ts-dialog-header")) {
+    // (Header buttons don't count; a field in the header, like Settings' search, does.)
+    if (active instanceof HTMLElement && active !== el && el.contains(active) && !(active.closest(".ts-dialog-header") && active instanceof HTMLButtonElement)) {
       // The focused value is pre-selected, so typing replaces it.
       if (active instanceof HTMLInputElement && SELECTABLE.has(active.type)) active.select();
       return;
@@ -131,6 +134,7 @@ export function Dialog({ title, children, footer, onClose, onSubmit, width, clas
     >
       <div className="ts-dialog-header">
         <span>{title}</span>
+        {headerExtra}
         <button className="ts-icon-btn" onClick={onClose} aria-label="Close">
           <X size={16} />
         </button>
