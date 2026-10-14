@@ -1,0 +1,624 @@
+/* Phone layout (PhoneShell.tsx): app bar, full-bleed document, bottom tool bar, sheets.
+   Sizes follow the platform guidelines: 44px touch targets, 15–17px text. */
+
+.ts-phone {
+  --ph-bar: 52px;
+  --ph-tool: 58px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  height: 100dvh;
+  font-size: 15px;
+  /* No page zoom or double-tap zoom on the chrome; the canvases pinch-zoom themselves. */
+  touch-action: pan-x pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.ph-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "bar" "main" "tools";
+  height: 100%;
+  position: relative;
+}
+
+/* ---------- app bar ---------- */
+.ph-appbar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: calc(var(--ph-bar) + var(--safe-top));
+  padding: var(--safe-top) calc(6px + var(--safe-right)) 0 calc(4px + var(--safe-left));
+  background: var(--titlebar);
+  color: var(--titlebar-fg);
+  z-index: 5;
+}
+.ph-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+}
+.ph-icon-btn:active:not(:disabled) {
+  background: rgba(127, 127, 127, 0.22);
+}
+.ph-icon-btn:disabled {
+  opacity: 0.38;
+}
+.ph-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+button.ph-title:active {
+  background: rgba(127, 127, 127, 0.22);
+}
+.ph-title-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ph-dirty {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 2px 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+.ph-count {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+.ph-title-chev {
+  flex: none;
+  opacity: 0.75;
+}
+.ph-brand {
+  gap: 10px;
+  padding-left: 4px;
+}
+.ph-brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: url("/brand-mark.svg") center / cover no-repeat;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.ph-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 36px;
+  margin-left: 4px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.ph-run.running {
+  background: #dc2626;
+}
+.ph-run:disabled {
+  opacity: 0.45;
+}
+.ph-run:active:not(:disabled) {
+  filter: brightness(0.9);
+}
+.ph-run-spin {
+  margin-left: -2px;
+  opacity: 0.85;
+}
+
+/* ---------- document ---------- */
+.ph-main {
+  grid-area: main;
+  position: relative;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--bg-1);
+}
+.ph-main > .ts-workspace {
+  flex: 1;
+  min-width: 0;
+}
+/* The title switches documents, so no tab strip. Tiled documents show
+   stacked (Both) or one at a time (SplitSwitch). */
+.ts-phone .ts-tabs {
+  display: none;
+}
+.ph-main.tiled {
+  flex-direction: column;
+}
+.ph-main:not(.all) .ts-splitter,
+.ph-main:not(.all) .ts-group-slot:not(:has(> .ts-group[data-focused="true"])) {
+  display: none;
+}
+.ph-main:not(.all) .ts-group-slot {
+  flex-grow: 1 !important;
+}
+.ph-main:not(.tiled) .ts-group.active::after,
+.ph-main:not(.all) .ts-group.active::after {
+  display: none;
+}
+/* A finger-sized divider between stacked documents. */
+.ph-main.all .ts-splitter.h {
+  height: 6px;
+  background: var(--border);
+  touch-action: none;
+}
+.ph-main.all .ts-splitter.h::before {
+  inset: -10px 0;
+}
+.ph-main.all .ts-splitter.h::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: var(--fg-2);
+  opacity: 0.6;
+}
+.ph-split {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 6px calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left));
+  background: var(--bg-0);
+  border-bottom: 1px solid var(--border);
+}
+.ph-seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-1);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.ph-seg span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ph-seg.on {
+  background: var(--bg-2);
+  color: var(--fg-0);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--border);
+}
+
+/* ---------- tool banner + bar ---------- */
+.ph-banner {
+  grid-area: main;
+  align-self: start;
+  justify-self: center;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(100% - 24px);
+  margin-top: 10px;
+  padding: 7px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-2) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--border);
+  pointer-events: none;
+  text-align: center;
+  line-height: 1.25;
+}
+.ph-banner b {
+  font-size: 14px;
+}
+.ph-banner span {
+  font-size: 12.5px;
+  color: var(--fg-1);
+}
+.ph-toolbar {
+  grid-area: tools;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: calc(var(--ph-tool) + var(--safe-bottom));
+  padding: 0 calc(2px + var(--safe-right)) var(--safe-bottom) calc(2px + var(--safe-left));
+  background: var(--bg-0);
+  border-top: 1px solid var(--border);
+  z-index: 5;
+}
+.ph-tool {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 96px;
+  border: 0;
+  border-radius: 12px;
+  margin: 4px 1px;
+  background: transparent;
+  color: var(--fg-1);
+  font-size: 11px;
+  font-weight: 500;
+}
+.ph-tool span {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ph-tool:active:not(:disabled) {
+  background: var(--bg-3);
+}
+.ph-tool:disabled {
+  opacity: 0.35;
+}
+.ph-tool.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.ph-tool.primary {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+/* Landscape phone: the tools move to a rail on the right so the canvas keeps its height. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .ts-phone {
+    --ph-bar: 44px;
+  }
+  .ph-shell {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "bar bar" "main tools";
+  }
+  .ph-toolbar {
+    flex-direction: column;
+    justify-content: center;
+    width: calc(72px + var(--safe-right));
+    height: auto;
+    padding: 4px var(--safe-right) var(--safe-bottom) 0;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+  .ph-tool {
+    flex: 1 1 0;
+    max-height: 60px;
+    max-width: none;
+    margin: 1px 4px;
+  }
+  .ph-banner {
+    margin-top: 8px;
+  }
+  /* Side by side when there's width but no height. */
+  .ph-main.all .ts-workspace.column {
+    flex-direction: row;
+  }
+  .ph-main.all .ts-splitter.h {
+    width: 1px;
+    height: auto;
+    pointer-events: none;
+  }
+  .ph-main.all .ts-splitter.h::after {
+    display: none;
+  }
+}
+
+/* ---------- sheets ---------- */
+.ph-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.ph-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
+  animation: ph-fade 0.18s ease-out;
+}
+.ph-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--safe-top) - 40px);
+  margin: 0 auto;
+  width: min(100%, 640px);
+  border-radius: 16px 16px 0 0;
+  background: var(--bg-1);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
+  animation: ph-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.16s ease-out;
+  padding-bottom: var(--safe-bottom);
+  overflow: hidden;
+}
+.ph-sheet.tall {
+  height: calc(100dvh - var(--safe-top) - 40px);
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .ph-sheet,
+  .ph-sheet.tall {
+    height: calc(100dvh - var(--safe-top) - 12px);
+    max-height: none;
+  }
+}
+@keyframes ph-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes ph-fade {
+  from {
+    opacity: 0;
+  }
+}
+.ph-sheet-head {
+  flex: none;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--border);
+  touch-action: none;
+}
+.ph-grabber {
+  width: 38px;
+  height: 5px;
+  margin: 7px auto 2px;
+  border-radius: 3px;
+  background: var(--border-strong);
+}
+.ph-sheet-title {
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 18px;
+}
+.ph-sheet-title h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+.ph-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.ph-chips {
+  display: flex;
+  gap: 6px;
+  padding: 6px 14px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.ph-chips::-webkit-scrollbar {
+  display: none;
+}
+.ph-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 17px;
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ph-chip.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--fg-0);
+  font-weight: 600;
+}
+.ph-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 28px);
+  height: 40px;
+  margin: 2px 14px 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font-size: 15px;
+}
+
+/* Tools sheet: each ribbon group is a titled grid of big buttons. */
+.ph-group {
+  padding: 10px 12px 4px;
+}
+.ph-group + .ph-group {
+  border-top: 1px solid var(--border);
+}
+.ph-group h3 {
+  margin: 2px 6px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.ph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 2px;
+}
+.ph-grid .rb-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: auto;
+  height: auto;
+  min-height: 72px;
+  padding: 8px 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg-0);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+.ph-grid .rb-btn .rb-ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+}
+.ph-grid .rb-btn .rb-ic svg {
+  width: 26px;
+  height: 26px;
+}
+.ph-grid .rb-btn .rb-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  max-width: 100%;
+}
+.ph-grid .rb-btn:active:not(:disabled) {
+  background: var(--bg-3);
+}
+.ph-grid .rb-btn.on {
+  border-color: var(--btn-on-border);
+  background: var(--accent-soft);
+}
+.ph-grid .rb-btn:disabled {
+  opacity: 0.35;
+}
+
+/* Panel sheet: the dock panel fills the sheet. */
+.ph-panel-sheet .ph-sheet-body {
+  display: flex;
+  flex-direction: column;
+}
+.ph-panel-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ph-panel-body > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Documents sheet */
+.ph-doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px;
+}
+.ph-doc-list li {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+}
+.ph-doc-list li.on {
+  background: var(--accent-soft);
+}
+.ph-doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 15px;
+}
+.ph-doc-ic {
+  display: flex;
+  color: var(--accent);
+}
+.ph-doc-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ph-doc-name small {
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.ph-doc-path {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ph-sheet-actions {
+  display: flex;
+  justify-content: center;
+  padding: 8px 16px 14px;
+}
+.ph-sheet-actions .ts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}

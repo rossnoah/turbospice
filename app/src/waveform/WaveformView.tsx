@@ -3,6 +3,7 @@
  * the cursor readout (floating or docked), the integration card, the mode
  * chip and the right-click menus — or an operating-point table for .op data.
  */
+import { phoneLayout } from "../app/phone/phone";
 import { useEffect, useRef, useState } from "react";
 import { PanelRightOpen, Pause, Play } from "lucide-react";
 import { useEmitter, useStore } from "../util/store";
@@ -36,6 +37,7 @@ const CHIPS: Partial<Record<WaveMode, string>> = {
 export function WaveformView({ doc }: { doc: WaveformController }) {
   useEmitter(doc.view);
   const prefs = useStore(wavePrefs);
+  const phone = useStore(phoneLayout);
   const rootRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number | null>(null);
 
@@ -72,7 +74,8 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
   // Docked: the readout and integrate card live in a rail beside the plot, never over the data.
   // In a narrow plot the rail would squeeze the data away, so the cards float there instead.
   const dockPref = prefs.readoutDock === "right" && railFits(width);
-  const docked = dockPref && (doc.hasCursors() || !!doc.integration);
+  // Phones have no room for the rail or the strip: the readout floats, the tool bar has the actions.
+  const docked = !phone && dockPref && (doc.hasCursors() || !!doc.integration);
   const C = plotColors();
   // Panes whose horizontal axis differs from the one below show their own labels.
   const xLabelsFor = (i: number) => !s.syncX || i === s.panes.length - 1 || models[i].xKind === "nyquist" || models[i + 1]?.xKind === "nyquist";
@@ -96,7 +99,7 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
         doc.arrowKey(key, { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey });
       }}
     >
-      <PlotStrip doc={doc} rail={docked} />
+      {!phone && <PlotStrip doc={doc} rail={docked} />}
       <div className="wv-body">
         <div className="wv-panes">
           {s.panes.map((p, i) => (

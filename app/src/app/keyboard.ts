@@ -2,6 +2,7 @@
  * Global key dispatcher: canonical key → command id via the active editor's
  * context (then global). Editors don't listen for command keys themselves.
  */
+import { phoneSheet } from "./phone/phone";
 import { eventToKey, hasModifier, lookupKey } from "../commands/keymap";
 import { executeCommand, getCommand, type Context } from "../commands/registry";
 import type { DocController } from "../workspace/types";
@@ -80,7 +81,7 @@ export function installKeyboard(): () => void {
     const key = eventToKey(e);
     if (!key) return;
     // Help works on top of dialogs too (it opens at the dialog's topic).
-    if ((anyModalOpen() && lookupKey("global", key) !== "help.contents") || contextMenuOpen()) return;
+    if ((anyModalOpen() && lookupKey("global", key) !== "help.contents") || contextMenuOpen() || phoneSheet.get()) return;
     if (paletteOpen.get() && key !== "Ctrl+K") return;
     // The first Esc closes the keyboard cheat sheet (G-07).
     if (key === "Escape" && cheatSheetOpen.get() && !backstageOpen.get()) {

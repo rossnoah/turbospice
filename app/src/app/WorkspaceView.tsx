@@ -53,7 +53,7 @@ function Group({ group, active, single }: { group: TabGroup; active: boolean; si
       className={`ts-group${active && !single ? " active" : ""}`}
       data-focused={active ? "true" : undefined}
       data-group={group.id}
-      onMouseDownCapture={() => workspace.focusGroup(group.id)}
+      onPointerDownCapture={() => workspace.focusGroup(group.id)}
     >
       {group.tabs.length > 0 && showTabs && (
         <div

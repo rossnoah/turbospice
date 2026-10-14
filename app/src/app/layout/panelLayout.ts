@@ -104,8 +104,21 @@ export function setDock(id: DockId, patch: Partial<DockState>): void {
   panelLayout.set({ ...l, [id]: next });
 }
 
+/**
+ * The panel last asked to show (Show Log, View > Properties…). The phone
+ * layout has no docks and opens it in a sheet instead.
+ */
+export const panelRequest = new Store<string | null>(null);
+
+/** First panel of each side dock, for `panelRequest`. */
+const SIDE_PANEL: Record<"left" | "right", string> = { left: "components", right: "properties" };
+
 export function toggleDock(id: DockId, open = !panelLayout.get()[id].open): void {
   setDock(id, { open });
+  if (open) {
+    panelRequest.set(null);
+    panelRequest.set(id === "bottom" ? panelLayout.get().bottom.tab : SIDE_PANEL[id]);
+  }
 }
 
 /** Show the bottom panel on `tab` (or hide it if that tab is already showing and `toggle`). */
@@ -113,6 +126,10 @@ export function showBottomTab(tab: BottomTab, toggle = false): void {
   const l = panelLayout.get();
   const open = toggle && l.bottom.open && l.bottom.tab === tab ? false : true;
   panelLayout.set({ ...l, bottom: { ...l.bottom, open, tab } });
+  if (open) {
+    panelRequest.set(null);
+    panelRequest.set(tab);
+  }
 }
 
 export function setLeftSplit(f: number): void {

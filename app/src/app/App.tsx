@@ -37,6 +37,8 @@ import { Ribbon } from "./ribbon/Ribbon";
 import { TooltipHost } from "../ui/tooltip";
 import { PlatformHosts } from "./help/PlatformHosts";
 import { DRAG_REGION, macOverlayTitlebar, useFullscreen } from "./titlebar";
+import { phoneLayout } from "./phone/phone";
+import { PhoneShell } from "./phone/PhoneShell";
 
 const imageHostOf = (c: SchematicController | null) => (c ? schematicImageHost(c) : null);
 
@@ -143,6 +145,7 @@ function OverlayTitle() {
 export function App() {
   const s = useStore(settings);
   const fullscreen = useFullscreen();
+  const phone = useStore(phoneLayout);
 
   useEffect(() => installKeyboard(), []);
   useEffect(() => (isTauri ? installNativeMenu() : undefined), []);
@@ -215,6 +218,24 @@ export function App() {
   // Browser build: warn before leaving with unsaved work, open dropped files.
   useEffect(() => (isWeb ? installWebPage({ dirty: () => workspace.allDocs().some((d) => d.isDirty()), openPath, notify }) : undefined), []);
 
+  const hosts = (
+    <>
+      <CommandPalette onRun={runDeduped} />
+      <ModalHost />
+      <ToastHost />
+      <TooltipHost />
+      <PlatformHosts />
+    </>
+  );
+
+  if (phone)
+    return (
+      <div className="ts-app ts-phone">
+        <PhoneShell />
+        {hosts}
+      </div>
+    );
+
   return (
     <div className={`ts-app${macOverlayTitlebar ? " ts-mac-overlay" : ""}${fullscreen ? " ts-fullscreen" : ""}`}>
       {s.uiMode === "classic" ? (
@@ -237,11 +258,7 @@ export function App() {
         <WorkspaceView />
       </DockLayout>
       {s.showStatusBar && <StatusBar />}
-      <CommandPalette onRun={runDeduped} />
-      <ModalHost />
-      <ToastHost />
-      <TooltipHost />
-      <PlatformHosts />
+      {hosts}
     </div>
   );
 }
