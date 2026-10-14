@@ -1194,8 +1194,10 @@ code {
 }
 /* Office 2010 style: the ribbon's glossy gradient, with a bevelled tile
    in the kind's colour on the left. */
+/* The tile colours are fixed rather than the theme's --ok/--danger, which are
+   pale in dark mode and would wash out the white glyph. */
 .ts-toast {
-  --kind: var(--accent);
+  --kind: #2f8be6;
   display: flex;
   align-items: stretch;
   gap: 10px;
@@ -1212,10 +1214,10 @@ code {
   user-select: text;
 }
 .ts-toast.success {
-  --kind: var(--ok);
+  --kind: #12a26f;
 }
 .ts-toast.error {
-  --kind: var(--danger);
+  --kind: #d93a3a;
 }
 .ts-toast.warn {
   --kind: #d99a06;
