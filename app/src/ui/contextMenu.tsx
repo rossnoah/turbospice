@@ -11,7 +11,7 @@
  *
  *   openContextMenu({ x: e.clientX, y: e.clientY }, [{ command: "sch.rotate" }, { separator: true }, …], { context: "schematic" });
  */
-import { Check, ChevronRight, type LucideIcon } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type JSX, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { MenuItemSpec } from "../app/menuSpec";
@@ -19,6 +19,7 @@ import { iconStyle } from "../app/ribbon/iconColors";
 import { formatKey, keysFor } from "../commands/keymap";
 import { executeCommand, getCommand, isEnabled, type Context } from "../commands/registry";
 import { Store, useStore } from "../util/store";
+import { phoneLayout } from "../app/phone/phone";
 import "./contextMenu.css";
 
 /** A one-off action (not a registered command). */
@@ -383,8 +384,73 @@ function MenuLevel({ items, x, y, ctx, depth, focused, onFocusParent, close, anc
   );
 }
 
+/**
+ * Phones: the menu is an action sheet from the bottom edge, with big rows
+ * and no shortcuts; a submenu replaces the list, with a row back.
+ */
+function MenuSheet({ items, ctx, label, close }: { items: ContextItem[]; ctx: Context | undefined; label?: string; close: () => void }): JSX.Element {
+  const [stack, setStack] = useState<{ title: string; items: ContextItem[] }[]>([]);
+  const top = stack[stack.length - 1];
+  const list = top ? top.items : items;
+  return (
+    <div className="ts-cm-sheet-layer">
+      <div className="ts-cm-sheet-backdrop" onClick={close} aria-hidden />
+      <div className="ts-cm ts-cm-sheet" role="menu" aria-label={label ?? "Menu"} onContextMenu={(e) => e.preventDefault()}>
+        {(top || label) && (
+          <div className="ts-cm-sheet-head">
+            {top ? (
+              <button className="ts-cm-sheet-back" onClick={() => setStack(stack.slice(0, -1))}>
+                <ChevronLeft size={18} />
+                {top.title}
+              </button>
+            ) : (
+              <span>{label}</span>
+            )}
+          </div>
+        )}
+        <div className="ts-cm-sheet-list">
+          {list.map((it, i) => {
+            if (isSep(it)) return <div key={i} className="ts-cm-sep" role="separator" />;
+            const r = resolve(it, ctx);
+            if (!r) return null;
+            const sub = isSub(it);
+            return (
+              <button
+                key={i}
+                role="menuitem"
+                aria-disabled={!r.enabled}
+                aria-haspopup={sub || undefined}
+                aria-checked={r.checked || undefined}
+                disabled={!r.enabled}
+                className={`ts-cm-item${r.enabled ? "" : " disabled"}${r.bold ? " bold" : ""}`}
+                onClick={() => {
+                  if (isSub(it)) {
+                    setStack([...stack, { title: it.submenu, items: it.items }]);
+                    return;
+                  }
+                  close();
+                  r.run?.();
+                }}
+              >
+                <MenuIcon r={r} />
+                <span className="ts-cm-label">{r.label}</span>
+                {r.checked && r.icon && <Check size={16} className="ts-cm-tick" />}
+                {sub && <ChevronRight size={16} className="ts-cm-arrow" />}
+              </button>
+            );
+          })}
+        </div>
+        <button className="ts-cm-sheet-cancel" onClick={close}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function ContextMenuHost(): JSX.Element | null {
   const m = useStore(state);
+  const phone = useStore(phoneLayout);
   useEffect(() => {
     if (!m) return;
     const onDown = (e: Event) => {
@@ -396,20 +462,27 @@ function ContextMenuHost(): JSX.Element | null {
       if (e.key === "Escape") closeContextMenu();
     };
     const onBlur = () => closeContextMenu();
-    window.addEventListener("pointerdown", onDown, true);
+    // Phones resize the viewport as the browser's toolbars slide; only a new width moves the menu.
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth !== width || !phone) closeContextMenu();
+      width = window.innerWidth;
+    };
+    if (!phone) window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("wheel", onDown, true);
     window.addEventListener("keydown", onKey);
     window.addEventListener("blur", onBlur);
-    window.addEventListener("resize", onBlur);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("wheel", onDown, true);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("blur", onBlur);
-      window.removeEventListener("resize", onBlur);
+      window.removeEventListener("resize", onResize);
     };
-  }, [m]);
+  }, [m, phone]);
   if (!m) return null;
+  if (phone) return <MenuSheet key={m.seq} items={m.items} ctx={m.opts.context} label={m.opts.label} close={closeContextMenu} />;
   return (
     <div className="ts-cm-layer" aria-label={m.opts.label ?? "Context menu"}>
       <MenuLevel key={m.seq} items={m.items} x={m.x} y={m.y} ctx={m.opts.context} depth={0} focused above={m.opts.above} close={closeContextMenu} />

@@ -7,6 +7,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight, type LucideIcon } from "lucide-react";
 import { Store, useStore } from "../util/store";
+import { isPhone } from "../app/phone/phone";
+import { openContextMenu, type ContextItem } from "../ui/contextMenu";
 
 export interface MenuItem {
   label?: string;
@@ -38,7 +40,22 @@ const current = new Store<MenuState | null>(null);
 
 /** Open a menu at client coordinates. */
 export function openWaveMenu(x: number, y: number, items: MenuItem[], title?: string): void {
+  // Phones: the shared action sheet (custom rows, like the colour grid, stay desktop-only).
+  if (isPhone()) {
+    openContextMenu({ x, y }, toSheetItems(items), { label: title });
+    return;
+  }
   current.set({ x, y, items, title });
+}
+
+function toSheetItems(items: MenuItem[]): ContextItem[] {
+  const out: ContextItem[] = [];
+  for (const it of items) {
+    if (it.separator) out.push({ separator: true });
+    else if (it.submenu) out.push({ submenu: it.label ?? "", icon: it.icon, items: toSheetItems(it.submenu) });
+    else if (it.label && it.onClick) out.push({ label: it.label, icon: it.icon, color: it.iconColor ?? it.swatch, checked: it.checked, disabled: it.disabled, run: it.onClick });
+  }
+  return out;
 }
 
 export function closeWaveMenu(): void {
