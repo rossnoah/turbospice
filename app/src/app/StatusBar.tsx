@@ -1,4 +1,4 @@
-import { Bot, Grid3x3, Keyboard, MousePointer2, Move3d, Search } from "lucide-react";
+import { Bot, Grid3x3, Keyboard, MousePointer2, Move3d, Search, ZoomIn, ZoomOut } from "lucide-react";
 import { agentConnections } from "./agent";
 import { useSyncExternalStore } from "react";
 import { profileInfo } from "../commands/presets";
@@ -10,6 +10,7 @@ import { settings } from "../settings/settings";
 import { formatKey, keysFor } from "../commands/keymap";
 import { statusPrompt } from "../commands/statusPrompt";
 import { useEmitter, useStore } from "../util/store";
+import { openContextMenu, type ContextItem } from "../ui/contextMenu";
 import { workspace } from "../workspace/workspace";
 import { runDeduped } from "./keyboard";
 import { SimStatusSegment } from "./simStatus";
@@ -18,6 +19,28 @@ import { SimStatusSegment } from "./simStatus";
 function keyTitle(text: string, command: string): string {
   const k = keysFor(command, "schematic")[0];
   return k ? `${text} (${formatKey(k)})` : text;
+}
+
+const ZOOM_PRESETS = [25, 50, 75, 100, 150, 200, 300, 400];
+let zoomMenuClosedAt = 0;
+
+/** The zoom percent's pop-up menu: step in/out, preset levels (current one checked), fit, rectangle, back. */
+function openZoomMenu(doc: SchematicController, anchor: HTMLElement): void {
+  // The click that closed the menu (outside-click) shouldn't reopen it: a second click toggles it shut.
+  if (Date.now() - zoomMenuClosedAt < 250) return;
+  const current = Math.round(doc.view.scale * 100);
+  const items: ContextItem[] = [
+    { label: "Zoom In", icon: ZoomIn, iconCommand: "sch.zoomArea", run: () => doc.zoomBy(1.25) },
+    { label: "Zoom Out", icon: ZoomOut, iconCommand: "sch.zoomBack", run: () => doc.zoomBy(1 / 1.25) },
+    { separator: true },
+    ...ZOOM_PRESETS.map((p) => ({ label: `${p}%`, checked: p === current, run: () => doc.zoomBy(p / 100 / doc.view.scale) })),
+    { separator: true },
+    { command: "sch.zoomFit" },
+    { command: "sch.zoomArea" },
+    { command: "sch.zoomBack" },
+  ];
+  const r = anchor.getBoundingClientRect();
+  openContextMenu({ x: r.left, y: r.top - 2 }, items, { context: "schematic", label: "Zoom", above: true, onClose: () => (zoomMenuClosedAt = Date.now()) });
 }
 
 function SchematicStatus({ doc }: { doc: SchematicController }) {
@@ -46,7 +69,7 @@ function SchematicStatus({ doc }: { doc: SchematicController }) {
       <span className="ts-status-item link" onClick={() => runDeduped("sch.grid")} title={keyTitle("Toggle the grid", "sch.grid")}>
         <Grid3x3 size={12} /> Grid {s.showGrid ? "on" : "off"}
       </span>
-      <span className="ts-status-item link" onClick={() => runDeduped("sch.zoomFit")} title={keyTitle("Zoom to fit", "sch.zoomFit")}>
+      <span className="ts-status-item link" onClick={(e) => openZoomMenu(doc, e.currentTarget)} title="Zoom level: click for zoom options" aria-haspopup="menu">
         <Search size={12} /> {zoom}%
       </span>
     </>

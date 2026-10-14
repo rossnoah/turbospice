@@ -60,6 +60,8 @@ export interface ContextMenuOptions {
   onClose?: () => void;
   /** Accessible name. */
   label?: string;
+  /** Grow upward from the point (a pop-up from the status bar). */
+  above?: boolean;
 }
 
 interface OpenMenu {
@@ -208,9 +210,10 @@ interface LevelProps {
   close: () => void;
   /** The item rectangle this submenu flies out from. */
   anchor?: DOMRect;
+  above?: boolean;
 }
 
-function MenuLevel({ items, x, y, ctx, depth, focused, onFocusParent, close, anchor }: LevelProps): JSX.Element {
+function MenuLevel({ items, x, y, ctx, depth, focused, onFocusParent, close, anchor, above }: LevelProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: x, top: y });
   const [active, setActive] = useState(-1);
@@ -232,11 +235,12 @@ function MenuLevel({ items, x, y, ctx, depth, focused, onFocusParent, close, anc
       left = anchor.right + w > vw - 4 ? Math.max(4, anchor.left - w) : anchor.right - 2;
       top = Math.min(anchor.top - 4, vh - h - 4);
     } else {
+      if (above) top = y - h;
       if (left + w > vw - 4) left = Math.max(4, x - w);
       if (top + h > vh - 4) top = Math.max(4, vh - h - 4);
     }
     setPos({ left, top: Math.max(4, top) });
-  }, [x, y, anchor, items]);
+  }, [x, y, anchor, above, items]);
 
   useEffect(() => {
     if (focused) ref.current?.focus({ preventScroll: true });
@@ -404,7 +408,7 @@ function ContextMenuHost(): JSX.Element | null {
   if (!m) return null;
   return (
     <div className="ts-cm-layer" aria-label={m.opts.label ?? "Context menu"}>
-      <MenuLevel key={m.seq} items={m.items} x={m.x} y={m.y} ctx={m.opts.context} depth={0} focused close={closeContextMenu} />
+      <MenuLevel key={m.seq} items={m.items} x={m.x} y={m.y} ctx={m.opts.context} depth={0} focused above={m.opts.above} close={closeContextMenu} />
     </div>
   );
 }
