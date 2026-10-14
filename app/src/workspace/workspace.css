@@ -7,9 +7,6 @@
 .ts-help-head .grow {
   flex: 1;
 }
-.ts-status-prompt {
-  color: var(--fg-0);
-}
 .ts-palette-item .title .cat {
   margin-left: 6px;
   font-size: 10.5px;

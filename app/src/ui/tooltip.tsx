@@ -33,6 +33,13 @@ export function showTip(el: HTMLElement, tip: TipContent): void {
   }, delay);
 }
 
+/** A tip under a point (what the mouse is over on a canvas); flips above near the bottom edge. */
+export function showTipAt(x: number, y: number, tip: TipContent): void {
+  if (timer) clearTimeout(timer);
+  const delay = Date.now() < warmUntil ? 60 : 550;
+  timer = setTimeout(() => tipStore.set({ ...tip, x: x + 12, y: y + 18, top: y - 8 }), delay);
+}
+
 export function hideTip(): void {
   if (timer) clearTimeout(timer);
   timer = null;

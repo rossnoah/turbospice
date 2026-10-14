@@ -6,7 +6,6 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
 import type { Context } from "../commands/registry";
-import { clearPrompt } from "../commands/statusPrompt";
 import { MenuItems } from "../app/MenuBar";
 import type { MenuItemSpec } from "../app/menuSpec";
 import { Store, useStore } from "../util/store";
@@ -28,7 +27,6 @@ export function openContextMenu(x: number, y: number, items: MenuItemSpec[], ctx
 
 export function closeContextMenu(): void {
   menuStore.set(null);
-  clearPrompt();
 }
 
 export function contextMenuOpen(): boolean {

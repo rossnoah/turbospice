@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type JSX } from "react";
 import { isMac } from "../commands/keymap";
 import { settings } from "../settings/settings";
+import { hideTip, showTipAt } from "../ui/tooltip";
 import { useStore } from "../util/store";
 import type { SchematicController } from "./controller";
 import type { PointerInput } from "./editor";
@@ -217,7 +218,17 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       if (!scrollTimer) scrollTimer = window.setTimeout(autoScrollTick, 120);
     };
 
+    // A problem marker's message or a net's .op value shows as a tooltip by the cursor.
+    let tipText = "";
+    const hoverTip = (text: string, at?: { clientX: number; clientY: number }) => {
+      if (text === tipText) return;
+      tipText = text;
+      if (text && at) showTipAt(at.clientX, at.clientY, { title: text });
+      else hideTip();
+    };
+
     const onDown = (e: PointerEvent) => {
+      hoverTip("");
       // macOS Ctrl+click is a right click; it arrives as a contextmenu event.
       if (e.button === 2 || (isMac && e.button === 0 && e.ctrlKey)) return;
       canvas.focus({ preventScroll: true });
@@ -233,6 +244,7 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       doc.editor.pointerMove(i);
       doc.diagnostics.hoverAt(e.buttons ? null : i.screen);
       if (!e.buttons) doc.hoverOp(i.world);
+      hoverTip(e.buttons ? "" : doc.hoverInfo(), e);
       maybeAutoScroll();
     };
     const onUp = (e: PointerEvent) => {
@@ -270,6 +282,7 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
     const onLeave = () => {
       doc.editor.pointerLeave();
       doc.diagnostics.hoverAt(null);
+      hoverTip("");
     };
     const onKey = (e: KeyboardEvent) => {
       doc.editor.setPrimaryHeld(isMac ? e.metaKey : e.ctrlKey);
@@ -344,6 +357,7 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("keyup", onKey, true);
       if (frame) cancelAnimationFrame(frame);
+      if (tipText) hideTip();
       if (doc.canvas === canvas) doc.canvas = null;
     };
   }, [doc]);

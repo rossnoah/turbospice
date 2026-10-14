@@ -42,7 +42,7 @@ import { useEffect, useState, type JSX } from "react";
 import { basename, dirname } from "../../bridge";
 import { formatKey, keysFor } from "../../commands/keymap";
 import { CONTEXT_LABELS, executeCommand, getCommand, isEnabled } from "../../commands/registry";
-import { menuTarget } from "../../commands/statusPrompt";
+import { menuTarget } from "../../commands/menuTarget";
 import { SchematicController } from "../../schematic";
 import { clearRecent, orderedRecent, recentLabels, removeRecent, togglePinned } from "../../settings/recent";
 import { settings } from "../../settings/settings";

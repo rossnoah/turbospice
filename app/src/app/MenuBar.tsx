@@ -2,7 +2,7 @@
  * In-window menu bar, used when running in a plain browser (dev mode). The
  * desktop app uses native menus built from the same spec (nativeMenu.ts).
  *
- * Hovering an item puts its description in the status bar. The keyboard
+ * Hovering an item shows its description as a tooltip. The keyboard
  * works as on Windows: F10 (or a lone Alt press, off macOS) opens the first menu, arrows
  * move, Enter runs, Esc closes. With the ribbon, the bar appears only while
  * it is driven from the keyboard.
@@ -10,8 +10,8 @@
 import { Check, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { formatKey, isMac, keysFor } from "../commands/keymap";
-import { getCommand, isEnabled, type Context } from "../commands/registry";
-import { clearPrompt, menuTarget, promptFor } from "../commands/statusPrompt";
+import { describe, getCommand, isEnabled, type Context } from "../commands/registry";
+import { menuTarget } from "../commands/menuTarget";
 import { clearRecent, orderedRecent, recentLabels } from "../settings/recent";
 import { settings } from "../settings/settings";
 import { useEmitter, useStore } from "../util/store";
@@ -60,8 +60,6 @@ export function MenuItems({ items, ctx, close }: { items: MenuItemSpec[]; ctx: C
                     className="ts-menu-item"
                     data-recent={p}
                     onClick={() => (close(), void openPath(p))}
-                    onMouseEnter={() => promptFor(null, p)}
-                    onMouseLeave={clearPrompt}
                     onContextMenu={(e) => {
                       e.preventDefault();
                       menuTarget.path = p;
@@ -120,12 +118,9 @@ export function MenuItems({ items, ctx, close }: { items: MenuItemSpec[]; ctx: C
             className="ts-menu-item"
             data-command={cmd.id}
             disabled={!isEnabled(cmd.id)}
-            onMouseEnter={() => promptFor(cmd.id)}
-            onMouseLeave={clearPrompt}
-            onFocus={() => promptFor(cmd.id)}
+            title={describe(cmd.id)}
             onClick={() => {
               close();
-              clearPrompt();
               runDeduped(cmd.id);
             }}
           >
@@ -161,7 +156,6 @@ export function MenuBar({ transient = false }: { transient?: boolean }) {
   const close = () => {
     setOpen(null);
     setKbd(false);
-    clearPrompt();
   };
 
   useEffect(() => {

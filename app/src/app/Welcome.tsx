@@ -8,7 +8,7 @@ import { useEffect, useState, type JSX } from "react";
 import { basename, bridge, dirname } from "../bridge";
 import { formatKey, keysFor } from "../commands/keymap";
 import { describe, executeCommand, getCommand } from "../commands/registry";
-import { menuTarget } from "../commands/statusPrompt";
+import { menuTarget } from "../commands/menuTarget";
 import { formatModified, orderedRecent, removeRecent, samePathKey, shortDir, togglePinned } from "../settings/recent";
 import { settings, updateSettings } from "../settings/settings";
 import { tipProps } from "../ui/tooltip";

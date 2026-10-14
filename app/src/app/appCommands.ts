@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { isMac } from "../commands/keymap";
 import { executeCommand, getCommand, type CommandDef } from "../commands/registry";
-import { menuTarget } from "../commands/statusPrompt";
+import { menuTarget } from "../commands/menuTarget";
 import { isTauri, isWeb } from "../bridge";
 import { clearRecent, removeRecent, togglePinned } from "../settings/recent";
 import { getSettingsPane } from "../settings/panes";

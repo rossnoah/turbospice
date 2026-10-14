@@ -253,8 +253,13 @@ export class SchematicController extends DocController implements EditorHost {
     return this.diagnostics.changed;
   }
 
+  /** What the mouse is over that has something to say: a problem marker, or a net's `.op` value. */
+  hoverInfo(): string {
+    return this.diagnostics.hoverText() || this.opHover;
+  }
+
   statusText(): string {
-    const hint = this.diagnostics.hoverText() || this.opHover;
+    const hint = this.hoverInfo();
     if (hint) return hint;
     const c = this.editor.cursorPoint();
     // What a click would act on, so the status bar confirms the hover highlight.

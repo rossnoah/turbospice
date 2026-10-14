@@ -31,19 +31,21 @@ function useRepaintSnapshot<T extends string | number | boolean>(doc: SchematicC
 }
 
 /**
- * The current mode's hint ("Click to start · Esc to exit") for the status
- * bar, the one place it is shown. `hover` (what the mouse is over, a
- * diagnostic) takes its place while there is one.
+ * The current tool's hint ("Click to start · Esc to exit") for the status
+ * bar, the one place it is shown. Empty in the default Select mode: the bar
+ * doesn't change as the mouse moves.
  */
-export function ModeHint({ doc, hover }: { doc: SchematicController; hover?: string }): JSX.Element {
+export function ModeHint({ doc }: { doc: SchematicController }): JSX.Element {
   const hint = useRepaintSnapshot(doc, () => {
+    const info = doc.editor.modeInfo();
+    if (info.kind === "none" && !doc.probing()) return "";
     // A document kind may describe its modes itself (the symbol editor does).
     const own = (doc as { modeHintOverride?: (key: (cmd: string) => string) => ReturnType<typeof modeHint> }).modeHintOverride;
-    return platformText((own ? own.call(doc, keyOf) : modeHint(doc.editor.modeInfo(), keyOf, doc.probing())).hint);
+    return platformText((own ? own.call(doc, keyOf) : modeHint(info, keyOf, doc.probing())).hint);
   });
   return (
     <span className="ts-status-item grow sch-mode-hint" role="status" aria-live="polite">
-      {hover || hint}
+      {hint}
     </span>
   );
 }

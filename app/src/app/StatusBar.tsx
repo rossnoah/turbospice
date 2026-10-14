@@ -8,7 +8,6 @@ import { ProblemsIndicator } from "../schematic/ProblemsPanel";
 import { ModeHint } from "../schematic/ViewChrome";
 import { settings } from "../settings/settings";
 import { formatKey, keysFor } from "../commands/keymap";
-import { statusPrompt } from "../commands/statusPrompt";
 import { useEmitter, useStore } from "../util/store";
 import { openContextMenu, type ContextItem } from "../ui/contextMenu";
 import { workspace } from "../workspace/workspace";
@@ -49,8 +48,6 @@ function SchematicStatus({ doc }: { doc: SchematicController }) {
   const info = doc.editor.modeInfo();
   const c = doc.editor.cursorPoint();
   const sel = doc.editor.selection();
-  const hover = doc.statusText();
-  const showHover = hover && !hover.startsWith(doc.editor.modeLabel());
   return (
     <>
       <span
@@ -63,7 +60,7 @@ function SchematicStatus({ doc }: { doc: SchematicController }) {
       <span className="ts-status-item mono coords" title="Cursor position (schematic units)">
         <Move3d size={12} /> {c ? `${c.x}, ${c.y}` : "—"}
       </span>
-      <ModeHint doc={doc} hover={showHover ? hover : ""} />
+      <ModeHint doc={doc} />
       <span className="ts-status-item">{sel ? `1 ${sel.kind} selected` : "No selection"}</span>
       <ProblemsIndicator doc={doc} />
       <span className="ts-status-item link" onClick={() => runDeduped("sch.grid")} title={keyTitle("Toggle the grid", "sch.grid")}>
@@ -90,16 +87,10 @@ function AgentIndicator() {
 export function StatusBar() {
   useEmitter(workspace.changed);
   const s = useStore(settings);
-  const prompt = useStore(statusPrompt);
   const doc = workspace.activeDoc();
   return (
     <div className="ts-statusbar">
-      {prompt ? (
-        // A hovered menu item or button: say what it does.
-        <span className="ts-status-item grow ts-status-prompt" role="status">
-          {prompt}
-        </span>
-      ) : doc instanceof SchematicController ? (
+      {doc instanceof SchematicController ? (
         <SchematicStatus key={doc.id} doc={doc} />
       ) : (
         <>
