@@ -965,8 +965,13 @@ export async function openInclude(doc: DocController | null = workspace.activeDo
 
 // ---------------------------------------------------------------- logs, measurements, .op
 
-/** Show the SPICE output log in the bottom panel (no tab is taken over). */
-export async function showLog(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+/** Show the SPICE output log in the bottom panel (no tab is taken over); with `toggle`, hide it if it's already showing. */
+export async function showLog(doc: DocController | null = workspace.activeDoc(), toggle = false): Promise<void> {
+  const l = panelLayout.get();
+  if (toggle && l.bottom.open && l.bottom.tab === "log") {
+    showBottomTab("log", true);
+    return;
+  }
   const p = sourcePathOf(doc);
   if (p && !logs.has(p)) {
     try {
