@@ -7,6 +7,7 @@
  * Pure data (no React).
  */
 import { webOmits } from "../platformOps";
+import { Store } from "../../util/store";
 import {
   ClipboardCopy,
   Eye,
@@ -147,6 +148,13 @@ export interface RibbonGroup {
 
 export type RibbonTabId =
   "home" | "insert" | "simulate" | "view" | "waveform" | "tools";
+
+/** Asks the ribbon to switch tabs (a fresh object each time, so a repeat request still fires). */
+export const ribbonTabRequest = new Store<{ tab: RibbonTabId } | null>(null);
+
+export function showRibbonTab(tab: RibbonTabId): void {
+  ribbonTabRequest.set({ tab });
+}
 
 export interface RibbonTab {
   id: RibbonTabId;

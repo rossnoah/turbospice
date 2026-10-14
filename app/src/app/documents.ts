@@ -5,6 +5,7 @@ import type { FileFilter } from "../bridge/types";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
 import { isShippedLibrary } from "../bridge/engine";
+import { showRibbonTab } from "./ribbon/ribbonSpec";
 import { addRecentFile, expandPath, mySymbolsDir, settings, updateSettings } from "../settings/settings";
 import { SymbolController } from "../symbol/controller";
 import { confirmDialog } from "../ui/modal";
@@ -84,9 +85,13 @@ export async function openWithDialog(): Promise<void> {
   for (const p of paths ?? []) await openPath(p);
 }
 
+/** A blank schematic opens on the Insert tab with the wire tool ready. */
 export function newSchematic(): void {
   track("document_created", { kind: "schematic" });
-  workspace.open(SchematicController.createNew());
+  const doc = SchematicController.createNew();
+  workspace.open(doc);
+  doc.editor.startWire();
+  showRibbonTab("insert");
 }
 
 /** Our own example circuit (an RC low-pass with a diode clamp), opened as a new unsaved schematic. */

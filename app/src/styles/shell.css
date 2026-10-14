@@ -1005,61 +1005,6 @@ textarea.pp-input {
 .sch-mode-exit:hover {
   background: var(--hover);
 }
-.sch-empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.sch-empty-card {
-  pointer-events: auto;
-  width: 440px;
-  padding: 20px 22px 16px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--bg-2);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-}
-.sch-empty-card h2 {
-  margin: 0 0 4px;
-  font-size: 17px;
-  font-weight: 600;
-}
-.sch-empty-card p {
-  margin: 0 0 14px;
-  color: var(--fg-2);
-  line-height: 1.45;
-}
-.sch-empty-action {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 9px 10px;
-  margin-bottom: 6px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg-1);
-  text-align: left;
-}
-.sch-empty-action svg {
-  color: var(--accent);
-  flex: none;
-}
-.sch-empty-action .t {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.sch-empty-action small {
-  color: var(--fg-2);
-}
-.sch-empty-action:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
 .sch-zoom {
   position: absolute;
   right: 12px;

@@ -28,7 +28,7 @@ import { panelLayout } from "../layout/panelLayout";
 import { simState } from "../simulate";
 import { activeToolCommand } from "./activeTool";
 import { Backstage, backstageOpen } from "./Backstage";
-import { quickAccess, ribbonTabs, type RibbonButton, type RibbonGroup, type RibbonTabId } from "./ribbonSpec";
+import { quickAccess, ribbonTabRequest, ribbonTabs, type RibbonButton, type RibbonGroup, type RibbonTabId } from "./ribbonSpec";
 import { DRAG_REGION } from "../titlebar";
 
 /** Re-render on anything that changes enabled/checked states. */
@@ -310,6 +310,16 @@ export function Ribbon(): JSX.Element {
   useEffect(() => {
     sessionStorage.setItem(TAB_KEY, tab.id);
   }, [tab.id]);
+
+  // Other code can ask for a tab (a new schematic opens on Insert).
+  useEffect(
+    () =>
+      ribbonTabRequest.subscribe(() => {
+        const r = ribbonTabRequest.get();
+        if (r) setTabId(r.tab);
+      }),
+    [],
+  );
 
   // The Waveform tab lights up while the pointer is over a plot, and after a
   // run produces new results, until it is opened.

@@ -1,12 +1,11 @@
 /**
  * Chrome around the schematic canvas: the mode hint (shown in the status
- * bar), the empty-state card on blank sheets and the zoom controls in the corner.
+ * bar) and the zoom controls in the corner.
  */
-import { Cpu, FolderOpen, Maximize, Minus, Plus, Spline, Undo2, ZoomIn } from "lucide-react";
+import { Maximize, Minus, Plus, Undo2, ZoomIn } from "lucide-react";
 import { useSyncExternalStore, type JSX } from "react";
 import { formatKey, keysFor } from "../commands/keymap";
 import { executeCommand } from "../commands/registry";
-import { useEmitter } from "../util/store";
 import type { SchematicController } from "./controller";
 import { modeHint } from "./modeHint";
 import { platformText } from "../commands/platformText";
@@ -46,34 +45,6 @@ export function ModeHint({ doc, hover }: { doc: SchematicController; hover?: str
     <span className="ts-status-item grow sch-mode-hint" role="status" aria-live="polite">
       {hover || hint}
     </span>
-  );
-}
-
-/** Shown on a blank schematic: the first things to do, with their keys. */
-export function EmptyState({ doc }: { doc: SchematicController }): JSX.Element | null {
-  useEmitter(doc.changed);
-  const busy = useRepaintSnapshot(doc, () => doc.editor.modeKind !== "none");
-  if (!doc.isEmpty() || busy) return null;
-  const Action = ({ icon: Icon, label, sub, cmd }: { icon: typeof Cpu; label: string; sub: string; cmd: string }) => (
-    <button className="sch-empty-action" onClick={() => executeCommand(cmd)}>
-      <Icon size={22} strokeWidth={1.6} />
-      <span className="t">
-        <b>{label}</b>
-        <small>{sub}</small>
-      </span>
-      {keyOf(cmd) && <kbd>{keyOf(cmd)}</kbd>}
-    </button>
-  );
-  return (
-    <div className="sch-empty">
-      <div className="sch-empty-card">
-        <h2>This schematic is empty</h2>
-        <p>Start by placing parts and connecting them with wires, or open a ready-made circuit to explore.</p>
-        <Action icon={Cpu} label="Place a component" sub="Search the symbol library (or drag one from Components)" cmd="sch.component" />
-        <Action icon={Spline} label="Draw a wire" sub="Click to start, click to add corners, Esc to finish" cmd="sch.wire" />
-        <Action icon={FolderOpen} label="Open an example" sub="An RC low-pass filter, ready to simulate" cmd="file.example" />
-      </div>
-    </div>
   );
 }
 
