@@ -132,6 +132,22 @@ impl Canvas {
         }
     }
     fn text(&mut self, x: i32, y: i32, s: &str, c: [u8; 3]) {
+        self.draw_text(x, y, s, c, glyph);
+    }
+    /// Text that keeps the lowercase SI prefixes and units (`ms`, `kHz`).
+    fn label(&mut self, x: i32, y: i32, s: &str, c: [u8; 3]) {
+        self.draw_text(x, y, s, c, |ch| {
+            lower_glyph(ch).unwrap_or_else(|| glyph(ch))
+        });
+    }
+    fn draw_text(
+        &mut self,
+        x: i32,
+        y: i32,
+        s: &str,
+        c: [u8; 3],
+        glyph: impl Fn(char) -> [&'static str; 5],
+    ) {
         let mut cx = x;
         for ch in s.chars() {
             let g = glyph(ch);
@@ -165,6 +181,23 @@ const CHAR_H: i32 = 10;
 
 fn text_width(s: &str) -> i32 {
     s.chars().count() as i32 * CHAR_W
+}
+
+/// The lowercase letters tick labels need: SI prefixes (`m` milli against
+/// `M` mega) and the units `s`, `Hz` and `dB`.
+fn lower_glyph(c: char) -> Option<[&'static str; 5]> {
+    Some(match c {
+        'f' => [".##", "#..", "###", "#..", "#.."],
+        'p' => ["...", "##.", "#.#", "##.", "#.."],
+        'n' => ["...", "##.", "#.#", "#.#", "#.#"],
+        'µ' => ["...", "#.#", "#.#", "###", "#.."],
+        'm' => ["...", "##.", "###", "#.#", "#.#"],
+        'k' => ["#..", "#..", "#.#", "##.", "#.#"],
+        's' => ["...", "...", ".##", ".#.", "##."],
+        'z' => ["...", "###", "..#", ".#.", "###"],
+        'd' => ["..#", "..#", ".##", "#.#", ".##"],
+        _ => return None,
+    })
 }
 
 fn glyph(c: char) -> [&'static str; 5] {
@@ -259,6 +292,53 @@ pub fn eng(v: f64) -> String {
     format!("{s}{suffix}")
 }
 
+/// A tick label: SI prefix and unit (`2.5ms`, `10kHz`, `-500mV`). dB and
+/// degrees take no prefix.
+pub fn si(v: f64, unit: &str) -> String {
+    let trim = |mut s: String| {
+        while s.contains('.') && (s.ends_with('0') || s.ends_with('.')) {
+            s.pop();
+        }
+        if s == "-0" { "0".to_string() } else { s }
+    };
+    if !v.is_finite() {
+        return format!("{v}");
+    }
+    if v == 0.0 || matches!(unit, "dB" | "°" | "°C") {
+        return format!("{}{unit}", trim(format!("{v:.3}")));
+    }
+    let e = ((v.abs().log10() / 3.0).floor() as i32 * 3).clamp(-15, 12);
+    let prefix = match e {
+        -15 => "f",
+        -12 => "p",
+        -9 => "n",
+        -6 => "µ",
+        -3 => "m",
+        0 => "",
+        3 => "k",
+        6 => "M",
+        9 => "G",
+        _ => "T",
+    };
+    format!(
+        "{}{prefix}{unit}",
+        trim(format!("{:.3}", v / 10f64.powi(e)))
+    )
+}
+
+/// The unit of values of this kind ("" when it has none, or it's unknown).
+fn unit_of(kind: &tspice_wave::dataset::VarKind) -> &'static str {
+    use tspice_wave::dataset::VarKind as K;
+    match kind {
+        K::Time => "s",
+        K::Frequency => "Hz",
+        K::Voltage => "V",
+        K::Current | K::DeviceCurrent | K::SubcktCurrent => "A",
+        K::Temperature => "°C",
+        _ => "",
+    }
+}
+
 fn nice_step(range: f64, target: usize) -> f64 {
     let raw = range / target.max(1) as f64;
     if raw <= 0.0 || !raw.is_finite() {
@@ -291,6 +371,7 @@ fn ticks(lo: f64, hi: f64, target: usize) -> Vec<f64> {
 
 struct Trace {
     label: String,
+    unit: &'static str,
     x: Vec<f64>,
     y: Vec<f64>,
 }
@@ -355,7 +436,12 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
                     format!(" {}", p.join(" "))
                 };
             }
-            traces.push(Trace { label, x, y });
+            traces.push(Trace {
+                label,
+                unit: unit_of(&ds.variables[vi].kind),
+                x,
+                y,
+            });
         }
     }
     if traces.is_empty() {
@@ -396,7 +482,7 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
     let mut c = Canvas::new(w, h);
     let black = [0, 0, 0];
     let grid = [225, 225, 225];
-    let left = 10 + text_width("-000.00MEG");
+    let left = 10 + text_width("-000.000mV");
     let right = w as i32 - 16;
     let legend_rows = {
         let mut rows = 1;
@@ -426,12 +512,25 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
         left as f64 + (v - lx0) / (lx1 - lx0) * (right - left) as f64
     };
     let py = |y: f64| -> f64 { bottom as f64 - (y - y0) / (y1 - y0) * (bottom - top) as f64 };
+    // Units: the x axis's, and the traces' when they share one.
+    let xunit = ds.variables.first().map_or("", |v| unit_of(&v.kind));
+    let base = traces[0].unit;
+    let base = if traces.iter().all(|t| t.unit == base) {
+        base
+    } else {
+        ""
+    };
+    let yunit = match (complex, req.complex_part) {
+        (true, ComplexPart::Db) => "dB",
+        (true, ComplexPart::Phase) => "°",
+        _ => base,
+    };
     // grid + tick labels
     for t in ticks(y0, y1, ((bottom - top) / 60).max(2) as usize) {
         let y = py(t).round() as i32;
         c.hline(left, right, y, grid);
-        let s = eng(t);
-        c.text(left - 6 - text_width(&s), y - CHAR_H / 2, &s, black);
+        let s = si(t, yunit);
+        c.label(left - 6 - text_width(&s), y - CHAR_H / 2, &s, black);
     }
     let xticks: Vec<f64> = if log_x {
         let mut v = Vec::new();
@@ -449,9 +548,9 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
     for t in xticks {
         let x = px(t).round() as i32;
         c.vline(x, top, bottom, grid);
-        let s = eng(t);
+        let s = si(t, xunit);
         let tx = (x - text_width(&s) / 2).clamp(0, (w as i32 - text_width(&s)).max(0));
-        c.text(tx, bottom + 6, &s, black);
+        c.label(tx, bottom + 6, &s, black);
     }
     // frame
     c.hline(left, right, top, black);
@@ -459,18 +558,6 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
     c.vline(left, top, bottom, black);
     c.vline(right, top, bottom, black);
     // axis name
-    let yunit = if complex {
-        match req.complex_part {
-            ComplexPart::Db => "DB",
-            ComplexPart::Phase => "DEG",
-            _ => "",
-        }
-    } else {
-        ""
-    };
-    if !yunit.is_empty() {
-        c.text(4, top - CHAR_H - 4, yunit, black);
-    }
     let xname = res.x_name();
     c.text(
         (left + right) / 2 - text_width(&xname) / 2,
@@ -555,6 +642,16 @@ mod tests {
         assert_eq!(eng(1e6), "1MEG");
         assert_eq!(eng(-1.5e-6), "-1.5U");
         assert_eq!(eng(100.0), "100");
+        assert_eq!(si(0.0025, "s"), "2.5ms");
+        assert_eq!(si(1e4, "Hz"), "10kHz");
+        assert_eq!(si(1e6, "Hz"), "1MHz");
+        assert_eq!(si(-0.5, "V"), "-500mV");
+        assert_eq!(si(1.5e-6, "A"), "1.5µA");
+        assert_eq!(si(0.0, "V"), "0V");
+        assert_eq!(si(2.0, ""), "2");
+        assert_eq!(si(-3.0, "dB"), "-3dB");
+        assert_eq!(si(-45.0, "°"), "-45°");
+        assert_eq!(si(1500.0, "dB"), "1500dB");
         assert_eq!(base64(b"Man"), "TWFu");
         assert_eq!(base64(b"Ma"), "TWE=");
         assert_eq!(base64(b"M"), "TQ==");
