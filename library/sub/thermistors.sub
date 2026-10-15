@@ -1,4 +1,4 @@
-* TurboSpice library: NTC thermistors (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: NTC thermistors (clean-room).
 * Pins A B.
 *
 * ntc: beta-model NTC thermistor with self-heating.

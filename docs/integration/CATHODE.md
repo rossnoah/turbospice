@@ -189,11 +189,13 @@ including ICs imported from EasyEDA by `packages/parts`, have no model at all.
 ### 1.6 Licences
 
 - **Cathode desktop:** GPLv3 (KiCad). The TS side is the user's own code.
-- **TurboSpice:** MIT OR Apache-2.0 (BSIM excepted).
+- **TurboSpice:** proprietary (all rights reserved); its third-party device models keep their
+  own terms.
 - **Consequences:**
-  - Talking over files and processes keeps the licences separate.
-  - Linking tspice *into* the KiCad fork is allowed, since permissive code can go into GPL. Only
-    that build becomes GPL.
+  - Talking over files and processes keeps the licences separate. This is the only allowed way
+    to integrate.
+  - Never link tspice *into* the KiCad fork. Shipping that build would require releasing tspice
+    under the GPL.
   - **KiCad source must never be copied into turbo-spice.** Read it for behaviour only, the same
     way the clean-room rule treats LTspice. Nothing LTspice- or ADI-derived travels either way.
 

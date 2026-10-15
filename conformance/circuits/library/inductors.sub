@@ -1,4 +1,4 @@
-* TurboSpice library: real-world inductors (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: real-world inductors (clean-room).
 *
 * Our own models, fitted to the public datasheet figures named next to each
 * part. Typical-value models, not vendor models. Pins: A B.

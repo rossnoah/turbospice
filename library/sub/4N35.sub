@@ -1,5 +1,5 @@
 * TurboSpice 4N35: phototransistor optocoupler with base connection (6-pin DIP).
-* Clean-room model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room model. Not a vendor model.
 *
 * Source: Vishay 4N35/4N36/4N37 datasheet (document 81181, Rev. 1.2), Electrical
 * Characteristics, Current Transfer Ratio and Switching Characteristics

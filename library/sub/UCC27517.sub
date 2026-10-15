@@ -1,5 +1,5 @@
 * TurboSpice UCC27517: 4 A / 4 A single-channel low-side gate driver, behavioural.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Texas Instruments UCC27517 datasheet (SLUSAY0), features list and
 * Electrical/Switching Characteristics (VDD = 12 V, TA = 25 C, typical):

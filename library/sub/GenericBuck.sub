@@ -1,5 +1,5 @@
 * TurboSpice GenericBuck: peak-current-mode PWM buck regulator, behavioural.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Generic part (no single datasheet). Typical of 4.5-36 V, 3 A, 500 kHz
 * non-synchronous buck regulators with an integrated high-side switch:

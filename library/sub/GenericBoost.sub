@@ -1,5 +1,5 @@
 * TurboSpice GenericBoost: peak-current-mode PWM boost regulator, behavioural.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Generic part (no single datasheet). Typical of 2.7-24 V input, 2.5 A switch,
 * 600 kHz non-synchronous boost regulators with an integrated low-side switch:

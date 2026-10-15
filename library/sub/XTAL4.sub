@@ -1,6 +1,6 @@
 * TurboSpice XTAL4: quartz crystal in a 4-pad SMD package (two crystal pads,
 * two case/ground pads), Butterworth-Van Dyke model.
-* Clean-room model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room model. Not a vendor model.
 *
 * Generic part. Defaults are typical of 16 MHz fundamental-mode crystals in
 * 3.2 x 2.5 mm 4-pad packages, from manufacturers' published parameter

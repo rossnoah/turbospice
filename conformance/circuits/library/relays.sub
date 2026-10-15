@@ -1,4 +1,4 @@
-* TurboSpice library: electromechanical relays (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: electromechanical relays (clean-room).
 *
 * relay_spdt: single-pole changeover relay.
 * Pins: A1 A2 (coil, either polarity), COM, NO, NC.

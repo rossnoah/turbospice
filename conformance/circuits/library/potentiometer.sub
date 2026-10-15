@@ -1,4 +1,4 @@
-* TurboSpice library: potentiometer (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: potentiometer (clean-room).
 *
 * Pins: 1 (end A), W (wiper), 2 (end B).
 *   R      total track resistance (ohm)

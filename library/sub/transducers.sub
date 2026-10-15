@@ -1,5 +1,4 @@
-* TurboSpice library: loudspeaker and piezo loads (clean-room;
-* MIT OR Apache-2.0). Pins + - (electrical terminals).
+* TurboSpice library: loudspeaker and piezo loads (clean-room). Pins + - (electrical terminals).
 *
 * speaker: moving-coil loudspeaker from its Thiele-Small parameters
 * (textbook electrical equivalent, e.g. Small, "Direct-radiator loudspeaker

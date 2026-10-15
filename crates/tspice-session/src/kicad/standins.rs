@@ -1,6 +1,6 @@
 //! Generic behavioural stand-ins for KiCad parts that have no SPICE model.
 //!
-//! These are TurboSpice's own first-principles models (MIT OR Apache-2.0),
+//! These are TurboSpice's own first-principles models,
 //! written from textbook device behaviour; no vendor model is copied:
 //!
 //! | id | For | Model |

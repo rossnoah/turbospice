@@ -1,5 +1,5 @@
 * TurboSpice LM1117-5.0: 800 mA low-dropout linear regulator, fixed 5.0 V, behavioural.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Texas Instruments LM1117 datasheet (SNOS412), Electrical
 * Characteristics, TJ = 25 C, typical column:

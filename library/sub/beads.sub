@@ -1,4 +1,4 @@
-* TurboSpice library: chip ferrite beads (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: chip ferrite beads (clean-room).
 *
 * Classic bead equivalent circuit: DC resistance in series with a parallel
 * L || R || C. L sets the inductive low-frequency rise, R the resistive

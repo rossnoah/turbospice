@@ -1,6 +1,6 @@
 * TurboSpice UC3843: UC3843-class current-mode PWM controller (flyback, forward,
 * boost), 8.4 V / 7.6 V UVLO, behavioural.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Texas Instruments UC1842/3/4/5 datasheet (SLUS223H), Electrical
 * Characteristics and Detailed Description (VCC = 15 V, RT = 10k, CT = 3.3 nF,

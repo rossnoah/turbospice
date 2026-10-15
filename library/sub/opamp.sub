@@ -1,4 +1,4 @@
-* turbo-spice ideal single-pole op amp (clean-room; MIT OR Apache-2.0).
+* turbo-spice ideal single-pole op amp (clean-room).
 *
 * Pins match library/sym/OpAmps/opamp.asy: invin (-), noninvin (+), out.
 * Parameters (set on the symbol's SpiceLine):

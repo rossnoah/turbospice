@@ -3,7 +3,7 @@ name = "turbo-spice-app"
 version = "0.1.0"
 description = "turbo-spice desktop app"
 edition = "2024"
-license = "MIT OR Apache-2.0"
+license = "LicenseRef-Proprietary"
 
 # The app is its own workspace root so it can build independently of the
 # engine workspace while still depending on engine crates by path.

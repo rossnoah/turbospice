@@ -1,4 +1,4 @@
-* TurboSpice library: real-world capacitors (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: real-world capacitors (clean-room).
 *
 * Our own models. Parameters come from the public datasheet figures named
 * next to each part; nothing is copied from vendor model files. They are

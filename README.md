@@ -54,9 +54,10 @@ claude mcp add tspice -- /path/to/turbo-spice/target/release/tspice mcp
 
 ## License
 
-MIT OR Apache-2.0, except the compact device models translated from third-party reference
-code (BSIM1/2/3/4, BSIMSOI, HiSIM_HV, Mextram), which keep their own terms (below and in the
-module documentation of each model).
+Proprietary: Copyright (c) TurboSpice contributors. All rights reserved (see `LICENSE`).
+The device models translated from third-party reference code (BSIM1/2/3/4, BSIMSOI, HiSIM_HV,
+Mextram, VBIC, EKV, TXL/CPL) keep their own terms; see `THIRD_PARTY_NOTICES.md` and
+`third_party/notices/`.
 
 ## Acknowledgments
 

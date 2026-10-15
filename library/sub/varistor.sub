@@ -1,4 +1,4 @@
-* TurboSpice library: metal-oxide varistors (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: metal-oxide varistors (clean-room).
 * Behavioural models; pins A B.
 *
 * varistor: metal-oxide varistor, I = 1 mA*(|V|/Vn)^alpha, symmetric.

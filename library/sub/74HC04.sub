@@ -1,5 +1,5 @@
 * TurboSpice 74HC04: high-speed CMOS inverter (one gate of the hex package).
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Nexperia/NXP 74HC04 datasheet, static and dynamic characteristics,
 * typical values at VCC = 4.5 V, Tamb = 25 C:

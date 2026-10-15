@@ -1,5 +1,5 @@
 * TurboSpice 74HC14: high-speed CMOS Schmitt-trigger inverter (one gate of six).
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Nexperia/NXP 74HC14 datasheet, typical values at VCC = 4.5 V,
 * Tamb = 25 C (approximate, read from the transfer-characteristics table):

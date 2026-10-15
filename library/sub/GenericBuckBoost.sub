@@ -1,6 +1,6 @@
 * TurboSpice GenericBuckBoost: four-switch synchronous buck-boost regulator,
 * peak current mode, behavioural.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Generic part (no single datasheet). Typical of 2.5-5.5 V input, 2 A switch,
 * 1 MHz synchronous buck-boost regulators with four integrated switches (the

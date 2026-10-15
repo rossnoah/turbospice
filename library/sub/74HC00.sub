@@ -1,5 +1,5 @@
 * TurboSpice 74HC00: high-speed CMOS 2-input NAND gate (one gate of four).
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Nexperia/NXP 74HC00 datasheet, typical values at VCC = 4.5 V,
 * Tamb = 25 C: switching threshold about VCC/2, VOH 4.32 V at -4 mA,

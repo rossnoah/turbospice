@@ -1,5 +1,5 @@
 * TurboSpice LTV817: phototransistor optocoupler (PC817-class), 4 pins.
-* Clean-room model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room model. Not a vendor model.
 *
 * Source: Lite-On LTV-817 datasheet, Electro-optical Characteristics
 * (TA = 25 C, typical): VF 1.2 V at IF = 20 mA (1.4 V max), input

@@ -19,7 +19,7 @@ from gen_primitives import Sym
 ROOT = Path(__file__).resolve().parent.parent
 SUB = ROOT / "sub"
 
-LICENSE = "* Clean-room behavioural macromodel (MIT OR Apache-2.0). Not a vendor model."
+LICENSE = "* Clean-room behavioural macromodel. Not a vendor model."
 
 # ---------------------------------------------------------------- op amps
 #

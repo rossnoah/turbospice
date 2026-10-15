@@ -1,5 +1,4 @@
-* TurboSpice library: photovoltaic cells and panels (clean-room;
-* MIT OR Apache-2.0). Pins + -.
+* TurboSpice library: photovoltaic cells and panels (clean-room). Pins + -.
 *
 * solar_panel: single-diode model of Ns series cells
 * (photocurrent || diode || shunt R, then series R).

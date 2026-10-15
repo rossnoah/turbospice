@@ -1,5 +1,5 @@
 * TurboSpice 74HC4051: high-speed CMOS 8-channel analog multiplexer/demultiplexer.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Nexperia/NXP 74HC4051 datasheet, typical values at Tamb = 25 C
 * (approximate): ON resistance at VCC - VEE = 4.5 V, IS = 1 mA: about 100 ohm

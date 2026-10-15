@@ -1,4 +1,4 @@
-* TurboSpice library: coupled transformers (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: coupled transformers (clean-room).
 *
 * Linear coupled-inductor models (K statement) with winding resistance and
 * leakage. Leakage inductance referred to the primary is Lp*(1-k^2).

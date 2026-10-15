@@ -1,5 +1,5 @@
 * TurboSpice REF3025: 2.5 V low-dropout series voltage reference, behavioural.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Texas Instruments REF30xx datasheet (SBAS284), REF3025, TA = 25 C:
 *   output 2.5 V (initial accuracy 0.2 % max), quiescent current 42 uA typ

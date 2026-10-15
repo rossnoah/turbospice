@@ -1,6 +1,6 @@
 * TurboSpice 74HC74: high-speed CMOS positive-edge D flip-flop with
 * active-low set and reset (one flip-flop of two).
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Nexperia/NXP 74HC74 datasheet, typical values at VCC = 4.5 V,
 * Tamb = 25 C (approximate): tpd CP -> Q about 17 ns and SD/RD -> Q about

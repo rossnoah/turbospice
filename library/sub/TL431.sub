@@ -1,5 +1,5 @@
 * TurboSpice TL431: adjustable precision shunt regulator, behavioural model.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Texas Instruments TL431/TL432 datasheet (SLVS543), Electrical
 * Characteristics, TL431 (non-A) grade, TA = 25 C, typical column:

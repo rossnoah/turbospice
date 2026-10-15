@@ -1,5 +1,5 @@
 * TurboSpice library: fuses and resettable PTC fuses
-* (clean-room; MIT OR Apache-2.0). Behavioural models; pins A B.
+* (clean-room). Behavioural models; pins A B.
 *
 * ---------------------------------------------------------------------------
 * fuse: one-shot fuse with an I^2*t thermal state.

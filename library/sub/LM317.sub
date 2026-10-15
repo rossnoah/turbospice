@@ -1,5 +1,5 @@
 * TurboSpice LM317: 1.5 A adjustable positive linear regulator, behavioural.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Texas Instruments LM317 datasheet (SLVS044), Electrical
 * Characteristics, TJ = 25 C, typical column:

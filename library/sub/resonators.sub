@@ -1,5 +1,5 @@
 * TurboSpice library: quartz crystals and ceramic resonators
-* (clean-room; MIT OR Apache-2.0). Pins A B.
+* (clean-room). Pins A B.
 *
 * crystal: Butterworth-Van Dyke equivalent circuit.
 *   Fl     load resonance frequency (Hz): the marked frequency, reached

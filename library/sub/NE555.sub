@@ -1,5 +1,5 @@
 * TurboSpice NE555: bipolar 555 timer, behavioural model.
-* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+* Clean-room behavioural model. Not a vendor model.
 *
 * Source: Texas Instruments NE555/SA555/SE555 datasheet (SLFS022), Electrical
 * Characteristics (TA = 25 C, typical column):

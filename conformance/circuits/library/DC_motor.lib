@@ -1,4 +1,4 @@
-* TurboSpice library: brushed DC motor (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: brushed DC motor (clean-room).
 *
 * Interface-compatible with LTspice's GeneralPurpose/Motor/DCMotor/DC_motor
 * symbol (same subcircuit name, pin order and parameter names), so an .asc

@@ -2,8 +2,8 @@
 
 Small circuits written for TurboSpice. Open them from **File > Open Examples…**
 or **Help > Open Examples…**. The gallery opens a copy, so the originals stay
-unchanged. The drawings and models are our own and are licensed like the rest of
-the repository (MIT OR Apache-2.0).
+unchanged. The drawings and models are our own and are covered by the repository's
+license (see `LICENSE`).
 
 | File | Shows |
 |---|---|

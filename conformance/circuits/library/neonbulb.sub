@@ -1,4 +1,4 @@
-* TurboSpice library: neon glow lamp (clean-room; MIT OR Apache-2.0).
+* TurboSpice library: neon glow lamp (clean-room).
 *
 * Interface-compatible with LTspice's Misc/neonbulb symbol (subcircuit
 * "neonbulb", pins 1 2, parameters Vstrike Vhold Zon Ihold Tau), so an .asc
