@@ -391,7 +391,12 @@ put("latest.json", join(staged, "latest.json"), SHORT);
 // ---------------------------------------------------------------- smoke test
 
 step("Smoke test");
-const live = await fetch(`${SITE}/latest.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null), () => null);
+// A fresh upload can take a few seconds to show.
+let live = null;
+for (let i = 0; i < 10 && live?.version !== version; i++) {
+  if (i) await new Promise((r) => setTimeout(r, 3000));
+  live = await fetch(`${SITE}/latest.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null), () => null);
+}
 if (live?.version !== version) fail(`${SITE}/latest.json doesn't say ${version} yet`);
 for (const u of [...Object.values(manifest.platforms).map((p) => p.url), ...files.filter((f) => f.latest).map((f) => `${SITE}/latest/${f.latest}`)]) {
   const r = await fetch(u, { method: "HEAD" });
