@@ -104,6 +104,8 @@ if (process.argv[2] === "bump") {
   }
   // Cargo.lock records the app crate's version too.
   run("cargo", ["update", "-p", "turbo-spice-app", "--offline"], { cwd: join(app, "src-tauri") });
+  // The credits are keyed to the lockfiles, which now name the new version.
+  run("node", ["scripts/gen-licenses.mjs"]);
   console.log(`Version ${v} in ${Object.keys(VERSION_FILES).join(", ")}. Commit it, then \`pnpm release\`.`);
   process.exit(0);
 }
