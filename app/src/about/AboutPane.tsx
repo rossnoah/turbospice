@@ -10,6 +10,11 @@
 import { Info, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { openUrl } from "../app/platformOps";
+import { checkForUpdates, installUpdate, updatePrefs, updateState, updatesAvailable, type UpdateState } from "../app/updater";
+import { isTauri } from "../bridge";
+import { PrefCheckbox } from "../settings/prefs";
+import { settings } from "../settings/settings";
+import { useStore } from "../util/store";
 import { registerSettingsPane } from "../settings/panes";
 import { Dialog, openModal } from "../ui/modal";
 import modelsData from "./models.json";
@@ -28,7 +33,7 @@ export interface ModelCredit {
 }
 
 export interface PackageCredit {
-  ecosystem: "rust" | "npm";
+  ecosystem: "rust" | "npm" | "asset";
   name: string;
   version: string;
   license: string;
@@ -217,6 +222,48 @@ function openLicenseBrowser(): Promise<void> {
 
 // ---------------------------------------------------------------- pane
 
+function updateStatus(s: UpdateState): string {
+  switch (s.kind) {
+    case "idle":
+      return updatesAvailable ? "" : "Development builds don't update.";
+    case "checking":
+      return "Checking…";
+    case "current":
+      return "TurboSpice is up to date.";
+    case "available":
+      return `TurboSpice ${s.version} is available.`;
+    case "installing":
+      return s.percent === null ? "Downloading…" : `Downloading… ${s.percent}%`;
+    case "error":
+      return `Couldn't check: ${s.message}`;
+  }
+}
+
+function UpdatesGroup() {
+  const state = useStore(updateState);
+  useStore(settings);
+  const prefs = updatePrefs.get();
+  const busy = state.kind === "checking" || state.kind === "installing";
+  return (
+    <section className="ab-group">
+      <h4 className="pf-head">Updates</h4>
+      <PrefCheckbox label="Check for updates when TurboSpice starts" checked={prefs.autoCheck} onChange={(autoCheck) => updatePrefs.set({ autoCheck })} />
+      <div className="ab-update">
+        {state.kind === "available" ? (
+          <button className="ts-btn primary" onClick={() => void installUpdate()}>
+            Install and Restart
+          </button>
+        ) : (
+          <button className="ts-btn" disabled={busy || !updatesAvailable} onClick={() => void checkForUpdates()}>
+            Check Now
+          </button>
+        )}
+        <span className="ab-dim">{updateStatus(state)}</span>
+      </div>
+    </section>
+  );
+}
+
 export function AboutPane() {
   return (
     <div className="ab-pane">
@@ -229,6 +276,8 @@ export function AboutPane() {
           </span>
         </div>
       </header>
+
+      {isTauri && <UpdatesGroup />}
 
       <section className="ab-group">
         <h4 className="pf-head">Device models</h4>

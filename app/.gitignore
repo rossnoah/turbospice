@@ -7,3 +7,4 @@ test-results
 src-tauri/binaries
 dist-web
 .wrangler
+release

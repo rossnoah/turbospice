@@ -8,6 +8,7 @@
  * whose command isn't registered (see `visibleItems`), so a menu entry lights
  * up as soon as its command lands.
  */
+import { isMac } from "../commands/keymap";
 import { revealLabel } from "./platformOps";
 import type { Context } from "../commands/registry";
 
@@ -128,6 +129,8 @@ const helpMenu: MenuSpec = {
     c("app.keymap", "Keyboard Shortcuts…"),
     c("help.website"),
     sep,
+    c("help.downloadApp"),
+    ...(isMac ? [] : [c("help.checkUpdates")]),
     c("help.about"),
   ],
 };

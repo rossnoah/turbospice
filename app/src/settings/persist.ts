@@ -103,7 +103,12 @@ export async function installSettingsFile(storage: SettingsStorage = bridgeSetti
   }
   if (text) {
     try {
-      settings.set(parseSettingsFile(text));
+      const file = parseSettingsFile(text);
+      // Namespaces the file doesn't have yet (just moved out of their own
+      // localStorage keys) stay, and go into the file now.
+      const cached = settings.get().ext;
+      settings.set({ ...file, ext: { ...cached, ...file.ext } });
+      if (Object.keys(cached).some((ns) => !(ns in file.ext))) await storage.write(path, serializeSettings()).catch((e) => console.warn("saving settings failed", e));
     } catch (e) {
       console.warn("settings file is not valid; keeping the cached settings", e);
     }

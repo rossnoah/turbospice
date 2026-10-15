@@ -2,12 +2,12 @@
  * Waveform viewer preferences (Settings › Waveforms): trace and cursor
  * widths, grid contrast, plot background and palette, expression options
  * (radians, plot.defs), the cursor readout placement and marching updates.
- * Persisted in localStorage; `plotColors()` resolves the colours the canvas
+ * Kept in the settings (settingsStore); `plotColors()` resolves the colours the canvas
  * renderer and image export use.
  */
 import { cssVar } from "../styles/theme";
-import { Store } from "../util/store";
 import { parsePlotDefs, type PlotDefs } from "./expr";
+import { settingsStore } from "../settings/settingsStore";
 
 export type PlotBackground = "theme" | "dark" | "white";
 export type PaletteId = "theme" | "classic" | "colorblind";
@@ -82,34 +82,17 @@ export const DEFAULT_PREFS: WavePrefs = {
   integratePos: null,
 };
 
-const KEY = "tspice.wave.v1";
-
-function load(): WavePrefs {
-  try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
-    if (raw) {
-      const saved = JSON.parse(raw) as Partial<WavePrefs>;
-      // The classic plot style was called "ltspice".
-      if ((saved.plotTheme as string) === "ltspice") saved.plotTheme = "classic";
-      // Before plot themes the readout floated over the data by default (REVIEW-1 R1-05): dock it.
-      if (saved.plotTheme === undefined) delete saved.readoutDock;
-      return { ...DEFAULT_PREFS, ...saved };
-    }
-  } catch {
-    /* defaults */
-  }
-  return { ...DEFAULT_PREFS };
-}
-
-export const wavePrefs = new Store<WavePrefs>(load());
+export const wavePrefs = settingsStore<WavePrefs>("waveform", (raw) => {
+  const saved = { ...(raw ?? {}) } as Partial<WavePrefs>;
+  // The classic plot style was called "ltspice".
+  if ((saved.plotTheme as string) === "ltspice") saved.plotTheme = "classic";
+  // Before plot themes the readout floated over the data by default (REVIEW-1 R1-05): dock it.
+  if (raw && saved.plotTheme === undefined) delete saved.readoutDock;
+  return { ...DEFAULT_PREFS, ...saved };
+});
 
 export function updateWavePrefs(patch: Partial<WavePrefs>): void {
   wavePrefs.set((p) => ({ ...p, ...patch }));
-  try {
-    localStorage.setItem(KEY, JSON.stringify(wavePrefs.get()));
-  } catch {
-    /* not persisted */
-  }
 }
 
 export function resetWavePrefs(): void {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { buildPdf } from "../printPdf";
-import { mcpClients, transientPath } from "./ConnectAi";
+import { mcpClients, transientPath, type Platform } from "./ConnectAi";
 import { exampleEntries, exampleSource, ltspiceExamplesDir } from "./Examples";
 import { findTopic, helpTopics, searchTopics, topicForDialog, topicForDirective } from "./topics";
 
@@ -30,34 +30,51 @@ describe("help topics", () => {
 
 describe("AI assistant setup", () => {
   const bin = "/Applications/TurboSpice.app/Contents/MacOS/tspice";
-  const setup = (id: string, kind: "command" | "config", platform: "mac" | "windows" = "mac", cmd = bin) =>
+  const win = "C:\\Users\\Ada Lovelace\\AppData\\Local\\TurboSpice\\tspice.exe";
+  const setup = (id: string, kind: "command" | "config", platform: Platform = "mac", cmd = bin) =>
     mcpClients(cmd, platform)
       .find((c) => c.id === id)
       ?.setups.find((s) => s.kind === kind)?.text ?? "";
 
-  it("covers the common clients, each with something to copy", () => {
-    const ids = mcpClients(bin, "mac").map((c) => c.id);
-    expect(ids).toEqual(["claude-code", "claude-desktop", "cursor", "vscode", "codex", "gemini", "windsurf", "other"]);
+  it("covers Claude Code, Claude Desktop, Codex and any other client", () => {
+    expect(mcpClients(bin, "mac").map((c) => c.id)).toEqual(["claude-code", "claude-desktop", "codex-cli", "codex-app", "other"]);
     for (const c of mcpClients(bin, "mac")) expect(c.setups.length).toBeGreaterThan(0);
+    // Claude Desktop has no Linux release.
+    expect(mcpClients("/usr/bin/tspice", "linux").map((c) => c.id)).not.toContain("claude-desktop");
   });
 
-  it("writes valid configs pointing at the tspice binary", () => {
+  it("adds itself only where the config file is safe to edit", () => {
+    const add = mcpClients(bin, "mac").filter((c) => c.canAdd).map((c) => c.id);
+    expect(add).toEqual(["claude-desktop", "codex-cli", "codex-app"]);
+  });
+
+  it("writes valid configs pointing at the command", () => {
     expect(JSON.parse(setup("claude-desktop", "config")).mcpServers.turbospice).toEqual({ command: bin, args: ["mcp"] });
-    expect(JSON.parse(setup("vscode", "config")).servers.turbospice.type).toBe("stdio");
-    expect(setup("codex", "config")).toBe(`[mcp_servers.turbospice]\ncommand = "${bin}"\nargs = ["mcp"]`);
+    expect(setup("codex-cli", "config")).toBe(`[mcp_servers.turbospice]\ncommand = "${bin}"\nargs = ["mcp"]`);
+    // Windows paths survive JSON and TOML escaping.
+    expect(JSON.parse(setup("other", "config", "windows", win)).mcpServers.turbospice.command).toBe(win);
+    expect(setup("codex-app", "config", "windows", win)).toContain(`command = ${JSON.stringify(win)}`);
   });
 
-  it("quotes paths in terminal commands", () => {
+  it("quotes paths in terminal commands for each platform", () => {
     expect(setup("claude-code", "command")).toBe(`claude mcp add --scope user turbospice -- ${bin} mcp`);
-    expect(setup("codex", "command", "mac", "/Apps/Turbo Spice/tspice")).toBe("codex mcp add turbospice -- '/Apps/Turbo Spice/tspice' mcp");
-    expect(setup("claude-code", "command", "windows", "C:\\Program Files\\TurboSpice\\tspice.exe")).toContain('-- "C:\\Program Files\\TurboSpice\\tspice.exe" mcp');
-    const vs = setup("vscode", "command");
-    expect(JSON.parse(vs.slice(vs.indexOf("'") + 1, -1))).toEqual({ name: "turbospice", command: bin, args: ["mcp"] });
+    expect(setup("codex-cli", "command", "mac", "/Apps/Turbo Spice/tspice")).toBe("codex mcp add turbospice -- '/Apps/Turbo Spice/tspice' mcp");
+    expect(setup("claude-code", "command", "windows", win)).toBe(`claude mcp add --scope user turbospice -- "${win}" mcp`);
+    expect(setup("codex-cli", "command", "linux", "/home/a/Apps/TurboSpice.AppImage")).toBe("codex mcp add turbospice -- /home/a/Apps/TurboSpice.AppImage mcp");
   });
 
-  it("flags a binary in a temporary location", () => {
+  it("names each platform's config files", () => {
+    const file = (p: Platform) => mcpClients(bin, p).find((c) => c.id === "claude-desktop")?.setups[0].file;
+    expect(file("mac")).toBe("~/Library/Application Support/Claude/claude_desktop_config.json");
+    expect(file("windows")).toBe("%APPDATA%\\Claude\\claude_desktop_config.json");
+    expect(mcpClients(win, "windows").find((c) => c.id === "codex-cli")?.setups[1].file).toBe("%USERPROFILE%\\.codex\\config.toml");
+  });
+
+  it("flags a command in a temporary location", () => {
     expect(transientPath("/Users/me/Downloads/TurboSpice.app/Contents/MacOS/tspice")).toBe(true);
+    expect(transientPath("/tmp/.mount_TurboSabc/usr/bin/tspice")).toBe(true);
     expect(transientPath(bin)).toBe(false);
+    expect(transientPath(win)).toBe(false);
   });
 });
 

@@ -6,7 +6,7 @@
  *
  * Pure data (no React).
  */
-import { webOmits } from "../platformOps";
+import { platformOmits } from "../platformOps";
 import { Store } from "../../util/store";
 import {
   ClipboardCopy,
@@ -181,7 +181,7 @@ const group = (
   id: string,
   label: string,
   ...items: RibbonButton[]
-): RibbonGroup => ({ id, label, items: items.filter((b) => !webOmits(b.command)) });
+): RibbonGroup => ({ id, label, items: items.filter((b) => !platformOmits(b.command)) });
 
 /** Undo/Redo for the active editor (the Quick Access Toolbar uses these too). */
 export function undoRedoFor(ctx: Context | null): [string, string] {

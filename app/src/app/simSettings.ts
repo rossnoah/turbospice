@@ -6,7 +6,7 @@
  */
 import type { RunOptions, SaveDefaults } from "../bridge/engine";
 import { parseSpiceNumber } from "../schematic/analysis";
-import { Store } from "../util/store";
+import { settingsStore } from "../settings/settingsStore";
 
 export type IntegrationMethod = "default" | "trap" | "modtrap" | "gear";
 
@@ -66,29 +66,9 @@ export const TOLERANCE_INFO: { key: keyof SimTolerances; label: string; def: str
   { key: "gmin", label: "Gmin", def: "1e-12", hint: "Conductance across every junction (S)" },
 ];
 
-const KEY = "tspice.simSettings.v1";
-
-function load(): SimSettings {
-  try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
-    if (raw) {
-      const p = JSON.parse(raw) as Partial<SimSettings>;
-      return { ...DEFAULT_SIM_SETTINGS, ...p, tol: { ...DEFAULT_SIM_SETTINGS.tol, ...p.tol }, save: { ...DEFAULT_SIM_SETTINGS.save, ...p.save } };
-    }
-  } catch {
-    /* corrupt: defaults */
-  }
-  return structuredClone(DEFAULT_SIM_SETTINGS);
-}
-
-export const simSettings = new Store<SimSettings>(load());
-
-simSettings.subscribe(() => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(simSettings.get()));
-  } catch {
-    /* storage unavailable */
-  }
+export const simSettings = settingsStore<SimSettings>("simulation", (raw) => {
+  const p = (raw ?? {}) as Partial<SimSettings>;
+  return { ...structuredClone(DEFAULT_SIM_SETTINGS), ...p, tol: { ...DEFAULT_SIM_SETTINGS.tol, ...p.tol }, save: { ...DEFAULT_SIM_SETTINGS.save, ...p.save } };
 });
 
 export function updateSimSettings(patch: Partial<SimSettings>): void {

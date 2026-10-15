@@ -11,17 +11,21 @@ import * as api from "./bridge";
 import { fromDrop, fromInput, upload as uploadInto, type Incoming } from "./upload";
 import { HOME, normalize, type DirEntry } from "./vfs";
 import "./fileDialog.css";
+import { defineSettings } from "../../settings/settings";
 
 type Mode = "open" | "save";
 
-const LAST_DIR = "tspice.web.lastDir";
-const ALSO_DOWNLOAD = "tspice.web.alsoDownload";
-/** Exports remember their own choice, which starts ticked. */
-const ALSO_DOWNLOAD_EXPORTS = "tspice.web.alsoDownloadExports";
+/**
+ * What the browser build's file dialogs remember: their last folder, and
+ * "Also download" (exports keep their own choice, which starts ticked).
+ * Older builds stored "1"/"0".
+ */
+const webFiles = defineSettings<{ lastDir?: string; alsoDownload?: unknown; alsoDownloadExports?: unknown }>("webFiles", {});
+const ticked = (v: unknown, dflt: boolean) => (v === undefined ? dflt : v === true || v === 1 || v === "1");
 
 /** The folder the Open/Save dialogs were last in. */
 export function lastDir(): string {
-  return localStorage.getItem(LAST_DIR) ?? HOME;
+  return webFiles.get().lastDir ?? HOME;
 }
 
 /** Paths whose next write should also be downloaded (Save with "Also download"). */
@@ -67,8 +71,8 @@ function FileDialogBody({ mode, opts, close }: { mode: Mode; opts: OpenDialogOpt
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState(mode === "save" ? baseOf(def) : "");
   const [filter, setFilter] = useState(0);
-  const downloadKey = opts.export ? ALSO_DOWNLOAD_EXPORTS : ALSO_DOWNLOAD;
-  const [alsoDownload, setAlsoDownload] = useState(() => (localStorage.getItem(downloadKey) ?? (opts.export ? "1" : "0")) === "1");
+  const downloadKey = opts.export ? "alsoDownloadExports" : "alsoDownload";
+  const [alsoDownload, setAlsoDownload] = useState(() => ticked(webFiles.get()[downloadKey], !!opts.export));
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const upload = useRef<HTMLInputElement>(null);
@@ -102,7 +106,7 @@ function FileDialogBody({ mode, opts, close }: { mode: Mode; opts: OpenDialogOpt
   const join = (n: string) => (cwd === "/" ? `/${n}` : `${cwd}/${n}`);
 
   const finish = async (paths: string[] | null) => {
-    if (paths) localStorage.setItem(LAST_DIR, mode === "open" && opts.directory ? paths[0] : dirOf(paths[0]));
+    if (paths) webFiles.set({ lastDir: mode === "open" && opts.directory ? paths[0] : dirOf(paths[0]) });
     close(paths);
   };
 
@@ -117,7 +121,7 @@ function FileDialogBody({ mode, opts, close }: { mode: Mode; opts: OpenDialogOpt
       if (target?.dir) return go(path);
       if ((target || (dirOf(path) !== cwd && (await b.webBridge.fileExists(path)))) && (await confirmDialog("Replace file?", `${baseOf(path)} already exists. Replace it?`, [{ key: "yes", label: "Replace", primary: true, danger: true }, { key: "no", label: "Cancel" }], "no")) !== "yes")
         return;
-      localStorage.setItem(downloadKey, alsoDownload ? "1" : "0");
+      webFiles.set({ [downloadKey]: alsoDownload });
       if (alsoDownload) downloadRequests.add(path);
       return finish([path]);
     }

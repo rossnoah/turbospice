@@ -2,6 +2,7 @@
 import {
   BookOpen,
   ChevronsUp,
+  Download,
   FileCode2,
   Gauge,
   LayoutDashboard,
@@ -20,6 +21,7 @@ import {
   LayoutGrid,
   Moon,
   Play,
+  RefreshCw,
   Rows2,
   Save,
   ScrollText,
@@ -40,7 +42,7 @@ import { openConnectAi } from "./help/ConnectAi";
 import { openExamplesGallery } from "./help/Examples";
 import { cheatSheetOpen, openHelp } from "./help/HelpPanel";
 import { exportPdf, openPrintDialog } from "./print";
-import { copyText, openUrl, revealPath, webOmits } from "./platformOps";
+import { copyText, openUrl, revealPath, platformOmits } from "./platformOps";
 import { NetlistController } from "../netlist";
 import { settings, updateSettings } from "../settings/settings";
 import { resolvedTheme } from "../styles/theme";
@@ -51,6 +53,8 @@ import { panelLayout, resetLayout, showBottomTab, toggleDock } from "./layout/pa
 import { openAbout, openSettings } from "./settingsDialogs";
 import { canRun, canStop, runActive, setupSchematic, showLog, sourceDocOf, stopSimulation, viewNetlist } from "./simulate";
 import { simCommands } from "./simCommands";
+import { checkForUpdates } from "./updater";
+import { openDownloadPicker } from "./DownloadApp";
 import { SchematicController } from "../schematic";
 import { paletteOpen } from "./palette";
 
@@ -63,11 +67,11 @@ const closeIds = async (ids: string[]) => {
     if (d && !(await closeDoc(d))) return;
   }
 };
-export const PROJECT_URL = "https://github.com/turbo-spice/turbo-spice";
+export const PROJECT_URL = "https://turbospice.net";
 const saveable = () => workspace.activeDoc()?.saveFilters() !== undefined;
 
 export function appCommands(): CommandDef[] {
-  return appCommandList().filter((c) => !webOmits(c.id));
+  return appCommandList().filter((c) => !platformOmits(c.id));
 }
 
 function appCommandList(): CommandDef[] {
@@ -204,7 +208,7 @@ function appCommandList(): CommandDef[] {
       enabled: () => !!getSettingsPane("colors"),
       run: () => openSettings("colors"),
     },
-    { id: "app.connectAi", title: "Connect AI Assistant…", category: "Tools", context: "global", keywords: "mcp claude copilot cursor agent", run: () => openConnectAi() },
+    { id: "app.connectAi", title: "Connect AI Assistant…", category: "Tools", context: "global", keywords: "mcp claude codex agent assistant", run: () => openConnectAi() },
     { id: "app.keymap", title: "Keyboard Shortcuts…", category: "Tools", context: "global", icon: Keyboard, keywords: "keymap bindings classic", run: () => openSettings("keyboard") },
     { id: "sim.settings", title: "Simulator Settings…", category: "Simulate", context: "global", run: () => openSettings("simulator") },
     {
@@ -445,7 +449,9 @@ function appCommandList(): CommandDef[] {
     { id: "window.closeAll", title: "Close Everything", category: "Window", context: "global", icon: LayoutGrid, enabled: hasDoc, run: closeAll },
     { id: "help.contents", title: "TurboSpice Help", category: "Help", context: "global", icon: HelpCircle, keywords: "help manual f1 docs documentation", run: () => openHelp() },
     { id: "help.cheatSheet", title: "Keyboard Cheat Sheet", category: "Help", context: "global", icon: Keyboard, keywords: "keys shortcuts", checked: () => cheatSheetOpen.get(), run: () => cheatSheetOpen.set(!cheatSheetOpen.get()) },
-    { id: "help.website", title: "TurboSpice on the Web", category: "Help", context: "global", keywords: "github project website support", run: () => openUrl(PROJECT_URL) },
+    { id: "help.website", title: "TurboSpice on the Web", category: "Help", context: "global", keywords: "website homepage support", run: () => openUrl(PROJECT_URL) },
+    { id: "help.downloadApp", title: "Download the Desktop App", category: "Help", context: "global", icon: Download, keywords: "install desktop mac windows linux offline", run: openDownloadPicker },
+    { id: "help.checkUpdates", title: "Check for Updates…", category: "Help", context: "global", icon: RefreshCw, keywords: "update upgrade new version", run: () => checkForUpdates() },
     { id: "help.about", title: "About TurboSpice", category: "Help", context: "global", icon: Info, run: openAbout },
     ...simCommands(),
   ];

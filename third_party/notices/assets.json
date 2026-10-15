@@ -1,0 +1,17 @@
+[
+  {
+    "name": "LobeHub Icons",
+    "version": "1.95.1",
+    "license": "MIT",
+    "url": "https://github.com/lobehub/lobe-icons",
+    "used": "Codex logos in Connect AI Assistant (app/src/app/help/clientLogos.ts)",
+    "notice": "lobe-icons"
+  },
+  {
+    "name": "Simple Icons",
+    "version": "16.35.0",
+    "license": "CC0-1.0",
+    "url": "https://simpleicons.org",
+    "used": "Claude logo, and the operating system marks in the download picker"
+  }
+]

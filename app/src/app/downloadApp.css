@@ -1,0 +1,200 @@
+/* The browser build's Download app button (title bar) and its picker (DownloadApp.tsx). */
+.dl-anchor {
+  position: relative;
+  flex: none;
+}
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--titlebar-fg);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dl-btn:hover,
+.dl-btn.open {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.dl-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1000;
+  width: 340px;
+  padding: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow:
+    0 1px 0 var(--etch-light) inset,
+    0 10px 28px rgba(0, 0, 0, 0.3),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+  color: var(--fg-0);
+  font: 12px var(--font-ui);
+  text-align: left;
+}
+
+.dl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dl-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.dl-head strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.dl-logo {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.dl-dim {
+  color: var(--fg-2);
+}
+
+.dl-primary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 5px;
+  background: linear-gradient(to bottom, var(--accent), var(--accent-strong));
+  color: var(--accent-fg);
+  text-align: left;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+}
+.dl-primary:hover {
+  filter: brightness(1.07);
+}
+.dl-primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dl-primary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.dl-primary-text b {
+  font-size: 13px;
+}
+.dl-primary-text span {
+  opacity: 0.85;
+  font-size: 11px;
+}
+
+.dl-note {
+  margin: 8px 2px 0;
+  color: var(--fg-1);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.dl-perks {
+  display: grid;
+  gap: 4px;
+  margin: 12px 2px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-1);
+}
+.dl-perks li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dl-perks svg {
+  flex: none;
+  color: var(--ok);
+}
+
+.dl-section {
+  margin: 14px 0 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dl-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.dl-row:hover,
+.dl-row:focus-visible {
+  background: linear-gradient(to bottom, var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+  outline: none;
+}
+.dl-row .dl-mark {
+  flex: none;
+  color: var(--fg-1);
+}
+.dl-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.dl-row-text span {
+  color: var(--fg-2);
+  font-size: 11px;
+}
+.dl-format {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--fg-1);
+  font: 10.5px var(--font-mono);
+}
+.dl-chev {
+  flex: none;
+  color: var(--fg-2);
+}
+
+.dl-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+}
+.dl-foot a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.dl-foot a:hover {
+  text-decoration: underline;
+}

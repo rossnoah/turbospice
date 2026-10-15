@@ -118,18 +118,18 @@ describe("settings file", () => {
   it("creates the config folder and the first settings file on a fresh install", async () => {
     updateSettings({ theme: "dark", keymapPreset: "ltspice26" });
     const fs = fakeFs();
-    const path = "/home/Library/Application Support/net.turbospice.app/settings.json";
+    const path = "/home/Library/Application Support/net.turbospice.TurboSpice/settings.json";
     const warn = console.warn;
     const warnings: unknown[] = [];
     console.warn = (...a: unknown[]) => void warnings.push(a);
     try {
       const off = await installSettingsFile(bridgeSettingsStorage(fs, async () => path), 0);
-      expect(fs.dirs.has("/home/Library/Application Support/net.turbospice.app")).toBe(true);
+      expect(fs.dirs.has("/home/Library/Application Support/net.turbospice.TurboSpice")).toBe(true);
       const first = parseSettingsFile(new TextDecoder().decode(fs.files.get(path)!));
       expect(first.theme).toBe("dark");
       expect(first.keymapPreset).toBe("ltspice26");
       // Later changes are saved too, even if the folder disappears meanwhile.
-      fs.dirs.delete("/home/Library/Application Support/net.turbospice.app");
+      fs.dirs.delete("/home/Library/Application Support/net.turbospice.TurboSpice");
       updateSettings({ theme: "light" });
       await new Promise((r) => setTimeout(r, 5));
       expect(parseSettingsFile(new TextDecoder().decode(fs.files.get(path)!)).theme).toBe("light");

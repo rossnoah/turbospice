@@ -351,7 +351,10 @@
   justify-content: center;
   border-radius: 22%;
   color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  /* an edge for light tiles (Codex) on light themes, a sheen on dark ones */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 0 1px color-mix(in srgb, var(--fg-0) 10%, transparent);
 }
 .ts-ai-logo[data-plain] {
   background: var(--bg-3);
@@ -426,8 +429,172 @@
   word-break: break-all;
   user-select: text;
 }
-.ts-ai-command {
+.ts-ai-clients button > span:not(.ts-ai-logo) {
+  flex: 1;
+}
+.ts-ai-tick {
+  flex: none;
+  color: var(--ok);
+}
+.ts-ai-tick.outdated {
+  color: var(--warn);
+}
+.ts-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.ts-ai-pill[data-state="current"] {
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--fg-0);
+}
+.ts-ai-pill[data-state="current"] svg {
+  color: var(--ok);
+}
+.ts-ai-pill[data-state="outdated"] {
+  border-color: color-mix(in srgb, var(--warn) 60%, transparent);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--fg-0);
+}
+.ts-ai-add {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ts-ai-add-btn {
+  padding: 7px 16px;
+  font-size: 13px;
+}
+.ts-ai-added {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+}
+.ts-ai-added svg {
+  color: var(--ok);
+}
+.ts-ai-then {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: 12.5px;
+}
+.ts-ai-files {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--fg-2);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ts-ai-files .ts-linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.ts-ai-files .ts-linkbtn:hover {
+  text-decoration: underline;
+}
+.ts-ai-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+.ts-ai-error svg {
+  flex: none;
+  margin-top: 1px;
+}
+.ts-ai-byhand {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.ts-ai-byhand summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-1);
+  font-size: 12.5px;
+  cursor: pointer;
+  list-style: none;
+}
+.ts-ai-byhand summary::-webkit-details-marker {
+  display: none;
+}
+.ts-ai-byhand summary svg {
+  transition: transform 0.12s;
+}
+.ts-ai-byhand[open] summary svg {
+  transform: rotate(90deg);
+}
+.ts-ai-byhand[open] summary {
+  margin-bottom: 10px;
+}
+.ts-ai-manual {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.ts-ai-manual .ts-segmented {
+  align-self: flex-start;
+}
+.ts-ai-cmdline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 12px;
+  font-size: 12px;
+  min-width: 0;
+}
+.ts-ai-cmdlabel {
+  flex: none;
+  color: var(--fg-2);
+}
+.ts-ai-cmdline code {
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-0);
+  font: 11.5px var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+.ts-ai-ok,
+.ts-ai-bad {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.ts-ai-ok {
+  color: var(--fg-1);
+}
+.ts-ai-ok svg {
+  color: var(--ok);
+}
+.ts-ai-bad {
+  flex: 1;
+  min-width: 0;
+  color: var(--danger);
 }
 .ts-ai-warn {
   display: flex;

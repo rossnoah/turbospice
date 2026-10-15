@@ -1,0 +1,7 @@
+# Dependency install scripts pnpm may run. None of these are needed to build
+# the app (esbuild's binary comes from its optional platform package; workerd
+# is wrangler's local runtime), so they stay off.
+allowBuilds:
+  core-js: false
+  esbuild: false
+  workerd: false

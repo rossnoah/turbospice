@@ -6,11 +6,14 @@ import { notify } from "../ui/toast";
 
 /**
  * Commands the browser build leaves out: no MCP agent, no second window
- * (each tab has its own copy of the files), and no app to quit.
+ * (each tab has its own copy of the files), no app to quit or update.
  */
-export const DESKTOP_ONLY = new Set(["app.connectAi", "window.float", "window.dock", "file.exit"]);
+export const DESKTOP_ONLY = new Set(["app.connectAi", "window.float", "window.dock", "file.exit", "help.checkUpdates"]);
 
-export const webOmits = (command: string): boolean => isWeb && DESKTOP_ONLY.has(command);
+/** Commands the desktop app leaves out: it is the download. */
+export const WEB_ONLY = new Set(["help.downloadApp"]);
+
+export const platformOmits = (command: string): boolean => (isWeb && DESKTOP_ONLY.has(command)) || (isTauri && WEB_ONLY.has(command));
 
 /** "Reveal in folder" in the browser build is a download of the file. */
 export const revealLabel = isWeb ? "Download" : "Show in folder";

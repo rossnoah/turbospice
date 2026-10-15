@@ -27,6 +27,7 @@ import { closeAll, openPath } from "./documents";
 import { installKeyboard, runDeduped } from "./keyboard";
 import { MenuBar } from "./MenuBar";
 import { installNativeMenu } from "./nativeMenu";
+import { installUpdateCheck } from "./updater";
 import { CommandPalette } from "./palette";
 import { StatusBar } from "./StatusBar";
 import { BackToRibbon, Toolbar } from "./Toolbar";
@@ -149,6 +150,7 @@ export function App() {
 
   useEffect(() => installKeyboard(), []);
   useEffect(() => (isTauri ? installNativeMenu() : undefined), []);
+  useEffect(() => installUpdateCheck(), []);
 
   // Window title follows the active document.
   useEffect(() => {

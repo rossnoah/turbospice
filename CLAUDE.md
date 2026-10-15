@@ -39,6 +39,7 @@ Other directories:
 - **Errors:** `thiserror` in libraries, `anyhow` only in binaries.
 - **Contracts:** extend `circuit.rs` and `dataset.rs` additively (add fields and variants). Coordinate before renaming anything.
 - **Tests:** each crate gets unit tests. Cross-crate behaviour is tested in `conformance/`.
+- **App state:** anything the app remembers between launches goes in the settings (`defineSettings` or `settingsStore` in `app/src/settings/`), never in `localStorage` directly. That way it is saved to `settings.json`, survives a web view reset, and is covered by Export/Import. A test enforces this.
 - **Done means `cargo test --workspace` passes.**
 - **Spec ambiguities:** when the spec marks something UNCERTAIN, answer it with the oracle and record the answer in `re/docs/spec/answers.md`, with the circuit and the observed result.
 

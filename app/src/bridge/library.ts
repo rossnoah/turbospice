@@ -11,6 +11,7 @@ import { libArgs, settings } from "../settings/settings";
 import { modelPartsFrom, modelPartsFromFiles, type ModelPart } from "../schematic/partSearch";
 import type { CmpKind, CmpPart } from "./engine";
 import { bridge } from "./index";
+import { settingsStore } from "../settings/settingsStore";
 
 export type { CmpKind, CmpPart };
 
@@ -163,17 +164,13 @@ export async function loadModelParts(sch: Schematic | null, schematicDir: string
 
 // ---------------------------------------------------------------- my parts
 
-const MY_PARTS_KEY = "tspice.myParts.v1";
-
 type MyParts = Partial<Record<CmpKind, CmpPart[]>>;
 
+/** The user's own parts ("Add to my parts…"), by kind. */
+const myPartsStore = settingsStore<MyParts>("myParts", (raw) => ({ ...(raw as MyParts | undefined) }));
+
 function readMyParts(): MyParts {
-  try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(MY_PARTS_KEY) : null;
-    return raw ? (JSON.parse(raw) as MyParts) : {};
-  } catch {
-    return {};
-  }
+  return { ...myPartsStore.get() };
 }
 
 /** The user's own parts of a kind ("Add to my parts…"). */
@@ -186,21 +183,13 @@ export function saveMyPart(kind: CmpKind, part: CmpPart): void {
   const all = readMyParts();
   const list = (all[kind] ?? []).filter((p) => !(p.name.toLowerCase() === part.name.toLowerCase() && p.mfg === part.mfg));
   all[kind] = [...list, { ...part, user: true }];
-  try {
-    localStorage.setItem(MY_PARTS_KEY, JSON.stringify(all));
-  } catch {
-    // storage full or unavailable: the part just isn't remembered
-  }
+  myPartsStore.set(all);
 }
 
 export function removeMyPart(kind: CmpKind, part: CmpPart): void {
   const all = readMyParts();
   all[kind] = (all[kind] ?? []).filter((p) => !(p.name === part.name && p.mfg === part.mfg));
-  try {
-    localStorage.setItem(MY_PARTS_KEY, JSON.stringify(all));
-  } catch {
-    // ignore
-  }
+  myPartsStore.set(all);
 }
 
 // ---------------------------------------------------------------- resistors

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LAYOUT, LAYOUT_KEY, loadLayout, parseLayout, saveLayout, type PanelLayout } from "./panelLayout";
-
-function memStorage() {
-  const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m };
-}
+import { settings } from "../../settings/settings";
+import { DEFAULT_LAYOUT, panelLayout, parseLayout, type PanelLayout } from "./panelLayout";
 
 describe("panel layout persistence", () => {
   it("defaults to every panel visible", () => {
@@ -13,12 +9,11 @@ describe("panel layout persistence", () => {
     expect([l.left.open, l.right.open, l.bottom.open]).toEqual([true, true, true]);
   });
 
-  it("round-trips through storage", () => {
-    const s = memStorage();
+  it("is kept in the settings", () => {
     const l: PanelLayout = { left: { open: false, size: 300 }, right: { open: true, size: 280 }, bottom: { open: true, size: 240, tab: "netlist" }, leftSplit: 0.5 };
-    saveLayout(l, s);
-    expect(s.m.has(LAYOUT_KEY)).toBe(true);
-    expect(loadLayout(s)).toEqual(l);
+    panelLayout.set(l);
+    expect(settings.get().ext.layout).toEqual(l);
+    expect(parseLayout(JSON.parse(JSON.stringify(settings.get().ext.layout)))).toEqual(l);
   });
 
   it("repairs corrupt or out-of-range values", () => {

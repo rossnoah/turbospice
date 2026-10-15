@@ -30,6 +30,8 @@ import { activeToolCommand } from "./activeTool";
 import { Backstage, backstageOpen } from "./Backstage";
 import { quickAccess, ribbonTabRequest, ribbonTabs, type RibbonButton, type RibbonGroup, type RibbonTabId } from "./ribbonSpec";
 import { DRAG_REGION } from "../titlebar";
+import { isTauri } from "../../bridge";
+import { DownloadAppButton } from "../DownloadApp";
 
 /** Re-render on anything that changes enabled/checked states. */
 function useRibbonRefresh(): void {
@@ -426,6 +428,7 @@ export function Ribbon(): JSX.Element {
           <span>Search commands and parts</span>
           <kbd>{shortcutFor("app.commandPalette", ctx)}</kbd>
         </button>
+        {!isTauri && <DownloadAppButton />}
         <button className="rb-qat-btn" onClick={() => runDeduped("view.toggleTheme")} aria-label="Toggle theme" {...tipProps({ title: dark ? "Light theme" : "Dark theme", description: describe("view.toggleTheme") })}>
           {dark ? <Sun size={15} /> : <Moon size={15} />}
         </button>

@@ -3,7 +3,7 @@
   "productName": "TurboSpice",
   "mainBinaryName": "TurboSpice",
   "version": "0.1.0",
-  "identifier": "net.turbospice.app",
+  "identifier": "net.turbospice.TurboSpice",
   "build": {
     "beforeDevCommand": "node scripts/sidecar.mjs --dev && pnpm build:raster && pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -35,7 +35,7 @@
     "category": "DeveloperTool",
     "shortDescription": "Circuit simulator and schematic editor",
     "longDescription": "TurboSpice is a modern circuit simulator and schematic editor. It opens LTspice designs (.asc, .asy, .plt, .raw) and KiCad SPICE exports, simulates in process, and can be driven by AI agents over MCP.",
-    "homepage": "https://github.com/turbo-spice/turbo-spice",
+    "homepage": "https://turbospice.net",
     "resources": {
       "../../library/sym/": "library/sym/",
       "../../library/cmp/": "library/cmp/",
@@ -113,6 +113,15 @@
     "linux": {
       "deb": {
         "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQwMzQ1MTVGN0Y1NTU5MEQKUldRTldWVi9YMUUwUUhZQzJxWDBtckVualVXcFBuelRFMEhDbEpZak1yNUl3Tk5ZRWFUZ3I5dEsK",
+      "endpoints": ["https://download.turbospice.net/latest.json"],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

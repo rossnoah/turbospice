@@ -77,6 +77,8 @@ export const DESCRIPTIONS: Record<string, string> = {
 
   // ---- Help
   "help.about": "Version and licence information about TurboSpice.",
+  "help.downloadApp": "Choose and download the TurboSpice desktop app for macOS, Windows or Linux.",
+  "help.checkUpdates": "Look for a newer TurboSpice and offer to install it.",
   "help.contents": "Open the help panel at the topic for what you are working on.",
   "help.cheatSheet": "Show a floating sheet of the keyboard shortcuts for the active editor.",
   "help.website": "Open the TurboSpice project page in your browser.",

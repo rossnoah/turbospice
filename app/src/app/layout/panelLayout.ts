@@ -1,11 +1,12 @@
 /**
  * Dock layout of the main window: the Components/Project panel on the left,
  * Properties on the right and the tabbed output panel at the bottom. Each
- * can be shown/hidden and resized; the layout persists in localStorage.
+ * can be shown/hidden and resized; the layout is kept in the settings.
  *
  * Pure state (no DOM besides the optional storage).
  */
 import { Store } from "../../util/store";
+import { settingsStore } from "../../settings/settingsStore";
 
 /** Bottom panel tab id (any registered bottom panel; these are built in). */
 export type BottomTab = string;
@@ -39,7 +40,6 @@ export const SIZE_LIMITS: Record<DockId, [number, number]> = {
   bottom: [90, 640],
 };
 
-export const LAYOUT_KEY = "tspice.layout.v1";
 
 const clamp = (v: unknown, lo: number, hi: number, dflt: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : dflt);
 
@@ -53,11 +53,11 @@ function dock(raw: unknown, id: DockId): DockState {
 /** Bottom tabs older builds had (the LTspice comparison panel). */
 const REMOVED_TABS = new Set(["compare"]);
 
-/** Parse a stored layout, falling back to defaults for anything missing or invalid. */
-export function parseLayout(text: string | null | undefined): PanelLayout {
+/** Parse a stored layout (an object, or JSON text), falling back to defaults for anything missing or invalid. */
+export function parseLayout(stored: unknown): PanelLayout {
   let raw: Record<string, unknown> = {};
   try {
-    const v: unknown = text ? JSON.parse(text) : {};
+    const v: unknown = typeof stored === "string" ? JSON.parse(stored) : stored;
     if (v && typeof v === "object") raw = v as Record<string, unknown>;
   } catch {
     /* corrupt: defaults */
@@ -73,28 +73,7 @@ export function parseLayout(text: string | null | undefined): PanelLayout {
   };
 }
 
-type Storage = Pick<globalThis.Storage, "getItem" | "setItem">;
-
-const storage = (): Storage | null => (typeof localStorage !== "undefined" ? localStorage : null);
-
-export function loadLayout(s: Storage | null = storage()): PanelLayout {
-  try {
-    return parseLayout(s?.getItem(LAYOUT_KEY));
-  } catch {
-    return parseLayout(null);
-  }
-}
-
-export function saveLayout(l: PanelLayout, s: Storage | null = storage()): void {
-  try {
-    s?.setItem(LAYOUT_KEY, JSON.stringify(l));
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-export const panelLayout = new Store<PanelLayout>(loadLayout());
-panelLayout.subscribe(() => saveLayout(panelLayout.get()));
+export const panelLayout = settingsStore<PanelLayout>("layout", parseLayout);
 
 export function setDock(id: DockId, patch: Partial<DockState>): void {
   const l = panelLayout.get();

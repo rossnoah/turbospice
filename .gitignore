@@ -28,3 +28,5 @@ re/extract/qspice/
 InstallQSPICE*.exe
 *.qraw
 *.qsch.bak
+# pnpm stores (the Linux release container keeps its own in a podman volume)
+.pnpm-store/

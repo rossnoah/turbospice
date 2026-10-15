@@ -8,7 +8,7 @@
  */
 import { Eye, FileImage, ClipboardCopy, Image as ImageIcon, Info, StickyNote, Unplug, type LucideIcon } from "lucide-react";
 import type { CommandDef } from "../commands/registry";
-import { Store } from "../util/store";
+import { settingsStore } from "../settings/settingsStore";
 
 export interface SchematicFont {
   /** CSS family name tried first (fallbacks are always appended). */
@@ -59,29 +59,9 @@ export const DEFAULT_RENDER_SETTINGS: RenderSettings = {
   declutter: true,
 };
 
-const KEY = "tspice.schematic.render.v1";
-
-function load(): RenderSettings {
-  try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
-    if (raw) {
-      const v = JSON.parse(raw) as Partial<RenderSettings>;
-      return { ...DEFAULT_RENDER_SETTINGS, ...v, font: { ...DEFAULT_FONT, ...(v.font ?? {}) }, overrides: { ...(v.overrides ?? {}) } };
-    }
-  } catch {
-    /* ignore corrupt settings */
-  }
-  return { ...DEFAULT_RENDER_SETTINGS };
-}
-
-export const renderSettings = new Store<RenderSettings>(load());
-
-renderSettings.subscribe(() => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(renderSettings.get()));
-  } catch {
-    /* storage unavailable */
-  }
+export const renderSettings = settingsStore<RenderSettings>("schematicRender", (raw) => {
+  const v = (raw ?? {}) as Partial<RenderSettings>;
+  return { ...DEFAULT_RENDER_SETTINGS, ...v, font: { ...DEFAULT_FONT, ...(v.font ?? {}) }, overrides: { ...(v.overrides ?? {}) } };
 });
 
 export function updateRenderSettings(patch: Partial<RenderSettings>): void {

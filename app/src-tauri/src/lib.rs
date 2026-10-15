@@ -4,6 +4,7 @@
 //! `app/src/bridge/tauri.ts`.
 
 mod agent;
+pub mod mcp_clients;
 mod wave;
 
 use serde::Serialize;
@@ -225,7 +226,29 @@ async fn wave_live(path: String, have: Vec<usize>) -> Result<Response, String> {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// Before 0.1.0 the bundle identifier was `net.turbospice.app`, which also
+/// named the settings folder (`appConfigDir`). Move that folder to the new
+/// identifier's, unless the new one already exists. Runs before the window
+/// loads, so the frontend reads the moved settings.
+fn migrate_config_dir(config: &Path, identifier: &str) {
+    let (old, new) = (config.join("net.turbospice.app"), config.join(identifier));
+    if old.is_dir()
+        && !new.exists()
+        && let Err(e) = std::fs::rename(&old, &new)
+    {
+        eprintln!(
+            "TurboSpice: couldn't move {} to {}: {e}",
+            old.display(),
+            new.display()
+        );
+    }
+}
+
 pub fn run() {
+    let context = tauri::generate_context!();
+    if let Some(config) = dirs::config_dir() {
+        migrate_config_dir(&config, &context.config().identifier);
+    }
     let mut builder = tauri::Builder::default();
     // A second launch (double-clicked file on Windows/Linux) forwards its
     // arguments to the running instance instead of opening a new window. An
@@ -237,9 +260,15 @@ pub fn run() {
             queue_opens(app, paths);
         }));
     }
+    // Auto-update from the download site (src/app/updater.ts; `pnpm release` publishes).
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    }
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
         .manage(AppState::default())
         .manage(agent::AgentState::default())
         .setup(|app| {
@@ -273,9 +302,12 @@ pub fn run() {
             wave::wave_column,
             take_pending_opens,
             agent::agent_reply,
-            agent::agent_status
+            agent::agent_status,
+            mcp_clients::mcp_command,
+            mcp_clients::mcp_client_status,
+            mcp_clients::mcp_client_set
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building tauri application")
         .run(|_app, _event| {
             if let tauri::RunEvent::Exit = _event {
@@ -317,13 +349,15 @@ mod sim_output_tests {
     }
 
     /// G-01: on a fresh install the config folder (e.g. `~/Library/Application
-    /// Support/net.turbospice.app`) doesn't exist; `make_dir` creates it with its
+    /// Support/net.turbospice.TurboSpice`) doesn't exist; `make_dir` creates it with its
     /// parents so the first settings.json can be written, and is a no-op after.
     #[test]
     fn make_dir_creates_a_missing_config_folder() {
         let root = std::env::temp_dir().join(format!("tspice-cfg-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let cfg = root.join("Application Support").join("net.turbospice.app");
+        let cfg = root
+            .join("Application Support")
+            .join("net.turbospice.TurboSpice");
         let path = cfg.to_string_lossy().into_owned();
         make_dir(path.clone()).unwrap();
         assert!(cfg.is_dir());
@@ -333,6 +367,34 @@ mod sim_output_tests {
         // A file in the way is reported, not ignored.
         let blocked = cfg.join("settings.json").join("x");
         assert!(make_dir(blocked.to_string_lossy().into_owned()).is_err());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn config_dir_moves_to_the_new_identifier_once() {
+        let root = std::env::temp_dir().join(format!("tspice-migrate-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let (old, new) = (
+            root.join("net.turbospice.app"),
+            root.join("net.turbospice.TurboSpice"),
+        );
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(old.join("settings.json"), b"{\"theme\":\"dark\"}").unwrap();
+        migrate_config_dir(&root, "net.turbospice.TurboSpice");
+        assert!(!old.exists());
+        assert_eq!(
+            std::fs::read(new.join("settings.json")).unwrap(),
+            b"{\"theme\":\"dark\"}"
+        );
+        // An existing new folder is never replaced.
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(old.join("settings.json"), b"{}").unwrap();
+        migrate_config_dir(&root, "net.turbospice.TurboSpice");
+        assert!(old.exists());
+        assert_eq!(
+            std::fs::read(new.join("settings.json")).unwrap(),
+            b"{\"theme\":\"dark\"}"
+        );
         let _ = std::fs::remove_dir_all(&root);
     }
 }

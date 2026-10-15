@@ -101,9 +101,20 @@ const intern = (t) => {
 const byName = (a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version, undefined, { numeric: true });
 const pack = (ecosystem) => (p) => ({ ecosystem, ...p, files: p.files.map((f) => ({ file: f.file, text: intern(f.text) })) });
 
+// ---------------------------------------------------------------- vendored artwork
+
+/** Icons copied into the source (third_party/notices/assets.json), with their notices. */
+const assets = JSON.parse(readFileSync(join(noticesDir, "assets.json"), "utf8")).map((a) => ({
+  name: a.name,
+  version: a.version,
+  license: a.license,
+  url: a.url,
+  files: a.notice ? [{ file: "LICENSE", text: readFileSync(join(noticesDir, `${a.notice}.txt`), "utf8").replace(/\r\n/g, "\n").trim() }] : [],
+}));
+
 const hash = inputsHash();
-const packages = [...[...rust.values()].sort(byName).map(pack("rust")), ...npm.sort(byName).map(pack("npm"))];
-const missing = packages.filter((p) => !p.files.length).map((p) => `${p.name}@${p.version}`);
+const packages = [...[...rust.values()].sort(byName).map(pack("rust")), ...npm.sort(byName).map(pack("npm")), ...assets.sort(byName).map(pack("asset"))];
+const missing = packages.filter((p) => !p.files.length && p.ecosystem !== "asset").map((p) => `${p.name}@${p.version}`);
 
 const models = JSON.parse(readFileSync(join(noticesDir, "models.json"), "utf8"));
 const notices = {};
@@ -134,7 +145,7 @@ const md = [
   "",
   "## Libraries",
   "",
-  `Rust crates and npm packages compiled into the app, the \`tspice\` command-line tool and the web build (${packages.length} packages). Their license texts ship in the app.`,
+  `Rust crates and npm packages compiled into the app, the \`tspice\` command-line tool and the web build, and icon sets copied into the source (${packages.length} in all). Their license texts ship in the app.`,
   "",
   "| Package | Version | License |",
   "|---|---|---|",

@@ -4,8 +4,12 @@
  * (see persist.ts), with Export/Import.
  *
  * Other workstreams add their own settings with `defineSettings(namespace,
- * defaults)` (stored under `ext.<namespace>`) and their own Settings dialog
- * pages with `registerSettingsPane()` (panes.ts), each from their own file.
+ * defaults)`, or a Store of their own with `settingsStore(namespace,
+ * normalize)` (settingsStore.ts), both stored under `ext.<namespace>`, and
+ * their own Settings dialog pages with `registerSettingsPane()` (panes.ts).
+ *
+ * Nothing else keeps state in localStorage: it would be lost with the web
+ * view's data, and missed by Export/Import (storage.test.ts checks).
  */
 import { Store } from "../util/store";
 
@@ -170,14 +174,61 @@ export function normalizeProfileId(id: unknown): KeymapPresetId {
   return PROFILE_IDS.includes(id as KeymapPresetId) ? (id as KeymapPresetId) : DEFAULT_SETTINGS.keymapPreset;
 }
 
+/**
+ * Stores that kept their own localStorage key before they moved into
+ * `ext` (settingsStore.ts): key → namespace, and the field when several keys
+ * became one object. Read once, folded in, then deleted.
+ */
+const LEGACY_KEYS: { key: string; ns: string; field?: string }[] = [
+  { key: "tspice.schematic.view.v1", ns: "schematicView" },
+  { key: "tspice.schematic.render.v1", ns: "schematicRender" },
+  { key: "tspice.simSettings.v1", ns: "simulation" },
+  { key: "tspice.wave.v1", ns: "waveform" },
+  { key: "tspice.layout.v1", ns: "layout" },
+  { key: "tspice.myParts.v1", ns: "myParts" },
+  { key: "tspice.connectAi.client", ns: "connectAi", field: "client" },
+  { key: "tspice.web.lastDir", ns: "webFiles", field: "lastDir" },
+  { key: "tspice.web.alsoDownload", ns: "webFiles", field: "alsoDownload" },
+  { key: "tspice.web.alsoDownloadExports", ns: "webFiles", field: "alsoDownloadExports" },
+];
+
+/** Fold the old per-store keys into `s.ext` (exported for tests). */
+export function adoptLegacyKeys(s: Settings, storage: Pick<Storage, "getItem" | "removeItem">): Settings {
+  const ext = { ...s.ext };
+  let changed = false;
+  for (const { key, ns, field } of LEGACY_KEYS) {
+    const text = storage.getItem(key);
+    if (text === null) continue;
+    let v: unknown = text;
+    try {
+      v = JSON.parse(text);
+    } catch {
+      /* a plain string (the old web keys) */
+    }
+    if (field) {
+      if (ext[ns]?.[field] === undefined) ext[ns] = { ...(ext[ns] ?? {}), [field]: v };
+    } else if (ext[ns] === undefined && v && typeof v === "object" && !Array.isArray(v)) ext[ns] = v as Record<string, unknown>;
+    storage.removeItem(key);
+    changed = true;
+  }
+  return changed ? { ...s, ext } : s;
+}
+
 function load(): Settings {
+  let s: Settings = { ...DEFAULT_SETTINGS };
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return normalizeSettings(JSON.parse(raw));
+    if (raw) s = normalizeSettings(JSON.parse(raw));
   } catch {
     /* ignore corrupt settings */
   }
-  return { ...DEFAULT_SETTINGS };
+  try {
+    const adopted = adoptLegacyKeys(s, localStorage);
+    if (adopted !== s) localStorage.setItem(KEY, JSON.stringify(adopted));
+    return adopted;
+  } catch {
+    return s;
+  }
 }
 
 export const settings = new Store<Settings>(typeof localStorage !== "undefined" ? load() : { ...DEFAULT_SETTINGS });

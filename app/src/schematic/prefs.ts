@@ -3,7 +3,7 @@
  * Settings (grid lives in settings.showGrid). Persisted separately; the
  * Drafting pane (draftingPane.tsx) edits them.
  */
-import { Store } from "../util/store";
+import { settingsStore } from "../settings/settingsStore";
 
 export type CursorStyle = "crosshair" | "fullCrosshair" | "arrow";
 export type RightClickPart = "ltspice" | "menu";
@@ -34,7 +34,6 @@ export interface SchematicViewPrefs {
   dragEmpty: DragEmpty;
 }
 
-const KEY = "tspice.schematic.view.v1";
 
 export const DRAFTING_DEFAULTS: SchematicViewPrefs = {
   unconnPins: true,
@@ -51,25 +50,7 @@ export const DRAFTING_DEFAULTS: SchematicViewPrefs = {
   dragEmpty: "pan",
 };
 
-function load(): SchematicViewPrefs {
-  try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
-    if (raw) return { ...DRAFTING_DEFAULTS, ...(JSON.parse(raw) as Partial<SchematicViewPrefs>) };
-  } catch {
-    /* ignore */
-  }
-  return { ...DRAFTING_DEFAULTS };
-}
-
-export const viewPrefs = new Store<SchematicViewPrefs>(load());
-
-viewPrefs.subscribe(() => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(viewPrefs.get()));
-  } catch {
-    /* storage unavailable */
-  }
-});
+export const viewPrefs = settingsStore<SchematicViewPrefs>("schematicView", (raw) => ({ ...DRAFTING_DEFAULTS, ...(raw as Partial<SchematicViewPrefs>) }));
 
 type BoolKey = { [K in keyof SchematicViewPrefs]: SchematicViewPrefs[K] extends boolean ? K : never }[keyof SchematicViewPrefs];
 

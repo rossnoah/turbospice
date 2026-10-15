@@ -94,6 +94,7 @@ async function build(ctx: Context): Promise<Menu> {
         text: "TurboSpice",
         items: [
           await MenuItem.new({ text: "About TurboSpice", action: () => about && runDeduped(about.id) }),
+          await MenuItem.new({ text: "Check for Updates…", action: () => runDeduped("help.checkUpdates") }),
           await PredefinedMenuItem.new({ item: "Separator" }),
           await MenuItem.new({ text: "Settings…", accelerator: accelFor("app.settings") ?? "CmdOrCtrl+,", action: () => runDeduped("app.settings") }),
           await PredefinedMenuItem.new({ item: "Separator" }),
