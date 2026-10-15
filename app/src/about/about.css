@@ -1,0 +1,240 @@
+/* Settings › About (AboutPane.tsx). */
+.ab-pane {
+  font-size: 12px;
+  color: var(--fg-0);
+}
+
+.ab-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.ab-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.ab-head strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Sections follow the other Settings pages (.pf-group / .pf-head). */
+.ab-group {
+  padding: 5px 14px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ab-dim {
+  margin: 0;
+  color: var(--fg-2);
+  line-height: 1.45;
+}
+.ab-pad {
+  padding: 12px;
+}
+
+/* Device models: one line each. */
+.ab-models {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ab-models li {
+  display: grid;
+  grid-template-columns: 190px 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 3px 0;
+}
+.ab-model-name {
+  cursor: default;
+}
+.ab-model-lic {
+  justify-self: end;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+.ab-model-lic:hover {
+  text-decoration: underline;
+}
+.ab-model-lic:focus-visible,
+.ab-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.ab-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+.ab-link:hover {
+  text-decoration: underline;
+}
+
+/* License texts, in the model and library dialogs. */
+.ab-notice-meta {
+  margin: 0 0 10px;
+  line-height: 1.5;
+  color: var(--fg-1);
+}
+.ab-text {
+  margin: 0;
+  padding: 12px 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--fg-1);
+  border-radius: 6px;
+  background: var(--bg-2);
+}
+.ab-notice .ab-text {
+  max-height: 52vh;
+  overflow: auto;
+}
+
+/* The library browser: packages on the left, the selected one's license on the right. */
+.ab-lic-dialog .ts-dialog-body {
+  padding: 0;
+}
+.ab-lic {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  height: min(560px, 64vh);
+  font-size: 12px;
+}
+.ab-lic-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg-2);
+}
+.ab-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-1);
+  color: var(--fg-2);
+}
+.ab-filter:focus-within {
+  border-color: var(--accent);
+}
+.ab-filter input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-0);
+  font: inherit;
+}
+/* The box shows focus (:focus-within); the field inside doesn't need its own ring. */
+.ab-filter input:focus,
+.ab-filter input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+.ab-lic-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 6px 8px;
+}
+.ab-lic-list button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--fg-0);
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.ab-lic-list button:hover {
+  background: color-mix(in srgb, var(--fg-2) 10%, transparent);
+}
+.ab-lic-list button.sel {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.ab-lic-list .n {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ab-lic-list .v {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+.ab-lic-detail {
+  min-width: 0;
+  overflow: auto;
+  padding: 16px 20px;
+}
+.ab-lic-detail h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ab-lic-detail h3 span {
+  font-weight: 400;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+.ab-lic-detail h4 {
+  margin: 12px 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.ab-lic-detail section + section {
+  margin-top: 4px;
+}
+
+/* Phones: name and license on one line, developers under them; the license
+   browser stacks its list above the text. */
+.ts-phone .ab-models li {
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "name lic" "by by";
+  gap: 0 12px;
+  padding: 6px 0;
+}
+.ts-phone .ab-model-name {
+  grid-area: name;
+}
+.ts-phone .ab-models li > .ab-dim {
+  grid-area: by;
+}
+.ts-phone .ab-models li > .ab-model-lic {
+  grid-area: lic;
+}
+.ts-phone .ab-lic {
+  grid-template-columns: 1fr;
+  grid-template-rows: 40% 1fr;
+  height: 100%;
+}
+.ts-phone .ab-lic-side {
+  border-right: 0;
+  border-bottom: 1px solid var(--border);
+}

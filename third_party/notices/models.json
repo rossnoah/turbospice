@@ -1,0 +1,112 @@
+[
+  {
+    "id": "bsim3",
+    "name": "BSIM3v3.3.0",
+    "role": "MOSFET, levels 7, 8 and 49",
+    "developers": "UC Berkeley BSIM Research Group",
+    "copyright": "Copyright 2004 Regents of the University of California. All rights reserved.",
+    "license": "BSIM terms of use",
+    "url": "https://bsim.berkeley.edu/",
+    "notice": "bsim3",
+    "source": "crates/tspice-sim/src/devices/bsim3/"
+  },
+  {
+    "id": "bsim4",
+    "name": "BSIM4.6.1",
+    "role": "MOSFET, levels 14 and 54",
+    "developers": "UC Berkeley BSIM Research Group",
+    "copyright": "Copyright 2006 Regents of the University of California. All rights reserved.",
+    "license": "BSIM terms of use",
+    "url": "https://bsim.berkeley.edu/",
+    "notice": "bsim4",
+    "source": "crates/tspice-sim/src/devices/bsim4/"
+  },
+  {
+    "id": "bsimsoi",
+    "name": "BSIMSOI 3.2",
+    "role": "SOI MOSFET, level 9",
+    "developers": "UC Berkeley BSIM Research Group",
+    "copyright": "Copyright 1990 Regents of the University of California. All rights reserved.",
+    "license": "BSIM terms of use",
+    "url": "https://bsim.berkeley.edu/",
+    "notice": "bsimsoi",
+    "source": "crates/tspice-sim/src/devices/bsimsoi/"
+  },
+  {
+    "id": "bsim12",
+    "name": "BSIM1 and BSIM2",
+    "role": "MOSFET, levels 4 and 5",
+    "developers": "Hong J. Park, Min-Chie Jeng and Thomas L. Quarles, UC Berkeley",
+    "copyright": "Copyright 1990 Regents of the University of California. All rights reserved.",
+    "license": "BSD (SPICE3)",
+    "url": "https://ngspice.sourceforge.io/",
+    "notice": "berkeley-spice3",
+    "source": "crates/tspice-sim/src/devices/bsim12/"
+  },
+  {
+    "id": "spice3-mos",
+    "name": "SPICE3 MOS levels 2, 3 and 6",
+    "role": "MOSFET, levels 2, 3 and 6",
+    "developers": "UC Berkeley",
+    "copyright": "Copyright 1985-1990 Regents of the University of California. All rights reserved.",
+    "license": "BSD (SPICE3)",
+    "url": "https://ngspice.sourceforge.io/",
+    "notice": "berkeley-spice3",
+    "source": "crates/tspice-sim/src/devices/mos_eq.rs"
+  },
+  {
+    "id": "hisimhv",
+    "name": "HiSIM_HV 1.2.1",
+    "role": "High-voltage MOSFET, level 73",
+    "developers": "Hiroshima University and STARC",
+    "copyright": "Copyright (C) 2010 Hiroshima University & STARC",
+    "license": "HiSIM_HV license",
+    "url": "https://www.hisim.hiroshima-u.ac.jp/",
+    "notice": "hisimhv",
+    "source": "crates/tspice-sim/src/devices/hisimhv/"
+  },
+  {
+    "id": "mextram",
+    "name": "Mextram 504",
+    "role": "Bipolar transistor, levels 2 and 504",
+    "developers": "NXP, TU Delft and Auburn University",
+    "copyright": "Copyright (c) 2000-2007 NXP Semiconductors; (c) 2007-2014 Delft University of Technology; (c) 2015 Auburn University",
+    "license": "Mextram license",
+    "url": "https://www.mextram.org/",
+    "notice": "mextram",
+    "source": "crates/tspice-sim/src/devices/mextram.rs"
+  },
+  {
+    "id": "vbic",
+    "name": "VBIC 1.2",
+    "role": "Bipolar transistor, levels 4 and 9",
+    "developers": "Colin McAndrew; SPICE3 code by Dietmar Warning, DAnalyse GmbH",
+    "copyright": "Copyright 1990 Regents of the University of California and others. All rights reserved.",
+    "license": "BSD (ngspice)",
+    "url": "https://ngspice.sourceforge.io/",
+    "notice": "berkeley-spice3",
+    "source": "crates/tspice-sim/src/devices/vbic.rs"
+  },
+  {
+    "id": "ekv",
+    "name": "EPFL-EKV 2.6",
+    "role": "MOSFET, levels 12, 44 and 55",
+    "developers": "EPFL; Verilog-A by Wladek Grabinski and Tiburon Design Automation",
+    "copyright": "FOSS EKV2.6 Verilog-A model",
+    "license": "ECL-2.0",
+    "url": "https://github.com/ekv26/model",
+    "notice": "ekv",
+    "source": "crates/tspice-sim/src/devices/ekv.rs"
+  },
+  {
+    "id": "txl-cpl",
+    "name": "TXL and CPL transmission lines",
+    "role": "Lossy and coupled transmission lines",
+    "developers": "Charles Hough, UC Berkeley",
+    "copyright": "Copyright 1992 Regents of the University of California. All rights reserved.",
+    "license": "BSD (ngspice)",
+    "url": "https://ngspice.sourceforge.io/",
+    "notice": "berkeley-spice3",
+    "source": "crates/tspice-sim/src/devices/txl.rs, cpl.rs"
+  }
+]

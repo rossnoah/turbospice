@@ -1,0 +1,96 @@
+HiSIM_HV 1.2.1 Copyright Notice and Distribution Statement (Hiroshima University & STARC)
+
+/***********************************************************************
+
+ HiSIM (Hiroshima University STARC IGFET Model)
+ Copyright (C) 2010 Hiroshima University & STARC
+
+ MODEL NAME : HiSIM_HV 
+ ( VERSION : 1  SUBVERSION : 2  REVISION : 1 )
+ Model Parameter VERSION : 1.21
+ FILE : hsmhveval.c
+
+ DATE : 2010.11.02
+
+ released by 
+                Hiroshima University &
+                Semiconductor Technology Academic Research Center (STARC)
+***********************************************************************/
+
+/**********************************************************************
+
+The following source code, and all copyrights, trade secrets or other
+intellectual property rights in and to the source code in its entirety,
+is owned by the Hiroshima University and the STARC organization.
+
+All users need to follow the "HISIM_HV Distribution Statement and
+Copyright Notice" attached to HiSIM_HV model.
+
+-----HISIM_HV Distribution Statement and Copyright Notice--------------
+ Hiroshima University and/or Semiconductor Technology Academic Research 
+Center ("STARC") grants to Licensee a worldwide, royalty-free, 
+sub-licensable, retroactive, perpetual, irrevocable license to make, 
+have made, offer to sell, sell, import, export, use, copy, redistribute, 
+perform, display and incorporate HiSIM_HV intellectual property (the 
+"License") subject to the conditions set forth below. 
+ This License includes rights to use and modify copyrighted material 
+for any purpose if the copyright is acknowledged as well as the use of 
+related patents which STARC owns, has applied for or will apply for 
+in connection with HiSIM_HV intellectual property for the purpose of 
+implementing and using he HiSIM_HV intellectual property in connection
+with the standard. This license applies to all past and future versions 
+of HiSIM_HV.
+
+1. HiSIM_HV intellectual property is offered "as is" without any warranty, 
+explicit or implied, or service support. Hiroshima University, STARC, 
+its University staff and employees assume no liability for the quality 
+and performance of HiSIM_HV intellectual property.
+
+2. As the owner of the HiSIM_HV intellectual property, and all other 
+related rights, Hiroshima University and/or STARC grant the License 
+as set forth above.
+
+3. A Licensee may not charge an end user a fee for the HiSIM_HV source 
+code, which Hiroshima University and STARC own, by itself, however, 
+a Licensee may charge an end user a fee for alterations or additions 
+to the HiSIM_HV source code or for maintenance service.
+
+4. A Licensee of HiSIM_HV intellectual property agrees that Hiroshima 
+University and STARC are the developers of HiSIM_HV in all products 
+containing HiSIM_HV and the alteration thereof (subject to Licensee's 
+ownership of the alterations). 
+If future versions of HiSIM_HV incorporate elements of other CMC models 
+the copyrights of those elements remains with the original developers. 
+For this purpose the copyright notice as shown below shall be used.
+
+"The HiSIM_HV source code, and all copyrights, trade secrets or other 
+intellectual property rights in and to the source code, is owned 
+by Hiroshima University and/or STARC."
+
+5. A Licensee of HiSIM_HV intellectual property will comply with the 
+export obligations pertaining to the export of the HiSIM_HV intellectual 
+property.
+
+6. The License of patents is limited to the purpose of HiSIM_HV 
+standardization and implementation of the HiSIM_HV intellectual property 
+in connection with the standard.  
+This includes bug fixes, and Licensee modifications (including model 
+extensions) that are made in connection with the standard, including 
+all modifications already made by Licensee before the date of this 
+written document.  Licensee modifications of the HiSIM_HV code may be 
+considered outside the license of patents if they are made for purposes 
+not connected to implementation of the standard, although these 
+modifications would still be inside the license of copyrights.
+
+7.  By using HiSIM_HV intellectual property owned by Hiroshima University
+and/or STARC, Licensee agrees not to prosecute any patents or patent  
+held by Licensee that are required for implementation of HiSIM_HV against
+any party who is infringing those patents solely by implementing and/or
+using the HiSIM_HV standard.
+
+
+Toshimasa Asahara, President, Hiroshima University
+Mitiko Miura-Mattausch, Professor, Hiroshima University
+Katsuhiro Shimohigashi, President&CEO, STARC
+June. 2008
+*************************************************************************/

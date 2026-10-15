@@ -2,7 +2,7 @@
 //!
 //! Ported from the Berkeley SPICE3 sources (`mos2load.c`, `mos3load.c`,
 //! `mos6load.c`, Copyright 1985-1990 Regents of the University of
-//! California, BSD license; see `third_party/berkeley-spice/LICENSE`):
+//! California, BSD license; see `third_party/notices/berkeley-spice3.txt`):
 //!
 //! * level 2: Grove-Frohman with Baum velocity saturation (Vladimirescu &
 //!   Liu, ERL M80/7, 1980);

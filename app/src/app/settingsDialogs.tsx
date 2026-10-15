@@ -27,6 +27,7 @@ import { resetSimSettings } from "./simSettings";
 import { SimOptionsLine, SimulationPane } from "./simulationPane";
 import { analyticsPrefs } from "./analytics";
 import { FIXED_INPUTS, KeyboardPane, KeyboardRows } from "./keyboardPane";
+import "../about/AboutPane";
 
 /** A pane id (`general`, `simulator`, `paths`, `keyboard`, or one registered elsewhere), or `changed`. */
 export type SettingsTab = string;
@@ -180,9 +181,11 @@ function SettingsDialog({ initial, onClose }: { initial: string; onClose: () => 
     </>
   ) : (
     <>
-      <button className="ts-btn" disabled={!pane?.reset} onClick={() => pane?.reset?.()} title="Put this page's settings back to their defaults">
-        <RotateCcw size={14} /> Reset {pane?.title ?? ""}
-      </button>
+      {pane?.reset && (
+        <button className="ts-btn" onClick={() => pane.reset?.()} title="Put this page's settings back to their defaults">
+          <RotateCcw size={14} /> Reset {pane.title}
+        </button>
+      )}
       {more}
       {pane?.footer?.()}
       <span className="grow" />
@@ -620,18 +623,7 @@ export function registeredPaneIds(): string[] {
   return settingsPanes().map((p) => p.id);
 }
 
+/** Help › About: the About page of Settings (version and open source credits). */
 export function openAbout(): Promise<void> {
-  return openModal<void>((close) => (
-    <Dialog title="About TurboSpice" onClose={() => close()} footer={<button className="ts-btn primary" onClick={() => close()}>Close</button>}>
-      <div className="ts-about">
-        <div className="ts-about-logo">
-          <Zap size={28} />
-        </div>
-        <div>
-          <h2>TurboSpice</h2>
-          <p className="ts-dim">Version 0.1.0</p>
-        </div>
-      </div>
-    </Dialog>
-  ));
+  return openSettings("about");
 }

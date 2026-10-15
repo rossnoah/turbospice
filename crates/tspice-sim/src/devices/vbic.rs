@@ -6,9 +6,9 @@
 //! The temperature mapping and the current/charge equations are ported from
 //! ngspice's VBIC implementation (`vbictemp.c` / `vbicload.c`, Spice3
 //! implementation by Dietmar Warning, DAnalyse GmbH; Modified BSD license,
-//! see `THIRD_PARTY.md`). Only the function values are ported: the
-//! Jacobian comes from dual-number arithmetic and the stamping from the
-//! generic [`Kernel`].
+//! see `third_party/notices/berkeley-spice3.txt`). Only the function values
+//! are ported: the Jacobian comes from dual-number arithmetic and the
+//! stamping from the generic [`Kernel`].
 //!
 //! Model parameters are kept in ngspice's order (`p[0]` = Tnom ...
 //! `p[106]` = Vers); [`NAMES`] maps them to the LTspice names.

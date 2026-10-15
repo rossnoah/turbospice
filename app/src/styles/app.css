@@ -1011,29 +1011,6 @@ code {
   font-size: 12px;
   border-color: var(--accent);
 }
-.ts-about {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-.ts-about h2 {
-  margin: 0 0 4px;
-}
-.ts-about p {
-  margin: 4px 0;
-}
-.ts-about-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  color: var(--accent-fg);
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  flex: none;
-}
-
 /* ---------- command palette ---------- */
 .ts-palette-backdrop {
   position: fixed;

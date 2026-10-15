@@ -29,5 +29,5 @@ documentation, (3) U.S. Government export restrictions are obeyed, and (4) the
 copyright notices are reproduced on any copy or modification. The translated
 Rust files carry the original copyright notices in their module documentation.
 These terms are permissive for TurboSpice's use; note that they are not an
-OSI license, so the BSIM code is not covered by TurboSpice's MIT/Apache-2.0
-grant.
+OSI license; the BSIM code stays under them, separately from TurboSpice's own
+license.
