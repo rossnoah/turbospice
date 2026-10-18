@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { bridge, isTauri, isWeb } from "../bridge";
 import { installWebPage } from "../bridge/web/page";
 import { executeCommand, onCommandRun, registerCommands, type Context } from "../commands/registry";
-import { initAnalytics, trackCommand } from "./analytics";
+import { initAnalytics, track, trackCommand } from "./analytics";
+import { exampleEntries, FIRST_RUN_EXAMPLE, openExampleCopy } from "./help/Examples";
 import { modalOpened } from "../ui/modal";
 import { setupSchematic, simState } from "./simulate";
 import { backstageOpen } from "./ribbon/Backstage";
@@ -143,6 +144,32 @@ function OverlayTitle() {
   );
 }
 
+/**
+ * A first visit opens an example ready to run (Run plots its output) instead
+ * of the empty start page. Once only, and not under automation, whose
+ * scripts expect the start page. Waits a moment so a file the desktop app was
+ * launched with opens instead.
+ */
+function openFirstRunExample(): void {
+  if (settings.get().firstExampleOpened || navigator.webdriver) return;
+  const e = exampleEntries().find((x) => x.file === FIRST_RUN_EXAMPLE);
+  if (!e) return;
+  setTimeout(
+    () => {
+      if (settings.get().firstExampleOpened || workspace.allDocs().length) return;
+      updateSettings({ firstExampleOpened: true });
+      void openExampleCopy(e)
+        .then((doc) => {
+          if (!doc) return;
+          track("first_run_example", { example: e.file });
+          doc.focus();
+        })
+        .catch(() => undefined);
+    },
+    isTauri ? 500 : 0,
+  );
+}
+
 export function App() {
   const s = useStore(settings);
   const fullscreen = useFullscreen();
@@ -168,6 +195,8 @@ export function App() {
     update();
     return workspace.changed.subscribe(update);
   }, []);
+
+  useEffect(() => openFirstRunExample(), []);
 
   // Agents attached over MCP work on these documents.
   useEffect(() => {

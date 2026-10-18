@@ -58,6 +58,8 @@ export interface Settings {
   repeatTools: RepeatTools;
   /** The user picked a keyboard profile (the first-run choice is done). */
   keymapChosen: boolean;
+  /** The first visit's example (FIRST_RUN_EXAMPLE) has been opened; later starts show the start page. */
+  firstExampleOpened: boolean;
   keyOverrides: KeyOverride[];
   recentFiles: string[];
   /** Recent files pinned to the top of the list. */
@@ -103,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keymapPreset: "turbospice",
   repeatTools: "profile",
   keymapChosen: false,
+  firstExampleOpened: false,
   keyOverrides: [],
   recentFiles: [],
   pinnedRecent: [],
@@ -145,6 +148,8 @@ export function normalizeSettings(raw: unknown): Settings {
   // Settings from before the first-run profile choice: a stored profile or
   // custom keys mean the user already set up their keys.
   if (typeof obj.keymapChosen !== "boolean") out.keymapChosen = obj.keymapPreset !== undefined || out.keyOverrides.length > 0;
+  // Settings from before the first-run example: not a first visit.
+  if (typeof obj.firstExampleOpened !== "boolean") out.firstExampleOpened = Object.keys(obj).length > 0;
   return out;
 }
 

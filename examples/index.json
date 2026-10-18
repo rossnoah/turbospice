@@ -1,7 +1,7 @@
 [
   {"file": "sync_buck_showcase.asc", "title": "Synchronous buck, closed loop", "category": "Showcase", "description": "12 V to 3.3 V / 3 A at 500 kHz: VDMOS power stage, dead-time drive, Type-III error amp, soft-start and a 1 A to 3 A load step; .meas reports ripple, transient response and efficiency."},
   {"file": "rc_lowpass_ac.asc", "title": "RC low-pass (AC)", "category": "Filters", "description": "Bode plot of a first-order RC filter with a 1.6 kHz corner."},
-  {"file": "lc_resonance.asc", "title": "Series RLC resonance", "category": "Filters", "description": "AC sweep of a series RLC; the capacitor voltage peaks near 5 kHz."},
+  {"file": "lc_resonance.asc", "title": "Series RLC resonance", "category": "Filters", "description": "AC sweep of a series RLC; the capacitor voltage peaks near 5 kHz.", "plot": ["V(out)"]},
   {"file": "halfwave_rectifier.asc", "title": "Half-wave rectifier", "category": "Power", "description": "A diode and a smoothing capacitor turn a 50 Hz sine into ripple DC."},
   {"file": "double_pulse_test.asc", "title": "MOSFET double pulse test", "category": "Power", "description": "Switching losses at 48 V / 20 A: the first pulse ramps the load inductor, the DUT turns off under load and back on into the freewheeling current; .meas integrates Vds x Id for Eoff and Eon. Notes on shunt placement and scope grounds."},
   {"file": "fullbridge_rectifier.asc", "title": "Full-bridge rectifier", "category": "Power", "description": "Four-diode bridge from a floating 12 V / 60 Hz source into a 470 uF reservoir and 100 ohm load; .meas reports average output and ripple."},

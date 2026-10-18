@@ -25,7 +25,12 @@ export interface ExampleEntry {
   title: string;
   category: string;
   description: string;
+  /** Traces the first Run plots (e.g. `["V(out)"]`); otherwise the plot opens empty. */
+  plot?: string[];
 }
+
+/** The example a first visit opens instead of the start page. */
+export const FIRST_RUN_EXAMPLE = "lc_resonance.asc";
 
 // Bundled at build time: the circuits and their index (repo `examples/`).
 const SOURCES = import.meta.glob("../../../../examples/*.asc", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
@@ -51,6 +56,7 @@ export async function openExampleCopy(e: ExampleEntry): Promise<SchematicControl
   // The example's name until it's saved somewhere, then the file's.
   doc.title = () => (doc.path ? basename(doc.path) : e.title);
   doc.suggestedName = e.file;
+  doc.plotOnRun = e.plot ?? null;
   workspace.open(doc);
   return doc;
 }

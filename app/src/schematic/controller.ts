@@ -226,6 +226,12 @@ export class SchematicController extends DocController implements EditorHost {
    */
   instance: InstanceContext | null = null;
 
+  /**
+   * Traces to plot when its results open with nothing plotted (an example's
+   * `plot` in examples/index.json), so the first Run shows a waveform.
+   */
+  plotOnRun: string[] | null = null;
+
   isDirty(): boolean {
     return this.history.isDirty();
   }

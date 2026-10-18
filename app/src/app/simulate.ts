@@ -656,6 +656,7 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   }
   const wave = WaveformController.fromDataset(ds, rawPath, netLabels(src));
   await wave.applyDefaultPlotSettings();
+  plotDefaults(src, wave);
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
   // The plot goes above the schematic.
@@ -664,6 +665,13 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
   connectProbes(src, wave);
+}
+
+/** New results with nothing plotted: plot the source's `plotOnRun` traces (an example's defaults). */
+function plotDefaults(src: DocController, wave: WaveformController): void {
+  if (!(src instanceof SchematicController) || !src.plotOnRun?.length || wave.isOp()) return;
+  if (wave.state.panes.some((p) => p.traces.length > 0)) return;
+  wave.addTraces(src.plotOnRun);
 }
 
 /** Show partial results of a running simulation, opening the plot pane on the first data. */
@@ -676,7 +684,7 @@ function showLive(src: DocController, ds: WaveDataset): void {
   }
   const wave = WaveformController.fromDataset(ds, withExt(runPathOf(src)!, ".raw"), netLabels(src));
   wave.live = true;
-  void wave.applyDefaultPlotSettings();
+  void wave.applyDefaultPlotSettings().then(() => plotDefaults(src, wave));
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
   if (src instanceof SchematicController) src.fitToNextTile();
