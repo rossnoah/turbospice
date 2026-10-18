@@ -354,7 +354,7 @@ function GeneralPane() {
             {
               label: "Share anonymous usage data",
               keywords: "analytics telemetry",
-              tip: "Which features are used, how simulations go, and crash reports. Never your circuits or file names.",
+              tip: "Helps improve TurboSpice by sharing how the app is used.",
               checked: a.enabled,
               onChange: (enabled) => analyticsPrefs.set({ enabled }),
               mod: { changed: !a.enabled, reset: () => analyticsPrefs.reset() },

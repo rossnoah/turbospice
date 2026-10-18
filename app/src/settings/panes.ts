@@ -88,7 +88,7 @@ export const LTSPICE_SETTINGS_TABS: { tab: string; pane: string | null; owner: s
   { tab: "Waveforms", pane: "waveforms", owner: "waveform" },
   { tab: "Operation", pane: "simulator", owner: "platform" },
   { tab: "Hacks!", pane: null, owner: "platform", excluded: "Deprecated in LTspice itself; its options are either always on or engine options." },
-  { tab: "Internet", pane: null, owner: "platform", excluded: "Update checks and analytics talk to ADI's servers; TurboSpice has no telemetry." },
+  { tab: "Internet", pane: null, owner: "platform", excluded: "Update checks and analytics talk to ADI's servers. TurboSpice's own usage data is under Settings › Privacy." },
   { tab: "Color Preferences (separate dialog)", pane: "colors", owner: "render" },
   { tab: "Keyboard Shortcut Editor", pane: "keyboard", owner: "platform" },
 ];

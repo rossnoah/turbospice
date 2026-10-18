@@ -8,8 +8,12 @@
  * nothing is fetched from PostHog's CDN (cross-origin scripts would be
  * blocked by the web build's `Cross-Origin-Embedder-Policy`).
  *
- * Events are queued until it loads. Circuit contents and file names are never
- * sent: events carry kinds, extensions and counts only.
+ * Events are queued until it loads. Our own events carry kinds, extensions and
+ * counts only. Autocapture and session replay are not that strict: clicked
+ * elements' text and attributes, and replayed page text, can carry file names,
+ * full paths and signal names. Inputs, the netlist editor, the status bar and
+ * every canvas (schematic, waveforms) are masked or blocked. The Privacy
+ * setting's tip says so; keep the two in step.
  *
  * There are no accounts, so each install is one anonymous person (its random
  * PostHog id). Its profile carries the setup (platform, version, keyboard
@@ -180,7 +184,8 @@ async function load(): Promise<void> {
     capture_performance: { web_vitals: true },
     disable_external_dependency_loading: true,
     respect_dnt: true,
-    // Schematic text, netlists and file names are the user's work: mask them in replays.
+    // Autocapture records the clicked element's text (button labels, but also
+    // tab and recent-file names). Replay masking is set in session_recording.
     mask_all_text: false,
     session_recording: {
       maskAllInputs: true,
