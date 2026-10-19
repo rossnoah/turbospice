@@ -441,6 +441,16 @@ code {
 }
 
 /* ---------- welcome ---------- */
+/* First visit: the example is opening (the web engine may still be downloading). */
+.ts-opening {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg-0);
+  color: var(--fg-1);
+}
 /* ---------- start page (Office Home) ---------- */
 .ts-welcome {
   display: flex;

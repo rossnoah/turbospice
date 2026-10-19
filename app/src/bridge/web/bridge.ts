@@ -28,13 +28,23 @@ let assets: Promise<Assets> | null = null;
 function loadAssets(): Promise<Assets> {
   const base = import.meta.env.BASE_URL;
   assets ??= (async () => {
+    // Both downloads at once.
     const wasm = fetch(`${base}tspice/engine.wasm`);
-    const module = await WebAssembly.compileStreaming(wasm).catch(async () => WebAssembly.compile(await (await fetch(`${base}tspice/engine.wasm`)).arrayBuffer()));
-    const r = await fetch(`${base}tspice/library.pack`);
-    if (!r.ok) throw new Error(`library.pack: HTTP ${r.status}`);
-    return { module, pack: await r.arrayBuffer() };
+    const module = WebAssembly.compileStreaming(wasm).catch(async () => WebAssembly.compile(await (await fetch(`${base}tspice/engine.wasm`)).arrayBuffer()));
+    const pack = fetch(`${base}tspice/library.pack`).then(async (r) => {
+      if (!r.ok) throw new Error(`library.pack: HTTP ${r.status}`);
+      return gunzipIfGzip(await r.arrayBuffer());
+    });
+    return { module: await module, pack: await pack };
   })();
   return assets;
+}
+
+/** The published pack is gzipped (hosts don't compress unknown types); the dev server's isn't. */
+async function gunzipIfGzip(buf: ArrayBuffer): Promise<ArrayBuffer> {
+  const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return buf;
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 
 function newWorker(): Worker {

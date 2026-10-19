@@ -9,6 +9,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { gzipSync } from "node:zlib";
 import type { Plugin } from "vite";
 
 const appRoot = join(dirname(new URL(import.meta.url).pathname), "..");
@@ -83,7 +84,8 @@ export function tspiceWebEngine(): Plugin {
     generateBundle() {
       if (!web) return;
       this.emitFile({ type: "asset", fileName: "tspice/engine.wasm", source: readWasm() });
-      this.emitFile({ type: "asset", fileName: "tspice/library.pack", source: buildLibraryPack() });
+      // Gzipped (10 MB → 2 MB): static hosts don't compress an unknown type. The bridge inflates it.
+      this.emitFile({ type: "asset", fileName: "tspice/library.pack", source: gzipSync(buildLibraryPack(), { level: 9 }) });
       // Static hosts that read `_headers` (Netlify, Cloudflare Pages).
       const headers = Object.entries({ ...ISOLATION, ...SECURITY }).map(([k, v]) => `  ${k}: ${v}`);
       // Vite's hashed bundles never change; the engine and library keep their names, so they revalidate.

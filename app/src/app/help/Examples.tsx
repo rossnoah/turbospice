@@ -13,6 +13,7 @@ import { basename, bridge, dirname } from "../../bridge";
 import { parseSchematic } from "../../bridge/engine";
 import { SchematicController } from "../../schematic";
 import { settings } from "../../settings/settings";
+import { Store } from "../../util/store";
 import { Dialog, openModal } from "../../ui/modal";
 import { notify } from "../../ui/toast";
 import { workspace } from "../../workspace/workspace";
@@ -31,6 +32,9 @@ export interface ExampleEntry {
 
 /** The example a first visit opens instead of the start page. */
 export const FIRST_RUN_EXAMPLE = "lc_resonance.asc";
+
+/** The title of the first-run example while it opens (the web engine may still be downloading). */
+export const firstRunOpening = new Store<string | null>(null);
 
 // Bundled at build time: the circuits and their index (repo `examples/`).
 const SOURCES = import.meta.glob("../../../../examples/*.asc", { query: "?raw", import: "default", eager: true }) as Record<string, string>;

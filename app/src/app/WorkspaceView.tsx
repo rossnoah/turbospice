@@ -1,4 +1,4 @@
-import { CircuitBoard, FileText, LineChart, ScrollText, Shapes, X } from "lucide-react";
+import { CircuitBoard, FileText, LineChart, Loader2, ScrollText, Shapes, X } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { NetlistController, NetlistView } from "../netlist";
 import { GeneratedNetlistBar } from "./generatedNetlistBar";
@@ -17,6 +17,7 @@ import { TooltipHost } from "../ui/tooltip";
 import { installKeyboard } from "./keyboard";
 import { PlatformHosts } from "./help/PlatformHosts";
 import { Welcome } from "./Welcome";
+import { firstRunOpening } from "./help/Examples";
 import { contextMenuFor } from "./menuSpec";
 
 function docIcon(doc: DocController) {
@@ -140,8 +141,19 @@ function Group({ group, active, single }: { group: TabGroup; active: boolean; si
               }
         }
       >
-        {doc ? <DocView key={doc.id} doc={doc} /> : <Welcome />}
+        {doc ? <DocView key={doc.id} doc={doc} /> : <EmptyWorkspace />}
       </div>
+    </div>
+  );
+}
+
+/** The start page, or "Opening…" while the first-run example loads. */
+function EmptyWorkspace(): ReactNode {
+  const opening = useStore(firstRunOpening);
+  if (!opening) return <Welcome />;
+  return (
+    <div className="ts-opening" role="status">
+      <Loader2 size={18} className="spin" /> Opening {opening}…
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { bridge, isTauri, isWeb } from "../bridge";
 import { installWebPage } from "../bridge/web/page";
 import { executeCommand, onCommandRun, registerCommands, type Context } from "../commands/registry";
 import { initAnalytics, track, trackCommand } from "./analytics";
-import { exampleEntries, FIRST_RUN_EXAMPLE, openExampleCopy } from "./help/Examples";
+import { exampleEntries, FIRST_RUN_EXAMPLE, firstRunOpening, openExampleCopy } from "./help/Examples";
 import { modalOpened } from "../ui/modal";
 import { setupSchematic, simState } from "./simulate";
 import { backstageOpen } from "./ribbon/Backstage";
@@ -67,6 +67,8 @@ export function initApp(): void {
   initAnalytics();
   onCommandRun(trackCommand);
   registerBuiltinPanels();
+  // Before the first render, so the start page doesn't flash.
+  openFirstRunExample();
   registerCommands(appCommands());
   const schematic = target(SchematicController, "schematic");
   registerCommands(
@@ -154,9 +156,11 @@ function openFirstRunExample(): void {
   if (settings.get().firstExampleOpened || navigator.webdriver) return;
   const e = exampleEntries().find((x) => x.file === FIRST_RUN_EXAMPLE);
   if (!e) return;
+  // The browser shows "Opening…" instead of the start page while the engine downloads.
+  if (!isTauri) firstRunOpening.set(e.title);
   setTimeout(
     () => {
-      if (settings.get().firstExampleOpened || workspace.allDocs().length) return;
+      if (settings.get().firstExampleOpened || workspace.allDocs().length) return firstRunOpening.set(null);
       updateSettings({ firstExampleOpened: true });
       void openExampleCopy(e)
         .then((doc) => {
@@ -164,7 +168,8 @@ function openFirstRunExample(): void {
           track("first_run_example", { example: e.file });
           doc.focus();
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => firstRunOpening.set(null));
     },
     isTauri ? 500 : 0,
   );
@@ -195,8 +200,6 @@ export function App() {
     update();
     return workspace.changed.subscribe(update);
   }, []);
-
-  useEffect(() => openFirstRunExample(), []);
 
   // Agents attached over MCP work on these documents.
   useEffect(() => {
