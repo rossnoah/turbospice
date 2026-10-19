@@ -11,8 +11,12 @@ import { track } from "../analytics";
 import { useEffect, useState, type JSX } from "react";
 import { basename, bridge, dirname } from "../../bridge";
 import { parseSchematic } from "../../bridge/engine";
+import { fromRust, symbolFromRust } from "../../model/interop";
+import type { RsSchematic, RsSymbol } from "../../model/rs";
+import type { Schematic, SymbolDef } from "../../model/schematic";
+import FIRST_RUN from "virtual:tspice-first-run";
 import { SchematicController } from "../../schematic";
-import { settings } from "../../settings/settings";
+import { libArgs, settings } from "../../settings/settings";
 import { Store } from "../../util/store";
 import { Dialog, openModal } from "../../ui/modal";
 import { notify } from "../../ui/toast";
@@ -48,11 +52,23 @@ export function exampleSource(file: string): string | undefined {
   return key ? SOURCES[key] : undefined;
 }
 
+/**
+ * The first-run example as parsed at build time, so it draws without waiting
+ * for the web engine to download. Only while it matches the bundled text and
+ * the library settings it was resolved with.
+ */
+function prebuilt(file: string, text: string): { sch: Schematic; symbols: SymbolDef[] } | null {
+  if (!FIRST_RUN || FIRST_RUN.file !== file || FIRST_RUN.text !== text || JSON.stringify(libArgs()) !== JSON.stringify(FIRST_RUN.lib)) return null;
+  const symbols = FIRST_RUN.symbols.flatMap((s) => (s ? [symbolFromRust(s.symbol as RsSymbol, s.name, s.path)] : []));
+  return { sch: fromRust(FIRST_RUN.schematic as RsSchematic), symbols };
+}
+
 /** Open an example as an untitled document, titled after it. */
 export async function openExampleCopy(e: ExampleEntry): Promise<SchematicController | null> {
   const text = exampleSource(e.file);
   if (!text) return null;
-  const sch = await parseSchematic(text);
+  const pre = prebuilt(e.file, text);
+  const sch = pre ? pre.sch : await parseSchematic(text);
   const current = workspace.activeDoc();
   // Replace an untouched blank draft instead of piling up tabs.
   if (current instanceof SchematicController && !current.path && !current.isDirty() && current.isEmpty()) workspace.close(current.id);
@@ -61,6 +77,7 @@ export async function openExampleCopy(e: ExampleEntry): Promise<SchematicControl
   doc.title = () => (doc.path ? basename(doc.path) : e.title);
   doc.suggestedName = e.file;
   doc.plotOnRun = e.plot ?? null;
+  if (pre) doc.symbols.seed(pre.symbols);
   workspace.open(doc);
   return doc;
 }

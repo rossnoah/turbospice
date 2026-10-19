@@ -81,6 +81,12 @@ export class SymbolLibrary {
     names.forEach((n, i) => waiters[i](defs[i] ?? builtinSymbol(n)));
   }
 
+  /** Symbols already resolved elsewhere (the first-run example's, resolved at build time). */
+  seed(defs: SymbolDef[]): void {
+    for (const d of defs) this.entries.set(normalizeSymbolName(d.name), d);
+    this.queueEmit();
+  }
+
   /** Forget everything (search paths or the schematic folder changed). */
   invalidate(): void {
     this.generation++;

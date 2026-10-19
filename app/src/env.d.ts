@@ -10,3 +10,15 @@ interface ImportMetaEnv {
 
 /** `version` from package.json. */
 declare const __APP_VERSION__: string;
+
+/** The first-run example parsed at build time (`build/firstRun.ts`); null outside the browser build. */
+declare module "virtual:tspice-first-run" {
+  const snapshot: {
+    file: string;
+    text: string;
+    lib: { searchPaths: string[]; libRoot: string | null };
+    schematic: unknown;
+    symbols: ({ name: string; path: string; symbol: unknown } | null)[];
+  } | null;
+  export default snapshot;
+}

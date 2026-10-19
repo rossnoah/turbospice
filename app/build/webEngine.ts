@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 import type { Plugin } from "vite";
+import { firstRunSnapshot } from "./firstRun";
 
 const appRoot = join(dirname(new URL(import.meta.url).pathname), "..");
 const repoRoot = join(appRoot, "..");
@@ -18,6 +19,10 @@ const repoRoot = join(appRoot, "..");
 export const WASM_PATH = process.env.TSPICE_WASM ?? join(appRoot, "src-tauri/target/wasm32-wasip1/wasm/tspice_app_wasm.wasm");
 /** What of `library/` ships: everything but the generator scripts. */
 const LIBRARY_DIRS = ["sym", "sym-iec", "cmp", "models", "sub"];
+
+/** Must match `FIRST_RUN_EXAMPLE` (`src/app/help/Examples.tsx`); the app ignores a snapshot of another file. */
+const FIRST_RUN_ASC = join(repoRoot, "examples/lc_resonance.asc");
+const FIRST_RUN_ID = "virtual:tspice-first-run";
 
 const ISOLATION = {
   "Cross-Origin-Opener-Policy": "same-origin",
@@ -61,6 +66,14 @@ export function tspiceWebEngine(): Plugin {
       web = env.mode === "web";
       if (!web) return;
       return { server: { headers: ISOLATION }, preview: { headers: ISOLATION } };
+    },
+    resolveId(id) {
+      return id === FIRST_RUN_ID ? `\0${FIRST_RUN_ID}` : undefined;
+    },
+    async load(id) {
+      if (id !== `\0${FIRST_RUN_ID}`) return undefined;
+      this.addWatchFile(FIRST_RUN_ASC);
+      return `export default ${JSON.stringify(web ? await firstRunSnapshot(FIRST_RUN_ASC) : null)};`;
     },
     configureServer(server) {
       if (!web) return;
