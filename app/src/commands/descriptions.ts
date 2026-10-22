@@ -82,6 +82,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "help.contents": "Open the help panel at the topic for what you are working on.",
   "help.cheatSheet": "Show a floating sheet of the keyboard shortcuts for the active editor.",
   "help.website": "Open the TurboSpice project page in your browser.",
+  "help.discord": "Open the TurboSpice Discord server, to ask questions, report bugs and share designs.",
 
   // ---- Tabs and recent files (right-click)
   "tab.close": "Close this tab.",

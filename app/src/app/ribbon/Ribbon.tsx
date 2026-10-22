@@ -32,6 +32,7 @@ import { quickAccess, ribbonTabRequest, ribbonTabs, type RibbonButton, type Ribb
 import { DRAG_REGION } from "../titlebar";
 import { isTauri } from "../../bridge";
 import { DownloadAppButton } from "../DownloadApp";
+import { DiscordMark } from "../discordMark";
 
 /** Re-render on anything that changes enabled/checked states. */
 function useRibbonRefresh(): void {
@@ -427,6 +428,10 @@ export function Ribbon(): JSX.Element {
           <CommandIcon size={13} />
           <span>Search commands and parts</span>
           <kbd>{shortcutFor("app.commandPalette", ctx)}</kbd>
+        </button>
+        <button className="rb-discord" onClick={() => runDeduped("help.discord")} {...tipProps({ title: "Join our Discord", description: describe("help.discord") })}>
+          <DiscordMark width={14} height={14} />
+          <span>Discord</span>
         </button>
         {!isTauri && <DownloadAppButton />}
         <button className="rb-qat-btn" onClick={() => runDeduped("view.toggleTheme")} aria-label="Toggle theme" {...tipProps({ title: dark ? "Light theme" : "Dark theme", description: describe("view.toggleTheme") })}>

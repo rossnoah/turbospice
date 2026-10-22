@@ -103,6 +103,25 @@
 .rb-search:hover {
   background: rgba(255, 255, 255, 0.26);
 }
+/* Discord's blurple, so the community link stands out on the title bar. */
+.rb-discord {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  background: #5865f2;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rb-discord:hover {
+  background: #4752c4;
+}
 
 /* ---------- ribbon tabs ---------- */
 .rb-tabs {

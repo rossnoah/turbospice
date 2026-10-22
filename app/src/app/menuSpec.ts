@@ -128,6 +128,7 @@ const helpMenu: MenuSpec = {
     sep,
     c("app.keymap", "Keyboard Shortcuts…"),
     c("help.website"),
+    c("help.discord"),
     sep,
     c("help.downloadApp"),
     ...(isMac ? [] : [c("help.checkUpdates")]),
