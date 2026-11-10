@@ -262,8 +262,10 @@ mod tests {
 
     /// (width, height, RGBA pixels) of a PNG.
     fn decode(png: &[u8]) -> (u32, u32, Vec<u8>) {
-        let mut r = png::Decoder::new(png).read_info().unwrap();
-        let mut buf = vec![0; r.output_buffer_size()];
+        let mut r = png::Decoder::new(std::io::Cursor::new(png))
+            .read_info()
+            .unwrap();
+        let mut buf = vec![0; r.output_buffer_size().expect("PNG output buffer size")];
         let info = r.next_frame(&mut buf).unwrap();
         assert_eq!(info.color_type, png::ColorType::Rgba);
         buf.truncate(info.buffer_size());

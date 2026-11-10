@@ -5,3 +5,7 @@ allowBuilds:
   core-js: false
   esbuild: false
   workerd: false
+
+# Remove once ESLint and typescript-eslint require the patched major.
+overrides:
+  minimatch@10: ^11.0.1

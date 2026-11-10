@@ -23,7 +23,7 @@ These simulator models are translations of the developers' reference code. Their
 
 ## Libraries
 
-Rust crates and npm packages compiled into the app, the `tspice` command-line tool and the web build, and icon sets copied into the source (562 in all). Their license texts ship in the app.
+Rust crates and npm packages compiled into the app, the `tspice` command-line tool and the web build, and icon sets copied into the source (565 in all). Their license texts ship in the app.
 
 | Package | Version | License |
 |---|---|---|
@@ -38,12 +38,11 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [anstyle-query](https://github.com/rust-cli/anstyle.git) (rust) | 1.1.5 | MIT OR Apache-2.0 |
 | [anstyle-wincon](https://github.com/rust-cli/anstyle.git) (rust) | 3.0.11 | MIT OR Apache-2.0 |
 | [anyhow](https://github.com/dtolnay/anyhow) (rust) | 1.0.104 | MIT OR Apache-2.0 |
-| [arbitrary](https://github.com/rust-fuzz/arbitrary/) (rust) | 1.5.0 | MIT OR Apache-2.0 |
 | [async-broadcast](https://github.com/smol-rs/async-broadcast) (rust) | 0.7.2 | MIT OR Apache-2.0 |
 | [async-channel](https://github.com/smol-rs/async-channel) (rust) | 2.5.0 | Apache-2.0 OR MIT |
-| [async-executor](https://github.com/smol-rs/async-executor) (rust) | 1.14.0 | Apache-2.0 OR MIT |
+| [async-executor](https://github.com/smol-rs/async-executor) (rust) | 1.14.1 | Apache-2.0 OR MIT |
 | [async-io](https://github.com/smol-rs/async-io) (rust) | 2.6.0 | Apache-2.0 OR MIT |
-| [async-lock](https://github.com/smol-rs/async-lock) (rust) | 3.4.2 | Apache-2.0 OR MIT |
+| [async-lock](https://github.com/smol-rs/async-lock) (rust) | 3.5.0 | Apache-2.0 OR MIT |
 | [async-process](https://github.com/smol-rs/async-process) (rust) | 2.5.0 | Apache-2.0 OR MIT |
 | [async-recursion](https://github.com/dcchut/async-recursion) (rust) | 1.2.0 | MIT OR Apache-2.0 |
 | [async-signal](https://github.com/smol-rs/async-signal) (rust) | 0.2.14 | Apache-2.0 OR MIT |
@@ -53,17 +52,18 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [atk-sys](https://github.com/gtk-rs/gtk3-rs) (rust) | 0.18.2 | MIT |
 | [atomic-waker](https://github.com/smol-rs/atomic-waker) (rust) | 1.1.2 | Apache-2.0 OR MIT |
 | [base64](https://github.com/marshallpierce/rust-base64) (rust) | 0.21.7 | MIT OR Apache-2.0 |
-| [base64](https://github.com/marshallpierce/rust-base64) (rust) | 0.22.1 | MIT OR Apache-2.0 |
 | [base64](https://github.com/marshallpierce/rust-base64) (rust) | 0.23.1 | MIT OR Apache-2.0 |
 | [bit-set](https://github.com/contain-rs/bit-set) (rust) | 0.8.0 | Apache-2.0 OR MIT |
+| [bit-set](https://github.com/contain-rs/bit-vec) (rust) | 0.11.1 | Apache-2.0 OR MIT |
 | [bit-vec](https://github.com/contain-rs/bit-vec) (rust) | 0.8.0 | Apache-2.0 OR MIT |
+| [bit-vec](https://github.com/contain-rs/bit-vec) (rust) | 0.10.1 | Apache-2.0 OR MIT |
 | [bitflags](https://github.com/bitflags/bitflags) (rust) | 1.3.2 | MIT/Apache-2.0 |
 | [bitflags](https://github.com/bitflags/bitflags) (rust) | 2.13.2 | MIT OR Apache-2.0 |
 | [block-buffer](https://github.com/RustCrypto/utils) (rust) | 0.10.4 | MIT OR Apache-2.0 |
 | [block2](https://github.com/madsmtm/objc2) (rust) | 0.6.2 | MIT |
 | [blocking](https://github.com/smol-rs/blocking) (rust) | 1.7.0 | Apache-2.0 OR MIT |
-| [brotli](https://github.com/dropbox/rust-brotli) (rust) | 9.0.0 | BSD-3-Clause AND MIT |
-| [brotli-decompressor](https://github.com/dropbox/rust-brotli-decompressor) (rust) | 6.0.1 | BSD-3-Clause/MIT |
+| [brotli](https://github.com/dropbox/rust-brotli) (rust) | 9.1.1 | BSD-3-Clause AND MIT |
+| [brotli-decompressor](https://github.com/dropbox/rust-brotli-decompressor) (rust) | 6.3.1 | BSD-3-Clause/MIT |
 | [bs58](https://github.com/Nullus157/bs58-rs) (rust) | 0.5.1 | MIT/Apache-2.0 |
 | [bumpalo](https://github.com/fitzgen/bumpalo) (rust) | 3.20.3 | MIT OR Apache-2.0 |
 | [bytemuck](https://github.com/Lokathor/bytemuck) (rust) | 1.25.2 | Zlib OR Apache-2.0 OR MIT |
@@ -83,8 +83,9 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [clap_derive](https://github.com/clap-rs/clap) (rust) | 4.6.7 | MIT OR Apache-2.0 |
 | [clap_lex](https://github.com/clap-rs/clap) (rust) | 1.1.1 | MIT OR Apache-2.0 |
 | [colorchoice](https://github.com/rust-cli/anstyle.git) (rust) | 1.0.5 | MIT OR Apache-2.0 |
-| [combine](https://github.com/Marwes/combine) (rust) | 4.6.8 | MIT |
+| [combine](https://github.com/Marwes/combine) (rust) | 4.6.9 | MIT |
 | [concurrent-queue](https://github.com/smol-rs/concurrent-queue) (rust) | 2.5.0 | Apache-2.0 OR MIT |
+| [constant_time_eq](https://codeberg.org/cesarb/constant_time_eq) (rust) | 0.6.1 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | [cookie](https://github.com/SergioBenitez/cookie-rs) (rust) | 0.18.2 | MIT OR Apache-2.0 |
 | [core_detect](https://github.com/thomcc/core_detect) (rust) | 1.0.0 | MIT/Apache-2.0 |
 | [core-foundation](https://github.com/servo/core-foundation-rs) (rust) | 0.9.4 | MIT OR Apache-2.0 |
@@ -93,24 +94,21 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [core-graphics](https://github.com/servo/core-foundation-rs) (rust) | 0.25.0 | MIT OR Apache-2.0 |
 | [core-graphics-types](https://github.com/servo/core-foundation-rs) (rust) | 0.2.0 | MIT OR Apache-2.0 |
 | [cpufeatures](https://github.com/RustCrypto/utils) (rust) | 0.2.17 | MIT OR Apache-2.0 |
-| [crc32fast](https://github.com/srijs/rust-crc32fast) (rust) | 1.5.2 | MIT OR Apache-2.0 |
+| [crc32fast](https://github.com/srijs/rust-crc32fast) (rust) | 1.5.5 | MIT OR Apache-2.0 |
 | [crossbeam-channel](https://github.com/crossbeam-rs/crossbeam) (rust) | 0.5.17 | MIT OR Apache-2.0 |
 | [crossbeam-deque](https://github.com/crossbeam-rs/crossbeam) (rust) | 0.8.8 | MIT OR Apache-2.0 |
 | [crossbeam-epoch](https://github.com/crossbeam-rs/crossbeam) (rust) | 0.9.21 | MIT OR Apache-2.0 |
 | [crossbeam-utils](https://github.com/crossbeam-rs/crossbeam) (rust) | 0.8.23 | MIT OR Apache-2.0 |
 | [crypto-common](https://github.com/RustCrypto/traits) (rust) | 0.1.7 | MIT OR Apache-2.0 |
 | [cssparser](https://github.com/servo/rust-cssparser) (rust) | 0.37.0 | MPL-2.0 |
+| [cssparser](https://github.com/servo/rust-cssparser) (rust) | 0.38.0 | MPL-2.0 |
 | [cssparser-macros](https://github.com/servo/rust-cssparser) (rust) | 0.7.1 | MPL-2.0 |
 | [ctor](https://github.com/mmastrac/linktime) (rust) | 1.0.13 | Apache-2.0 OR MIT |
 | [darling](https://github.com/TedDriggs/darling) (rust) | 0.24.1 | MIT |
 | [darling_core](https://github.com/TedDriggs/darling) (rust) | 0.24.1 | MIT |
 | [darling_macro](https://github.com/TedDriggs/darling) (rust) | 0.24.1 | MIT |
 | [dbus](https://github.com/diwic/dbus-rs) (rust) | 0.9.12 | Apache-2.0/MIT |
-| [defmt](https://github.com/knurling-rs/defmt) (rust) | 1.1.1 | MIT OR Apache-2.0 |
-| [defmt-macros](https://github.com/knurling-rs/defmt) (rust) | 1.1.1 | MIT OR Apache-2.0 |
-| [defmt-parser](https://github.com/knurling-rs/defmt) (rust) | 1.0.0 | MIT OR Apache-2.0 |
-| [deranged](https://github.com/jhpratt/deranged) (rust) | 0.5.8 | MIT OR Apache-2.0 |
-| [derive_arbitrary](https://github.com/rust-fuzz/arbitrary) (rust) | 1.5.0 | MIT OR Apache-2.0 |
+| [deranged](https://github.com/jhpratt/deranged) (rust) | 0.5.9 | MIT OR Apache-2.0 |
 | [derive_more](https://github.com/JelteF/derive_more) (rust) | 2.1.1 | MIT |
 | [derive_more-impl](https://github.com/JelteF/derive_more) (rust) | 2.1.1 | MIT |
 | [digest](https://github.com/RustCrypto/traits) (rust) | 0.10.7 | MIT OR Apache-2.0 |
@@ -121,6 +119,7 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [dlopen2](https://github.com/OpenByteDev/dlopen2) (rust) | 0.8.2 | MIT |
 | [dlopen2_derive](https://github.com/OpenByteDev/dlopen2) (rust) | 0.4.3 | MIT |
 | [dom_query](https://github.com/niklak/dom_query) (rust) | 0.28.0 | MIT |
+| [dom_query](https://github.com/niklak/dom_query) (rust) | 0.29.0 | MIT |
 | [dpi](https://github.com/rust-windowing/winit) (rust) | 0.1.2 | Apache-2.0 AND MIT |
 | [dtoa](https://github.com/dtolnay/dtoa) (rust) | 1.0.11 | MIT OR Apache-2.0 |
 | [dtoa-short](https://github.com/upsuper/dtoa-short) (rust) | 0.3.5 | MPL-2.0 |
@@ -128,12 +127,12 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [dyn-clone](https://github.com/dtolnay/dyn-clone) (rust) | 1.0.20 | MIT OR Apache-2.0 |
 | [either](https://github.com/rayon-rs/either) (rust) | 1.19.0 | MIT OR Apache-2.0 |
 | [embed_plist](https://github.com/nvzqz/embed-plist-rs) (rust) | 1.2.2 | MIT OR Apache-2.0 |
-| [encoding_rs](https://github.com/hsivonen/encoding_rs) (rust) | 0.8.42 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
+| [encoding_rs](https://github.com/hsivonen/encoding_rs) (rust) | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
 | [endi](https://github.com/zeenix/endi) (rust) | 1.1.1 | MIT |
 | [enumflags2](https://github.com/meithecatte/enumflags2) (rust) | 0.7.12 | MIT OR Apache-2.0 |
 | [enumflags2_derive](https://github.com/meithecatte/enumflags2) (rust) | 0.7.12 | MIT OR Apache-2.0 |
-| [equivalent](https://github.com/indexmap-rs/equivalent) (rust) | 1.0.2 | Apache-2.0 OR MIT |
-| [erased-serde](https://github.com/dtolnay/erased-serde) (rust) | 0.4.10 | MIT OR Apache-2.0 |
+| [equivalent](https://github.com/indexmap-rs/equivalent) (rust) | 1.0.3 | Apache-2.0 OR MIT |
+| [erased-serde](https://github.com/dtolnay/erased-serde) (rust) | 0.4.11 | MIT OR Apache-2.0 |
 | [errno](https://github.com/lambda-fairy/rust-errno) (rust) | 0.3.14 | MIT OR Apache-2.0 |
 | [event-listener](https://github.com/smol-rs/event-listener) (rust) | 5.4.2 | Apache-2.0 OR MIT |
 | [event-listener-strategy](https://github.com/smol-rs/event-listener-strategy) (rust) | 0.5.4 | Apache-2.0 OR MIT |
@@ -143,9 +142,8 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [fdeflate](https://github.com/image-rs/fdeflate) (rust) | 0.3.7 | MIT OR Apache-2.0 |
 | [field-offset](https://github.com/Diggsey/rust-field-offset) (rust) | 0.3.6 | MIT OR Apache-2.0 |
 | [filetime](https://github.com/alexcrichton/filetime) (rust) | 0.2.29 | MIT/Apache-2.0 |
-| [flate2](https://github.com/rust-lang/flate2-rs) (rust) | 1.1.10 | MIT OR Apache-2.0 |
+| [flate2](https://github.com/rust-lang/flate2-rs) (rust) | 1.1.11 | MIT OR Apache-2.0 |
 | [fnv](https://github.com/servo/rust-fnv) (rust) | 1.0.7 | Apache-2.0 / MIT |
-| [foldhash](https://github.com/orlp/foldhash) (rust) | 0.1.5 | Zlib |
 | [foldhash](https://github.com/orlp/foldhash) (rust) | 0.2.0 | Zlib |
 | [foreign-types](https://github.com/sfackler/foreign-types) (rust) | 0.5.0 | MIT/Apache-2.0 |
 | [foreign-types-macros](https://github.com/sfackler/foreign-types) (rust) | 0.2.4 | MIT/Apache-2.0 |
@@ -182,14 +180,14 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [gtk-sys](https://github.com/gtk-rs/gtk3-rs) (rust) | 0.18.2 | MIT |
 | [gtk3-macros](https://github.com/gtk-rs/gtk3-rs) (rust) | 0.18.2 | MIT |
 | [hashbrown](https://github.com/rust-lang/hashbrown) (rust) | 0.12.3 | MIT OR Apache-2.0 |
-| [hashbrown](https://github.com/rust-lang/hashbrown) (rust) | 0.15.5 | MIT OR Apache-2.0 |
 | [hashbrown](https://github.com/rust-lang/hashbrown) (rust) | 0.17.1 | MIT OR Apache-2.0 |
-| [hashlink](https://github.com/kyren/hashlink) (rust) | 0.10.0 | MIT OR Apache-2.0 |
+| [hashlink](https://github.com/djc/hashlink) (rust) | 0.12.2 | MIT OR Apache-2.0 |
 | [heck](https://github.com/withoutboats/heck) (rust) | 0.4.1 | MIT OR Apache-2.0 |
 | [heck](https://github.com/withoutboats/heck) (rust) | 0.5.0 | MIT OR Apache-2.0 |
 | [hermit-abi](https://github.com/hermit-os/hermit-rs) (rust) | 0.5.3 | MIT OR Apache-2.0 |
 | [hex](https://github.com/KokaKiwi/rust-hex) (rust) | 0.4.3 | MIT OR Apache-2.0 |
 | [html5ever](https://github.com/servo/html5ever) (rust) | 0.39.0 | MIT OR Apache-2.0 |
+| [html5ever](https://github.com/servo/html5ever) (rust) | 0.40.1 | MIT OR Apache-2.0 |
 | [http](https://github.com/hyperium/http) (rust) | 1.5.0 | MIT OR Apache-2.0 |
 | [http-body](https://github.com/hyperium/http-body) (rust) | 1.1.0 | MIT |
 | [http-body-util](https://github.com/hyperium/http-body) (rust) | 0.1.5 | MIT |
@@ -199,14 +197,14 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [hyper-util](https://github.com/hyperium/hyper-util) (rust) | 0.1.21 | MIT |
 | [iana-time-zone](https://github.com/strawlab/iana-time-zone) (rust) | 0.1.65 | MIT OR Apache-2.0 |
 | [iana-time-zone-haiku](https://github.com/strawlab/iana-time-zone) (rust) | 0.1.2 | MIT OR Apache-2.0 |
-| [ico](https://github.com/mdsteele/rust-ico) (rust) | 0.5.0 | MIT |
-| [icu_collections](https://github.com/unicode-org/icu4x) (rust) | 2.3.0 | Unicode-3.0 |
-| [icu_locale_core](https://github.com/unicode-org/icu4x) (rust) | 2.3.0 | Unicode-3.0 |
-| [icu_normalizer](https://github.com/unicode-org/icu4x) (rust) | 2.3.0 | Unicode-3.0 |
-| [icu_normalizer_data](https://github.com/unicode-org/icu4x) (rust) | 2.3.0 | Unicode-3.0 |
-| [icu_properties](https://github.com/unicode-org/icu4x) (rust) | 2.3.0 | Unicode-3.0 |
-| [icu_properties_data](https://github.com/unicode-org/icu4x) (rust) | 2.3.0 | Unicode-3.0 |
-| [icu_provider](https://github.com/unicode-org/icu4x) (rust) | 2.3.1 | Unicode-3.0 |
+| [ico](https://github.com/mdsteele/rust-ico) (rust) | 0.6.0 | MIT |
+| [icu_collections](https://github.com/unicode-org/icu4x) (rust) | 2.4.0 | Unicode-3.0 |
+| [icu_locale_core](https://github.com/unicode-org/icu4x) (rust) | 2.4.0 | Unicode-3.0 |
+| [icu_normalizer](https://github.com/unicode-org/icu4x) (rust) | 2.4.0 | Unicode-3.0 |
+| [icu_normalizer_data](https://github.com/unicode-org/icu4x) (rust) | 2.4.0 | Unicode-3.0 |
+| [icu_properties](https://github.com/unicode-org/icu4x) (rust) | 2.4.0 | Unicode-3.0 |
+| [icu_properties_data](https://github.com/unicode-org/icu4x) (rust) | 2.4.0 | Unicode-3.0 |
+| [icu_provider](https://github.com/unicode-org/icu4x) (rust) | 2.4.0 | Unicode-3.0 |
 | [ident_case](https://github.com/TedDriggs/ident_case) (rust) | 1.0.1 | MIT/Apache-2.0 |
 | [idna](https://github.com/servo/rust-url/) (rust) | 1.1.0 | MIT OR Apache-2.0 |
 | [idna_adapter](https://github.com/hsivonen/idna_adapter) (rust) | 1.2.2 | Apache-2.0 OR MIT |
@@ -217,12 +215,12 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [is_terminal_polyfill](https://github.com/polyfill-rs/is_terminal_polyfill) (rust) | 1.70.2 | MIT OR Apache-2.0 |
 | [is-docker](https://github.com/TheLarkInn/is-docker) (rust) | 0.2.0 | MIT |
 | [is-wsl](https://github.com/TheLarkInn/is-wsl) (rust) | 0.4.0 | MIT |
-| [itoa](https://github.com/dtolnay/itoa) (rust) | 1.0.18 | MIT OR Apache-2.0 |
+| [itoa](https://github.com/dtolnay/itoa) (rust) | 1.0.19 | MIT OR Apache-2.0 |
 | [javascriptcore-rs](https://github.com/tauri-apps/javascriptcore-rs) (rust) | 1.1.2 | MIT |
 | [javascriptcore-rs-sys](https://github.com/tauri-apps/javascriptcore-rs) (rust) | 1.1.1 | MIT |
-| [jiff](https://github.com/BurntSushi/jiff) (rust) | 0.2.38 | Unlicense OR MIT |
-| [jiff-core](https://github.com/BurntSushi/jiff) (rust) | 0.1.1 | Unlicense OR MIT |
-| [jiff-static](https://github.com/BurntSushi/jiff) (rust) | 0.2.38 | Unlicense OR MIT |
+| [jiff](https://github.com/BurntSushi/jiff) (rust) | 0.2.42 | Unlicense OR MIT |
+| [jiff-core](https://github.com/BurntSushi/jiff) (rust) | 0.1.4 | Unlicense OR MIT |
+| [jiff-static](https://github.com/BurntSushi/jiff) (rust) | 0.2.42 | Unlicense OR MIT |
 | [jiff-tzdb](https://github.com/BurntSushi/jiff) (rust) | 0.1.9 | Unlicense OR MIT |
 | [jiff-tzdb-platform](https://github.com/BurntSushi/jiff) (rust) | 0.1.3 | Unlicense OR MIT |
 | [jni](https://github.com/jni-rs/jni-rs) (rust) | 0.21.1 | MIT/Apache-2.0 |
@@ -231,26 +229,27 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [jni-sys](https://github.com/jni-rs/jni-sys) (rust) | 0.3.1 | MIT OR Apache-2.0 |
 | [jni-sys](https://github.com/jni-rs/jni-sys) (rust) | 0.4.1 | MIT OR Apache-2.0 |
 | [jni-sys-macros](https://github.com/jni-rs/jni-sys) (rust) | 0.4.1 | MIT OR Apache-2.0 |
-| [js-sys](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys) (rust) | 0.3.106 | MIT OR Apache-2.0 |
+| [js-sys](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys) (rust) | 0.3.107 | MIT OR Apache-2.0 |
 | [json-patch](https://github.com/idubrov/json-patch) (rust) | 4.2.0 | MIT/Apache-2.0 |
 | [jsonptr](https://github.com/chanced/jsonptr) (rust) | 0.7.1 | MIT OR Apache-2.0 |
 | [keyboard-types](https://github.com/rust-windowing/keyboard-types) (rust) | 0.8.3 | MIT OR Apache-2.0 |
 | [libappindicator](https://crates.io/crates/libappindicator) (rust) | 0.9.0 | Apache-2.0 OR MIT |
 | [libappindicator-sys](https://crates.io/crates/libappindicator-sys) (rust) | 0.9.0 | Apache-2.0 OR MIT |
-| [libc](https://github.com/rust-lang/libc) (rust) | 0.2.190 | MIT OR Apache-2.0 |
+| [libc](https://github.com/rust-lang/libc) (rust) | 0.2.191 | MIT OR Apache-2.0 |
 | [libdbus-sys](https://github.com/diwic/dbus-rs) (rust) | 0.2.7 | Apache-2.0/MIT |
 | [libloading](https://github.com/nagisa/rust_libloading/) (rust) | 0.7.4 | ISC |
 | [libredox](https://gitlab.redox-os.org/redox-os/libredox.git) (rust) | 0.1.25 | MIT |
-| [libsqlite3-sys](https://github.com/rusqlite/rusqlite) (rust) | 0.35.0 | MIT |
+| [libsqlite3-sys](https://github.com/rusqlite/rusqlite) (rust) | 0.39.1 | MIT |
 | [linux-raw-sys](https://github.com/sunfishcode/linux-raw-sys) (rust) | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | [litemap](https://github.com/unicode-org/icu4x) (rust) | 0.8.3 | Unicode-3.0 |
 | [lock_api](https://github.com/Amanieu/parking_lot) (rust) | 0.4.14 | MIT OR Apache-2.0 |
-| [log](https://github.com/rust-lang/log) (rust) | 0.4.34 | MIT OR Apache-2.0 |
+| [log](https://github.com/rust-lang/log) (rust) | 0.4.35 | MIT OR Apache-2.0 |
 | [markup5ever](https://github.com/servo/html5ever) (rust) | 0.39.0 | MIT OR Apache-2.0 |
+| [markup5ever](https://github.com/servo/html5ever) (rust) | 0.40.0 | MIT OR Apache-2.0 |
 | [memchr](https://github.com/BurntSushi/memchr) (rust) | 2.8.3 | Unlicense OR MIT |
-| [memmap2](https://github.com/RazrFalcon/memmap2-rs) (rust) | 0.9.11 | MIT OR Apache-2.0 |
+| [memmap2](https://github.com/RazrFalcon/memmap2-rs) (rust) | 0.9.12 | MIT OR Apache-2.0 |
 | [memoffset](https://github.com/Gilnaa/memoffset) (rust) | 0.9.1 | MIT |
-| [mime](https://github.com/hyperium/mime) (rust) | 0.3.17 | MIT OR Apache-2.0 |
+| [mime](https://github.com/hyperium/mime) (rust) | 0.3.18 | MIT OR Apache-2.0 |
 | [minisign-verify](https://github.com/jedisct1/rust-minisign-verify) (rust) | 0.3.0 | MIT |
 | [miniz_oxide](https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide) (rust) | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
 | [miniz_oxide](https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide) (rust) | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
@@ -261,6 +260,7 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [ndk-context](https://github.com/rust-windowing/android-ndk-rs) (rust) | 0.1.1 | MIT OR Apache-2.0 |
 | [ndk-sys](https://github.com/rust-mobile/ndk) (rust) | 0.6.0+11769913 | MIT OR Apache-2.0 |
 | [new_debug_unreachable](https://github.com/mbrubeck/rust-debug-unreachable) (rust) | 1.0.6 | MIT |
+| [nix](https://github.com/nix-rust/nix) (rust) | 0.31.3 | MIT |
 | [num_enum](https://github.com/illicitonion/num_enum) (rust) | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | [num_enum_derive](https://github.com/illicitonion/num_enum) (rust) | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | [num-complex](https://github.com/rust-num/num-complex) (rust) | 0.4.6 | MIT OR Apache-2.0 |
@@ -287,8 +287,8 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [objc2-web-kit](https://github.com/madsmtm/objc2) (rust) | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | [once_cell](https://github.com/matklad/once_cell) (rust) | 1.21.4 | MIT OR Apache-2.0 |
 | [once_cell_polyfill](https://github.com/polyfill-rs/once_cell_polyfill) (rust) | 1.70.2 | MIT OR Apache-2.0 |
-| [open](https://github.com/Byron/open-rs) (rust) | 5.4.4 | MIT |
-| [openssl-probe](https://github.com/rustls/openssl-probe) (rust) | 0.2.1 | MIT OR Apache-2.0 |
+| [open](https://github.com/Byron/open-rs) (rust) | 5.4.5 | MIT |
+| [openssl-probe](https://github.com/rustls/openssl-probe) (rust) | 0.2.2 | MIT OR Apache-2.0 |
 | [option-ext](https://github.com/soc/option-ext.git) (rust) | 0.2.0 | MPL-2.0 |
 | [ordered-stream](https://github.com/danieldg/ordered-stream) (rust) | 0.2.0 | MIT OR Apache-2.0 |
 | [osakit](https://github.com/mdevils/rust-osakit) (rust) | 0.3.1 | MIT OR Apache-2.0 |
@@ -299,13 +299,16 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [parking_lot_core](https://github.com/Amanieu/parking_lot) (rust) | 0.9.12 | MIT OR Apache-2.0 |
 | [percent-encoding](https://github.com/servo/rust-url/) (rust) | 2.3.2 | MIT OR Apache-2.0 |
 | [phf](https://github.com/rust-phf/rust-phf) (rust) | 0.13.1 | MIT |
+| [phf](https://github.com/rust-phf/rust-phf) (rust) | 0.14.0 | MIT |
 | [phf_generator](https://github.com/rust-phf/rust-phf) (rust) | 0.13.1 | MIT |
+| [phf_generator](https://github.com/rust-phf/rust-phf) (rust) | 0.14.0 | MIT |
 | [phf_macros](https://github.com/rust-phf/rust-phf) (rust) | 0.13.1 | MIT |
+| [phf_macros](https://github.com/rust-phf/rust-phf) (rust) | 0.14.0 | MIT |
 | [phf_shared](https://github.com/rust-phf/rust-phf) (rust) | 0.13.1 | MIT |
+| [phf_shared](https://github.com/rust-phf/rust-phf) (rust) | 0.14.0 | MIT |
 | [pin-project-lite](https://github.com/taiki-e/pin-project-lite) (rust) | 0.2.17 | Apache-2.0 OR MIT |
 | [piper](https://github.com/smol-rs/piper) (rust) | 0.2.5 | MIT OR Apache-2.0 |
-| [plist](https://github.com/ebarnard/rust-plist/) (rust) | 1.10.1 | MIT |
-| [png](https://github.com/image-rs/image-png) (rust) | 0.17.16 | MIT OR Apache-2.0 |
+| [plist](https://github.com/ebarnard/rust-plist/) (rust) | 1.10.3 | MIT |
 | [png](https://github.com/image-rs/image-png) (rust) | 0.18.1 | MIT OR Apache-2.0 |
 | [polling](https://github.com/smol-rs/polling) (rust) | 3.11.0 | Apache-2.0 OR MIT |
 | [portable-atomic](https://github.com/taiki-e/portable-atomic) (rust) | 1.15.0 | Apache-2.0 OR MIT |
@@ -335,46 +338,49 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [regex-automata](https://github.com/rust-lang/regex) (rust) | 0.4.18 | MIT OR Apache-2.0 |
 | [regex-syntax](https://github.com/rust-lang/regex) (rust) | 0.8.11 | MIT OR Apache-2.0 |
 | [reqwest](https://github.com/seanmonstar/reqwest) (rust) | 0.13.5 | MIT OR Apache-2.0 |
-| [rfd](https://github.com/PolyMeilex/rfd) (rust) | 0.16.0 | MIT |
+| [rfd](https://github.com/PolyMeilex/rfd) (rust) | 0.17.2 | MIT |
 | [ring](https://github.com/briansmith/ring) (rust) | 0.17.14 | Apache-2.0 AND ISC |
-| [rusqlite](https://github.com/rusqlite/rusqlite) (rust) | 0.37.0 | MIT |
+| [rsqlite-vfs](https://github.com/Spxg/sqlite-wasm-rs) (rust) | 0.2.0 | MIT |
+| [rusqlite](https://github.com/rusqlite/rusqlite) (rust) | 0.41.1 | MIT |
 | [rustc-hash](https://github.com/rust-lang/rustc-hash) (rust) | 2.1.3 | Apache-2.0 OR MIT |
 | [rustfft](https://github.com/ejmahler/RustFFT) (rust) | 6.4.1 | MIT OR Apache-2.0 |
-| [rustix](https://github.com/bytecodealliance/rustix) (rust) | 1.1.5 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [rustix](https://github.com/bytecodealliance/rustix) (rust) | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | [rustls](https://github.com/rustls/rustls) (rust) | 0.23.46 | Apache-2.0 OR ISC OR MIT |
 | [rustls-native-certs](https://github.com/rustls/rustls-native-certs) (rust) | 0.8.5 | Apache-2.0 OR ISC OR MIT |
 | [rustls-pki-types](https://github.com/rustls/pki-types) (rust) | 1.15.1 | MIT OR Apache-2.0 |
 | [rustls-platform-verifier](https://github.com/rustls/rustls-platform-verifier) (rust) | 0.7.1 | MIT OR Apache-2.0 |
 | [rustls-platform-verifier-android](https://github.com/rustls/rustls-platform-verifier) (rust) | 0.2.0 | MIT OR Apache-2.0 |
-| [rustls-webpki](https://github.com/rustls/webpki) (rust) | 0.103.15 | ISC |
+| [rustls-webpki](https://github.com/rustls/webpki) (rust) | 0.103.16 | ISC |
 | [rustversion](https://github.com/dtolnay/rustversion) (rust) | 1.0.23 | MIT OR Apache-2.0 |
 | [same-file](https://github.com/BurntSushi/same-file) (rust) | 1.0.6 | Unlicense/MIT |
-| [schannel](https://github.com/steffengy/schannel-rs) (rust) | 0.1.29 | MIT |
+| [schannel](https://github.com/steffengy/schannel-rs) (rust) | 0.1.30 | MIT |
 | [schemars](https://github.com/GREsau/schemars) (rust) | 0.8.22 | MIT |
 | [schemars](https://github.com/GREsau/schemars) (rust) | 0.9.0 | MIT |
-| [schemars](https://github.com/GREsau/schemars) (rust) | 1.2.2 | MIT |
+| [schemars](https://github.com/GREsau/schemars) (rust) | 1.2.3 | MIT |
 | [schemars_derive](https://github.com/GREsau/schemars) (rust) | 0.8.22 | MIT |
-| [schemars_derive](https://github.com/GREsau/schemars) (rust) | 1.2.2 | MIT |
+| [schemars_derive](https://github.com/GREsau/schemars) (rust) | 1.2.3 | MIT |
 | [scopeguard](https://github.com/bluss/scopeguard) (rust) | 1.2.0 | MIT OR Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) (rust) | 3.7.0 | MIT OR Apache-2.0 |
 | [security-framework-sys](https://github.com/kornelski/rust-security-framework) (rust) | 2.17.0 | MIT OR Apache-2.0 |
 | [selectors](https://github.com/servo/stylo) (rust) | 0.38.0 | MPL-2.0 |
+| [selectors](https://github.com/servo/stylo) (rust) | 0.41.0 | MPL-2.0 |
 | [semver](https://github.com/dtolnay/semver) (rust) | 1.0.28 | MIT OR Apache-2.0 |
 | [serde](https://github.com/serde-rs/serde) (rust) | 1.0.229 | MIT OR Apache-2.0 |
 | [serde_core](https://github.com/serde-rs/serde) (rust) | 1.0.229 | MIT OR Apache-2.0 |
 | [serde_derive](https://github.com/serde-rs/serde) (rust) | 1.0.229 | MIT OR Apache-2.0 |
 | [serde_derive_internals](https://github.com/serde-rs/serde) (rust) | 0.29.1 | MIT OR Apache-2.0 |
 | [serde_derive_internals](https://github.com/serde-rs/serde) (rust) | 0.30.0 | MIT OR Apache-2.0 |
-| [serde_json](https://github.com/serde-rs/json) (rust) | 1.0.151 | MIT OR Apache-2.0 |
+| [serde_json](https://github.com/serde-rs/json) (rust) | 1.0.154 | MIT OR Apache-2.0 |
 | [serde_repr](https://github.com/dtolnay/serde-repr) (rust) | 0.1.21 | MIT OR Apache-2.0 |
 | [serde_spanned](https://github.com/toml-rs/toml) (rust) | 0.6.9 | MIT OR Apache-2.0 |
-| [serde_spanned](https://github.com/toml-rs/toml) (rust) | 1.1.1 | MIT OR Apache-2.0 |
+| [serde_spanned](https://github.com/toml-rs/toml) (rust) | 1.1.3 | MIT OR Apache-2.0 |
 | [serde_with](https://github.com/jonasbb/serde_with/) (rust) | 3.24.0 | MIT OR Apache-2.0 |
 | [serde_with_macros](https://github.com/jonasbb/serde_with/) (rust) | 3.24.0 | MIT OR Apache-2.0 |
 | [serde-untagged](https://github.com/dtolnay/serde-untagged) (rust) | 0.1.9 | MIT OR Apache-2.0 |
 | [serialize-to-javascript](https://github.com/chippers/serialize-to-javascript) (rust) | 0.1.2 | MIT OR Apache-2.0 |
 | [serialize-to-javascript-impl](https://github.com/chippers/serialize-to-javascript) (rust) | 0.1.2 | MIT OR Apache-2.0 |
 | [servo_arc](https://github.com/servo/stylo) (rust) | 0.4.3 | MIT OR Apache-2.0 |
+| [servo_arc](https://github.com/servo/stylo) (rust) | 0.5.0 | MIT OR Apache-2.0 |
 | [sha2](https://github.com/RustCrypto/hashes) (rust) | 0.10.9 | MIT OR Apache-2.0 |
 | [signal-hook-registry](https://github.com/vorner/signal-hook) (rust) | 1.4.8 | MIT OR Apache-2.0 |
 | [simd_cesu8](https://github.com/seancroach/simd_cesu8) (rust) | 1.2.0 | Apache-2.0 OR MIT |
@@ -382,39 +388,41 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [simdutf8](https://github.com/rusticstuff/simdutf8) (rust) | 0.1.5 | MIT OR Apache-2.0 |
 | [siphasher](https://github.com/jedisct1/rust-siphash) (rust) | 1.0.4 | MIT OR Apache-2.0 |
 | [slab](https://github.com/tokio-rs/slab) (rust) | 0.4.12 | MIT |
-| [smallvec](https://github.com/servo/rust-smallvec) (rust) | 1.16.2 | MIT OR Apache-2.0 |
+| [smallvec](https://github.com/servo/rust-smallvec) (rust) | 1.16.5 | MIT OR Apache-2.0 |
 | [socket2](https://github.com/rust-lang/socket2) (rust) | 0.6.5 | MIT OR Apache-2.0 |
 | [softbuffer](https://github.com/rust-windowing/softbuffer) (rust) | 0.4.8 | MIT OR Apache-2.0 |
 | [soup3](https://gitlab.gnome.org/World/Rust/soup3-rs) (rust) | 0.5.0 | MIT |
 | [soup3-sys](https://gitlab.gnome.org/World/Rust/soup3-rs) (rust) | 0.5.0 | MIT |
+| [sqlite-wasm-rs](https://github.com/Spxg/sqlite-wasm-rs) (rust) | 0.6.3 | MIT |
 | [stable_deref_trait](https://github.com/storyyeller/stable_deref_trait) (rust) | 1.2.1 | MIT OR Apache-2.0 |
 | [strength_reduce](http://github.com/ejmahler/strength_reduce) (rust) | 0.2.4 | MIT OR Apache-2.0 |
 | [string_cache](https://github.com/servo/string-cache) (rust) | 0.9.0 | MIT OR Apache-2.0 |
+| [string_cache](https://github.com/servo/string-cache) (rust) | 0.11.0 | MIT OR Apache-2.0 |
 | [strsim](https://github.com/rapidfuzz/strsim-rs) (rust) | 0.11.1 | MIT |
 | [subtle](https://github.com/dalek-cryptography/subtle) (rust) | 2.6.1 | BSD-3-Clause |
-| [swift-rs](https://github.com/Brendonovich/swift-rs) (rust) | 1.0.8 | MIT OR Apache-2.0 |
+| [swift-rs](https://github.com/Brendonovich/swift-rs) (rust) | 1.0.9 | MIT OR Apache-2.0 |
 | [syn](https://github.com/dtolnay/syn) (rust) | 1.0.109 | MIT OR Apache-2.0 |
 | [syn](https://github.com/dtolnay/syn) (rust) | 2.0.119 | MIT OR Apache-2.0 |
-| [syn](https://github.com/dtolnay/syn) (rust) | 3.0.6 | MIT OR Apache-2.0 |
+| [syn](https://github.com/dtolnay/syn) (rust) | 3.0.10 | MIT OR Apache-2.0 |
 | [sync_wrapper](https://github.com/Actyx/sync_wrapper) (rust) | 1.0.2 | Apache-2.0 |
 | [synstructure](https://github.com/mystor/synstructure) (rust) | 0.14.0 | MIT |
 | [system-configuration](https://github.com/mullvad/system-configuration-rs) (rust) | 0.7.0 | MIT OR Apache-2.0 |
 | [system-configuration-sys](https://github.com/mullvad/system-configuration-rs) (rust) | 0.6.0 | MIT OR Apache-2.0 |
-| [tao](https://github.com/tauri-apps/tao) (rust) | 0.37.1 | Apache-2.0 |
+| [tao](https://github.com/tauri-apps/tao) (rust) | 0.37.2 | Apache-2.0 |
 | [tao-macros](https://github.com/tauri-apps/tao) (rust) | 0.1.4 | MIT OR Apache-2.0 |
 | [tar](https://github.com/composefs/tar-rs) (rust) | 0.4.46 | MIT OR Apache-2.0 |
-| [tauri](https://github.com/tauri-apps/tauri) (rust) | 2.12.1 | Apache-2.0 OR MIT |
-| [tauri-codegen](https://github.com/tauri-apps/tauri) (rust) | 2.7.1 | Apache-2.0 OR MIT |
-| [tauri-macros](https://github.com/tauri-apps/tauri) (rust) | 2.7.1 | Apache-2.0 OR MIT |
-| [tauri-plugin-dialog](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.8.1 | Apache-2.0 OR MIT |
-| [tauri-plugin-fs](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.6.0 | Apache-2.0 OR MIT |
-| [tauri-plugin-opener](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.7.0 | Apache-2.0 OR MIT |
+| [tauri](https://github.com/tauri-apps/tauri) (rust) | 2.12.5 | Apache-2.0 OR MIT |
+| [tauri-codegen](https://github.com/tauri-apps/tauri) (rust) | 2.7.4 | Apache-2.0 OR MIT |
+| [tauri-macros](https://github.com/tauri-apps/tauri) (rust) | 2.7.4 | Apache-2.0 OR MIT |
+| [tauri-plugin-dialog](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.8.4 | Apache-2.0 OR MIT |
+| [tauri-plugin-fs](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.7.1 | Apache-2.0 OR MIT |
+| [tauri-plugin-opener](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.7.2 | Apache-2.0 OR MIT |
 | [tauri-plugin-process](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.4.0 | Apache-2.0 OR MIT |
-| [tauri-plugin-single-instance](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.5.2 | Apache-2.0 OR MIT |
-| [tauri-plugin-updater](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.13.3 | Apache-2.0 OR MIT |
-| [tauri-runtime](https://github.com/tauri-apps/tauri) (rust) | 2.12.1 | Apache-2.0 OR MIT |
-| [tauri-runtime-wry](https://github.com/tauri-apps/tauri) (rust) | 2.12.1 | Apache-2.0 OR MIT |
-| [tauri-utils](https://github.com/tauri-apps/tauri) (rust) | 2.10.1 | Apache-2.0 OR MIT |
+| [tauri-plugin-single-instance](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.5.5 | Apache-2.0 OR MIT |
+| [tauri-plugin-updater](https://github.com/tauri-apps/plugins-workspace) (rust) | 2.14.1 | Apache-2.0 OR MIT |
+| [tauri-runtime](https://github.com/tauri-apps/tauri) (rust) | 2.12.2 | Apache-2.0 OR MIT |
+| [tauri-runtime-wry](https://github.com/tauri-apps/tauri) (rust) | 2.12.3 | Apache-2.0 OR MIT |
+| [tauri-utils](https://github.com/tauri-apps/tauri) (rust) | 2.10.2 | Apache-2.0 OR MIT |
 | [tempfile](https://github.com/Stebalien/tempfile) (rust) | 3.27.0 | MIT OR Apache-2.0 |
 | [tendril](https://github.com/servo/html5ever) (rust) | 0.5.1 | MIT OR Apache-2.0 |
 | [thiserror](https://github.com/dtolnay/thiserror) (rust) | 1.0.69 | MIT OR Apache-2.0 |
@@ -424,19 +432,19 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [time](https://github.com/time-rs/time) (rust) | 0.3.55 | MIT OR Apache-2.0 |
 | [time-core](https://github.com/time-rs/time) (rust) | 0.1.9 | MIT OR Apache-2.0 |
 | [time-macros](https://github.com/time-rs/time) (rust) | 0.2.32 | MIT OR Apache-2.0 |
-| [tinystr](https://github.com/unicode-org/icu4x) (rust) | 0.8.4 | Unicode-3.0 |
+| [tinystr](https://github.com/unicode-org/icu4x) (rust) | 0.8.5 | Unicode-3.0 |
 | [tinyvec](https://github.com/Lokathor/tinyvec) (rust) | 1.13.3 | Zlib OR Apache-2.0 OR MIT |
-| [tokio](https://github.com/tokio-rs/tokio) (rust) | 1.53.2 | MIT |
+| [tokio](https://github.com/tokio-rs/tokio) (rust) | 1.54.1 | MIT |
 | [tokio-rustls](https://github.com/rustls/tokio-rustls) (rust) | 0.26.6 | MIT OR Apache-2.0 |
-| [tokio-util](https://github.com/tokio-rs/tokio) (rust) | 0.7.19 | MIT |
-| [toml](https://github.com/toml-rs/toml) (rust) | 1.1.6+spec-1.1.0 | MIT OR Apache-2.0 |
+| [tokio-util](https://github.com/tokio-rs/tokio) (rust) | 0.7.20 | MIT |
+| [toml](https://github.com/toml-rs/toml) (rust) | 1.2.1+spec-1.1.0 | MIT OR Apache-2.0 |
 | [toml_datetime](https://github.com/toml-rs/toml) (rust) | 0.6.3 | MIT OR Apache-2.0 |
-| [toml_datetime](https://github.com/toml-rs/toml) (rust) | 1.1.1+spec-1.1.0 | MIT OR Apache-2.0 |
+| [toml_datetime](https://github.com/toml-rs/toml) (rust) | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 |
 | [toml_edit](https://github.com/toml-rs/toml) (rust) | 0.19.15 | MIT OR Apache-2.0 |
 | [toml_edit](https://github.com/toml-rs/toml) (rust) | 0.20.2 | MIT OR Apache-2.0 |
-| [toml_edit](https://github.com/toml-rs/toml) (rust) | 0.25.15+spec-1.1.0 | MIT OR Apache-2.0 |
-| [toml_parser](https://github.com/toml-rs/toml) (rust) | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 |
-| [toml_writer](https://github.com/toml-rs/toml) (rust) | 1.1.2+spec-1.1.0 | MIT OR Apache-2.0 |
+| [toml_edit](https://github.com/toml-rs/toml) (rust) | 0.25.19+spec-1.1.0 | MIT OR Apache-2.0 |
+| [toml_parser](https://github.com/toml-rs/toml) (rust) | 1.1.5+spec-1.1.0 | MIT OR Apache-2.0 |
+| [toml_writer](https://github.com/toml-rs/toml) (rust) | 1.2.0+spec-1.1.0 | MIT OR Apache-2.0 |
 | [tower](https://github.com/tower-rs/tower) (rust) | 0.5.3 | MIT |
 | [tower-http](https://github.com/tower-rs/tower-http) (rust) | 0.6.11 | MIT |
 | [tower-layer](https://github.com/tower-rs/tower) (rust) | 0.3.3 | MIT |
@@ -447,33 +455,36 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [transpose](https://github.com/ejmahler/transpose) (rust) | 0.2.3 | MIT OR Apache-2.0 |
 | [tray-icon](https://github.com/tauri-apps/tray-icon) (rust) | 0.25.1 | MIT OR Apache-2.0 |
 | [try-lock](https://github.com/seanmonstar/try-lock) (rust) | 0.2.5 | MIT |
+| [typed-path](https://github.com/chipsenkbeil/typed-path) (rust) | 0.13.0 | MIT OR Apache-2.0 |
 | [typeid](https://github.com/dtolnay/typeid) (rust) | 1.0.3 | MIT OR Apache-2.0 |
 | [typenum](https://github.com/paholg/typenum) (rust) | 1.20.1 | MIT OR Apache-2.0 |
 | [uds_windows](https://github.com/haraldh/rust_uds_windows) (rust) | 1.2.1 | MIT |
-| [unicode-ident](https://github.com/dtolnay/unicode-ident) (rust) | 1.0.26 | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| [unicode-ident](https://github.com/dtolnay/unicode-ident) (rust) | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | [unicode-segmentation](https://github.com/unicode-rs/unicode-segmentation) (rust) | 1.13.3 | MIT OR Apache-2.0 |
 | [untrusted](https://github.com/briansmith/untrusted) (rust) | 0.9.0 | ISC |
 | [url](https://github.com/servo/rust-url) (rust) | 2.5.8 | MIT OR Apache-2.0 |
 | [urlpattern](https://github.com/denoland/rust-urlpattern) (rust) | 0.6.0 | MIT |
-| [utf8_iter](https://github.com/hsivonen/utf8_iter) (rust) | 1.0.4 | Apache-2.0 OR MIT |
+| [utf_types](https://github.com/hsivonen/utf_types) (rust) | 1.0.0 | Apache-2.0 OR MIT |
+| [utf8_iter](https://github.com/hsivonen/utf8_iter) (rust) | 1.1.0 | Apache-2.0 OR MIT |
 | [utf8parse](https://github.com/alacritty/vte) (rust) | 0.2.2 | Apache-2.0 OR MIT |
-| [uuid](https://github.com/uuid-rs/uuid) (rust) | 1.27.0 | Apache-2.0 OR MIT |
+| [uuid](https://github.com/uuid-rs/uuid) (rust) | 1.29.2 | Apache-2.0 OR MIT |
 | [walkdir](https://github.com/BurntSushi/walkdir) (rust) | 2.5.0 | Unlicense/MIT |
 | [want](https://github.com/seanmonstar/want) (rust) | 0.3.2 | MIT |
 | [wasi](https://github.com/bytecodealliance/wasi) (rust) | 0.11.1+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | [wasip2](https://github.com/bytecodealliance/wasi-rs) (rust) | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
-| [wasm-bindgen](https://github.com/wasm-bindgen/wasm-bindgen) (rust) | 0.2.129 | MIT OR Apache-2.0 |
-| [wasm-bindgen-futures](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures) (rust) | 0.4.79 | MIT OR Apache-2.0 |
-| [wasm-bindgen-macro](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro) (rust) | 0.2.129 | MIT OR Apache-2.0 |
-| [wasm-bindgen-macro-support](https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support) (rust) | 0.2.129 | MIT OR Apache-2.0 |
-| [wasm-bindgen-shared](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared) (rust) | 0.2.129 | MIT OR Apache-2.0 |
+| [wasm-bindgen](https://github.com/wasm-bindgen/wasm-bindgen) (rust) | 0.2.130 | MIT OR Apache-2.0 |
+| [wasm-bindgen-futures](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures) (rust) | 0.4.80 | MIT OR Apache-2.0 |
+| [wasm-bindgen-macro](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro) (rust) | 0.2.130 | MIT OR Apache-2.0 |
+| [wasm-bindgen-macro-support](https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support) (rust) | 0.2.130 | MIT OR Apache-2.0 |
+| [wasm-bindgen-shared](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared) (rust) | 0.2.130 | MIT OR Apache-2.0 |
 | [wasm-streams](https://github.com/MattiasBuelens/wasm-streams/) (rust) | 0.5.0 | MIT OR Apache-2.0 |
 | [web_atoms](https://github.com/servo/html5ever) (rust) | 0.2.6 | MIT OR Apache-2.0 |
-| [web-sys](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys) (rust) | 0.3.106 | MIT OR Apache-2.0 |
+| [web_atoms](https://github.com/servo/html5ever) (rust) | 0.3.0 | MIT OR Apache-2.0 |
+| [web-sys](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys) (rust) | 0.3.107 | MIT OR Apache-2.0 |
 | [web-time](https://github.com/daxpedda/web-time) (rust) | 1.1.0 | MIT OR Apache-2.0 |
 | [webkit2gtk](https://github.com/tauri-apps/webkit2gtk-rs) (rust) | 2.0.2 | MIT |
 | [webkit2gtk-sys](https://github.com/tauri-apps/webkit2gtk-rs) (rust) | 2.0.2 | MIT |
-| [webpki-root-certs](https://github.com/rustls/webpki-roots) (rust) | 1.0.9 | CDLA-Permissive-2.0 |
+| [webpki-root-certs](https://github.com/rustls/webpki-roots) (rust) | 1.0.11 | CDLA-Permissive-2.0 |
 | [webview2-com](https://github.com/wravery/webview2-rs) (rust) | 0.39.1 | MIT |
 | [webview2-com-macros](https://github.com/wravery/webview2-rs) (rust) | 0.8.1 | MIT |
 | [webview2-com-sys](https://github.com/wravery/webview2-rs) (rust) | 0.39.1 | MIT |
@@ -485,27 +496,19 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [windows](https://github.com/microsoft/windows-rs) (rust) | 0.62.2 | MIT OR Apache-2.0 |
 | [windows_aarch64_gnullvm](https://github.com/microsoft/windows-rs) (rust) | 0.42.2 | MIT OR Apache-2.0 |
 | [windows_aarch64_gnullvm](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows_aarch64_gnullvm](https://github.com/microsoft/windows-rs) (rust) | 0.53.1 | MIT OR Apache-2.0 |
 | [windows_aarch64_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.42.2 | MIT OR Apache-2.0 |
 | [windows_aarch64_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows_aarch64_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.53.1 | MIT OR Apache-2.0 |
 | [windows_i686_gnu](https://github.com/microsoft/windows-rs) (rust) | 0.42.2 | MIT OR Apache-2.0 |
 | [windows_i686_gnu](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows_i686_gnu](https://github.com/microsoft/windows-rs) (rust) | 0.53.1 | MIT OR Apache-2.0 |
 | [windows_i686_gnullvm](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows_i686_gnullvm](https://github.com/microsoft/windows-rs) (rust) | 0.53.1 | MIT OR Apache-2.0 |
 | [windows_i686_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.42.2 | MIT OR Apache-2.0 |
 | [windows_i686_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows_i686_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.53.1 | MIT OR Apache-2.0 |
 | [windows_x86_64_gnu](https://github.com/microsoft/windows-rs) (rust) | 0.42.2 | MIT OR Apache-2.0 |
 | [windows_x86_64_gnu](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows_x86_64_gnu](https://github.com/microsoft/windows-rs) (rust) | 0.53.1 | MIT OR Apache-2.0 |
 | [windows_x86_64_gnullvm](https://github.com/microsoft/windows-rs) (rust) | 0.42.2 | MIT OR Apache-2.0 |
 | [windows_x86_64_gnullvm](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows_x86_64_gnullvm](https://github.com/microsoft/windows-rs) (rust) | 0.53.1 | MIT OR Apache-2.0 |
 | [windows_x86_64_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.42.2 | MIT OR Apache-2.0 |
 | [windows_x86_64_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows_x86_64_msvc](https://github.com/microsoft/windows-rs) (rust) | 0.53.1 | MIT OR Apache-2.0 |
 | [windows-collections](https://github.com/microsoft/windows-rs) (rust) | 0.3.2 | MIT OR Apache-2.0 |
 | [windows-core](https://github.com/microsoft/windows-rs) (rust) | 0.62.2 | MIT OR Apache-2.0 |
 | [windows-future](https://github.com/microsoft/windows-rs) (rust) | 0.3.2 | MIT OR Apache-2.0 |
@@ -518,70 +521,70 @@ Rust crates and npm packages compiled into the app, the `tspice` command-line to
 | [windows-strings](https://github.com/microsoft/windows-rs) (rust) | 0.5.1 | MIT OR Apache-2.0 |
 | [windows-sys](https://github.com/microsoft/windows-rs) (rust) | 0.45.0 | MIT OR Apache-2.0 |
 | [windows-sys](https://github.com/microsoft/windows-rs) (rust) | 0.52.0 | MIT OR Apache-2.0 |
-| [windows-sys](https://github.com/microsoft/windows-rs) (rust) | 0.60.2 | MIT OR Apache-2.0 |
 | [windows-sys](https://github.com/microsoft/windows-rs) (rust) | 0.61.2 | MIT OR Apache-2.0 |
 | [windows-targets](https://github.com/microsoft/windows-rs) (rust) | 0.42.2 | MIT OR Apache-2.0 |
 | [windows-targets](https://github.com/microsoft/windows-rs) (rust) | 0.52.6 | MIT OR Apache-2.0 |
-| [windows-targets](https://github.com/microsoft/windows-rs) (rust) | 0.53.5 | MIT OR Apache-2.0 |
 | [windows-threading](https://github.com/microsoft/windows-rs) (rust) | 0.2.1 | MIT OR Apache-2.0 |
 | [windows-version](https://github.com/microsoft/windows-rs) (rust) | 0.1.7 | MIT OR Apache-2.0 |
 | [winnow](https://github.com/winnow-rs/winnow) (rust) | 0.5.40 | MIT |
-| [winnow](https://github.com/winnow-rs/winnow) (rust) | 1.0.4 | MIT |
+| [winnow](https://github.com/winnow-rs/winnow) (rust) | 1.0.5 | MIT |
 | [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen) (rust) | 0.57.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | [writeable](https://github.com/unicode-org/icu4x) (rust) | 0.6.4 | Unicode-3.0 |
-| [wry](https://github.com/tauri-apps/wry) (rust) | 0.57.0 | Apache-2.0 OR MIT |
+| [wry](https://github.com/tauri-apps/wry) (rust) | 0.57.2 | Apache-2.0 OR MIT |
 | [x11](https://github.com/AltF02/x11-rs.git) (rust) | 2.21.0 | MIT |
 | [x11-dl](https://github.com/AltF02/x11-rs.git) (rust) | 2.21.0 | MIT |
-| [xattr](https://github.com/Stebalien/xattr) (rust) | 1.6.1 | MIT OR Apache-2.0 |
-| [yoke](https://github.com/unicode-org/icu4x) (rust) | 0.8.3 | Unicode-3.0 |
+| [xattr](https://github.com/Stebalien/xattr) (rust) | 1.7.0 | MIT OR Apache-2.0 |
+| [yoke](https://github.com/unicode-org/icu4x) (rust) | 0.8.4 | Unicode-3.0 |
 | [yoke-derive](https://github.com/unicode-org/icu4x) (rust) | 0.8.4 | Unicode-3.0 |
 | [zbus](https://github.com/z-galaxy/zbus/) (rust) | 5.19.0 | MIT |
 | [zbus_macros](https://github.com/z-galaxy/zbus/) (rust) | 5.19.0 | MIT |
-| [zbus_names](https://github.com/z-galaxy/zbus/) (rust) | 4.3.4 | MIT |
-| [zcheapstr](https://github.com/z-galaxy/zcheapstr/) (rust) | 1.1.0 | MIT |
+| [zbus_names](https://github.com/z-galaxy/zbus/) (rust) | 4.3.5 | MIT |
+| [zcheapstr](https://github.com/z-galaxy/zcheapstr/) (rust) | 1.2.0 | MIT |
 | [zerofrom](https://github.com/unicode-org/icu4x) (rust) | 0.1.8 | Unicode-3.0 |
 | [zerofrom-derive](https://github.com/unicode-org/icu4x) (rust) | 0.1.8 | Unicode-3.0 |
 | [zeroize](https://github.com/RustCrypto/utils) (rust) | 1.9.1 | Apache-2.0 OR MIT |
+| [zeroize_derive](https://github.com/RustCrypto/utils) (rust) | 1.5.0 | Apache-2.0 OR MIT |
 | [zerotrie](https://github.com/unicode-org/icu4x) (rust) | 0.2.5 | Unicode-3.0 |
-| [zerovec](https://github.com/unicode-org/icu4x) (rust) | 0.11.8 | Unicode-3.0 |
-| [zerovec-derive](https://github.com/unicode-org/icu4x) (rust) | 0.11.6 | Unicode-3.0 |
-| [zip](https://github.com/zip-rs/zip2.git) (rust) | 4.6.1 | MIT |
+| [zerovec](https://github.com/unicode-org/icu4x) (rust) | 0.11.9 | Unicode-3.0 |
+| [zerovec-derive](https://github.com/unicode-org/icu4x) (rust) | 0.11.7 | Unicode-3.0 |
+| [zip](https://github.com/zip-rs/zip2) (rust) | 9.5.0 | MIT |
 | [zlib-rs](https://github.com/trifectatechfoundation/zlib-rs) (rust) | 0.6.8 | Zlib |
 | [zmij](https://github.com/dtolnay/zmij) (rust) | 1.0.23 | MIT |
-| [zvariant](https://github.com/z-galaxy/zbus/) (rust) | 5.15.0 | MIT |
-| [zvariant_derive](https://github.com/z-galaxy/zbus/) (rust) | 5.15.0 | MIT |
+| [zvariant](https://github.com/z-galaxy/zbus/) (rust) | 5.15.1 | MIT |
+| [zvariant_derive](https://github.com/z-galaxy/zbus/) (rust) | 5.15.1 | MIT |
 | [zvariant_utils](https://github.com/z-galaxy/zbus/) (rust) | 4.2.0 | MIT |
 | [@bjorn3/browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim#readme) (npm) | 0.4.2 | MIT OR Apache-2.0 |
-| [@codemirror/autocomplete](https://www.npmjs.com/package/@codemirror/autocomplete) (npm) | 6.20.3 | MIT |
+| [@codemirror/autocomplete](https://www.npmjs.com/package/@codemirror/autocomplete) (npm) | 6.20.4 | MIT |
 | [@codemirror/commands](https://www.npmjs.com/package/@codemirror/commands) (npm) | 6.11.1 | MIT |
-| [@codemirror/language](https://www.npmjs.com/package/@codemirror/language) (npm) | 6.12.4 | MIT |
+| [@codemirror/language](https://www.npmjs.com/package/@codemirror/language) (npm) | 6.13.1 | MIT |
 | [@codemirror/lint](https://www.npmjs.com/package/@codemirror/lint) (npm) | 6.9.7 | MIT |
 | [@codemirror/search](https://www.npmjs.com/package/@codemirror/search) (npm) | 6.7.2 | MIT |
 | [@codemirror/state](https://www.npmjs.com/package/@codemirror/state) (npm) | 6.7.6 | MIT |
-| [@codemirror/view](https://www.npmjs.com/package/@codemirror/view) (npm) | 6.43.13 | MIT |
-| [@lezer/common](https://www.npmjs.com/package/@lezer/common) (npm) | 1.5.3 | MIT |
+| [@codemirror/streamparser](https://www.npmjs.com/package/@codemirror/streamparser) (npm) | 6.0.0 | MIT |
+| [@codemirror/view](https://www.npmjs.com/package/@codemirror/view) (npm) | 6.43.15 | MIT |
+| [@lezer/common](https://www.npmjs.com/package/@lezer/common) (npm) | 1.5.5 | MIT |
 | [@lezer/highlight](https://www.npmjs.com/package/@lezer/highlight) (npm) | 1.2.5 | MIT |
-| [@lezer/lr](https://www.npmjs.com/package/@lezer/lr) (npm) | 1.4.10 | MIT |
+| [@lezer/lr](https://www.npmjs.com/package/@lezer/lr) (npm) | 1.4.12 | MIT |
 | [@marijn/find-cluster-break](https://code.haverbeke.berlin/marijn/find-cluster-break) (npm) | 1.0.4 | MIT |
-| [@posthog/browser-common](https://github.com/PostHog/posthog-js#readme) (npm) | 0.9.3 | MIT |
-| [@posthog/core](https://github.com/PostHog/posthog-js#readme) (npm) | 1.57.4 | MIT |
-| [@posthog/types](https://github.com/PostHog/posthog-js#readme) (npm) | 1.415.2 | MIT |
-| [@tauri-apps/api](https://github.com/tauri-apps/tauri#readme) (npm) | 2.12.1 | Apache-2.0 OR MIT |
-| [@tauri-apps/plugin-dialog](https://github.com/tauri-apps/plugins-workspace#readme) (npm) | 2.8.1 | MIT OR Apache-2.0 |
-| [@tauri-apps/plugin-opener](https://github.com/tauri-apps/plugins-workspace#readme) (npm) | 2.7.0 | MIT OR Apache-2.0 |
+| [@posthog/browser-common](https://github.com/PostHog/posthog-js#readme) (npm) | 0.10.7 | MIT |
+| [@posthog/core](https://github.com/PostHog/posthog-js#readme) (npm) | 1.64.1 | MIT |
+| [@posthog/types](https://github.com/PostHog/posthog-js#readme) (npm) | 1.421.1 | MIT |
+| [@tauri-apps/api](https://github.com/tauri-apps/tauri#readme) (npm) | 2.12.4 | Apache-2.0 OR MIT |
+| [@tauri-apps/plugin-dialog](https://github.com/tauri-apps/plugins-workspace#readme) (npm) | 2.8.4 | MIT OR Apache-2.0 |
+| [@tauri-apps/plugin-opener](https://github.com/tauri-apps/plugins-workspace#readme) (npm) | 2.7.2 | MIT OR Apache-2.0 |
 | [@tauri-apps/plugin-process](https://github.com/tauri-apps/plugins-workspace#readme) (npm) | 2.4.0 | MIT OR Apache-2.0 |
-| [@tauri-apps/plugin-updater](https://github.com/tauri-apps/plugins-workspace#readme) (npm) | 2.13.3 | MIT OR Apache-2.0 |
+| [@tauri-apps/plugin-updater](https://github.com/tauri-apps/plugins-workspace#readme) (npm) | 2.14.1 | MIT OR Apache-2.0 |
 | [codemirror](https://github.com/codemirror/basic-setup#readme) (npm) | 6.0.2 | MIT |
-| [core-js](https://core-js.io) (npm) | 3.50.0 | MIT |
+| [core-js](https://core-js.io) (npm) | 3.51.0 | MIT |
 | [crelt](https://code.haverbeke.berlin/marijn/crelt) (npm) | 1.0.7 | MIT |
-| [dompurify](https://github.com/cure53/DOMPurify) (npm) | 3.4.16 | (MPL-2.0 OR Apache-2.0) |
+| [dompurify](https://github.com/cure53/DOMPurify) (npm) | 3.4.17 | (MPL-2.0 OR Apache-2.0) |
 | [fflate](https://101arrowz.github.io/fflate) (npm) | 0.4.9 | MIT |
-| [lucide-react](https://lucide.dev) (npm) | 1.52.0 | ISC |
-| [posthog-js](https://posthog.com/docs/libraries/js) (npm) | 1.438.5 | (Apache-2.0 AND MIT) |
+| [lucide-react](https://lucide.dev) (npm) | 1.70.0 | ISC |
+| [posthog-js](https://posthog.com/docs/libraries/js) (npm) | 1.447.3 | (Apache-2.0 AND MIT) |
 | [preact](https://preactjs.com) (npm) | 10.29.8 | MIT |
 | [query-selector-shadow-dom](https://github.com/webdriverio/query-selector-shadow-dom#readme) (npm) | 1.0.1 | MIT |
-| [react](https://react.dev/) (npm) | 19.3.0 | MIT |
-| [react-dom](https://react.dev/) (npm) | 19.3.0 | MIT |
+| [react](https://react.dev/) (npm) | 19.3.1 | MIT |
+| [react-dom](https://react.dev/) (npm) | 19.3.1 | MIT |
 | [scheduler](https://react.dev/) (npm) | 0.28.0 | MIT |
 | [style-mod](https://code.haverbeke.berlin/marijn/style-mod) (npm) | 4.1.4 | MIT |
 | [w3c-keyname](https://github.com/marijnh/w3c-keyname#readme) (npm) | 2.2.8 | MIT |
