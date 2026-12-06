@@ -272,7 +272,7 @@ export function AboutPane() {
         <div>
           <strong>TurboSpice</strong>
           <span className="ab-dim">
-            Version {__APP_VERSION__}. © TurboSpice contributors. All rights reserved.
+            Version {__APP_VERSION__}. © TurboSpice contributors. MIT License.
           </span>
         </div>
       </header>

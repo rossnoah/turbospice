@@ -3,7 +3,7 @@ name = "tspice-app-core"
 version = "0.1.0"
 description = "Engine calls behind the turbo-spice app bridge (shared by the Tauri app and the dev-server RPC helper)"
 edition = "2024"
-license = "LicenseRef-Proprietary"
+license = "MIT"
 
 [lib]
 name = "tspice_app_core"

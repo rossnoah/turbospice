@@ -1,62 +1,78 @@
-# TurboSpice
+<h1 align="center">TurboSpice</h1>
 
-A modern circuit simulator and schematic editor. The engine is written in Rust. The desktop app is React, running in Tauri on Windows, macOS and Linux, and the same engine runs in the browser as WebAssembly. It is built to be driven by AI agents as well as people.
+<p align="center">A modern circuit simulator and schematic editor that opens your <b>LTspice</b> and <b>KiCad</b> designs</p>
 
-TurboSpice brings in designs from the tools engineers already use. LTspice and KiCad are supported today.
+<p align="center">
+  <a href="https://turbospice.net"><b>Try it in your browser</b></a> ·
+  <a href="https://turbospice.net/download/">Download</a> ·
+  <a href="https://turbospice.net/docs/">Docs</a> ·
+  <a href="https://turbospice.net/examples/">Examples</a> ·
+  <a href="https://discord.gg/T6eGTdXq7m">Discord</a>
+</p>
 
-- **Opens LTspice files directly.** Reads `.asc`, `.asy` and `.plt`. Unedited schematics save back byte-for-byte, and the netlister matches LTspice's `-netlist` output.
-- **Same netlist dialect as LTspice**, including its quirks (`M` means milli, `3k4`, `^` as XOR, hidden inductor and capacitor parasitics, and so on). See `re/docs/spec/`.
-- **Writes LTspice-compatible output:** `.raw` (binary and ASCII), `.log`, `.meas` results and the `.db` file.
-- **Measured, not claimed.** Every circuit under `conformance/` is checked differentially against a reference simulator (currently LTspice 26.1.1); the results are in `conformance/REPORT.md`.
-- **Agent-first.** The `tspice` CLI has JSON output and stable exit codes. `tspice mcp` is an MCP server with 32 tools, and `tspice serve` is a JSON-RPC daemon.
-- **Takes circuits from KiCad.** KiCad's SPICE exports are recognised and lowered, and `tspice kicad import` turns a KiCad/Cathode hand-off bundle into a subcircuit plus testbench, with generic stand-ins for parts that have no model (`docs/integration/`).
+<p align="center">
+  <a href="https://turbospice.net"><img src="docs/screenshot.png" alt="TurboSpice with a Sallen-Key low-pass filter open: the schematic below, its Bode plot above" width="900"></a>
+</p>
 
-## Quick start
+TurboSpice is a circuit simulator with a schematic editor. The engine is written in Rust, and the app runs on macOS, Windows and Linux, or right in your browser.
+
+- Opens LTspice schematics and symbols, and runs LTspice netlists.
+- Imports SPICE netlists exported from KiCad.
+- Comes with 2,000+ part models and symbols.
+- Has a CLI (`tspice`) with JSON output, and an MCP server (`tspice mcp`).
+
+## Install
+
+**In the browser**: nothing to install, and your files stay on your machine: <https://turbospice.net>
+
+**Desktop app**
+
+| System            | Download |
+| ----------------- | -------- |
+| macOS 11+ (Apple silicon and Intel) | [TurboSpice-mac.dmg](https://download.turbospice.net/latest/TurboSpice-mac.dmg) |
+| Windows 10+ (64-bit) | [TurboSpice-windows-x64-setup.exe](https://download.turbospice.net/latest/TurboSpice-windows-x64-setup.exe) |
+| Linux (AppImage, x86-64) | [TurboSpice-linux-x86_64.AppImage](https://download.turbospice.net/latest/TurboSpice-linux-x86_64.AppImage) |
+| Debian and Ubuntu | [TurboSpice-linux-amd64.deb](https://download.turbospice.net/latest/TurboSpice-linux-amd64.deb) |
+
+**From source**
 
 ```sh
-cargo build --release
-./target/release/tspice run circuit.cir            # or .asc
-./target/release/tspice query circuit.raw 'V(out)' --stats
-./target/release/tspice plot circuit.raw 'V(out)' -o out.png
-./target/release/tspice mcp                         # MCP server over stdio
-
-cd app && pnpm install && pnpm tauri dev            # desktop app
-cd app && pnpm dev:web                              # browser build, no server needed
+cargo build --release                      # the tspice CLI and MCP server
+cd app && pnpm install && pnpm tauri dev   # the desktop app
+cd app && pnpm dev:web                     # the browser build
 ```
 
-### In the browser
+Building for the browser compiles the engine to WebAssembly (`wasm32-wasip1`) and requires the [WASI SDK](https://github.com/WebAssembly/wasi-sdk/releases): set `WASI_SDK_PATH`, or unpack it into `~/.local`.
 
-`pnpm build:web` (in `app/`) builds a static site in `app/dist-web/`. The engine is compiled to WebAssembly (`wasm32-wasip1`) and runs in Web Workers. Files live in the browser (IndexedDB), and Open/Save upload and download them. Building it needs the [WASI SDK](https://github.com/WebAssembly/wasi-sdk/releases) for bundled SQLite: set `WASI_SDK_PATH`, or unpack it into `~/.local`. Serve the site with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. A `_headers` file is included for Netlify and Cloudflare Pages. Without these headers it still runs, but Stop discards partial results and Pause is unavailable. Not available in the browser: live waveforms during a run, an installed LTspice library, and the agent (MCP) attach.
+## Usage
 
-To use LTspice's own symbol and model library for `.asc` files, point at it with `--ltspice-lib DIR` or `$TSPICE_LTSPICE_LIB`. TurboSpice ships its own open primitive symbols in `library/sym`. Vendor-encrypted models are not supported.
+Run a netlist or a schematic, then look at the result:
 
-### Using it from an AI agent (Claude Code etc.)
+```sh
+tspice run circuit.cir                        # or circuit.asc
+tspice query circuit.raw 'V(out)' --stats     # min, max, average, RMS
+tspice plot circuit.raw 'V(out)' -o out.png   # a plot as an image
+tspice netlist circuit.asc                    # the netlist of a schematic
+tspice lib show res                           # look up a symbol
+```
+
+Run `tspice --help` or `tspice <subcommand> --help` for full options.
+
+To use LTspice's own symbol and model library with `.asc` files, point at an installed copy with `--ltspice-lib DIR` or `$TSPICE_LTSPICE_LIB`. Vendor-encrypted models are not supported.
+
+### With an AI agent
 
 ```sh
 claude mcp add tspice -- /path/to/turbo-spice/target/release/tspice mcp
 ```
 
-## Layout
-
-| Path | What |
-|---|---|
-| `crates/tspice-units`, `tspice-expr` | numbers with engineering suffixes (including LTspice's quirks); the expression language and its derivatives |
-| `crates/tspice-netlist` | parser and elaboration into a flat circuit |
-| `crates/tspice-schematic` | `.asc`/`.asy`/`.plt` files, connectivity, netlister |
-| `crates/tspice-sparse`, `tspice-sim` | sparse LU; MNA simulator, devices, analyses |
-| `crates/tspice-wave` | `.raw` I/O, results store, FFT, `.meas` |
-| `crates/tspice-session` | the single API used by the CLI, MCP and the app |
-| `crates/tspice-cli`, `tspice-mcp` | the `tspice` binary and the MCP server |
-| `app/` | Tauri + React desktop app |
-| `conformance/` | differential tests against reference simulators (LTspice today) |
-| `re/docs/` | behavioural specs from the reverse engineering (see `CLAUDE.md` for the clean-room rules) |
-| `docs/PLAN.md` | architecture and roadmap |
+In the desktop app, Tools ▸ Connect AI Assistant sets this up for Claude Code, Codex and other MCP clients.
 
 ## License
 
-Proprietary: Copyright (c) TurboSpice contributors. All rights reserved (see `LICENSE`).
+MIT (see `LICENSE`).
 The device models translated from third-party reference code (BSIM1/2/3/4, BSIMSOI, HiSIM_HV,
-Mextram, VBIC, EKV, TXL/CPL) keep their own terms; see `THIRD_PARTY_NOTICES.md` and
+Mextram, VBIC, EKV, TXL/CPL) are under their original licenses; see `THIRD_PARTY_NOTICES.md` and
 `third_party/notices/`.
 
 ## Acknowledgments

@@ -34,7 +34,7 @@ import {
   type TextPlacement,
   type VAlign,
 } from "./geometry";
-import type { SymbolLookup } from "./symbols";
+import type { SymbolLookup } from "../model/schematic";
 import { renderSettings } from "./renderSettings";
 import { blockSize, fontSizeScale, overbarText } from "./text";
 import { declutterLabels } from "./declutter";

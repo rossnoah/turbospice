@@ -274,3 +274,6 @@ export function newId(prefix = "e"): string {
   idCounter += 1;
   return `${prefix}${idCounter.toString(36)}`;
 }
+
+/** Finds a symbol by name: `undefined` = still loading, `null` = unresolved. */
+export type SymbolLookup = (name: string) => SymbolDef | null | undefined;

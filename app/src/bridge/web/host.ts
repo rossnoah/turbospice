@@ -60,7 +60,8 @@ export class EngineHost {
       }),
       new PreopenDirectory("/", this.root.contents),
     ];
-    const wasi = new WASI([], env, fds);
+    // The shim logs every file operation to the console unless told not to.
+    const wasi = new WASI([], env, fds, { debug: false });
     const imp = wasi.wasiImport as Record<string, (...a: never[]) => unknown>;
     // The shim busy-waits: sleep for real when we can, and apply Stop/Pause
     // (the engine sleeps in a loop while paused).

@@ -23,7 +23,7 @@ Simulator: `tspice-session`
 | igbt | 9 | 9 | 0 | 0 | 0 | 0 | 100% |
 | jfet | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
 | kicad | 2 | 2 | 0 | 0 | 0 | 0 | 100% |
-| library | 347 | 347 | 0 | 0 | 0 | 0 | 100% |
+| library | 2228 | 2226 | 0 | 2 | 0 | 0 | 100% |
 | ltra | 11 | 10 | 0 | 1 | 0 | 0 | 91% |
 | magnetics | 8 | 8 | 0 | 0 | 0 | 0 | 100% |
 | meas | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
@@ -48,7 +48,7 @@ Simulator: `tspice-session`
 | urc | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
 | vbic | 7 | 6 | 0 | 1 | 0 | 0 | 86% |
 | vdmos | 20 | 20 | 0 | 0 | 0 | 0 | 100% |
-| **total** | 1570 | 1535 | 0 | 35 | 0 | 0 | 98% |
+| **total** | 3451 | 3414 | 0 | 37 | 0 | 0 | 99% |
 
 ## Failures and known differences
 
@@ -381,6 +381,19 @@ Known difference: reverse-recovery snap: edges agree in count but V(a) lands 0.7
 - wave `I(V1) nrms`: error 7.725e-3 > limit 5.0e-3. nrms 7.725e-3, max 5.787e-1 (scale 1.7064e-1, 1118 pts)
 - wave `I(V1) max`: error 5.787e-1 > limit 5.0e-2. nrms 7.725e-3, max 5.787e-1 (scale 1.7064e-1, 1118 pts)
 
+### `library/RB085BM-90` (KnownDiff, known-diff)
+
+Known difference: capacitance-ramp current I(Vct): trapezoidal ringing, nrms 5.04e-3 vs 5e-3; .meas agree
+
+- wave `I(Vct) nrms`: error 5.045e-3 > limit 5.0e-3. nrms 5.045e-3, max 2.506e-2 (scale 9.4913e-5, 2050 pts)
+
+### `library/RRD20TJ10S` (KnownDiff, known-diff)
+
+Known difference: leakage at VR = 1000 V, 0.9 x BV: 2.4% difference in the breakdown tail (docs/parity/engine-todo.md)
+
+- meas `ir`: error 2.419e-2 > limit 1.0e-3. ours -0.0000000010483098833447002+0i vs LTspice -0.0000000010990950163098735+0i
+- meas `irv`: error 2.419e-2 > limit 1.0e-3. ours 0.0000000010483098833447002+0i vs LTspice 0.0000000010990950163098735+0i
+
 ### `ltra/ltra_rc` (KnownDiff, known-diff)
 
 Known difference: LTspice 26.1.1 diverges on every RC LTRA transient tried (values grow to 1e294, also with trytocompact=0); tspice settles to the DC divider 0.4878 V
@@ -593,6 +606,8 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `coverage/directives/opt_cshuntintern_dev_tran` | Tolerance | pass | 78 | wave `I(Rc) nrms` 8.34e-5 (limit 5e-3) |
 | `coverage/directives/opt_cshuntintern_dev_tran2` | Tolerance | pass | 183 | wave `Ig(M1) nrms` 9.35e-6 (limit 5e-3) |
 | `coverage/directives/opt_defwl` | Tolerance | pass | 15 | op `I(V3)` 5.90e-16 (limit 1e-3) |
+| `coverage/directives/opt_extra_accepted` | Tolerance | pass | 21 | wave `I(C1) nrms` 2.78e-15 (limit 5e-3) |
+| `coverage/directives/opt_extra_defaults` | Tolerance | pass | 21 | wave `I(D1) nrms` 8.43e-4 (limit 5e-3) |
 | `coverage/directives/opt_gfarad` | Tolerance | pass | 5 | op `I(R1)` 2.12e-16 (limit 1e-3) |
 | `coverage/directives/opt_gfarad_default` | Tolerance | pass | 9 | op `I(R1)` 2.12e-16 (limit 1e-3) |
 | `coverage/directives/opt_gfarad_gmin` | Tolerance | pass | 5 | struct `raw vectors` 0.00e0 (limit 0e0) |
@@ -611,13 +626,11 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `coverage/directives/opt_method_modtrap` | Tolerance | pass | 30 | wave `V(a) max` 5.81e-2 (limit 1e-1) |
 | `coverage/directives/opt_method_trap` | Tolerance | pass | 30 | wave `I(C1) max` 3.79e-14 (limit 1e-1) |
 | `coverage/directives/opt_misc_accepted` | Tolerance | pass | 21 | wave `I(C1) nrms` 2.78e-15 (limit 5e-3) |
-| `coverage/directives/opt_extra_defaults` | Tolerance | pass | 21 | wave `I(D1) nrms` 8.43e-4 (limit 5e-3) |
 | `coverage/directives/opt_noopiter` | Tolerance | pass | 6 | op `V(b)` 5.65e-8 (limit 1e-3) |
 | `coverage/directives/opt_numdgt_low` | Tolerance | pass | 19 | op `I(V1)` 3.57e-8 (limit 1e-3) |
 | `coverage/directives/opt_op_flags` | Tolerance | pass | 14 | op `V(e)` 5.93e-8 (limit 1e-3) |
 | `coverage/directives/opt_option_singular` | Tolerance | pass | 4 | op `I(D1)` 7.82e-6 (limit 1e-3) |
 | `coverage/directives/opt_plotwinsize` | Tolerance | pass | 18 | wave `I(C1) nrms` 3.03e-14 (limit 1e-2) |
-| `coverage/directives/opt_extra_accepted` | Tolerance | pass | 21 | wave `I(C1) nrms` 2.78e-15 (limit 5e-3) |
 | `coverage/directives/opt_referencenode` | Tolerance | pass | 6 | struct `raw vectors` 0.00e0 (limit 0e0) |
 | `coverage/directives/opt_spaced` | Tolerance | pass | 4 | op `I(D1)` 1.34e-5 (limit 1e-3) |
 | `coverage/directives/opt_temp_tnom` | Tolerance | pass | 7 | op `I(D2)` 2.18e-5 (limit 1e-3) |
@@ -766,13 +779,13 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `coverage/models/b3soi/b3soi_dcauto14` | Tolerance | pass | 3921 | wave `run 2 Is(Mwr2) nrms` 3.73e-6 (limit 5e-3) |
 | `coverage/models/b3soi/b3soi_dcauto15` | Tolerance | pass | 3921 | wave `run 4 Is(Mwuc2) nrms` 1.19e-5 (limit 5e-3) |
 | `coverage/models/b3soi/b3soi_dcauto16` | Tolerance | pass | 657 | wave `run 2 Is(Mxt2) nrms` 1.17e-5 (limit 5e-3) |
-| `coverage/models/b3soi/b3soi_dcauto2` | Tolerance | pass | 3921 | wave `run 1 Is(Mdvt10) nrms` 1.25e-5 (limit 5e-3) |
+| `coverage/models/b3soi/b3soi_dcauto2` | Tolerance | pass | 3921 | wave `run 2 Is(Mgamma12) nrms` 5.69e-5 (limit 5e-3) |
 | `coverage/models/b3soi/b3soi_dcauto3` | Tolerance | pass | 3921 | wave `run 2 Is(Mlalpha01) nrms` 3.81e-4 (limit 5e-3) |
-| `coverage/models/b3soi/b3soi_dcauto4` | Tolerance | pass | 3921 | wave `run 2 Is(Mlbjt02) nrms` 4.94e-6 (limit 5e-3) |
-| `coverage/models/b3soi/b3soi_dcauto5` | Tolerance | pass | 3921 | wave `run 2 Is(Mlisdif2) nrms` 4.52e-6 (limit 5e-3) |
+| `coverage/models/b3soi/b3soi_dcauto4` | Tolerance | pass | 3921 | wave `run 2 Is(Mlisdif2) nrms` 4.52e-6 (limit 5e-3) |
+| `coverage/models/b3soi/b3soi_dcauto5` | Tolerance | pass | 3921 | wave `run 2 Is(Mln0) nrms` 1.35e-5 (limit 5e-3) |
 | `coverage/models/b3soi/b3soi_dcauto6` | Tolerance | pass | 3921 | wave `run 3 Is(Mluc2) nrms` 6.40e-5 (limit 5e-3) |
-| `coverage/models/b3soi/b3soi_dcauto7` | Tolerance | pass | 3921 | wave `run 2 Is(Mndiode0) nrms` 4.33e-7 (limit 5e-3) |
-| `coverage/models/b3soi/b3soi_dcauto8` | Tolerance | pass | 3921 | wave `run 2 Is(Mpalpha01) nrms` 8.97e-4 (limit 5e-3) |
+| `coverage/models/b3soi/b3soi_dcauto7` | Tolerance | pass | 3921 | wave `run 2 Is(Mpalpha01) nrms` 8.97e-4 (limit 5e-3) |
+| `coverage/models/b3soi/b3soi_dcauto8` | Tolerance | pass | 3921 | wave `run 2 Is(Mpdiblc20) nrms` 3.87e-6 (limit 5e-3) |
 | `coverage/models/b3soi/b3soi_dcauto9` | Tolerance | pass | 3921 | wave `run 2 Is(Mpisdif2) nrms` 9.20e-6 (limit 5e-3) |
 | `coverage/models/bjt/bjt_ac1` | Tolerance | pass | 464 | op `I(Vcc)` 1.60e-6 (limit 1e-3) |
 | `coverage/models/bjt/bjt_ac2` | Tolerance | pass | 248 | op `Ic(Qmjc2)` 1.60e-6 (limit 1e-3) |
@@ -1008,23 +1021,23 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `coverage/models/ekv/ekv_dc1` | Tolerance | pass | 1061 | wave `run 2 Is(Mphi0) nrms` 1.03e-3 (limit 5e-3) |
 | `coverage/models/ekv/ekv_dc2` | Tolerance | pass | 341 | wave `run 2 Is(Mxj0) nrms` 4.19e-4 (limit 5e-3) |
 | `coverage/models/ekv/ekv_dcauto1` | KnownDiff | known-diff | 3921 | wave `run 1 I(Vd) max` 4.36e0 (limit 5e-2) |
-| `coverage/models/ekv/ekv_dcauto2` | Tolerance | pass | 1137 | wave `run 2 Is(Mtnom1) nrms` 2.50e-4 (limit 5e-3) |
+| `coverage/models/ekv/ekv_dcauto2` | Tolerance | pass | 1041 | wave `run 2 Is(Mweta0) nrms` 2.24e-4 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_ac` | Tolerance | pass | 62 | wave `I(Vb) nrms` 1.79e-3 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dc` | Tolerance | pass | 61 | wave `run 3 I(Vd) nrms` 8.69e-9 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto1` | Tolerance | pass | 49 | wave `run 2 I(Vg) nrms` 2.76e-4 (limit 5e-3) |
-| `coverage/models/hisimhv/hisimhv_dcauto10` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 7.12e-8 (limit 5e-3) |
+| `coverage/models/hisimhv/hisimhv_dcauto10` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 6.49e-8 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto11` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.21e-7 (limit 5e-3) |
-| `coverage/models/hisimhv/hisimhv_dcauto12` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 3.22e-11 (limit 5e-3) |
-| `coverage/models/hisimhv/hisimhv_dcauto13` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.18e-7 (limit 5e-3) |
+| `coverage/models/hisimhv/hisimhv_dcauto12` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 3.12e-11 (limit 5e-3) |
+| `coverage/models/hisimhv/hisimhv_dcauto13` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.19e-7 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto14` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.12e-7 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto15` | Tolerance | pass | 49 | wave `run 4 I(Vd) nrms` 1.26e-8 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto2` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.25e-7 (limit 5e-3) |
-| `coverage/models/hisimhv/hisimhv_dcauto3` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 2.91e-8 (limit 5e-3) |
+| `coverage/models/hisimhv/hisimhv_dcauto3` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 2.86e-8 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto4` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.10e-7 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto5` | Tolerance | pass | 49 | wave `run 4 I(Vd) nrms` 1.24e-8 (limit 5e-3) |
-| `coverage/models/hisimhv/hisimhv_dcauto6` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.13e-7 (limit 5e-3) |
+| `coverage/models/hisimhv/hisimhv_dcauto6` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.17e-7 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto7` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.26e-7 (limit 5e-3) |
-| `coverage/models/hisimhv/hisimhv_dcauto8` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.16e-7 (limit 5e-3) |
+| `coverage/models/hisimhv/hisimhv_dcauto8` | Tolerance | pass | 49 | wave `run 1 I(Vd) nrms` 1.07e-7 (limit 5e-3) |
 | `coverage/models/hisimhv/hisimhv_dcauto9` | Tolerance | pass | 49 | wave `run 4 I(Vd) nrms` 1.24e-8 (limit 5e-3) |
 | `coverage/models/igbt/igbt_dc1` | Tolerance | pass | 300 | wave `run 2 Ic(Zarea0) nrms` 2.63e-3 (limit 5e-3) |
 | `coverage/models/igbt/igbt_dc2` | KnownDiff | known-diff | 156 | wave `run 2 Ic(Ztau2) nrms` 7.25e-3 (limit 5e-3) |
@@ -1405,32 +1418,142 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/1N4751A` | Tolerance | pass | 29 | meas `ir` 2.39e-6 (limit 1e-3) |
 | `library/1N4752A` | Tolerance | pass | 29 | meas `ir` 2.39e-6 (limit 1e-3) |
 | `library/1N5408` | Tolerance | pass | 30 | meas `trr` 1.92e-4 (limit 1e-3) |
-| `library/1N5711` | Tolerance | pass | 29 | wave `I(Vct) max` 3.03e-5 (limit 5e-2) |
-| `library/1N5817` | Tolerance | pass | 31 | meas `ict` 1.10e-7 (limit 1e-3) |
-| `library/1N5818` | Tolerance | pass | 31 | meas `ict` 1.25e-7 (limit 1e-3) |
-| `library/1N5819` | Tolerance | pass | 31 | meas `ict` 1.13e-7 (limit 1e-3) |
+| `library/1N5711` | Tolerance | pass | 30 | wave `I(Vct) max` 3.03e-5 (limit 5e-2) |
+| `library/1N5817` | Tolerance | pass | 32 | meas `ict` 1.10e-7 (limit 1e-3) |
+| `library/1N5818` | Tolerance | pass | 32 | meas `ict` 1.25e-7 (limit 1e-3) |
+| `library/1N5819` | Tolerance | pass | 32 | meas `ict` 1.13e-7 (limit 1e-3) |
 | `library/1N5820` | Tolerance | pass | 32 | op `V(kb)` 2.14e-7 (limit 1e-3) |
 | `library/1N5821` | Tolerance | pass | 32 | op `V(kb)` 1.43e-7 (limit 1e-3) |
-| `library/1N5822` | Tolerance | pass | 29 | meas `ict` 1.30e-7 (limit 1e-3) |
+| `library/1N5822` | Tolerance | pass | 30 | meas `ict` 1.30e-7 (limit 1e-3) |
 | `library/1N914` | Tolerance | pass | 30 | meas `trr` 1.20e-4 (limit 1e-3) |
-| `library/2N2222A` | Tolerance | pass | 78 | wave `V(cw) max` 2.26e-2 (limit 5e-2) |
-| `library/2N2907A` | Tolerance | pass | 78 | wave `V(cw) max` 1.11e-2 (limit 5e-2) |
+| `library/1SS355VM` | Tolerance | pass | 31 | meas `ict` 9.15e-8 (limit 1e-3) |
+| `library/1SS380VM` | Tolerance | pass | 31 | meas `ict` 8.89e-8 (limit 1e-3) |
+| `library/1SS390SM` | Tolerance | pass | 31 | meas `irv` 2.24e-6 (limit 1e-3) |
+| `library/1SS400SM` | Tolerance | pass | 31 | meas `irv` 1.87e-7 (limit 1e-3) |
+| `library/2N2222A` | Tolerance | pass | 78 | wave `V(cw) nrms` 6.62e-4 (limit 5e-3) |
+| `library/2N2907A` | Tolerance | pass | 78 | wave `V(cw) nrms` 5.43e-4 (limit 5e-3) |
 | `library/2N3055` | Tolerance | pass | 44 | meas `vbe` 5.16e-8 (limit 1e-3) |
-| `library/2N3819` | Tolerance | pass | 21 | meas `gfs` 2.47e-11 (limit 1e-3) |
+| `library/2N3819` | Tolerance | pass | 12 | meas `gfs` 2.47e-11 (limit 1e-3) |
 | `library/2N3904` | Tolerance | pass | 78 | wave `V(cw) nrms` 4.81e-4 (limit 5e-3) |
-| `library/2N3906` | Tolerance | pass | 78 | wave `V(cw) max` 8.40e-4 (limit 5e-2) |
-| `library/2N4401` | Tolerance | pass | 78 | wave `V(cw) max` 1.06e-2 (limit 5e-2) |
-| `library/2N4403` | Tolerance | pass | 78 | wave `V(cw) max` 6.75e-3 (limit 5e-2) |
-| `library/2N4416` | Tolerance | pass | 21 | meas `gfs` 8.53e-11 (limit 1e-3) |
+| `library/2N3906` | Tolerance | pass | 78 | wave `V(cw) nrms` 3.23e-5 (limit 5e-3) |
+| `library/2N4124` | Tolerance | pass | 87 | wave `V(cw) nrms` 3.07e-4 (limit 5e-3) |
+| `library/2N4126` | Tolerance | pass | 90 | meas `vbe` 5.67e-8 (limit 1e-3) |
+| `library/2N4401` | Tolerance | pass | 78 | wave `V(cw) nrms` 3.00e-4 (limit 5e-3) |
+| `library/2N4403` | Tolerance | pass | 78 | meas `ts` 1.29e-4 (limit 1e-3) |
+| `library/2N4416` | Tolerance | pass | 12 | meas `gfs` 8.53e-11 (limit 1e-3) |
+| `library/2N5089` | Tolerance | pass | 89 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2N5210` | Tolerance | pass | 72 | op `V(ev)` 5.68e-8 (limit 1e-3) |
 | `library/2N5401` | Tolerance | pass | 53 | meas `vbe` 5.66e-8 (limit 1e-3) |
-| `library/2N5457` | Tolerance | pass | 21 | op `V(s3)` 1.06e-10 (limit 1e-3) |
-| `library/2N5458` | Tolerance | pass | 21 | op `V(s3)` 8.42e-11 (limit 1e-3) |
-| `library/2N5459` | Tolerance | pass | 21 | meas `gfs` 2.00e-11 (limit 1e-3) |
-| `library/2N5460` | Tolerance | pass | 21 | meas `gfs` 1.10e-10 (limit 1e-3) |
-| `library/2N5484` | Tolerance | pass | 21 | op `V(s3)` 1.44e-10 (limit 1e-3) |
+| `library/2N5432` | Tolerance | pass | 12 | op `V(s3)` 4.72e-11 (limit 1e-3) |
+| `library/2N5434` | Tolerance | pass | 12 | op `V(s3)` 5.15e-11 (limit 1e-3) |
+| `library/2N5457` | Tolerance | pass | 12 | op `V(s3)` 1.06e-10 (limit 1e-3) |
+| `library/2N5458` | Tolerance | pass | 12 | op `V(s3)` 8.42e-11 (limit 1e-3) |
+| `library/2N5459` | Tolerance | pass | 12 | meas `gfs` 2.00e-11 (limit 1e-3) |
+| `library/2N5460` | Tolerance | pass | 12 | meas `gfs` 1.10e-10 (limit 1e-3) |
+| `library/2N5461` | Tolerance | pass | 12 | op `V(s3)` 1.67e-10 (limit 1e-3) |
+| `library/2N5484` | Tolerance | pass | 12 | op `V(s3)` 1.44e-10 (limit 1e-3) |
+| `library/2N5485` | Tolerance | pass | 12 | op `V(s3)` 1.32e-10 (limit 1e-3) |
+| `library/2N5486` | Tolerance | pass | 12 | op `V(s3)` 1.40e-10 (limit 1e-3) |
 | `library/2N5551` | Tolerance | pass | 53 | meas `vbe` 5.67e-8 (limit 1e-3) |
 | `library/2N7000` | Tolerance | pass | 41 | op `V(sd)` 4.26e-8 (limit 1e-3) |
 | `library/2N7002` | Tolerance | pass | 41 | op `V(sd)` 4.26e-8 (limit 1e-3) |
+| `library/2SA1037AK` | Tolerance | pass | 81 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SA1514K` | Tolerance | pass | 81 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SA1576U3` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SA1576UB` | Tolerance | pass | 71 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SA1579U3` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SA1774` | Tolerance | pass | 99 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SA1774EB` | Tolerance | pass | 99 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SA2018` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SA2029` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SA2030` | Tolerance | pass | 131 | meas `vbelow` 5.67e-8 (limit 1e-3) |
+| `library/2SA2119K` | Tolerance | pass | 66 | meas `vbelow` 5.68e-8 (limit 1e-3) |
+| `library/2SAR372P5` | Tolerance | pass | 103 | meas `vbelow` 5.68e-8 (limit 1e-3) |
+| `library/2SAR512P` | Tolerance | pass | 111 | wave `V(cw) nrms` 3.79e-4 (limit 5e-3) |
+| `library/2SAR512P5` | Tolerance | pass | 82 | wave `V(cw) nrms` 4.05e-4 (limit 5e-3) |
+| `library/2SAR512R` | Tolerance | pass | 92 | wave `V(cw) nrms` 1.89e-4 (limit 5e-3) |
+| `library/2SAR513R` | Tolerance | pass | 106 | wave `V(cw) nrms` 9.22e-5 (limit 5e-3) |
+| `library/2SAR514P` | Tolerance | pass | 88 | meas `ts` 4.68e-5 (limit 1e-3) |
+| `library/2SAR514P5` | Tolerance | pass | 92 | wave `V(cw) nrms` 1.39e-4 (limit 5e-3) |
+| `library/2SAR522M` | Tolerance | pass | 109 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SAR522UB` | Tolerance | pass | 100 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SAR523EB` | Tolerance | pass | 90 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SAR523M` | Tolerance | pass | 91 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SAR523UB` | Tolerance | pass | 100 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SAR533P5` | Tolerance | pass | 113 | meas `ts` 9.51e-5 (limit 1e-3) |
+| `library/2SAR542F3` | Tolerance | pass | 106 | wave `V(cw) nrms` 2.32e-4 (limit 5e-3) |
+| `library/2SAR542P` | Tolerance | pass | 129 | meas `ts` 5.26e-5 (limit 1e-3) |
+| `library/2SAR543R` | Tolerance | pass | 134 | meas `ts` 5.32e-5 (limit 1e-3) |
+| `library/2SAR544P` | Tolerance | pass | 77 | meas `ts` 1.10e-5 (limit 1e-3) |
+| `library/2SAR544P5` | Tolerance | pass | 111 | meas `ts` 8.97e-5 (limit 1e-3) |
+| `library/2SAR544R` | Tolerance | pass | 134 | meas `ts` 5.11e-5 (limit 1e-3) |
+| `library/2SAR552P` | Tolerance | pass | 86 | meas `ts` 5.58e-5 (limit 1e-3) |
+| `library/2SAR552P5` | Tolerance | pass | 91 | wave `V(cw) nrms` 2.51e-4 (limit 5e-3) |
+| `library/2SAR553R` | Tolerance | pass | 98 | meas `ts` 5.36e-5 (limit 1e-3) |
+| `library/2SAR554P` | Tolerance | pass | 102 | wave `V(cw) nrms` 2.44e-4 (limit 5e-3) |
+| `library/2SAR562F3` | Tolerance | pass | 95 | wave `V(cw) nrms` 1.28e-4 (limit 5e-3) |
+| `library/2SAR564F3` | Tolerance | pass | 116 | meas `ts` 4.70e-5 (limit 1e-3) |
+| `library/2SAR567F3` | Tolerance | pass | 88 | meas `ts` 1.95e-5 (limit 1e-3) |
+| `library/2SAR573D3` | Tolerance | pass | 114 | wave `V(cw) nrms` 3.43e-4 (limit 5e-3) |
+| `library/2SAR583D3` | Tolerance | pass | 95 | wave `V(cw) nrms` 3.78e-4 (limit 5e-3) |
+| `library/2SAR586D3` | Tolerance | pass | 109 | wave `V(cw) nrms` 8.92e-5 (limit 5e-3) |
+| `library/2SAR586J` | Tolerance | pass | 96 | wave `V(cw) nrms` 1.55e-4 (limit 5e-3) |
+| `library/2SAR587D3` | Tolerance | pass | 70 | op `V(ev)` 5.67e-8 (limit 1e-3) |
+| `library/2SB1197K` | Tolerance | pass | 80 | op `V(ev)` 5.67e-8 (limit 1e-3) |
+| `library/2SB1198K` | Tolerance | pass | 80 | meas `vbe` 5.64e-8 (limit 1e-3) |
+| `library/2SB1590K` | Tolerance | pass | 80 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SB1689` | Tolerance | pass | 80 | meas `vbe` 5.67e-8 (limit 1e-3) |
+| `library/2SB1697` | Tolerance | pass | 79 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SB1705` | Tolerance | pass | 89 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SB1708` | Tolerance | pass | 79 | meas `vbe` 5.67e-8 (limit 1e-3) |
+| `library/2SB1709` | Tolerance | pass | 70 | meas `vbe` 5.67e-8 (limit 1e-3) |
+| `library/2SC2411K` | Tolerance | pass | 89 | meas `vbe` 5.67e-8 (limit 1e-3) |
+| `library/2SC2412K` | Tolerance | pass | 81 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SC4081U3` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SC4081UB` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SC4097` | Tolerance | pass | 71 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SC4098` | Tolerance | pass | 80 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SC4617` | Tolerance | pass | 81 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SC4617EB` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SC4618` | Tolerance | pass | 71 | meas `vbe` 5.67e-8 (limit 1e-3) |
+| `library/2SC5585` | Tolerance | pass | 81 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SC5658` | Tolerance | pass | 81 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SC5663` | Tolerance | pass | 90 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SCR502U3` | Tolerance | pass | 82 | op `V(ev)` 5.67e-8 (limit 1e-3) |
+| `library/2SCR502UB` | Tolerance | pass | 91 | op `V(ev)` 5.67e-8 (limit 1e-3) |
+| `library/2SCR513R` | Tolerance | pass | 88 | meas `ts` 1.86e-5 (limit 1e-3) |
+| `library/2SCR514P` | Tolerance | pass | 79 | wave `V(cw) nrms` 4.75e-4 (limit 5e-3) |
+| `library/2SCR522M` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SCR522UB` | Tolerance | pass | 90 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SCR523EB` | Tolerance | pass | 81 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SCR523M` | Tolerance | pass | 91 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SCR523UB` | Tolerance | pass | 91 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SCR533P` | Tolerance | pass | 97 | meas `ts` 1.85e-4 (limit 1e-3) |
+| `library/2SCR542F3` | Tolerance | pass | 88 | wave `V(cw) nrms` 9.04e-5 (limit 5e-3) |
+| `library/2SCR542P` | Tolerance | pass | 91 | meas `ts` 4.27e-5 (limit 1e-3) |
+| `library/2SCR543R` | Tolerance | pass | 125 | wave `V(cw) nrms` 8.15e-5 (limit 5e-3) |
+| `library/2SCR552P5` | Tolerance | pass | 144 | meas `ts` 4.87e-5 (limit 1e-3) |
+| `library/2SCR554P` | Tolerance | pass | 79 | wave `V(cw) nrms` 1.75e-4 (limit 5e-3) |
+| `library/2SCR563F3` | Tolerance | pass | 115 | meas `ts` 3.46e-5 (limit 1e-3) |
+| `library/2SCR572D3` | Tolerance | pass | 111 | meas `ts` 2.19e-5 (limit 1e-3) |
+| `library/2SCR582D3` | Tolerance | pass | 86 | meas `ts` 5.09e-4 (limit 1e-3) |
+| `library/2SD1757K` | Tolerance | pass | 89 | op `V(ev)` 5.66e-8 (limit 1e-3) |
+| `library/2SD1782K` | Tolerance | pass | 80 | meas `vbe` 5.65e-8 (limit 1e-3) |
+| `library/2SD2114K` | Tolerance | pass | 71 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SD2153` | Tolerance | pass | 70 | meas `vbe` 5.66e-8 (limit 1e-3) |
+| `library/2SD2652` | Tolerance | pass | 90 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SD2653` | Tolerance | pass | 98 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SD2653K` | Tolerance | pass | 89 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/2SD2657` | Tolerance | pass | 104 | op `V(el)` 5.68e-8 (limit 1e-3) |
+| `library/2SD2657K` | Tolerance | pass | 80 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SD2671` | Tolerance | pass | 109 | op `V(ev)` 5.67e-8 (limit 1e-3) |
+| `library/2SD2673` | Tolerance | pass | 102 | meas `vbelow` 5.68e-8 (limit 1e-3) |
+| `library/2SD2674` | Tolerance | pass | 90 | meas `vbe` 5.67e-8 (limit 1e-3) |
+| `library/2SD2675` | Tolerance | pass | 81 | meas `vbe` 5.66e-8 (limit 1e-3) |
+| `library/2SD2700` | Tolerance | pass | 70 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/2SD2702` | Tolerance | pass | 102 | op `V(el)` 5.67e-8 (limit 1e-3) |
+| `library/2SD2707` | Tolerance | pass | 99 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/30BQ060` | Tolerance | pass | 32 | meas `ict` 9.56e-8 (limit 1e-3) |
 | `library/4N35` | Tolerance | pass | 14 | meas `ton` 4.26e-6 (limit 1e-3) |
 | `library/6N137` | Tolerance | pass | 22 | meas `tplh` 1.89e-3 (limit 1e-2) |
 | `library/74HC00` | Tolerance | pass | 17 | edge `V(y)` 1.04e-4 (limit 5e-4) |
@@ -1450,55 +1573,425 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/ALU_1000U_16V` | Tolerance | pass | 17 | wave `Ix(x1:a) nrms` 8.37e-14 (limit 5e-3) |
 | `library/AMS1117-3.3` | Tolerance | pass | 20 | meas `iq` 1.59e-12 (limit 1e-3) |
 | `library/AMS1117-5.0` | Tolerance | pass | 20 | meas `iq` 7.93e-12 (limit 1e-3) |
-| `library/AO3400` | Tolerance | pass | 51 | meas `tq` 1.32e-6 (limit 1e-3) |
-| `library/AO3400A` | Tolerance | pass | 51 | meas `tq` 1.32e-6 (limit 1e-3) |
-| `library/AO3401A` | Tolerance | pass | 46 | meas `tq` 4.69e-6 (limit 1e-3) |
-| `library/B140` | Tolerance | pass | 31 | meas `ict` 1.10e-7 (limit 1e-3) |
-| `library/BAT43` | Tolerance | pass | 31 | meas `ict` 3.80e-7 (limit 1e-3) |
-| `library/BAT54` | Tolerance | pass | 31 | meas `ict` 3.30e-7 (limit 1e-3) |
-| `library/BAT85` | Tolerance | pass | 29 | meas `ict` 2.28e-7 (limit 1e-3) |
+| `library/AO3400` | Tolerance | pass | 51 | meas `tq` 1.04e-6 (limit 1e-3) |
+| `library/AO3400A` | Tolerance | pass | 51 | meas `tq` 1.04e-6 (limit 1e-3) |
+| `library/AO3401A` | Tolerance | pass | 46 | meas `tq` 5.16e-6 (limit 1e-3) |
+| `library/AO3423` | Tolerance | pass | 46 | meas `tq` 1.05e-6 (limit 1e-3) |
+| `library/AO4614B_N` | Tolerance | pass | 46 | wave `V(gq) max` 4.56e-5 (limit 5e-2) |
+| `library/AO4614B_P` | Tolerance | pass | 41 | meas `tq` 1.78e-6 (limit 1e-3) |
+| `library/AO4630_N` | Tolerance | pass | 51 | meas `tq` 5.47e-6 (limit 1e-3) |
+| `library/AO4630_P` | Tolerance | pass | 46 | meas `tq` 3.78e-6 (limit 1e-3) |
+| `library/AO6407` | Tolerance | pass | 46 | meas `tq` 9.01e-7 (limit 1e-3) |
+| `library/AO6408` | Tolerance | pass | 56 | meas `tq` 1.07e-6 (limit 1e-3) |
+| `library/AO6608_N` | Tolerance | pass | 51 | meas `tq` 7.22e-6 (limit 1e-3) |
+| `library/AO6608_P` | Tolerance | pass | 46 | meas `tq` 3.09e-6 (limit 1e-3) |
+| `library/AOB2140L` | Tolerance | pass | 46 | meas `tq` 8.30e-5 (limit 1e-3) |
+| `library/AOB2144L` | Tolerance | pass | 46 | meas `tq` 6.17e-5 (limit 1e-3) |
+| `library/AOB2146L` | Tolerance | pass | 46 | meas `tq` 4.54e-5 (limit 1e-3) |
+| `library/AOB2500L` | Tolerance | pass | 46 | meas `tq` 2.24e-4 (limit 1e-3) |
+| `library/AOB66613L` | Tolerance | pass | 46 | meas `tq` 8.72e-5 (limit 1e-3) |
+| `library/AOB66616L` | Tolerance | pass | 46 | meas `tq` 3.54e-5 (limit 1e-3) |
+| `library/AOB66914L` | Tolerance | pass | 46 | meas `tq` 5.55e-5 (limit 1e-3) |
+| `library/AOB66916L` | Tolerance | pass | 46 | meas `tq` 5.08e-5 (limit 1e-3) |
+| `library/AOB66919L` | Tolerance | pass | 46 | meas `tq` 2.03e-4 (limit 1e-3) |
+| `library/AOD280A60` | Tolerance | pass | 41 | meas `idr` 3.44e-4 (limit 1e-3) |
+| `library/AOD4184A` | Tolerance | pass | 46 | meas `tq` 5.75e-7 (limit 1e-3) |
+| `library/AOD4185` | Tolerance | pass | 41 | meas `tq` 1.42e-6 (limit 1e-3) |
+| `library/AOD450` | Tolerance | pass | 41 | meas `tq` 7.91e-6 (limit 1e-3) |
+| `library/AOD4504` | Tolerance | pass | 41 | meas `tq` 2.79e-4 (limit 1e-3) |
+| `library/AOD536` | Tolerance | pass | 46 | meas `tq` 1.20e-6 (limit 1e-3) |
+| `library/AOD66406` | Tolerance | pass | 46 | meas `tq` 8.65e-5 (limit 1e-3) |
+| `library/AOE66410` | Tolerance | pass | 46 | meas `tq` 5.66e-5 (limit 1e-3) |
+| `library/AOL1454` | Tolerance | pass | 46 | meas `idr` 9.65e-7 (limit 1e-3) |
+| `library/AON2392` | Tolerance | pass | 46 | meas `tq` 1.99e-4 (limit 1e-3) |
+| `library/AON6144` | Tolerance | pass | 46 | meas `tq` 2.29e-5 (limit 1e-3) |
+| `library/AON6154` | Tolerance | pass | 46 | meas `tq` 3.70e-5 (limit 1e-3) |
+| `library/AON6160` | Tolerance | pass | 41 | meas `tq` 2.71e-4 (limit 1e-3) |
+| `library/AON6162` | Tolerance | pass | 46 | meas `tq` 4.48e-6 (limit 1e-3) |
+| `library/AON6236` | Tolerance | pass | 46 | meas `tq` 1.98e-5 (limit 1e-3) |
+| `library/AON6242` | Tolerance | pass | 46 | meas `tq` 1.27e-4 (limit 1e-3) |
+| `library/AON6264E` | Tolerance | pass | 46 | meas `tq` 1.80e-6 (limit 1e-3) |
+| `library/AON6266E` | Tolerance | pass | 46 | meas `tq` 9.49e-6 (limit 1e-3) |
+| `library/AON6276` | Tolerance | pass | 46 | meas `tq` 6.09e-5 (limit 1e-3) |
+| `library/AON6278` | Tolerance | pass | 46 | meas `tq` 6.84e-5 (limit 1e-3) |
+| `library/AON6280` | Tolerance | pass | 46 | meas `tq` 8.88e-6 (limit 1e-3) |
+| `library/AON6284A` | Tolerance | pass | 46 | meas `tq` 8.46e-5 (limit 1e-3) |
+| `library/AON6290` | Tolerance | pass | 46 | meas `tq` 5.43e-5 (limit 1e-3) |
+| `library/AON6312` | Tolerance | pass | 46 | meas `tq` 7.17e-6 (limit 1e-3) |
+| `library/AON6314` | Tolerance | pass | 46 | meas `tq` 2.05e-5 (limit 1e-3) |
+| `library/AON6358` | Tolerance | pass | 46 | meas `tq` 4.73e-6 (limit 1e-3) |
+| `library/AON6500` | Tolerance | pass | 46 | meas `tq` 3.29e-6 (limit 1e-3) |
+| `library/AON6512` | Tolerance | pass | 46 | meas `tq` 4.11e-6 (limit 1e-3) |
+| `library/AON6560` | Tolerance | pass | 46 | wave `V(gq) max` 3.43e-5 (limit 5e-2) |
+| `library/AON6590A` | Tolerance | pass | 46 | meas `tq` 3.46e-5 (limit 1e-3) |
+| `library/AON6667_N` | Tolerance | pass | 46 | meas `tq` 1.16e-6 (limit 1e-3) |
+| `library/AON6667_P` | Tolerance | pass | 41 | meas `vsd` 4.26e-8 (limit 1e-3) |
+| `library/AON6884` | Tolerance | pass | 46 | meas `tq` 8.98e-7 (limit 1e-3) |
+| `library/AON6992_Bottom` | Tolerance | pass | 46 | meas `tq` 1.77e-5 (limit 1e-3) |
+| `library/AON6992_Top` | Tolerance | pass | 46 | meas `tq` 5.11e-6 (limit 1e-3) |
+| `library/AON6994_Bottom` | Tolerance | pass | 46 | meas `tq` 3.53e-5 (limit 1e-3) |
+| `library/AON6994_Top` | Tolerance | pass | 46 | meas `tq` 5.11e-6 (limit 1e-3) |
+| `library/AON7140` | Tolerance | pass | 46 | meas `tq` 9.66e-6 (limit 1e-3) |
+| `library/AON7262E` | Tolerance | pass | 46 | meas `tq` 1.01e-5 (limit 1e-3) |
+| `library/AON7407` | Tolerance | pass | 46 | meas `tq` 1.78e-6 (limit 1e-3) |
+| `library/AON7422G` | Tolerance | pass | 46 | meas `tq` 1.65e-6 (limit 1e-3) |
+| `library/AON7423` | Tolerance | pass | 51 | meas `igi` 2.11e-6 (limit 1e-3) |
+| `library/AON7522E` | Tolerance | pass | 46 | meas `tq` 2.06e-7 (limit 1e-3) |
+| `library/AONE36132_Q1` | Tolerance | pass | 46 | meas `tq` 5.70e-6 (limit 1e-3) |
+| `library/AONE36132_Q2` | Tolerance | pass | 46 | meas `tq` 6.30e-6 (limit 1e-3) |
+| `library/AONP36320_Q1` | Tolerance | pass | 46 | meas `tq` 6.98e-6 (limit 1e-3) |
+| `library/AONP36320_Q2` | Tolerance | pass | 46 | meas `tq` 1.91e-6 (limit 1e-3) |
+| `library/AONP36332_Q1` | Tolerance | pass | 46 | meas `tq` 2.55e-5 (limit 1e-3) |
+| `library/AONP36332_Q2` | Tolerance | pass | 46 | meas `tq` 2.08e-5 (limit 1e-3) |
+| `library/AONP36336_Q1` | Tolerance | pass | 46 | meas `tq` 1.70e-5 (limit 1e-3) |
+| `library/AONP36336_Q2` | Tolerance | pass | 46 | meas `tq` 1.48e-5 (limit 1e-3) |
+| `library/AONR21117` | Tolerance | pass | 41 | meas `tq` 5.39e-7 (limit 1e-3) |
+| `library/AONR21305C` | Tolerance | pass | 41 | meas `tq` 1.33e-6 (limit 1e-3) |
+| `library/AONR21307` | Tolerance | pass | 41 | meas `tq` 2.96e-7 (limit 1e-3) |
+| `library/AONR21311C` | Tolerance | pass | 41 | meas `tq` 1.24e-6 (limit 1e-3) |
+| `library/AONR21321` | Tolerance | pass | 41 | meas `tq` 7.36e-7 (limit 1e-3) |
+| `library/AONR21357` | Tolerance | pass | 41 | meas `tq` 9.06e-7 (limit 1e-3) |
+| `library/AONR32314` | Tolerance | pass | 46 | meas `tq` 2.27e-6 (limit 1e-3) |
+| `library/AONR32320C` | Tolerance | pass | 46 | meas `tq` 2.84e-6 (limit 1e-3) |
+| `library/AONR36328` | Tolerance | pass | 46 | meas `tq` 1.16e-5 (limit 1e-3) |
+| `library/AONR62818` | Tolerance | pass | 46 | meas `tq` 1.05e-4 (limit 1e-3) |
+| `library/AONR66406` | Tolerance | pass | 46 | meas `tq` 8.65e-5 (limit 1e-3) |
+| `library/AONR66922` | Tolerance | pass | 46 | meas `tq` 1.00e-4 (limit 1e-3) |
+| `library/AONR66924` | Tolerance | pass | 46 | meas `tq` 4.68e-5 (limit 1e-3) |
+| `library/AONS21303C` | Tolerance | pass | 41 | meas `tq` 1.19e-6 (limit 1e-3) |
+| `library/AONS21309C` | Tolerance | pass | 41 | meas `tq` 1.33e-6 (limit 1e-3) |
+| `library/AONS32100` | Tolerance | pass | 46 | meas `tq` 1.17e-6 (limit 1e-3) |
+| `library/AONS32302` | Tolerance | pass | 46 | meas `tq` 2.00e-6 (limit 1e-3) |
+| `library/AONS32303` | Tolerance | pass | 46 | meas `tq` 1.21e-6 (limit 1e-3) |
+| `library/AONS32304` | Tolerance | pass | 46 | meas `tq` 8.14e-7 (limit 1e-3) |
+| `library/AONS32306` | Tolerance | pass | 46 | meas `tq` 2.39e-6 (limit 1e-3) |
+| `library/AONS32310` | Tolerance | pass | 46 | meas `tq` 1.65e-6 (limit 1e-3) |
+| `library/AONS36303` | Tolerance | pass | 46 | meas `tq` 5.70e-6 (limit 1e-3) |
+| `library/AONS36304` | Tolerance | pass | 46 | meas `tq` 2.70e-5 (limit 1e-3) |
+| `library/AONS36306` | Tolerance | pass | 46 | meas `tq` 4.86e-6 (limit 1e-3) |
+| `library/AONS36308` | Tolerance | pass | 46 | meas `tq` 4.55e-6 (limit 1e-3) |
+| `library/AONS36314` | Tolerance | pass | 46 | meas `tq` 1.20e-5 (limit 1e-3) |
+| `library/AONS62602` | Tolerance | pass | 46 | meas `tq` 1.57e-5 (limit 1e-3) |
+| `library/AONS62614` | Tolerance | pass | 46 | meas `tq` 7.13e-6 (limit 1e-3) |
+| `library/AONS62618` | Tolerance | pass | 46 | meas `tq` 1.49e-5 (limit 1e-3) |
+| `library/AONS62814T` | Tolerance | pass | 46 | meas `tq` 6.09e-5 (limit 1e-3) |
+| `library/AONS62920` | Tolerance | pass | 46 | meas `tq` 1.88e-4 (limit 1e-3) |
+| `library/AONS66402` | Tolerance | pass | 46 | meas `tq` 4.35e-5 (limit 1e-3) |
+| `library/AONS66406` | Tolerance | pass | 46 | meas `tq` 8.65e-5 (limit 1e-3) |
+| `library/AONS66521` | Tolerance | pass | 46 | meas `tq` 1.13e-4 (limit 1e-3) |
+| `library/AONS66524` | Tolerance | pass | 46 | meas `tq` 1.80e-4 (limit 1e-3) |
+| `library/AONS66612` | Tolerance | pass | 46 | meas `tq` 8.54e-5 (limit 1e-3) |
+| `library/AONS66614` | Tolerance | pass | 46 | meas `tq` 1.29e-4 (limit 1e-3) |
+| `library/AONS66615` | Tolerance | pass | 46 | meas `tq` 8.33e-5 (limit 1e-3) |
+| `library/AONS66620` | Tolerance | pass | 46 | meas `tq` 3.56e-5 (limit 1e-3) |
+| `library/AONS66641` | Tolerance | pass | 46 | meas `tq` 7.37e-5 (limit 1e-3) |
+| `library/AONS66811` | Tolerance | pass | 46 | meas `tq` 8.68e-5 (limit 1e-3) |
+| `library/AONS66908` | Tolerance | pass | 46 | meas `tq` 2.50e-4 (limit 1e-3) |
+| `library/AONS66909` | Tolerance | pass | 46 | meas `tq` 1.35e-4 (limit 1e-3) |
+| `library/AONS66916` | Tolerance | pass | 46 | meas `tq` 2.28e-4 (limit 1e-3) |
+| `library/AONS66917` | Tolerance | pass | 46 | meas `tq` 1.98e-4 (limit 1e-3) |
+| `library/AONS66919` | Tolerance | pass | 46 | meas `tq` 1.99e-4 (limit 1e-3) |
+| `library/AONS66920` | Tolerance | pass | 46 | meas `tq` 8.72e-5 (limit 1e-3) |
+| `library/AONS66923` | Tolerance | pass | 46 | meas `tq` 1.36e-4 (limit 1e-3) |
+| `library/AONX36322_Q1` | Tolerance | pass | 46 | meas `tq` 2.24e-6 (limit 1e-3) |
+| `library/AONX36322_Q2` | Tolerance | pass | 46 | meas `tq` 2.55e-5 (limit 1e-3) |
+| `library/AONX36324_Q1` | Tolerance | pass | 46 | meas `tq` 2.24e-6 (limit 1e-3) |
+| `library/AONX36324_Q2` | Tolerance | pass | 46 | meas `tq` 5.33e-6 (limit 1e-3) |
+| `library/AONY36352_Bottom` | Tolerance | pass | 46 | meas `tq` 1.61e-5 (limit 1e-3) |
+| `library/AONY36352_Top` | Tolerance | pass | 46 | meas `tq` 2.49e-6 (limit 1e-3) |
+| `library/AONY36354_Bottom` | Tolerance | pass | 46 | meas `tq` 1.67e-5 (limit 1e-3) |
+| `library/AONY36354_Top` | Tolerance | pass | 46 | meas `tq` 2.49e-6 (limit 1e-3) |
+| `library/AOSP62530` | Tolerance | pass | 46 | meas `tq` 6.66e-5 (limit 1e-3) |
+| `library/AOT2142L` | Tolerance | pass | 46 | meas `tq` 3.50e-5 (limit 1e-3) |
+| `library/AOT66616L` | Tolerance | pass | 46 | meas `tq` 3.54e-5 (limit 1e-3) |
+| `library/AOTL66401` | Tolerance | pass | 46 | meas `tq` 6.74e-5 (limit 1e-3) |
+| `library/AOTL66912` | Tolerance | pass | 46 | meas `tq` 5.35e-5 (limit 1e-3) |
+| `library/AOUS66414` | Tolerance | pass | 46 | meas `tq` 6.92e-5 (limit 1e-3) |
+| `library/AOUS66416` | Tolerance | pass | 46 | meas `tq` 3.33e-5 (limit 1e-3) |
+| `library/AP9465GEM` | Tolerance | pass | 46 | meas `tq` 4.17e-7 (limit 1e-3) |
+| `library/B140` | Tolerance | pass | 32 | meas `ict` 1.10e-7 (limit 1e-3) |
+| `library/B520C` | Tolerance | pass | 32 | meas `ict` 1.25e-7 (limit 1e-3) |
+| `library/B530C` | Tolerance | pass | 32 | meas `ict` 1.09e-7 (limit 1e-3) |
+| `library/B540C` | Tolerance | pass | 32 | meas `ict` 1.03e-7 (limit 1e-3) |
+| `library/B550C` | Tolerance | pass | 32 | meas `ict` 1.21e-7 (limit 1e-3) |
+| `library/B560C` | Tolerance | pass | 32 | meas `ict` 1.29e-7 (limit 1e-3) |
+| `library/BAS116HY` | Tolerance | pass | 31 | meas `irv` 1.41e-5 (limit 1e-3) |
+| `library/BAS16HY` | Tolerance | pass | 31 | meas `irv` 2.17e-6 (limit 1e-3) |
+| `library/BAS21HY` | Tolerance | pass | 31 | wave `I(Vct) max` 5.60e-5 (limit 5e-2) |
+| `library/BAS40-04HY` | Tolerance | pass | 32 | meas `ict` 2.16e-7 (limit 1e-3) |
+| `library/BAS40-05HY` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/BAS40-06HY` | Tolerance | pass | 32 | meas `ict` 4.21e-7 (limit 1e-3) |
+| `library/BAS40HY` | Tolerance | pass | 32 | meas `ict` 2.67e-7 (limit 1e-3) |
+| `library/BAT43` | Tolerance | pass | 32 | meas `ict` 3.80e-7 (limit 1e-3) |
+| `library/BAT46WJ` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/BAT54` | Tolerance | pass | 32 | meas `ict` 3.30e-7 (limit 1e-3) |
+| `library/BAT54AHY` | Tolerance | pass | 32 | meas `ict` 4.45e-7 (limit 1e-3) |
+| `library/BAT54CHY` | Tolerance | pass | 32 | meas `ict` 4.45e-7 (limit 1e-3) |
+| `library/BAT54HY` | Tolerance | pass | 32 | meas `ict` 4.44e-7 (limit 1e-3) |
+| `library/BAT54SHY` | Tolerance | pass | 32 | meas `ict` 4.45e-7 (limit 1e-3) |
+| `library/BAT85` | Tolerance | pass | 30 | meas `ict` 2.28e-7 (limit 1e-3) |
+| `library/BAV170HY` | Tolerance | pass | 31 | meas `ict` 1.72e-7 (limit 1e-3) |
+| `library/BAV199HY` | Tolerance | pass | 31 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/BAV199UM` | Tolerance | pass | 31 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/BAV70HY` | Tolerance | pass | 31 | meas `irv` 1.27e-7 (limit 1e-3) |
 | `library/BAV99` | Tolerance | pass | 30 | meas `trr` 8.32e-5 (limit 1e-3) |
+| `library/BAV99HY` | Tolerance | pass | 31 | meas `ict` 1.78e-7 (limit 1e-3) |
+| `library/BAW156HY` | Tolerance | pass | 31 | meas `ict` 8.43e-8 (limit 1e-3) |
+| `library/BAW56HY` | Tolerance | pass | 31 | meas `ict` 1.91e-7 (limit 1e-3) |
 | `library/BC327-25` | Tolerance | pass | 34 | op `V(ev)` 5.54e-8 (limit 1e-3) |
 | `library/BC337-25` | Tolerance | pass | 34 | meas `vbe` 5.54e-8 (limit 1e-3) |
 | `library/BC517` | Tolerance | pass | 25 | op `V(ev)` 5.68e-8 (limit 1e-3) |
 | `library/BC546B` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
-| `library/BC547A` | Tolerance | pass | 53 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/BC547A` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
 | `library/BC547B` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
-| `library/BC547C` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/BC547C` | Tolerance | pass | 53 | meas `vbe` 5.68e-8 (limit 1e-3) |
 | `library/BC548B` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/BC556B` | Tolerance | pass | 71 | meas `vbe` 5.68e-8 (limit 1e-3) |
 | `library/BC557A` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
 | `library/BC557B` | Tolerance | pass | 53 | meas `vbe` 5.68e-8 (limit 1e-3) |
-| `library/BC557C` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/BC557C` | Tolerance | pass | 53 | meas `vbe` 5.68e-8 (limit 1e-3) |
 | `library/BC807-25` | Tolerance | pass | 34 | op `V(ev)` 5.34e-8 (limit 1e-3) |
 | `library/BC817-25` | Tolerance | pass | 34 | meas `vbe` 5.48e-8 (limit 1e-3) |
-| `library/BC847B` | Tolerance | pass | 53 | meas `vbe` 5.68e-8 (limit 1e-3) |
-| `library/BC857B` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/BC847B` | Tolerance | pass | 53 | op `V(ev)` 5.68e-8 (limit 1e-3) |
+| `library/BC847BT116` | Tolerance | pass | 71 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/BC848B` | Tolerance | pass | 71 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/BC857B` | Tolerance | pass | 53 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/BC858B` | Tolerance | pass | 71 | meas `vbe` 5.68e-8 (limit 1e-3) |
+| `library/BCX17` | Tolerance | pass | 104 | op `V(el)` 5.67e-8 (limit 1e-3) |
 | `library/BD139` | Tolerance | pass | 43 | op `V(ev)` 5.65e-8 (limit 1e-3) |
 | `library/BD140` | Tolerance | pass | 43 | op `V(ev)` 5.65e-8 (limit 1e-3) |
-| `library/BF245A` | Tolerance | pass | 21 | op `V(s3)` 1.96e-11 (limit 1e-3) |
+| `library/BF245A` | Tolerance | pass | 12 | op `V(s3)` 1.96e-11 (limit 1e-3) |
 | `library/BFR92P` | Tolerance | pass | 15 | meas `vbe` 5.67e-8 (limit 1e-3) |
 | `library/BLM18AG601SN1` | Tolerance | pass | 27 | meas `rdc` 8.68e-13 (limit 1e-3) |
 | `library/BLM18PG221SN1` | Tolerance | pass | 28 | meas `rdc` 1.15e-12 (limit 1e-3) |
 | `library/BS170` | Tolerance | pass | 36 | meas `vsd` 4.26e-8 (limit 1e-3) |
+| `library/BSB012N03MX3` | Tolerance | pass | 46 | meas `tq` 4.61e-6 (limit 1e-3) |
+| `library/BSB012NE2LX` | Tolerance | pass | 46 | meas `tq` 1.21e-6 (limit 1e-3) |
+| `library/BSB013NE2LXI` | Tolerance | pass | 46 | wave `V(gq) max` 6.85e-5 (limit 5e-2) |
+| `library/BSB014N04LX3` | Tolerance | pass | 46 | meas `tq` 1.48e-5 (limit 1e-3) |
+| `library/BSB015N04NX3` | Tolerance | pass | 41 | meas `tq` 1.86e-5 (limit 1e-3) |
+| `library/BSB017N03LX3` | Tolerance | pass | 46 | meas `tq` 3.65e-6 (limit 1e-3) |
+| `library/BSC009NE2LS5I` | Tolerance | pass | 46 | meas `tq` 1.08e-6 (limit 1e-3) |
+| `library/BSC010N04LSI` | Tolerance | pass | 46 | meas `tq` 1.44e-5 (limit 1e-3) |
+| `library/BSC010NE2LS` | Tolerance | pass | 46 | meas `tq` 3.35e-6 (limit 1e-3) |
+| `library/BSC010NE2LSI` | Tolerance | pass | 46 | wave `V(gq) max` 1.00e-4 (limit 5e-2) |
+| `library/BSC011N03LS` | Tolerance | pass | 46 | meas `tq` 1.04e-6 (limit 1e-3) |
+| `library/BSC014N03LS` | Tolerance | pass | 46 | meas `tq` 3.24e-6 (limit 1e-3) |
+| `library/BSC014N03MS` | Tolerance | pass | 46 | meas `tq` 3.56e-6 (limit 1e-3) |
+| `library/BSC014N04LSI` | Tolerance | pass | 46 | meas `tq` 1.18e-5 (limit 1e-3) |
+| `library/BSC015NE2LS5I` | Tolerance | pass | 46 | meas `tq` 1.69e-6 (limit 1e-3) |
+| `library/BSC016N03LS` | Tolerance | pass | 46 | meas `tq` 1.04e-5 (limit 1e-3) |
+| `library/BSC016N03MS` | Tolerance | pass | 46 | meas `tq` 1.55e-5 (limit 1e-3) |
+| `library/BSC016N04LS` | Tolerance | pass | 46 | meas `tq` 4.27e-5 (limit 1e-3) |
+| `library/BSC018N04LS` | Tolerance | pass | 46 | meas `tq` 3.53e-5 (limit 1e-3) |
+| `library/BSC018NE2LS` | Tolerance | pass | 46 | meas `tq` 4.92e-6 (limit 1e-3) |
+| `library/BSC019N04NS` | Tolerance | pass | 41 | meas `tq` 1.61e-5 (limit 1e-3) |
+| `library/BSC020N03LS` | Tolerance | pass | 46 | meas `tq` 1.33e-5 (limit 1e-3) |
+| `library/BSC020N03MS` | Tolerance | pass | 46 | meas `tq` 3.08e-6 (limit 1e-3) |
+| `library/BSC022N04LS6` | Tolerance | pass | 46 | meas `tq` 9.22e-5 (limit 1e-3) |
+| `library/BSC024NE2LS` | Tolerance | pass | 46 | meas `tq` 2.75e-6 (limit 1e-3) |
+| `library/BSC025N03LS` | Tolerance | pass | 46 | meas `tq` 6.85e-6 (limit 1e-3) |
+| `library/BSC025N03MS` | Tolerance | pass | 46 | meas `tq` 2.91e-6 (limit 1e-3) |
+| `library/BSC026N08NS5` | Tolerance | pass | 46 | meas `tq` 3.59e-5 (limit 1e-3) |
+| `library/BSC027N04LS` | Tolerance | pass | 46 | meas `tq` 2.97e-5 (limit 1e-3) |
+| `library/BSC028N06LS3` | Tolerance | pass | 46 | meas `tq` 6.15e-5 (limit 1e-3) |
+| `library/BSC030N03LS` | Tolerance | pass | 46 | meas `tq` 1.15e-5 (limit 1e-3) |
+| `library/BSC030N03MS` | Tolerance | pass | 46 | meas `tq` 8.86e-6 (limit 1e-3) |
+| `library/BSC030N04NS` | Tolerance | pass | 41 | meas `tq` 1.55e-5 (limit 1e-3) |
+| `library/BSC031N06NS3` | Tolerance | pass | 41 | meas `tq` 1.97e-5 (limit 1e-3) |
+| `library/BSC032NE2LS` | Tolerance | pass | 46 | meas `tq` 2.00e-6 (limit 1e-3) |
+| `library/BSC034N03LS` | Tolerance | pass | 46 | meas `tq` 5.21e-6 (limit 1e-3) |
+| `library/BSC035N04LS` | Tolerance | pass | 46 | meas `tq` 2.51e-5 (limit 1e-3) |
+| `library/BSC042N03LS` | Tolerance | pass | 46 | meas `tq` 4.15e-6 (limit 1e-3) |
+| `library/BSC042N03MS` | Tolerance | pass | 46 | meas `tq` 7.12e-6 (limit 1e-3) |
+| `library/BSC042NE7NS3` | Tolerance | pass | 41 | meas `tq` 1.78e-5 (limit 1e-3) |
+| `library/BSC047N08NS3` | Tolerance | pass | 46 | meas `tq` 1.94e-5 (limit 1e-3) |
+| `library/BSC050N03LS` | Tolerance | pass | 46 | meas `tq` 4.65e-6 (limit 1e-3) |
+| `library/BSC050N03MS` | Tolerance | pass | 46 | meas `tq` 4.81e-6 (limit 1e-3) |
+| `library/BSC050N04LS` | Tolerance | pass | 46 | meas `tq` 2.18e-5 (limit 1e-3) |
+| `library/BSC050NE2LS` | Tolerance | pass | 46 | meas `tq` 1.88e-6 (limit 1e-3) |
+| `library/BSC052N03LS` | Tolerance | pass | 46 | meas `tq` 2.06e-6 (limit 1e-3) |
+| `library/BSC054N04NS` | Tolerance | pass | 41 | meas `tq` 9.48e-6 (limit 1e-3) |
+| `library/BSC057N03LS` | Tolerance | pass | 46 | meas `tq` 3.54e-6 (limit 1e-3) |
+| `library/BSC057N03MS` | Tolerance | pass | 46 | meas `tq` 6.98e-6 (limit 1e-3) |
+| `library/BSC057N08NS3` | Tolerance | pass | 46 | meas `tq` 1.93e-5 (limit 1e-3) |
+| `library/BSC059N04LS` | Tolerance | pass | 46 | meas `tq` 1.59e-5 (limit 1e-3) |
+| `library/BSC059N04LS6` | Tolerance | pass | 46 | meas `tq` 1.59e-5 (limit 1e-3) |
+| `library/BSC060N10NS3` | Tolerance | pass | 46 | meas `tq` 2.58e-5 (limit 1e-3) |
+| `library/BSC067N06LS3` | Tolerance | pass | 46 | meas `tq` 2.18e-5 (limit 1e-3) |
+| `library/BSC072N03LD` | Tolerance | pass | 46 | meas `tq` 3.72e-6 (limit 1e-3) |
+| `library/BSC076N06NS3` | Tolerance | pass | 41 | meas `tq` 6.91e-6 (limit 1e-3) |
+| `library/BSC077N12NS3` | Tolerance | pass | 41 | meas `tq` 4.15e-5 (limit 1e-3) |
+| `library/BSC079N10NS` | Tolerance | pass | 41 | meas `tq` 2.15e-5 (limit 1e-3) |
+| `library/BSC080N03LS` | Tolerance | pass | 46 | meas `tq` 3.21e-6 (limit 1e-3) |
+| `library/BSC080N03MS` | Tolerance | pass | 46 | meas `tq` 5.41e-6 (limit 1e-3) |
+| `library/BSC082N10LS` | Tolerance | pass | 46 | meas `tq` 4.94e-5 (limit 1e-3) |
+| `library/BSC0901NS` | Tolerance | pass | 46 | meas `tq` 4.82e-6 (limit 1e-3) |
+| `library/BSC0901NSI` | Tolerance | pass | 46 | meas `tq` 6.74e-7 (limit 1e-3) |
+| `library/BSC0902NS` | Tolerance | pass | 46 | meas `tq` 6.78e-7 (limit 1e-3) |
+| `library/BSC0902NSI` | Tolerance | pass | 46 | meas `tq` 8.93e-7 (limit 1e-3) |
+| `library/BSC0904NSI` | Tolerance | pass | 46 | meas `tq` 1.49e-6 (limit 1e-3) |
+| `library/BSC0906NS` | Tolerance | pass | 46 | meas `tq` 1.01e-6 (limit 1e-3) |
+| `library/BSC090N03LS` | Tolerance | pass | 46 | meas `tq` 4.05e-6 (limit 1e-3) |
+| `library/BSC090N03MS` | Tolerance | pass | 46 | meas `tq` 3.81e-6 (limit 1e-3) |
+| `library/BSC093N04LS` | Tolerance | pass | 46 | meas `tq` 1.81e-5 (limit 1e-3) |
+| `library/BSC100N03LS` | Tolerance | pass | 46 | meas `tq` 1.29e-6 (limit 1e-3) |
+| `library/BSC100N03MS` | Tolerance | pass | 46 | meas `tq` 4.69e-6 (limit 1e-3) |
+| `library/BSC100N06LS3` | Tolerance | pass | 46 | meas `tq` 9.68e-6 (limit 1e-3) |
+| `library/BSC100N10NSF` | Tolerance | pass | 41 | meas `tq` 1.67e-5 (limit 1e-3) |
+| `library/BSC105N10LSF` | Tolerance | pass | 46 | meas `tq` 8.41e-5 (limit 1e-3) |
+| `library/BSC110N06NS3` | Tolerance | pass | 41 | meas `tq` 5.44e-6 (limit 1e-3) |
+| `library/BSC118N10NS` | Tolerance | pass | 41 | meas `tq` 2.15e-5 (limit 1e-3) |
+| `library/BSC120N03LS` | Tolerance | pass | 46 | meas `tq` 1.42e-6 (limit 1e-3) |
+| `library/BSC120N03MS` | Tolerance | pass | 46 | meas `tq` 5.64e-6 (limit 1e-3) |
+| `library/BSC123N08NS3` | Tolerance | pass | 46 | meas `tq` 1.01e-5 (limit 1e-3) |
+| `library/BSC123N10LS` | Tolerance | pass | 46 | meas `tq` 4.23e-5 (limit 1e-3) |
+| `library/BSC12DN20NS3` | Tolerance | pass | 41 | meas `tq` 3.75e-6 (limit 1e-3) |
+| `library/BSC150N03LD` | Tolerance | pass | 46 | meas `tq` 1.27e-6 (limit 1e-3) |
+| `library/BSC152N10NSF` | Tolerance | pass | 41 | meas `tq` 1.78e-5 (limit 1e-3) |
+| `library/BSC159N10LSF` | Tolerance | pass | 46 | meas `tq` 3.40e-5 (limit 1e-3) |
+| `library/BSC160N10NS3` | Tolerance | pass | 46 | meas `tq` 2.10e-5 (limit 1e-3) |
+| `library/BSC16DN25NS3` | Tolerance | pass | 41 | meas `tq` 5.14e-6 (limit 1e-3) |
+| `library/BSC190N12NS3` | Tolerance | pass | 41 | meas `tq` 2.51e-5 (limit 1e-3) |
+| `library/BSC190N15NS3` | Tolerance | pass | 41 | meas `tq` 4.25e-5 (limit 1e-3) |
+| `library/BSC196N10NS` | Tolerance | pass | 41 | meas `tq` 1.20e-5 (limit 1e-3) |
+| `library/BSC205N10LS` | Tolerance | pass | 46 | meas `tq` 2.74e-5 (limit 1e-3) |
+| `library/BSC22DN20NS3` | Tolerance | pass | 41 | meas `idr` 5.48e-6 (limit 1e-3) |
+| `library/BSC240N12NS3` | Tolerance | pass | 41 | meas `tq` 1.64e-5 (limit 1e-3) |
+| `library/BSC252N10NSF` | Tolerance | pass | 41 | meas `tq` 8.73e-6 (limit 1e-3) |
+| `library/BSC265N10LSF` | Tolerance | pass | 46 | meas `tq` 1.43e-5 (limit 1e-3) |
+| `library/BSC320N20NS3` | Tolerance | pass | 41 | meas `tq` 1.01e-4 (limit 1e-3) |
+| `library/BSC340N08NS3` | Tolerance | pass | 46 | meas `tq` 1.20e-6 (limit 1e-3) |
+| `library/BSC360N15NS3` | Tolerance | pass | 41 | meas `tq` 2.97e-5 (limit 1e-3) |
+| `library/BSC440N10NS3` | Tolerance | pass | 46 | meas `idr` 1.62e-5 (limit 1e-3) |
+| `library/BSC520N15NS3` | Tolerance | pass | 41 | meas `tq` 1.86e-5 (limit 1e-3) |
+| `library/BSC600N25NS3` | Tolerance | pass | 41 | meas `tq` 2.17e-4 (limit 1e-3) |
+| `library/BSC750N10ND` | Tolerance | pass | 41 | meas `tq` 3.90e-6 (limit 1e-3) |
+| `library/BSC900N20NS3` | Tolerance | pass | 41 | meas `tq` 5.00e-6 (limit 1e-3) |
+| `library/BSF024N03LT3` | Tolerance | pass | 46 | meas `tq` 1.22e-5 (limit 1e-3) |
+| `library/BSF030NE2LQ` | Tolerance | pass | 46 | meas `tq` 3.83e-6 (limit 1e-3) |
+| `library/BSF045N03LQ3` | Tolerance | pass | 46 | meas `tq` 1.17e-5 (limit 1e-3) |
+| `library/BSF045N03MQ3` | Tolerance | pass | 46 | meas `tq` 2.21e-6 (limit 1e-3) |
+| `library/BSF050N03LQ3` | Tolerance | pass | 46 | meas `tq` 1.55e-6 (limit 1e-3) |
+| `library/BSG0811NDQ1` | Tolerance | pass | 46 | meas `tq` 1.74e-6 (limit 1e-3) |
+| `library/BSG0811NDQ2` | Tolerance | pass | 46 | meas `tq` 7.48e-7 (limit 1e-3) |
+| `library/BSH114` | Tolerance | pass | 56 | meas `idr` 2.06e-5 (limit 1e-3) |
+| `library/BSO033N03MS` | Tolerance | pass | 46 | meas `tq` 3.36e-6 (limit 1e-3) |
+| `library/BSO040N03MS` | Tolerance | pass | 46 | meas `tq` 1.01e-5 (limit 1e-3) |
+| `library/BSO051N03MS` | Tolerance | pass | 46 | meas `tq` 9.36e-6 (limit 1e-3) |
+| `library/BSO065N03MS` | Tolerance | pass | 46 | meas `tq` 1.02e-5 (limit 1e-3) |
+| `library/BSO083N03MS` | Tolerance | pass | 46 | meas `tq` 9.10e-6 (limit 1e-3) |
+| `library/BSO110N03MS` | Tolerance | pass | 46 | meas `tq` 1.02e-5 (limit 1e-3) |
+| `library/BSO130N03MS` | Tolerance | pass | 46 | meas `tq` 9.46e-6 (limit 1e-3) |
+| `library/BSO150N03MD` | Tolerance | pass | 46 | meas `tq` 7.96e-6 (limit 1e-3) |
+| `library/BSO220N03MD` | Tolerance | pass | 46 | meas `tq` 2.00e-6 (limit 1e-3) |
+| `library/BSO220N03MS` | Tolerance | pass | 46 | meas `tq` 8.37e-6 (limit 1e-3) |
+| `library/BSP89` | Tolerance | pass | 46 | meas `tq` 8.33e-5 (limit 1e-3) |
 | `library/BSS123` | Tolerance | pass | 46 | meas `igi` 1.19e-4 (limit 1e-3) |
 | `library/BSS138` | Tolerance | pass | 46 | meas `tq` 3.99e-6 (limit 1e-3) |
+| `library/BSS4130A` | Tolerance | pass | 76 | op `V(el)` 5.68e-8 (limit 1e-3) |
+| `library/BSS5130A` | Tolerance | pass | 81 | op `V(ev)` 5.68e-8 (limit 1e-3) |
 | `library/BSS84` | Tolerance | pass | 31 | meas `vsd` 4.26e-8 (limit 1e-3) |
+| `library/BSZ018NE2LS` | Tolerance | pass | 46 | meas `tq` 1.69e-6 (limit 1e-3) |
+| `library/BSZ019N03LS` | Tolerance | pass | 46 | meas `tq` 4.27e-6 (limit 1e-3) |
+| `library/BSZ031NE2LS5` | Tolerance | pass | 46 | meas `tq` 1.58e-6 (limit 1e-3) |
+| `library/BSZ035N03LS` | Tolerance | pass | 46 | meas `tq` 8.32e-6 (limit 1e-3) |
+| `library/BSZ035N03MS` | Tolerance | pass | 46 | meas `tq` 2.46e-6 (limit 1e-3) |
+| `library/BSZ036NE2LS` | Tolerance | pass | 46 | meas `tq` 2.57e-6 (limit 1e-3) |
+| `library/BSZ040N04LS` | Tolerance | pass | 46 | meas `tq` 6.70e-6 (limit 1e-3) |
+| `library/BSZ042N04NS` | Tolerance | pass | 41 | meas `tq` 1.68e-5 (limit 1e-3) |
+| `library/BSZ050N03LS` | Tolerance | pass | 46 | meas `tq` 5.47e-6 (limit 1e-3) |
+| `library/BSZ050N03MS` | Tolerance | pass | 46 | meas `tq` 4.96e-6 (limit 1e-3) |
+| `library/BSZ058N03LS` | Tolerance | pass | 46 | meas `tq` 3.96e-6 (limit 1e-3) |
+| `library/BSZ058N03MS` | Tolerance | pass | 46 | meas `tq` 6.97e-6 (limit 1e-3) |
+| `library/BSZ060NE2LS` | Tolerance | pass | 46 | meas `tq` 1.98e-7 (limit 1e-3) |
+| `library/BSZ065N03LS` | Tolerance | pass | 46 | meas `tq` 1.23e-6 (limit 1e-3) |
+| `library/BSZ065N06LS5` | Tolerance | pass | 46 | meas `tq` 8.12e-6 (limit 1e-3) |
+| `library/BSZ067N06LS3` | Tolerance | pass | 46 | meas `tq` 3.56e-5 (limit 1e-3) |
+| `library/BSZ076N06NS3` | Tolerance | pass | 41 | meas `tq` 1.38e-5 (limit 1e-3) |
+| `library/BSZ088N03LS` | Tolerance | pass | 46 | meas `tq` 3.05e-6 (limit 1e-3) |
+| `library/BSZ088N03MS` | Tolerance | pass | 46 | meas `tq` 5.22e-6 (limit 1e-3) |
+| `library/BSZ0901NS` | Tolerance | pass | 46 | meas `tq` 4.07e-6 (limit 1e-3) |
+| `library/BSZ0901NSI` | Tolerance | pass | 46 | wave `V(gq) max` 6.98e-5 (limit 5e-2) |
+| `library/BSZ0902NS` | Tolerance | pass | 46 | meas `tq` 1.87e-6 (limit 1e-3) |
+| `library/BSZ0902NSI` | Tolerance | pass | 46 | meas `tq` 2.07e-6 (limit 1e-3) |
+| `library/BSZ0904NSI` | Tolerance | pass | 46 | meas `tq` 1.56e-6 (limit 1e-3) |
+| `library/BSZ097N04LS` | Tolerance | pass | 46 | meas `tq` 2.30e-5 (limit 1e-3) |
+| `library/BSZ100N03LS` | Tolerance | pass | 46 | meas `tq` 1.45e-6 (limit 1e-3) |
+| `library/BSZ100N03MS` | Tolerance | pass | 46 | meas `tq` 1.46e-6 (limit 1e-3) |
+| `library/BSZ100N06LS3` | Tolerance | pass | 46 | meas `tq` 1.81e-5 (limit 1e-3) |
+| `library/BSZ105N04NS` | Tolerance | pass | 41 | meas `tq` 1.30e-5 (limit 1e-3) |
+| `library/BSZ110N06NS3` | Tolerance | pass | 41 | meas `tq` 1.14e-5 (limit 1e-3) |
+| `library/BSZ123N08NS3` | Tolerance | pass | 46 | meas `tq` 1.29e-5 (limit 1e-3) |
+| `library/BSZ12DN20NS3` | Tolerance | pass | 41 | meas `tq` 3.50e-6 (limit 1e-3) |
+| `library/BSZ130N03LS` | Tolerance | pass | 46 | meas `tq` 4.70e-6 (limit 1e-3) |
+| `library/BSZ130N03MS` | Tolerance | pass | 46 | meas `tq` 4.59e-6 (limit 1e-3) |
+| `library/BSZ160N10NS3` | Tolerance | pass | 46 | meas `tq` 2.49e-5 (limit 1e-3) |
+| `library/BSZ165N04NS` | Tolerance | pass | 41 | meas `tq` 5.03e-6 (limit 1e-3) |
+| `library/BSZ16DN25NS3` | Tolerance | pass | 41 | meas `tq` 5.14e-6 (limit 1e-3) |
+| `library/BSZ22DN20NS3` | Tolerance | pass | 41 | meas `idr` 5.48e-6 (limit 1e-3) |
+| `library/BSZ240N12NS3` | Tolerance | pass | 41 | meas `tq` 1.68e-5 (limit 1e-3) |
+| `library/BSZ340N08NS3` | Tolerance | pass | 46 | meas `tq` 5.50e-6 (limit 1e-3) |
+| `library/BSZ42DN25NS3` | Tolerance | pass | 41 | meas `idr` 1.94e-5 (limit 1e-3) |
+| `library/BSZ440N10NS3` | Tolerance | pass | 46 | meas `tq` 6.11e-6 (limit 1e-3) |
+| `library/BSZ520N15NS3` | Tolerance | pass | 41 | meas `tq` 1.86e-5 (limit 1e-3) |
+| `library/BSZ900N15NS3` | Tolerance | pass | 46 | meas `tq` 7.20e-6 (limit 1e-3) |
+| `library/BSZ900N20NS3` | Tolerance | pass | 41 | meas `tq` 4.36e-6 (limit 1e-3) |
+| `library/BUK9219-55A` | Tolerance | pass | 51 | meas `tq` 2.19e-6 (limit 1e-3) |
+| `library/BUK960940B` | Tolerance | pass | 46 | meas `tq` 8.55e-7 (limit 1e-3) |
+| `library/BUK9K3560E` | Tolerance | pass | 46 | meas `tq` 2.81e-7 (limit 1e-3) |
+| `library/BUK9K5260E` | Tolerance | pass | 46 | meas `tq` 8.56e-7 (limit 1e-3) |
+| `library/BUK9Y38100E` | Tolerance | pass | 37 | meas `tq` 1.98e-6 (limit 1e-3) |
+| `library/BUK9Y3R040E` | Tolerance | pass | 37 | wave `V(gq) max` 3.42e-5 (limit 5e-2) |
+| `library/BUK9Y5960E` | Tolerance | pass | 37 | meas `tq` 4.00e-7 (limit 1e-3) |
+| `library/BZX84B10VLY` | Tolerance | pass | 25 | meas `ir` 6.08e-7 (limit 1e-3) |
+| `library/BZX84B11VLY` | Tolerance | pass | 25 | meas `zzk` 5.67e-8 (limit 1e-3) |
+| `library/BZX84B12VLY` | Tolerance | pass | 25 | meas `ir` 3.34e-7 (limit 1e-3) |
+| `library/BZX84B13VLY` | Tolerance | pass | 25 | op `V(ka)` 1.52e-7 (limit 1e-3) |
+| `library/BZX84B15VLY` | Tolerance | pass | 25 | op `V(ka)` 1.79e-7 (limit 1e-3) |
+| `library/BZX84B16VLY` | Tolerance | pass | 25 | meas `ir` 3.21e-6 (limit 1e-3) |
+| `library/BZX84B18VLY` | Tolerance | pass | 25 | op `V(ka)` 7.08e-8 (limit 1e-3) |
+| `library/BZX84B20VLY` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/BZX84B22VLY` | Tolerance | pass | 25 | meas `ir` 6.63e-7 (limit 1e-3) |
+| `library/BZX84B24VLY` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/BZX84B27VLY` | Tolerance | pass | 25 | meas `ir` 1.32e-6 (limit 1e-3) |
+| `library/BZX84B30VLY` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/BZX84B33VLY` | Tolerance | pass | 25 | meas `ir` 1.08e-6 (limit 1e-3) |
+| `library/BZX84B36VLY` | Tolerance | pass | 25 | meas `ir` 6.09e-6 (limit 1e-3) |
+| `library/BZX84B6V8LY` | Tolerance | pass | 25 | meas `ir` 4.42e-7 (limit 1e-3) |
+| `library/BZX84B7V5LY` | Tolerance | pass | 25 | meas `ir` 8.84e-7 (limit 1e-3) |
+| `library/BZX84B8V2LY` | Tolerance | pass | 25 | meas `zzk` 5.60e-8 (limit 1e-3) |
+| `library/BZX84B9V1LY` | Tolerance | pass | 25 | meas `zzk` 5.63e-8 (limit 1e-3) |
 | `library/BZX84C10` | Tolerance | pass | 29 | meas `vf` 5.64e-8 (limit 1e-3) |
+| `library/BZX84C10VLY` | Tolerance | pass | 25 | meas `ir` 2.74e-7 (limit 1e-3) |
 | `library/BZX84C11` | Tolerance | pass | 29 | meas `vf` 5.64e-8 (limit 1e-3) |
+| `library/BZX84C11VLY` | Tolerance | pass | 25 | meas `ir` 8.81e-7 (limit 1e-3) |
 | `library/BZX84C12` | Tolerance | pass | 29 | op `V(ka)` 1.05e-7 (limit 1e-3) |
+| `library/BZX84C12VLY` | Tolerance | pass | 25 | meas `ir` 8.81e-7 (limit 1e-3) |
 | `library/BZX84C13` | Tolerance | pass | 29 | meas `zzk` 5.64e-8 (limit 1e-3) |
+| `library/BZX84C13VLY` | Tolerance | pass | 25 | meas `ir` 8.81e-7 (limit 1e-3) |
 | `library/BZX84C15` | Tolerance | pass | 29 | meas `ir` 1.07e-6 (limit 1e-3) |
+| `library/BZX84C15VLY` | Tolerance | pass | 25 | op `V(ka)` 1.80e-7 (limit 1e-3) |
 | `library/BZX84C16` | Tolerance | pass | 29 | meas `zzk` 5.65e-8 (limit 1e-3) |
+| `library/BZX84C16VLY` | Tolerance | pass | 25 | meas `ir` 5.46e-7 (limit 1e-3) |
 | `library/BZX84C18` | Tolerance | pass | 29 | meas `zzk` 5.66e-8 (limit 1e-3) |
+| `library/BZX84C18VLY` | Tolerance | pass | 25 | op `V(ka)` 7.11e-8 (limit 1e-3) |
 | `library/BZX84C20` | Tolerance | pass | 29 | meas `zzk` 5.66e-8 (limit 1e-3) |
+| `library/BZX84C20VLY` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
 | `library/BZX84C22` | Tolerance | pass | 29 | meas `ir` 9.61e-7 (limit 1e-3) |
+| `library/BZX84C22VLY` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
 | `library/BZX84C24` | Tolerance | pass | 29 | meas `ir` 2.34e-6 (limit 1e-3) |
+| `library/BZX84C24VLY` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
 | `library/BZX84C27` | Tolerance | pass | 29 | meas `ir` 2.13e-6 (limit 1e-3) |
+| `library/BZX84C27VLY` | Tolerance | pass | 25 | meas `ir` 3.49e-6 (limit 1e-3) |
 | `library/BZX84C2V4` | Tolerance | pass | 29 | meas `ir` 3.40e-7 (limit 1e-3) |
 | `library/BZX84C2V7` | Tolerance | pass | 29 | op `V(za)` 5.04e-7 (limit 1e-3) |
 | `library/BZX84C30` | Tolerance | pass | 29 | meas `ir` 2.12e-6 (limit 1e-3) |
+| `library/BZX84C30VLY` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
 | `library/BZX84C33` | Tolerance | pass | 29 | op `V(ka)` 9.83e-8 (limit 1e-3) |
+| `library/BZX84C33VLY` | Tolerance | pass | 25 | op `V(ka)` 6.19e-8 (limit 1e-3) |
 | `library/BZX84C36` | Tolerance | pass | 29 | meas `ir` 7.45e-7 (limit 1e-3) |
+| `library/BZX84C36VLY` | Tolerance | pass | 25 | meas `ir` 3.70e-6 (limit 1e-3) |
 | `library/BZX84C39` | Tolerance | pass | 29 | meas `ir` 2.11e-6 (limit 1e-3) |
 | `library/BZX84C3V0` | Tolerance | pass | 29 | op `V(za)` 4.68e-7 (limit 1e-3) |
 | `library/BZX84C3V3` | Tolerance | pass | 29 | meas `ir` 4.70e-7 (limit 1e-3) |
@@ -1510,17 +2003,54 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/BZX84C5V6` | Tolerance | pass | 29 | meas `ir` 1.96e-7 (limit 1e-3) |
 | `library/BZX84C6V2` | Tolerance | pass | 29 | meas `ir` 3.91e-7 (limit 1e-3) |
 | `library/BZX84C6V8` | Tolerance | pass | 29 | meas `ir` 3.91e-7 (limit 1e-3) |
+| `library/BZX84C6V8LY` | Tolerance | pass | 25 | meas `ir` 4.42e-7 (limit 1e-3) |
 | `library/BZX84C7V5` | Tolerance | pass | 29 | meas `vf` 5.64e-8 (limit 1e-3) |
+| `library/BZX84C7V5LY` | Tolerance | pass | 25 | meas `zzk` 5.63e-8 (limit 1e-3) |
 | `library/BZX84C8V2` | Tolerance | pass | 29 | meas `vf` 5.64e-8 (limit 1e-3) |
+| `library/BZX84C8V2LY` | Tolerance | pass | 25 | meas `ir` 8.84e-7 (limit 1e-3) |
 | `library/BZX84C9V1` | Tolerance | pass | 29 | meas `ir` 2.95e-7 (limit 1e-3) |
-| `library/C3M0065090D` | Tolerance | pass | 41 | meas `tq` 7.65e-5 (limit 1e-3) |
-| `library/C3M0280090D` | Tolerance | pass | 41 | meas `idr` 7.29e-5 (limit 1e-3) |
+| `library/BZX84C9V1LY` | Tolerance | pass | 25 | meas `zzk` 5.64e-8 (limit 1e-3) |
+| `library/C3M0065090D` | Tolerance | pass | 41 | meas `tq` 8.11e-5 (limit 1e-3) |
+| `library/C3M0280090D` | Tolerance | pass | 41 | meas `idr` 1.59e-4 (limit 1e-3) |
+| `library/CDZV10B` | Tolerance | pass | 25 | meas `ir` 5.48e-7 (limit 1e-3) |
+| `library/CDZV11B` | Tolerance | pass | 25 | meas `zzk` 5.61e-8 (limit 1e-3) |
+| `library/CDZV12B` | Tolerance | pass | 25 | meas `zzk` 5.63e-8 (limit 1e-3) |
+| `library/CDZV13B` | Tolerance | pass | 25 | meas `ir` 1.21e-6 (limit 1e-3) |
+| `library/CDZV15B` | Tolerance | pass | 25 | meas `zzk` 5.64e-8 (limit 1e-3) |
+| `library/CDZV16B` | Tolerance | pass | 25 | meas `ir` 1.76e-6 (limit 1e-3) |
+| `library/CDZV18B` | Tolerance | pass | 25 | meas `zzk` 5.63e-8 (limit 1e-3) |
+| `library/CDZV20B` | Tolerance | pass | 25 | meas `zzk` 5.64e-8 (limit 1e-3) |
+| `library/CDZV22B` | Tolerance | pass | 25 | meas `ir` 4.58e-6 (limit 1e-3) |
+| `library/CDZV24B` | Tolerance | pass | 25 | meas `ir` 3.49e-6 (limit 1e-3) |
+| `library/CDZV27B` | Tolerance | pass | 25 | meas `ir` 4.56e-6 (limit 1e-3) |
+| `library/CDZV30B` | Tolerance | pass | 25 | meas `zzk` 5.66e-8 (limit 1e-3) |
+| `library/CDZV33B` | Tolerance | pass | 25 | meas `zzk` 5.67e-8 (limit 1e-3) |
+| `library/CDZV36B` | Tolerance | pass | 25 | meas `ir` 2.38e-6 (limit 1e-3) |
+| `library/CDZV6_2B` | Tolerance | pass | 25 | meas `ir` 4.43e-7 (limit 1e-3) |
+| `library/CDZV6_8B` | Tolerance | pass | 25 | meas `ir` 4.43e-7 (limit 1e-3) |
+| `library/CDZV7_5B` | Tolerance | pass | 25 | meas `ir` 1.05e-6 (limit 1e-3) |
+| `library/CDZV8_2B` | Tolerance | pass | 25 | meas `ir` 2.75e-7 (limit 1e-3) |
+| `library/CDZV9_1B` | Tolerance | pass | 25 | meas `zzk` 5.62e-8 (limit 1e-3) |
 | `library/CERRES_4M` | Tolerance | pass | 17 | wave `Ix(x1:b) max` 6.68e-13 (limit 5e-2) |
+| `library/CMDSH-4E` | Tolerance | pass | 32 | meas `ict` 4.28e-7 (limit 1e-3) |
+| `library/CMDSH2-3` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/CSD17506Q5A` | Tolerance | pass | 46 | meas `tq` 1.03e-6 (limit 1e-3) |
+| `library/CSD17556Q5B` | Tolerance | pass | 46 | meas `tq` 4.80e-6 (limit 1e-3) |
 | `library/D44H11` | Tolerance | pass | 52 | op `V(ev)` 5.67e-8 (limit 1e-3) |
 | `library/D45H11` | Tolerance | pass | 52 | meas `vbe` 5.66e-8 (limit 1e-3) |
+| `library/DAN202K` | Tolerance | pass | 31 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/DAN202UM` | Tolerance | pass | 31 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/DAN217` | Tolerance | pass | 31 | meas `irv` 3.38e-7 (limit 1e-3) |
+| `library/DAN217UM` | Tolerance | pass | 31 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/DAN222WM` | Tolerance | pass | 31 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/DAP202K` | Tolerance | pass | 31 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/DAP202UM` | Tolerance | pass | 31 | meas `irv` 1.67e-7 (limit 1e-3) |
+| `library/DAP222WM` | Tolerance | pass | 31 | meas `irv` 1.67e-7 (limit 1e-3) |
 | `library/DC_motor` | Tolerance | pass | 29 | meas `tau` 9.50e-13 (limit 1e-3) |
+| `library/DFLS160` | Tolerance | pass | 32 | meas `irv` 4.01e-7 (limit 1e-3) |
+| `library/DFLS220L` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
 | `library/DMG2302U` | Tolerance | pass | 46 | meas `tq` 3.20e-6 (limit 1e-3) |
-| `library/DMP2305U` | Tolerance | pass | 46 | meas `tq` 9.86e-8 (limit 1e-3) |
+| `library/DMP2305U` | Tolerance | pass | 46 | meas `tq` 2.32e-7 (limit 1e-3) |
 | `library/DRV5023AJ` | Tolerance | pass | 18 | meas `td` 3.32e-4 (limit 1e-2) |
 | `library/DRV5023BI` | Tolerance | pass | 18 | meas `td` 2.28e-4 (limit 1e-2) |
 | `library/DRV5023FA` | Tolerance | pass | 18 | meas `td` 2.72e-4 (limit 1e-2) |
@@ -1530,12 +2060,107 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/DRV5055A2` | Tolerance | pass | 13 | meas `s33` 1.04e-15 (limit 1e-3) |
 | `library/DRV5055A3` | Tolerance | pass | 13 | meas `s33` 2.20e-15 (limit 1e-3) |
 | `library/DRV5055A4` | Tolerance | pass | 13 | meas `s5` 1.81e-15 (limit 1e-3) |
+| `library/EDZV10B` | Tolerance | pass | 25 | meas `ir` 5.48e-7 (limit 1e-3) |
+| `library/EDZV11B` | Tolerance | pass | 25 | meas `ir` 1.55e-6 (limit 1e-3) |
+| `library/EDZV12B` | Tolerance | pass | 25 | meas `ir` 1.21e-6 (limit 1e-3) |
+| `library/EDZV13B` | Tolerance | pass | 25 | meas `zzk` 5.63e-8 (limit 1e-3) |
+| `library/EDZV15B` | Tolerance | pass | 25 | meas `ir` 1.76e-6 (limit 1e-3) |
+| `library/EDZV16B` | Tolerance | pass | 25 | meas `zzk` 5.63e-8 (limit 1e-3) |
+| `library/EDZV18B` | Tolerance | pass | 25 | meas `ir` 1.21e-6 (limit 1e-3) |
+| `library/EDZV20B` | Tolerance | pass | 25 | meas `ir` 7.81e-7 (limit 1e-3) |
+| `library/EDZV22B` | Tolerance | pass | 25 | meas `ir` 1.09e-6 (limit 1e-3) |
+| `library/EDZV24B` | Tolerance | pass | 25 | meas `ir` 2.40e-6 (limit 1e-3) |
+| `library/EDZV27B` | Tolerance | pass | 25 | meas `zzk` 5.66e-8 (limit 1e-3) |
+| `library/EDZV30B` | Tolerance | pass | 25 | meas `zzk` 5.67e-8 (limit 1e-3) |
+| `library/EDZV33B` | Tolerance | pass | 25 | meas `ir` 1.31e-6 (limit 1e-3) |
+| `library/EDZV36B` | Tolerance | pass | 25 | meas `ir` 5.84e-6 (limit 1e-3) |
+| `library/EDZV6_2B` | Tolerance | pass | 25 | meas `ir` 1.38e-7 (limit 1e-3) |
+| `library/EDZV6_8B` | Tolerance | pass | 25 | meas `ir` 3.05e-7 (limit 1e-3) |
+| `library/EDZV7_5B` | Tolerance | pass | 25 | meas `ir` 1.05e-6 (limit 1e-3) |
+| `library/EDZV8_2B` | Tolerance | pass | 25 | meas `zzk` 5.62e-8 (limit 1e-3) |
+| `library/EDZV9_1B` | Tolerance | pass | 25 | meas `ir` 8.83e-7 (limit 1e-3) |
 | `library/EE25_N87_50T` | Tolerance | pass | 20 | meas `b8` 3.23e-7 (limit 1e-3) |
+| `library/EMN11` | Tolerance | pass | 31 | meas `irv` 5.63e-7 (limit 1e-3) |
+| `library/EMP11` | Tolerance | pass | 31 | meas `vf0` 5.68e-8 (limit 1e-3) |
 | `library/EPC2001C` | Tolerance | pass | 42 | meas `igi` 1.16e-5 (limit 1e-3) |
 | `library/EPC2036` | Tolerance | pass | 42 | meas `tq` 1.61e-5 (limit 1e-3) |
 | `library/EPC2045` | Tolerance | pass | 42 | meas `tq` 5.26e-5 (limit 1e-3) |
+| `library/ES1D` | Tolerance | pass | 31 | meas `vf0` 5.68e-8 (limit 1e-3) |
 | `library/FC135_32K768` | Tolerance | pass | 37 | meas `esr` 1.29e-13 (limit 1e-3) |
+| `library/FDB045AN08A0` | Tolerance | pass | 37 | meas `tq` 2.17e-6 (limit 1e-3) |
+| `library/FDB2532` | Tolerance | pass | 37 | meas `tq` 7.30e-6 (limit 1e-3) |
+| `library/FDB3682` | Tolerance | pass | 37 | meas `tq` 2.53e-6 (limit 1e-3) |
+| `library/FDB8030L` | Tolerance | pass | 46 | wave `V(gq) max` 1.05e-5 (limit 5e-2) |
+| `library/FDC2512` | Tolerance | pass | 46 | meas `tq` 5.95e-6 (limit 1e-3) |
+| `library/FDC5614P` | Tolerance | pass | 41 | meas `tq` 1.98e-6 (limit 1e-3) |
+| `library/FDC638P` | Tolerance | pass | 41 | meas `tq` 7.94e-7 (limit 1e-3) |
+| `library/FDD4141` | Tolerance | pass | 41 | wave `V(gq) max` 2.33e-5 (limit 5e-2) |
+| `library/FDH210N08` | Tolerance | pass | 41 | meas `tq` 6.61e-5 (limit 1e-3) |
+| `library/FDMC3612` | Tolerance | pass | 46 | meas `tq` 5.78e-6 (limit 1e-3) |
+| `library/FDMC8462` | Tolerance | pass | 46 | meas `tq` 4.35e-6 (limit 1e-3) |
+| `library/FDMS3615SQ1` | Tolerance | pass | 46 | meas `tq` 1.94e-6 (limit 1e-3) |
+| `library/FDMS3615SQ2` | Tolerance | pass | 46 | meas `tq` 2.38e-6 (limit 1e-3) |
+| `library/FDMS3622SQ1` | Tolerance | pass | 46 | meas `tq` 1.78e-5 (limit 1e-3) |
+| `library/FDMS3622SQ2` | Tolerance | pass | 46 | meas `tq` 1.51e-5 (limit 1e-3) |
+| `library/FDMS8027S` | Tolerance | pass | 46 | meas `tq` 7.62e-6 (limit 1e-3) |
+| `library/FDMS86500DC` | Tolerance | pass | 46 | meas `tq` 4.54e-5 (limit 1e-3) |
+| `library/FDPC8014SQ1` | Tolerance | pass | 46 | meas `tq` 2.05e-5 (limit 1e-3) |
+| `library/FDR4420A` | Tolerance | pass | 46 | meas `tq` 2.07e-7 (limit 1e-3) |
+| `library/FDR6580` | Tolerance | pass | 46 | meas `tq` 7.80e-7 (limit 1e-3) |
+| `library/FDR840P` | Tolerance | pass | 41 | meas `vsd` 4.26e-8 (limit 1e-3) |
+| `library/FDS2734` | Tolerance | pass | 46 | meas `tq` 4.89e-6 (limit 1e-3) |
+| `library/FDS3570` | Tolerance | pass | 46 | meas `tq` 5.62e-6 (limit 1e-3) |
+| `library/FDS3580` | Tolerance | pass | 46 | meas `tq` 4.41e-6 (limit 1e-3) |
+| `library/FDS3812` | Tolerance | pass | 46 | meas `tq` 3.98e-6 (limit 1e-3) |
+| `library/FDS4072N3` | Tolerance | pass | 46 | meas `tq` 2.56e-6 (limit 1e-3) |
+| `library/FDS4410` | Tolerance | pass | 46 | meas `tq` 4.87e-7 (limit 1e-3) |
+| `library/FDS4435A` | Tolerance | pass | 41 | meas `tq` 5.12e-7 (limit 1e-3) |
+| `library/FDS4465` | Tolerance | pass | 46 | meas `tq` 1.91e-6 (limit 1e-3) |
+| `library/FDS4559_N` | Tolerance | pass | 46 | meas `tq` 3.90e-6 (limit 1e-3) |
+| `library/FDS4559_P` | Tolerance | pass | 41 | meas `tq` 2.00e-6 (limit 1e-3) |
+| `library/FDS4685` | Tolerance | pass | 41 | meas `tq` 9.76e-7 (limit 1e-3) |
+| `library/FDS4885C_N` | Tolerance | pass | 46 | meas `tq` 5.48e-7 (limit 1e-3) |
+| `library/FDS4885C_P` | Tolerance | pass | 41 | meas `tq` 1.59e-6 (limit 1e-3) |
+| `library/FDS4953` | Tolerance | pass | 41 | meas `tq` 5.10e-7 (limit 1e-3) |
+| `library/FDS5670` | Tolerance | pass | 46 | meas `tq` 4.38e-6 (limit 1e-3) |
+| `library/FDS5680` | Tolerance | pass | 46 | meas `tq` 3.94e-6 (limit 1e-3) |
+| `library/FDS5690` | Tolerance | pass | 46 | meas `tq` 2.43e-6 (limit 1e-3) |
+| `library/FDS6294` | Tolerance | pass | 46 | meas `tq` 2.92e-7 (limit 1e-3) |
+| `library/FDS6375` | Tolerance | pass | 41 | meas `tq` 1.51e-6 (limit 1e-3) |
+| `library/FDS6570A` | Tolerance | pass | 46 | meas `tq` 2.51e-6 (limit 1e-3) |
+| `library/FDS6574A` | Tolerance | pass | 51 | meas `tq` 1.35e-6 (limit 1e-3) |
+| `library/FDS6575` | Tolerance | pass | 41 | meas `tq` 2.50e-6 (limit 1e-3) |
+| `library/FDS6576` | Tolerance | pass | 41 | wave `V(gq) max` 5.37e-6 (limit 5e-2) |
+| `library/FDS6612A` | Tolerance | pass | 46 | meas `tq` 5.52e-7 (limit 1e-3) |
+| `library/FDS6614A` | Tolerance | pass | 46 | meas `tq` 6.70e-7 (limit 1e-3) |
+| `library/FDS6630A` | Tolerance | pass | 46 | meas `tq` 2.87e-7 (limit 1e-3) |
+| `library/FDS6670A` | Tolerance | pass | 46 | wave `V(gq) max` 5.92e-6 (limit 5e-2) |
+| `library/FDS6675` | Tolerance | pass | 41 | meas `tq` 4.44e-7 (limit 1e-3) |
+| `library/FDS6680` | Tolerance | pass | 46 | meas `tq` 4.66e-7 (limit 1e-3) |
+| `library/FDS6680A` | Tolerance | pass | 46 | meas `tq` 5.96e-7 (limit 1e-3) |
+| `library/FDS6685` | Tolerance | pass | 41 | meas `tq` 4.35e-7 (limit 1e-3) |
+| `library/FDS6690A` | Tolerance | pass | 46 | meas `tq` 7.28e-7 (limit 1e-3) |
+| `library/FDS6875` | Tolerance | pass | 41 | meas `tq` 1.25e-6 (limit 1e-3) |
+| `library/FDS6890A` | Tolerance | pass | 46 | meas `tq` 1.23e-6 (limit 1e-3) |
+| `library/FDS6911` | Tolerance | pass | 46 | meas `tq` 9.17e-7 (limit 1e-3) |
+| `library/FDS6912` | Tolerance | pass | 46 | meas `tq` 4.00e-7 (limit 1e-3) |
+| `library/FDS6912A` | Tolerance | pass | 46 | meas `tq` 5.33e-7 (limit 1e-3) |
+| `library/FDS6930A` | Tolerance | pass | 46 | meas `tq` 2.87e-7 (limit 1e-3) |
+| `library/FDS6961A` | Tolerance | pass | 46 | meas `tq` 5.28e-7 (limit 1e-3) |
+| `library/FDS6975` | Tolerance | pass | 41 | meas `tq` 1.74e-7 (limit 1e-3) |
+| `library/FDS8962C_N` | Tolerance | pass | 46 | meas `tq` 1.24e-6 (limit 1e-3) |
+| `library/FDS8962C_P` | Tolerance | pass | 41 | meas `tq` 6.74e-7 (limit 1e-3) |
+| `library/FDS9933A` | Tolerance | pass | 41 | meas `tq` 7.36e-7 (limit 1e-3) |
+| `library/FDS9934_N` | Tolerance | pass | 46 | meas `tq` 7.04e-7 (limit 1e-3) |
+| `library/FDS9934_P` | Tolerance | pass | 41 | meas `tq` 3.03e-7 (limit 1e-3) |
+| `library/FDW2503NZ` | Tolerance | pass | 46 | meas `tq` 7.44e-7 (limit 1e-3) |
+| `library/FDZ5047N` | Tolerance | pass | 46 | meas `tq` 8.65e-7 (limit 1e-3) |
+| `library/FDZ7064N` | Tolerance | pass | 46 | wave `V(gq) max` 7.88e-6 (limit 5e-2) |
 | `library/FILM_1U_63V` | Tolerance | pass | 26 | meas `fsrf2` 4.55e-7 (limit 1e-3) |
+| `library/FMN1` | Tolerance | pass | 31 | meas `irv` 5.66e-7 (limit 1e-3) |
+| `library/FMP1` | Tolerance | pass | 31 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/FQB11P06` | Tolerance | pass | 41 | meas `tq` 2.36e-6 (limit 1e-3) |
+| `library/FQB55N10` | Tolerance | pass | 41 | meas `tq` 2.23e-5 (limit 1e-3) |
 | `library/FQP30N06L` | Tolerance | pass | 46 | meas `tq` 9.19e-6 (limit 1e-3) |
 | `library/FUSE_F1A` | Tolerance | pass | 74 | wave `Ix(x2:b) nrms` 3.45e-4 (limit 5e-3) |
 | `library/G5V_1_DC5` | Tolerance | pass | 88 | meas `top` 3.92e-3 (limit 5e-3) |
@@ -1546,6 +2171,19 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/GenericBuckBoost` | Tolerance | pass | 19 | meas `ripplea` 7.68e-2 (limit 4e-1) |
 | `library/GenericOpAmp` | Tolerance | pass | 19 | meas `vol` 4.06e-10 (limit 1e-3) |
 | `library/GenericOpAmp_ac` | Tolerance | pass | 17 | meas `aol` 2.20e-12 (limit 1e-3) |
+| `library/HAT1023R` | Tolerance | pass | 41 | meas `tq` 9.66e-6 (limit 1e-3) |
+| `library/HAT1072H` | Tolerance | pass | 41 | meas `tq` 2.83e-6 (limit 1e-3) |
+| `library/HAT2044R` | Tolerance | pass | 46 | meas `tq` 1.13e-6 (limit 1e-3) |
+| `library/HAT2160H` | Tolerance | pass | 46 | meas `tq` 1.01e-6 (limit 1e-3) |
+| `library/HAT2164H` | Tolerance | pass | 46 | meas `tq` 1.31e-7 (limit 1e-3) |
+| `library/HAT2165H` | Tolerance | pass | 46 | meas `tq` 2.73e-7 (limit 1e-3) |
+| `library/HAT2166H` | Tolerance | pass | 46 | meas `tq` 5.18e-7 (limit 1e-3) |
+| `library/HAT2167H` | Tolerance | pass | 46 | meas `tq` 5.31e-7 (limit 1e-3) |
+| `library/HAT2168H` | Tolerance | pass | 46 | meas `tq` 4.88e-7 (limit 1e-3) |
+| `library/HAT2244WP` | Tolerance | pass | 46 | meas `tq` 3.01e-5 (limit 1e-3) |
+| `library/HUFA76413DK8T` | Tolerance | pass | 47 | meas `tq` 2.14e-5 (limit 1e-3) |
+| `library/HUFA76645` | Tolerance | pass | 42 | meas `tq` 1.13e-5 (limit 1e-3) |
+| `library/IMN10` | Tolerance | pass | 31 | meas `irv` 1.65e-6 (limit 1e-3) |
 | `library/INA128` | Tolerance | pass | 30 | wave `V(osr) nrms` 3.94e-4 (limit 5e-3) |
 | `library/INA128_ac` | Tolerance | pass | 17 | meas `bw1` 3.53e-10 (limit 1e-3) |
 | `library/INA128_inoise` | Tolerance | pass | 6 | meas `vni` 3.62e-8 (limit 1e-3) |
@@ -1563,23 +2201,377 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/INA333_ac` | Tolerance | pass | 22 | meas `bw1000` 1.25e-10 (limit 1e-3) |
 | `library/INA333_inoise` | Tolerance | pass | 6 | meas `vni` 3.62e-8 (limit 1e-3) |
 | `library/INA333_noise` | Tolerance | pass | 5 | meas `en` 3.55e-8 (limit 1e-3) |
+| `library/IPA028N08N3` | Tolerance | pass | 46 | meas `tq` 1.37e-5 (limit 1e-3) |
+| `library/IPA030N10N3` | Tolerance | pass | 46 | meas `tq` 2.21e-5 (limit 1e-3) |
+| `library/IPA032N06N3` | Tolerance | pass | 41 | meas `tq` 1.56e-5 (limit 1e-3) |
+| `library/IPA037N08N3` | Tolerance | pass | 46 | meas `tq` 1.52e-5 (limit 1e-3) |
+| `library/IPA045N10N3` | Tolerance | pass | 46 | meas `tq` 2.90e-5 (limit 1e-3) |
+| `library/IPA057N06N3` | Tolerance | pass | 41 | meas `tq` 7.13e-6 (limit 1e-3) |
+| `library/IPA057N08N3` | Tolerance | pass | 46 | meas `tq` 1.47e-5 (limit 1e-3) |
+| `library/IPA086N10N3` | Tolerance | pass | 46 | meas `tq` 2.29e-5 (limit 1e-3) |
+| `library/IPA093N06N3` | Tolerance | pass | 41 | meas `tq` 7.57e-6 (limit 1e-3) |
+| `library/IPA100N08N3` | Tolerance | pass | 46 | meas `tq` 1.09e-5 (limit 1e-3) |
+| `library/IPA105N15N3` | Tolerance | pass | 46 | meas `tq` 1.17e-4 (limit 1e-3) |
+| `library/IPA126N10N3` | Tolerance | pass | 46 | meas `tq` 1.57e-5 (limit 1e-3) |
+| `library/IPA180N10N3` | Tolerance | pass | 46 | meas `tq` 1.42e-5 (limit 1e-3) |
+| `library/IPB009N03L` | Tolerance | pass | 46 | meas `tq` 7.02e-6 (limit 1e-3) |
+| `library/IPB011N04L` | Tolerance | pass | 46 | meas `tq` 1.52e-5 (limit 1e-3) |
+| `library/IPB015N04L` | Tolerance | pass | 46 | meas `tq` 1.78e-5 (limit 1e-3) |
+| `library/IPB015N04N` | Tolerance | pass | 41 | meas `tq` 1.50e-5 (limit 1e-3) |
+| `library/IPB016N06L3` | Tolerance | pass | 46 | meas `tq` 8.86e-6 (limit 1e-3) |
+| `library/IPB017N06N3` | Tolerance | pass | 41 | meas `tq` 1.58e-5 (limit 1e-3) |
+| `library/IPB019N06L3` | Tolerance | pass | 46 | meas `tq` 8.04e-6 (limit 1e-3) |
+| `library/IPB019N08N3` | Tolerance | pass | 46 | meas `tq` 1.49e-5 (limit 1e-3) |
+| `library/IPB020N04N` | Tolerance | pass | 41 | meas `tq` 2.06e-5 (limit 1e-3) |
+| `library/IPB020NE7N3` | Tolerance | pass | 41 | meas `tq` 1.72e-5 (limit 1e-3) |
+| `library/IPB021N06N3` | Tolerance | pass | 41 | meas `tq` 1.42e-5 (limit 1e-3) |
+| `library/IPB022N04L` | Tolerance | pass | 46 | meas `tq` 2.60e-5 (limit 1e-3) |
+| `library/IPB023N04N` | Tolerance | pass | 41 | meas `tq` 1.74e-5 (limit 1e-3) |
+| `library/IPB023N06N3` | Tolerance | pass | 41 | meas `tq` 1.57e-5 (limit 1e-3) |
+| `library/IPB025N08N3` | Tolerance | pass | 46 | meas `tq` 1.32e-5 (limit 1e-3) |
+| `library/IPB025N10N3` | Tolerance | pass | 46 | meas `tq` 2.09e-5 (limit 1e-3) |
+| `library/IPB027N10N3` | Tolerance | pass | 46 | meas `tq` 2.17e-5 (limit 1e-3) |
+| `library/IPB029N06N3` | Tolerance | pass | 41 | meas `tq` 1.29e-5 (limit 1e-3) |
+| `library/IPB030N08N3` | Tolerance | pass | 46 | meas `tq` 1.62e-5 (limit 1e-3) |
+| `library/IPB031NE7N3` | Tolerance | pass | 41 | meas `tq` 1.55e-5 (limit 1e-3) |
+| `library/IPB034N03L` | Tolerance | pass | 46 | meas `tq` 8.94e-6 (limit 1e-3) |
+| `library/IPB034N06L3` | Tolerance | pass | 46 | meas `tq` 4.20e-6 (limit 1e-3) |
+| `library/IPB034N06N3` | Tolerance | pass | 41 | meas `tq` 1.12e-5 (limit 1e-3) |
+| `library/IPB035N08N3` | Tolerance | pass | 46 | meas `tq` 1.45e-5 (limit 1e-3) |
+| `library/IPB036N12N3` | Tolerance | pass | 41 | meas `tq` 4.09e-5 (limit 1e-3) |
+| `library/IPB037N06N3` | Tolerance | pass | 41 | meas `tq` 1.11e-5 (limit 1e-3) |
+| `library/IPB039N04L` | Tolerance | pass | 46 | meas `tq` 3.93e-5 (limit 1e-3) |
+| `library/IPB039N10N3` | Tolerance | pass | 46 | meas `tq` 2.85e-5 (limit 1e-3) |
+| `library/IPB041N04N` | Tolerance | pass | 41 | meas `tq` 1.27e-5 (limit 1e-3) |
+| `library/IPB042N03L` | Tolerance | pass | 46 | meas `tq` 9.38e-6 (limit 1e-3) |
+| `library/IPB042N10N3` | Tolerance | pass | 46 | meas `tq` 2.47e-5 (limit 1e-3) |
+| `library/IPB049N06L3` | Tolerance | pass | 46 | meas `tq` 3.00e-6 (limit 1e-3) |
+| `library/IPB049NE7N3` | Tolerance | pass | 41 | meas `tq` 1.07e-5 (limit 1e-3) |
+| `library/IPB052N04N` | Tolerance | pass | 41 | meas `tq` 1.05e-5 (limit 1e-3) |
+| `library/IPB054N06N3` | Tolerance | pass | 41 | meas `tq` 7.13e-6 (limit 1e-3) |
+| `library/IPB054N08N3` | Tolerance | pass | 46 | meas `tq` 1.41e-5 (limit 1e-3) |
+| `library/IPB055N03L` | Tolerance | pass | 46 | meas `tq` 7.66e-6 (limit 1e-3) |
+| `library/IPB065N03L` | Tolerance | pass | 46 | meas `tq` 5.53e-6 (limit 1e-3) |
+| `library/IPB065N15N3` | Tolerance | pass | 46 | meas `tq` 1.46e-4 (limit 1e-3) |
+| `library/IPB067N08N3` | Tolerance | pass | 46 | meas `tq` 1.29e-5 (limit 1e-3) |
+| `library/IPB072N15N3` | Tolerance | pass | 46 | meas `tq` 1.66e-4 (limit 1e-3) |
+| `library/IPB075N04L` | Tolerance | pass | 46 | meas `tq` 2.43e-5 (limit 1e-3) |
+| `library/IPB080N03L` | Tolerance | pass | 46 | meas `tq` 4.23e-6 (limit 1e-3) |
+| `library/IPB081N06L3` | Tolerance | pass | 46 | meas `tq` 1.85e-6 (limit 1e-3) |
+| `library/IPB083N10N3` | Tolerance | pass | 46 | meas `tq` 1.57e-5 (limit 1e-3) |
+| `library/IPB090N06N3` | Tolerance | pass | 41 | meas `tq` 6.44e-6 (limit 1e-3) |
+| `library/IPB093N04L` | Tolerance | pass | 46 | meas `tq` 3.48e-5 (limit 1e-3) |
+| `library/IPB096N03L` | Tolerance | pass | 46 | meas `tq` 2.62e-6 (limit 1e-3) |
+| `library/IPB097N08N3` | Tolerance | pass | 46 | meas `tq` 1.12e-5 (limit 1e-3) |
+| `library/IPB107N20N3` | Tolerance | pass | 41 | meas `tq` 6.92e-5 (limit 1e-3) |
+| `library/IPB108N15N3` | Tolerance | pass | 46 | meas `tq` 9.27e-5 (limit 1e-3) |
+| `library/IPB114N03L` | Tolerance | pass | 46 | meas `tq` 3.04e-6 (limit 1e-3) |
+| `library/IPB123N10N3` | Tolerance | pass | 46 | meas `tq` 1.33e-5 (limit 1e-3) |
+| `library/IPB136N08N3` | Tolerance | pass | 46 | meas `tq` 9.15e-6 (limit 1e-3) |
+| `library/IPB144N12N3` | Tolerance | pass | 41 | meas `tq` 2.35e-5 (limit 1e-3) |
+| `library/IPB147N03L` | Tolerance | pass | 46 | meas `tq` 4.12e-6 (limit 1e-3) |
+| `library/IPB200N25N3` | Tolerance | pass | 41 | meas `tq` 2.95e-5 (limit 1e-3) |
+| `library/IPB230N06L3` | Tolerance | pass | 46 | meas `tq` 3.60e-7 (limit 1e-3) |
+| `library/IPB260N06N3` | Tolerance | pass | 41 | meas `tq` 2.06e-6 (limit 1e-3) |
+| `library/IPB320N20N3` | Tolerance | pass | 41 | meas `tq` 8.65e-5 (limit 1e-3) |
+| `library/IPB530N15N3` | Tolerance | pass | 41 | meas `tq` 1.15e-5 (limit 1e-3) |
+| `library/IPB600N25N3` | Tolerance | pass | 41 | meas `tq` 2.17e-4 (limit 1e-3) |
+| `library/IPD031N03L` | Tolerance | pass | 46 | meas `tq` 9.10e-6 (limit 1e-3) |
+| `library/IPD031N06L3` | Tolerance | pass | 46 | meas `tq` 4.23e-6 (limit 1e-3) |
+| `library/IPD034N06N3` | Tolerance | pass | 41 | meas `tq` 1.26e-5 (limit 1e-3) |
+| `library/IPD035N06L3` | Tolerance | pass | 46 | meas `tq` 6.52e-6 (limit 1e-3) |
+| `library/IPD036N04L` | Tolerance | pass | 46 | meas `tq` 2.49e-5 (limit 1e-3) |
+| `library/IPD038N04N` | Tolerance | pass | 41 | meas `tq` 1.33e-5 (limit 1e-3) |
+| `library/IPD038N06N3` | Tolerance | pass | 41 | meas `tq` 1.10e-5 (limit 1e-3) |
+| `library/IPD040N03L` | Tolerance | pass | 46 | meas `tq` 1.14e-5 (limit 1e-3) |
+| `library/IPD048N06L3` | Tolerance | pass | 46 | meas `tq` 2.37e-6 (limit 1e-3) |
+| `library/IPD050N03L` | Tolerance | pass | 46 | meas `tq` 7.70e-6 (limit 1e-3) |
+| `library/IPD053N06N3` | Tolerance | pass | 41 | meas `tq` 6.41e-6 (limit 1e-3) |
+| `library/IPD053N08N3` | Tolerance | pass | 46 | meas `tq` 1.35e-5 (limit 1e-3) |
+| `library/IPD060N03L` | Tolerance | pass | 46 | meas `tq` 6.03e-6 (limit 1e-3) |
+| `library/IPD068N10N3` | Tolerance | pass | 46 | meas `tq` 1.85e-5 (limit 1e-3) |
+| `library/IPD075N03L` | Tolerance | pass | 46 | meas `tq` 5.01e-6 (limit 1e-3) |
+| `library/IPD079N06L3` | Tolerance | pass | 46 | meas `tq` 2.17e-6 (limit 1e-3) |
+| `library/IPD082N10N3` | Tolerance | pass | 46 | meas `tq` 1.78e-5 (limit 1e-3) |
+| `library/IPD088N04L` | Tolerance | pass | 46 | meas `tq` 1.65e-5 (limit 1e-3) |
+| `library/IPD088N06N3` | Tolerance | pass | 41 | meas `tq` 6.87e-6 (limit 1e-3) |
+| `library/IPD090N03L` | Tolerance | pass | 46 | meas `tq` 2.68e-6 (limit 1e-3) |
+| `library/IPD096N08N3` | Tolerance | pass | 46 | meas `tq` 1.13e-5 (limit 1e-3) |
+| `library/IPD105N03L` | Tolerance | pass | 46 | meas `tq` 3.62e-6 (limit 1e-3) |
+| `library/IPD105N04L` | Tolerance | pass | 46 | meas `tq` 1.42e-5 (limit 1e-3) |
+| `library/IPD110N12N3` | Tolerance | pass | 41 | meas `tq` 2.12e-5 (limit 1e-3) |
+| `library/IPD122N10N3` | Tolerance | pass | 46 | meas `tq` 1.49e-5 (limit 1e-3) |
+| `library/IPD135N03L` | Tolerance | pass | 46 | meas `tq` 2.97e-6 (limit 1e-3) |
+| `library/IPD135N08N3` | Tolerance | pass | 46 | meas `tq` 9.15e-6 (limit 1e-3) |
+| `library/IPD160N04L` | Tolerance | pass | 46 | meas `tq` 4.83e-6 (limit 1e-3) |
+| `library/IPD180N10N3` | Tolerance | pass | 46 | meas `tq` 1.43e-5 (limit 1e-3) |
+| `library/IPD200N15N3` | Tolerance | pass | 46 | meas `tq` 3.44e-5 (limit 1e-3) |
+| `library/IPD220N06L3` | Tolerance | pass | 46 | meas `tq` 5.53e-7 (limit 1e-3) |
+| `library/IPD250N06N3` | Tolerance | pass | 41 | meas `tq` 2.01e-6 (limit 1e-3) |
+| `library/IPD320N20N3` | Tolerance | pass | 41 | meas `tq` 1.01e-4 (limit 1e-3) |
+| `library/IPD530N15N3` | Tolerance | pass | 41 | meas `tq` 1.35e-5 (limit 1e-3) |
+| `library/IPD600N25N3` | Tolerance | pass | 41 | meas `tq` 2.19e-4 (limit 1e-3) |
+| `library/IPF050N03L` | Tolerance | pass | 46 | meas `tq` 7.70e-6 (limit 1e-3) |
+| `library/IPF060N03L` | Tolerance | pass | 46 | meas `tq` 6.10e-6 (limit 1e-3) |
+| `library/IPF075N03L` | Tolerance | pass | 46 | meas `tq` 5.01e-6 (limit 1e-3) |
+| `library/IPF090N03L` | Tolerance | pass | 46 | meas `tq` 3.05e-6 (limit 1e-3) |
+| `library/IPF105N03L` | Tolerance | pass | 46 | meas `tq` 3.62e-6 (limit 1e-3) |
+| `library/IPF135N03L` | Tolerance | pass | 46 | meas `tq` 2.97e-6 (limit 1e-3) |
+| `library/IPI023NE7N3` | Tolerance | pass | 41 | meas `tq` 1.72e-5 (limit 1e-3) |
+| `library/IPI024N06N3` | Tolerance | pass | 41 | meas `tq` 1.43e-5 (limit 1e-3) |
+| `library/IPI028N08N3` | Tolerance | pass | 46 | meas `tq` 1.39e-5 (limit 1e-3) |
+| `library/IPI030N10N3` | Tolerance | pass | 46 | meas `tq` 2.17e-5 (limit 1e-3) |
+| `library/IPI032N06N3` | Tolerance | pass | 41 | meas `tq` 1.28e-5 (limit 1e-3) |
+| `library/IPI034NE7N3` | Tolerance | pass | 41 | meas `tq` 1.55e-5 (limit 1e-3) |
+| `library/IPI037N06L3` | Tolerance | pass | 46 | meas `tq` 4.22e-6 (limit 1e-3) |
+| `library/IPI037N08N3` | Tolerance | pass | 46 | meas `tq` 1.46e-5 (limit 1e-3) |
+| `library/IPI040N06N3` | Tolerance | pass | 41 | meas `tq` 1.11e-5 (limit 1e-3) |
+| `library/IPI045N10N3` | Tolerance | pass | 46 | meas `tq` 2.77e-5 (limit 1e-3) |
+| `library/IPI052NE7N3` | Tolerance | pass | 41 | meas `tq` 1.07e-5 (limit 1e-3) |
+| `library/IPI057N08N3` | Tolerance | pass | 46 | meas `tq` 1.42e-5 (limit 1e-3) |
+| `library/IPI070N08N3` | Tolerance | pass | 46 | meas `tq` 1.30e-5 (limit 1e-3) |
+| `library/IPI072N10N3` | Tolerance | pass | 46 | meas `tq` 1.92e-5 (limit 1e-3) |
+| `library/IPI075N15N3` | Tolerance | pass | 46 | meas `tq` 2.10e-4 (limit 1e-3) |
+| `library/IPI076N12N3` | Tolerance | pass | 41 | meas `tq` 3.12e-5 (limit 1e-3) |
+| `library/IPI086N10N3` | Tolerance | pass | 46 | meas `tq` 1.78e-5 (limit 1e-3) |
+| `library/IPI100N08N3` | Tolerance | pass | 46 | meas `tq` 1.02e-5 (limit 1e-3) |
+| `library/IPI110N20N3` | Tolerance | pass | 41 | meas `tq` 5.36e-5 (limit 1e-3) |
+| `library/IPI111N15N3` | Tolerance | pass | 46 | meas `tq` 9.41e-5 (limit 1e-3) |
+| `library/IPI126N10N3` | Tolerance | pass | 46 | meas `tq` 1.33e-5 (limit 1e-3) |
+| `library/IPI139N08N3` | Tolerance | pass | 46 | meas `tq` 9.15e-6 (limit 1e-3) |
+| `library/IPI147N12N3` | Tolerance | pass | 41 | meas `tq` 2.09e-5 (limit 1e-3) |
+| `library/IPI180N10N3` | Tolerance | pass | 46 | meas `tq` 1.26e-5 (limit 1e-3) |
+| `library/IPI200N25N3` | Tolerance | pass | 41 | meas `tq` 2.95e-5 (limit 1e-3) |
+| `library/IPI320N20N3` | Tolerance | pass | 41 | meas `tq` 8.65e-5 (limit 1e-3) |
+| `library/IPI530N15N3` | Tolerance | pass | 41 | meas `tq` 1.35e-5 (limit 1e-3) |
+| `library/IPI600N25N3` | Tolerance | pass | 41 | meas `tq` 2.17e-4 (limit 1e-3) |
+| `library/IPP015N04N` | Tolerance | pass | 46 | meas `tq` 1.26e-5 (limit 1e-3) |
+| `library/IPP023N04N` | Tolerance | pass | 41 | meas `tq` 1.99e-5 (limit 1e-3) |
+| `library/IPP023NE7N3` | Tolerance | pass | 41 | meas `tq` 1.72e-5 (limit 1e-3) |
+| `library/IPP024N06N3` | Tolerance | pass | 41 | meas `tq` 1.43e-5 (limit 1e-3) |
+| `library/IPP028N08N3` | Tolerance | pass | 46 | meas `tq` 1.39e-5 (limit 1e-3) |
+| `library/IPP030N10N3` | Tolerance | pass | 46 | meas `tq` 2.17e-5 (limit 1e-3) |
+| `library/IPP032N06N3` | Tolerance | pass | 41 | meas `tq` 1.28e-5 (limit 1e-3) |
+| `library/IPP034N03L` | Tolerance | pass | 46 | meas `tq` 9.08e-6 (limit 1e-3) |
+| `library/IPP034NE7N3` | Tolerance | pass | 41 | meas `tq` 1.55e-5 (limit 1e-3) |
+| `library/IPP037N06L3` | Tolerance | pass | 46 | meas `tq` 4.22e-6 (limit 1e-3) |
+| `library/IPP037N08N3` | Tolerance | pass | 46 | meas `tq` 1.59e-5 (limit 1e-3) |
+| `library/IPP039N04L` | Tolerance | pass | 46 | meas `tq` 3.93e-5 (limit 1e-3) |
+| `library/IPP040N06N3` | Tolerance | pass | 41 | meas `tq` 1.11e-5 (limit 1e-3) |
+| `library/IPP041N04N` | Tolerance | pass | 41 | meas `tq` 1.27e-5 (limit 1e-3) |
+| `library/IPP042N03L` | Tolerance | pass | 46 | meas `tq` 9.38e-6 (limit 1e-3) |
+| `library/IPP045N10N3` | Tolerance | pass | 46 | meas `tq` 2.77e-5 (limit 1e-3) |
+| `library/IPP048N04N` | Tolerance | pass | 41 | meas `tq` 1.10e-5 (limit 1e-3) |
+| `library/IPP048N12N3` | Tolerance | pass | 41 | meas `tq` 4.58e-5 (limit 1e-3) |
+| `library/IPP052N06L3` | Tolerance | pass | 46 | meas `tq` 3.04e-6 (limit 1e-3) |
+| `library/IPP052NE7N3` | Tolerance | pass | 41 | meas `tq` 1.07e-5 (limit 1e-3) |
+| `library/IPP055N03L` | Tolerance | pass | 46 | meas `tq` 1.83e-6 (limit 1e-3) |
+| `library/IPP057N06N3` | Tolerance | pass | 41 | meas `tq` 7.00e-6 (limit 1e-3) |
+| `library/IPP057N08N3` | Tolerance | pass | 46 | meas `tq` 1.42e-5 (limit 1e-3) |
+| `library/IPP05CN10L` | Tolerance | pass | 46 | meas `tq` 4.55e-5 (limit 1e-3) |
+| `library/IPP065N03L` | Tolerance | pass | 46 | meas `tq` 5.53e-6 (limit 1e-3) |
+| `library/IPP065N04N` | Tolerance | pass | 41 | meas `tq` 8.93e-6 (limit 1e-3) |
+| `library/IPP06CN10L` | Tolerance | pass | 46 | meas `tq` 4.65e-5 (limit 1e-3) |
+| `library/IPP070N08N3` | Tolerance | pass | 46 | meas `tq` 1.30e-5 (limit 1e-3) |
+| `library/IPP072N10N3` | Tolerance | pass | 46 | meas `tq` 1.92e-5 (limit 1e-3) |
+| `library/IPP075N15N3` | Tolerance | pass | 46 | meas `tq` 2.10e-4 (limit 1e-3) |
+| `library/IPP076N12N3` | Tolerance | pass | 41 | meas `tq` 3.12e-5 (limit 1e-3) |
+| `library/IPP080N03L` | Tolerance | pass | 46 | meas `tq` 4.31e-6 (limit 1e-3) |
+| `library/IPP084N06L3` | Tolerance | pass | 46 | meas `tq` 2.02e-6 (limit 1e-3) |
+| `library/IPP086N10N3` | Tolerance | pass | 46 | meas `tq` 1.78e-5 (limit 1e-3) |
+| `library/IPP093N06N3` | Tolerance | pass | 41 | meas `tq` 6.43e-6 (limit 1e-3) |
+| `library/IPP096N03L` | Tolerance | pass | 46 | meas `tq` 2.62e-6 (limit 1e-3) |
+| `library/IPP100N08N3` | Tolerance | pass | 46 | meas `tq` 1.02e-5 (limit 1e-3) |
+| `library/IPP110N20N3` | Tolerance | pass | 41 | meas `tq` 3.05e-5 (limit 1e-3) |
+| `library/IPP111N15N3` | Tolerance | pass | 46 | meas `tq` 9.41e-5 (limit 1e-3) |
+| `library/IPP114N03L` | Tolerance | pass | 46 | meas `tq` 3.26e-6 (limit 1e-3) |
+| `library/IPP114N12N3` | Tolerance | pass | 41 | meas `tq` 2.30e-5 (limit 1e-3) |
+| `library/IPP126N10N3` | Tolerance | pass | 46 | meas `tq` 1.51e-5 (limit 1e-3) |
+| `library/IPP12CN10L` | Tolerance | pass | 46 | meas `tq` 3.45e-5 (limit 1e-3) |
+| `library/IPP139N08N3` | Tolerance | pass | 46 | meas `tq` 9.15e-6 (limit 1e-3) |
+| `library/IPP147N03L` | Tolerance | pass | 46 | meas `tq` 4.12e-6 (limit 1e-3) |
+| `library/IPP147N12N3` | Tolerance | pass | 41 | meas `tq` 2.35e-5 (limit 1e-3) |
+| `library/IPP180N10N3` | Tolerance | pass | 46 | meas `tq` 1.26e-5 (limit 1e-3) |
+| `library/IPP200N25N3` | Tolerance | pass | 41 | meas `tq` 2.95e-5 (limit 1e-3) |
+| `library/IPP230N06L3` | Tolerance | pass | 46 | meas `tq` 3.36e-7 (limit 1e-3) |
+| `library/IPP260N06N3` | Tolerance | pass | 41 | meas `tq` 2.06e-6 (limit 1e-3) |
+| `library/IPP320N20N3` | Tolerance | pass | 41 | meas `tq` 8.65e-5 (limit 1e-3) |
+| `library/IPP530N15N3` | Tolerance | pass | 41 | meas `tq` 1.15e-5 (limit 1e-3) |
+| `library/IPP600N25N3` | Tolerance | pass | 41 | meas `tq` 2.17e-4 (limit 1e-3) |
+| `library/IPS031N03L` | Tolerance | pass | 46 | meas `tq` 9.14e-6 (limit 1e-3) |
+| `library/IPS040N03L` | Tolerance | pass | 46 | meas `tq` 1.07e-5 (limit 1e-3) |
+| `library/IPS050N03L` | Tolerance | pass | 46 | meas `tq` 7.70e-6 (limit 1e-3) |
+| `library/IPS060N03L` | Tolerance | pass | 46 | meas `tq` 6.03e-6 (limit 1e-3) |
+| `library/IPS075N03L` | Tolerance | pass | 46 | meas `tq` 5.01e-6 (limit 1e-3) |
+| `library/IPS090N03L` | Tolerance | pass | 46 | meas `tq` 3.05e-6 (limit 1e-3) |
+| `library/IPS105N03L` | Tolerance | pass | 46 | meas `tq` 3.25e-6 (limit 1e-3) |
+| `library/IPS110N12N3` | Tolerance | pass | 46 | meas `tq` 2.11e-5 (limit 1e-3) |
+| `library/IPS12CN10L` | Tolerance | pass | 46 | meas `tq` 3.45e-5 (limit 1e-3) |
+| `library/IPS135N03L` | Tolerance | pass | 46 | meas `tq` 2.97e-6 (limit 1e-3) |
+| `library/IPT004N03L` | Tolerance | pass | 46 | meas `tq` 1.09e-5 (limit 1e-3) |
+| `library/IPT015N10N5` | Tolerance | pass | 46 | meas `tq` 2.74e-5 (limit 1e-3) |
+| `library/IPT020N10N3` | Tolerance | pass | 46 | meas `tq` 1.96e-5 (limit 1e-3) |
+| `library/IPU039N03L` | Tolerance | pass | 46 | meas `tq` 8.59e-6 (limit 1e-3) |
+| `library/IPU050N03L` | Tolerance | pass | 46 | meas `tq` 7.70e-6 (limit 1e-3) |
+| `library/IPU060N03L` | Tolerance | pass | 46 | meas `tq` 6.03e-6 (limit 1e-3) |
+| `library/IPU075N03L` | Tolerance | pass | 46 | meas `tq` 5.01e-6 (limit 1e-3) |
+| `library/IPU090N03L` | Tolerance | pass | 46 | meas `tq` 3.05e-6 (limit 1e-3) |
+| `library/IPU103N08N3` | Tolerance | pass | 46 | meas `tq` 1.09e-5 (limit 1e-3) |
+| `library/IPU105N03L` | Tolerance | pass | 46 | meas `tq` 3.62e-6 (limit 1e-3) |
+| `library/IPU135N03L` | Tolerance | pass | 46 | meas `tq` 2.97e-6 (limit 1e-3) |
+| `library/IPU135N08N3` | Tolerance | pass | 46 | meas `tq` 8.68e-6 (limit 1e-3) |
+| `library/IRF1010E` | Tolerance | pass | 41 | meas `tq` 2.67e-5 (limit 1e-3) |
+| `library/IRF1010EZ` | Tolerance | pass | 41 | meas `tq` 2.71e-6 (limit 1e-3) |
+| `library/IRF1010N` | Tolerance | pass | 41 | meas `tq` 1.27e-5 (limit 1e-3) |
+| `library/IRF1312S` | Tolerance | pass | 41 | meas `tq` 1.59e-6 (limit 1e-3) |
+| `library/IRF1404` | Tolerance | pass | 41 | meas `tq` 8.21e-6 (limit 1e-3) |
+| `library/IRF1404Z` | Tolerance | pass | 41 | meas `tq` 7.59e-7 (limit 1e-3) |
+| `library/IRF1405` | Tolerance | pass | 41 | meas `tq` 1.99e-5 (limit 1e-3) |
+| `library/IRF1407` | Tolerance | pass | 41 | meas `tq` 5.86e-5 (limit 1e-3) |
+| `library/IRF1503` | Tolerance | pass | 41 | meas `tq` 3.82e-6 (limit 1e-3) |
+| `library/IRF1503S` | Tolerance | pass | 41 | meas `tq` 3.78e-6 (limit 1e-3) |
+| `library/IRF2204` | Tolerance | pass | 41 | meas `tq` 4.73e-5 (limit 1e-3) |
+| `library/IRF2204S` | Tolerance | pass | 41 | meas `tq` 4.74e-5 (limit 1e-3) |
+| `library/IRF2804` | Tolerance | pass | 41 | meas `tq` 9.20e-7 (limit 1e-3) |
+| `library/IRF2804S` | Tolerance | pass | 41 | meas `tq` 8.40e-7 (limit 1e-3) |
+| `library/IRF2805` | Tolerance | pass | 41 | meas `tq` 3.06e-5 (limit 1e-3) |
+| `library/IRF2805S` | Tolerance | pass | 41 | meas `tq` 3.06e-5 (limit 1e-3) |
+| `library/IRF2807` | Tolerance | pass | 41 | meas `tq` 4.60e-5 (limit 1e-3) |
+| `library/IRF2807Z` | Tolerance | pass | 41 | meas `tq` 2.64e-6 (limit 1e-3) |
+| `library/IRF2903ZS` | Tolerance | pass | 41 | meas `tq` 4.48e-7 (limit 1e-3) |
+| `library/IRF2907Z` | Tolerance | pass | 41 | meas `tq` 4.65e-6 (limit 1e-3) |
 | `library/IRF3205` | Tolerance | pass | 41 | meas `tq` 3.80e-5 (limit 1e-3) |
+| `library/IRF3717` | Tolerance | pass | 46 | meas `tq` 4.02e-7 (limit 1e-3) |
 | `library/IRF4905` | Tolerance | pass | 36 | meas `tq` 3.16e-6 (limit 1e-3) |
+| `library/IRF510` | Tolerance | pass | 41 | meas `tq` 1.77e-5 (limit 1e-3) |
+| `library/IRF530` | Tolerance | pass | 41 | meas `tq` 2.05e-6 (limit 1e-3) |
 | `library/IRF530N` | Tolerance | pass | 41 | meas `tq` 6.05e-4 (limit 1e-3) |
 | `library/IRF540N` | Tolerance | pass | 41 | meas `tq` 5.96e-4 (limit 1e-3) |
+| `library/IRF6201` | Tolerance | pass | 37 | meas `tq` 7.48e-7 (limit 1e-3) |
+| `library/IRF6609` | Tolerance | pass | 46 | meas `tq` 1.35e-7 (limit 1e-3) |
+| `library/IRF6617` | Tolerance | pass | 46 | meas `tq` 2.15e-7 (limit 1e-3) |
+| `library/IRF6618` | Tolerance | pass | 46 | meas `tq` 9.49e-8 (limit 1e-3) |
+| `library/IRF6620` | Tolerance | pass | 46 | meas `vsd` 4.26e-8 (limit 1e-3) |
+| `library/IRF6623` | Tolerance | pass | 46 | meas `tq` 2.16e-7 (limit 1e-3) |
+| `library/IRF6635` | Tolerance | pass | 46 | meas `tq` 7.59e-7 (limit 1e-3) |
+| `library/IRF6644` | Tolerance | pass | 41 | meas `tq` 1.36e-6 (limit 1e-3) |
+| `library/IRF6691` | Tolerance | pass | 46 | wave `V(gq) max` 1.34e-5 (limit 5e-2) |
+| `library/IRF7204` | Tolerance | pass | 41 | meas `tq` 7.67e-7 (limit 1e-3) |
+| `library/IRF7205` | Tolerance | pass | 41 | meas `tq` 1.50e-6 (limit 1e-3) |
+| `library/IRF7413` | Tolerance | pass | 46 | meas `tq` 1.51e-6 (limit 1e-3) |
+| `library/IRF7455` | Tolerance | pass | 51 | meas `tq` 6.40e-6 (limit 1e-3) |
+| `library/IRF7468` | Tolerance | pass | 46 | meas `tq` 4.56e-5 (limit 1e-3) |
+| `library/IRF7821` | Tolerance | pass | 46 | meas `tq` 5.13e-7 (limit 1e-3) |
+| `library/IRF7831` | Tolerance | pass | 46 | meas `tq` 4.17e-7 (limit 1e-3) |
+| `library/IRF7832` | Tolerance | pass | 46 | meas `tq` 3.52e-7 (limit 1e-3) |
+| `library/IRF8721` | Tolerance | pass | 46 | meas `tq` 4.26e-7 (limit 1e-3) |
+| `library/IRF8910` | Tolerance | pass | 46 | meas `vsd` 4.26e-8 (limit 1e-3) |
 | `library/IRF9540N` | Tolerance | pass | 36 | meas `tq` 1.01e-5 (limit 1e-3) |
+| `library/IRF9Z24S_L` | Tolerance | pass | 36 | meas `tq` 1.38e-6 (limit 1e-3) |
+| `library/IRFB4410Z` | Tolerance | pass | 41 | meas `tq` 1.72e-6 (limit 1e-3) |
+| `library/IRFH3702` | Tolerance | pass | 46 | wave `V(gq) max` 3.40e-6 (limit 5e-2) |
+| `library/IRFH3707` | Tolerance | pass | 46 | wave `V(gq) max` 1.35e-5 (limit 5e-2) |
+| `library/IRFH5004` | Tolerance | pass | 41 | wave `V(gq) max` 2.74e-5 (limit 5e-2) |
+| `library/IRFH5007` | Tolerance | pass | 41 | meas `tq` 1.78e-6 (limit 1e-3) |
+| `library/IRFH5015` | Tolerance | pass | 41 | meas `tq` 4.37e-6 (limit 1e-3) |
+| `library/IRFH5020` | Tolerance | pass | 41 | meas `tq` 2.89e-6 (limit 1e-3) |
+| `library/IRFH5053` | Tolerance | pass | 41 | meas `tq` 1.10e-6 (limit 1e-3) |
+| `library/IRFH5104` | Tolerance | pass | 41 | wave `V(gq) max` 2.44e-5 (limit 5e-2) |
+| `library/IRFH5204` | Tolerance | pass | 41 | meas `tq` 7.70e-7 (limit 1e-3) |
+| `library/IRFH5207` | Tolerance | pass | 41 | meas `tq` 2.11e-6 (limit 1e-3) |
+| `library/IRFH5215` | Tolerance | pass | 41 | meas `tq` 3.31e-6 (limit 1e-3) |
+| `library/IRFH5220` | Tolerance | pass | 41 | meas `tq` 6.59e-6 (limit 1e-3) |
+| `library/IRFH5250` | Tolerance | pass | 46 | wave `V(gq) max` 1.13e-5 (limit 5e-2) |
+| `library/IRFH5300` | Tolerance | pass | 46 | meas `tq` 2.32e-6 (limit 1e-3) |
+| `library/IRFH5302D` | Tolerance | pass | 46 | meas `tq` 5.59e-7 (limit 1e-3) |
+| `library/IRFH5306` | Tolerance | pass | 46 | meas `tq` 4.84e-7 (limit 1e-3) |
+| `library/IRFH7921` | Tolerance | pass | 46 | meas `tq` 2.90e-7 (limit 1e-3) |
+| `library/IRFH7932` | Tolerance | pass | 46 | meas `tq` 4.81e-7 (limit 1e-3) |
+| `library/IRFH7936` | Tolerance | pass | 46 | meas `tq` 7.74e-8 (limit 1e-3) |
+| `library/IRFHM830` | Tolerance | pass | 46 | wave `V(gq) max` 6.65e-6 (limit 5e-2) |
+| `library/IRFHS8242` | Tolerance | pass | 46 | meas `tq` 2.99e-7 (limit 1e-3) |
+| `library/IRFHS8342` | Tolerance | pass | 46 | meas `tq` 4.11e-7 (limit 1e-3) |
+| `library/IRFL014` | Tolerance | pass | 41 | meas `tq` 4.74e-6 (limit 1e-3) |
+| `library/IRFL4310` | Tolerance | pass | 41 | meas `tq` 5.31e-6 (limit 1e-3) |
+| `library/IRFML8244` | Tolerance | pass | 46 | meas `tq` 4.14e-7 (limit 1e-3) |
+| `library/IRFP054V` | Tolerance | pass | 41 | meas `tq` 9.92e-5 (limit 1e-3) |
+| `library/IRFP240` | Tolerance | pass | 41 | meas `tq` 5.20e-6 (limit 1e-3) |
+| `library/IRFP250N` | Tolerance | pass | 41 | meas `tq` 1.20e-4 (limit 1e-3) |
+| `library/IRFP2907` | Tolerance | pass | 41 | meas `tq` 5.78e-5 (limit 1e-3) |
+| `library/IRFP4668` | Tolerance | pass | 41 | meas `tq` 9.80e-6 (limit 1e-3) |
+| `library/IRFP90N20D` | Tolerance | pass | 41 | meas `tq` 7.07e-5 (limit 1e-3) |
+| `library/IRFR2307Z` | Tolerance | pass | 41 | meas `tq` 2.91e-6 (limit 1e-3) |
+| `library/IRFR2607Z` | Tolerance | pass | 41 | meas `tq` 2.59e-6 (limit 1e-3) |
+| `library/IRFR2905Z` | Tolerance | pass | 41 | meas `tq` 1.20e-6 (limit 1e-3) |
+| `library/IRFS4010` | Tolerance | pass | 41 | wave `V(gq) max` 6.57e-5 (limit 5e-2) |
+| `library/IRFZ24` | Tolerance | pass | 41 | meas `tq` 1.51e-6 (limit 1e-3) |
 | `library/IRFZ44N` | Tolerance | pass | 41 | meas `tq` 3.86e-5 (limit 1e-3) |
+| `library/IRFZ44V` | Tolerance | pass | 41 | meas `tq` 1.44e-5 (limit 1e-3) |
+| `library/IRFZ46N` | Tolerance | pass | 41 | meas `tq` 7.12e-6 (limit 1e-3) |
+| `library/IRFZ46NL` | Tolerance | pass | 41 | meas `tq` 3.74e-6 (limit 1e-3) |
+| `library/IRFZ46NS` | Tolerance | pass | 41 | meas `tq` 3.07e-6 (limit 1e-3) |
+| `library/IRFZ46Z` | Tolerance | pass | 41 | meas `tq` 1.07e-6 (limit 1e-3) |
+| `library/IRFZ48N` | Tolerance | pass | 41 | meas `tq` 7.99e-6 (limit 1e-3) |
+| `library/IRFZ48Z` | Tolerance | pass | 41 | meas `tq` 1.74e-6 (limit 1e-3) |
 | `library/IRGB4062` | Tolerance | pass | 14 | meas `vceon` 9.80e-4 (limit 1e-3) |
+| `library/IRL3915` | Tolerance | pass | 46 | meas `tq` 5.70e-5 (limit 1e-3) |
+| `library/IRL530NS_L` | Tolerance | pass | 51 | meas `tq` 4.50e-6 (limit 1e-3) |
+| `library/IRLH5036` | Tolerance | pass | 46 | meas `tq` 9.12e-7 (limit 1e-3) |
+| `library/IRLHM620` | Tolerance | pass | 51 | meas `tq` 1.22e-6 (limit 1e-3) |
+| `library/IRLHS6242` | Tolerance | pass | 46 | meas `tq` 3.83e-7 (limit 1e-3) |
+| `library/IRLHS6376` | Tolerance | pass | 46 | meas `tq` 7.26e-7 (limit 1e-3) |
+| `library/IRLML0040` | Tolerance | pass | 46 | meas `tq` 3.05e-7 (limit 1e-3) |
 | `library/IRLML2502` | Tolerance | pass | 46 | meas `tq` 9.50e-7 (limit 1e-3) |
+| `library/IRLML6244` | Tolerance | pass | 46 | meas `tq` 5.67e-7 (limit 1e-3) |
+| `library/IRLML6246` | Tolerance | pass | 46 | meas `tq` 4.69e-7 (limit 1e-3) |
 | `library/IRLML6344` | Tolerance | pass | 46 | meas `tq` 9.01e-7 (limit 1e-3) |
+| `library/IRLML6346` | Tolerance | pass | 46 | meas `tq` 8.05e-7 (limit 1e-3) |
 | `library/IRLML6402` | Tolerance | pass | 41 | meas `tq` 3.50e-7 (limit 1e-3) |
+| `library/IRLR2908` | Tolerance | pass | 46 | meas `tq` 3.26e-5 (limit 1e-3) |
+| `library/IRLR3802` | Tolerance | pass | 46 | meas `tq` 3.93e-7 (limit 1e-3) |
 | `library/IRLZ44N` | Tolerance | pass | 51 | meas `tq` 8.76e-6 (limit 1e-3) |
-| `library/J111` | Tolerance | pass | 21 | meas `vgsoff` 1.50e-11 (limit 1e-3) |
-| `library/J112` | Tolerance | pass | 21 | meas `vgsoff` 1.31e-11 (limit 1e-3) |
-| `library/J113` | Tolerance | pass | 21 | op `V(s3)` 9.21e-11 (limit 1e-3) |
-| `library/J175` | Tolerance | pass | 21 | op `V(s3)` 1.22e-10 (limit 1e-3) |
-| `library/J270` | Tolerance | pass | 21 | meas `gfs` 2.85e-11 (limit 1e-3) |
-| `library/J310` | Tolerance | pass | 21 | meas `vgsoff` 3.32e-11 (limit 1e-3) |
+| `library/IXFB300N10P` | Tolerance | pass | 61 | meas `tq` 1.25e-6 (limit 1e-3) |
+| `library/IXTH500N04T2` | Tolerance | pass | 41 | meas `tq` 1.14e-6 (limit 1e-3) |
+| `library/J111` | Tolerance | pass | 12 | meas `vgsoff` 1.50e-11 (limit 1e-3) |
+| `library/J112` | Tolerance | pass | 12 | meas `vgsoff` 1.31e-11 (limit 1e-3) |
+| `library/J113` | Tolerance | pass | 12 | op `V(s3)` 9.21e-11 (limit 1e-3) |
+| `library/J175` | Tolerance | pass | 12 | op `V(s3)` 1.22e-10 (limit 1e-3) |
+| `library/J177` | Tolerance | pass | 12 | op `V(s3)` 4.24e-11 (limit 1e-3) |
+| `library/J201` | Tolerance | pass | 12 | op `V(s3)` 9.42e-11 (limit 1e-3) |
+| `library/J202` | Tolerance | pass | 12 | meas `gfs` 1.63e-10 (limit 1e-3) |
+| `library/J270` | Tolerance | pass | 12 | meas `gfs` 2.85e-11 (limit 1e-3) |
+| `library/J310` | Tolerance | pass | 12 | meas `vgsoff` 3.32e-11 (limit 1e-3) |
+| `library/KDZLV100` | Tolerance | pass | 25 | meas `ir` 1.82e-5 (limit 1e-3) |
+| `library/KDZLV110` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/KDZLV120` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/KDZLV130` | Tolerance | pass | 25 | meas `ir` 8.01e-6 (limit 1e-3) |
+| `library/KDZLV150` | Tolerance | pass | 25 | meas `ir` 1.66e-5 (limit 1e-3) |
+| `library/KDZLV51` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/KDZLV56` | Tolerance | pass | 25 | meas `zzk` 5.67e-8 (limit 1e-3) |
+| `library/KDZLV62` | Tolerance | pass | 25 | meas `zzk` 5.67e-8 (limit 1e-3) |
+| `library/KDZLV68` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/KDZLV75` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/KDZLV82` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/KDZLV91` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/KDZV10B` | Tolerance | pass | 25 | meas `ir` 5.98e-8 (limit 1e-3) |
+| `library/KDZV11B` | Tolerance | pass | 25 | meas `ir` 6.07e-7 (limit 1e-3) |
+| `library/KDZV12B` | Tolerance | pass | 25 | meas `ir` 6.66e-7 (limit 1e-3) |
+| `library/KDZV13B` | Tolerance | pass | 25 | meas `ir` 6.66e-7 (limit 1e-3) |
+| `library/KDZV15B` | Tolerance | pass | 25 | meas `ir` 5.46e-7 (limit 1e-3) |
+| `library/KDZV16B` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/KDZV18B` | Tolerance | pass | 25 | meas `ir` 1.21e-6 (limit 1e-3) |
+| `library/KDZV22B` | Tolerance | pass | 25 | meas `ir` 2.41e-6 (limit 1e-3) |
+| `library/KDZV24B` | Tolerance | pass | 25 | meas `ir` 8.53e-6 (limit 1e-3) |
+| `library/KDZV27B` | Tolerance | pass | 25 | meas `ir` 5.88e-6 (limit 1e-3) |
+| `library/KDZV30B` | Tolerance | pass | 25 | meas `ir` 3.47e-6 (limit 1e-3) |
+| `library/KDZV33B` | Tolerance | pass | 25 | meas `zzk` 5.67e-8 (limit 1e-3) |
+| `library/KDZV36B` | Tolerance | pass | 25 | meas `ir` 6.08e-6 (limit 1e-3) |
+| `library/KDZV6_2B` | Tolerance | pass | 25 | meas `zzk` 5.66e-8 (limit 1e-3) |
+| `library/KDZV6_8B` | Tolerance | pass | 25 | meas `ir` 1.05e-6 (limit 1e-3) |
+| `library/KDZV7_5B` | Tolerance | pass | 25 | meas `ir` 3.05e-7 (limit 1e-3) |
+| `library/KDZV8_2B` | Tolerance | pass | 25 | meas `ir` 6.09e-7 (limit 1e-3) |
+| `library/KDZV9_1B` | Tolerance | pass | 25 | meas `ir` 1.16e-6 (limit 1e-3) |
+| `library/KV1471` | Tolerance | pass | 26 | meas `ic2` 2.75e-7 (limit 1e-3) |
 | `library/LED_Blue` | Tolerance | pass | 29 | wave `I(Vct) max` 8.23e-6 (limit 5e-2) |
 | `library/LED_Green` | Tolerance | pass | 29 | wave `I(Vct) max` 6.38e-6 (limit 5e-2) |
 | `library/LED_Red` | Tolerance | pass | 29 | wave `I(Vct) max` 5.10e-6 (limit 5e-2) |
@@ -1608,25 +2600,68 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/LM7905` | Tolerance | pass | 20 | wave `V(oa) max` 7.56e-5 (limit 5e-2) |
 | `library/LM7912` | Tolerance | pass | 20 | wave `V(oa) max` 1.46e-5 (limit 5e-2) |
 | `library/LM7915` | Tolerance | pass | 20 | wave `V(oa) max` 7.71e-7 (limit 5e-2) |
+| `library/LS3958` | Tolerance | pass | 12 | op `V(s3)` 1.76e-10 (limit 1e-3) |
+| `library/LS5907` | Tolerance | pass | 12 | meas `gfs` 1.13e-10 (limit 1e-3) |
+| `library/LS840` | Tolerance | pass | 12 | meas `gfs` 1.23e-10 (limit 1e-3) |
+| `library/LS841` | Tolerance | pass | 12 | meas `gfs` 1.23e-10 (limit 1e-3) |
+| `library/LS842` | Tolerance | pass | 12 | meas `gfs` 1.23e-10 (limit 1e-3) |
+| `library/LS843` | Tolerance | pass | 12 | op `V(s3)` 2.56e-10 (limit 1e-3) |
+| `library/LS844` | Tolerance | pass | 12 | op `V(s3)` 2.56e-10 (limit 1e-3) |
+| `library/LS845` | Tolerance | pass | 12 | op `V(s3)` 2.56e-10 (limit 1e-3) |
+| `library/LSJ289A` | Tolerance | pass | 12 | op `V(s3)` 2.28e-11 (limit 1e-3) |
+| `library/LSJ689A` | Tolerance | pass | 12 | op `V(s3)` 2.72e-11 (limit 1e-3) |
+| `library/LSJ74A` | Tolerance | pass | 12 | op `V(s3)` 1.11e-11 (limit 1e-3) |
+| `library/LSK170A` | Tolerance | pass | 12 | meas `gfs` 6.52e-12 (limit 1e-3) |
+| `library/LSK170B` | Tolerance | pass | 12 | op `V(s3)` 6.76e-11 (limit 1e-3) |
+| `library/LSK189` | Tolerance | pass | 12 | op `V(s3)` 1.00e-10 (limit 1e-3) |
+| `library/LSK189A` | Tolerance | pass | 12 | op `V(s3)` 5.65e-11 (limit 1e-3) |
+| `library/LSK389A` | Tolerance | pass | 12 | meas `id2` 1.35e-5 (limit 1e-3) |
+| `library/LSK389B` | Tolerance | pass | 12 | meas `gfs` 4.71e-12 (limit 1e-3) |
+| `library/LSK389C` | Tolerance | pass | 12 | op `V(s3)` 1.48e-11 (limit 1e-3) |
+| `library/LSK489A` | Tolerance | pass | 12 | op `V(s3)` 1.75e-10 (limit 1e-3) |
+| `library/LSK489B` | Tolerance | pass | 12 | op `V(s3)` 2.60e-11 (limit 1e-3) |
 | `library/LTV817` | Tolerance | pass | 25 | meas `trise` 1.97e-6 (limit 1e-3) |
+| `library/MAT-02` | Tolerance | pass | 52 | wave `I(Vb0) max` 1.47e-3 (limit 5e-2) |
 | `library/MBR0520L` | Tolerance | pass | 32 | meas `ict` 7.40e-8 (limit 1e-3) |
+| `library/MBR0540` | Tolerance | pass | 32 | meas `irv` 1.03e-7 (limit 1e-3) |
+| `library/MBR735` | Tolerance | pass | 32 | meas `irv` 2.54e-7 (limit 1e-3) |
+| `library/MBR745` | Tolerance | pass | 32 | meas `ict` 1.26e-7 (limit 1e-3) |
+| `library/MBRS1100` | Tolerance | pass | 32 | meas `ict` 6.64e-8 (limit 1e-3) |
+| `library/MBRS130L` | Tolerance | pass | 32 | meas `irv` 1.45e-7 (limit 1e-3) |
+| `library/MBRS140` | Tolerance | pass | 32 | meas `ict` 1.09e-7 (limit 1e-3) |
+| `library/MBRS340` | Tolerance | pass | 32 | meas `irv` 1.40e-7 (limit 1e-3) |
+| `library/MBRS360` | Tolerance | pass | 32 | meas `ict` 1.12e-7 (limit 1e-3) |
 | `library/MCP6002` | Tolerance | pass | 33 | meas `t1` 1.20e-4 (limit 1e-3) |
 | `library/MCP6002_ac` | Tolerance | pass | 10 | meas `aol` 8.06e-15 (limit 1e-3) |
 | `library/MF_R050` | Tolerance | pass | 49 | wave `Ix(x2:b) max` 2.17e-3 (limit 5e-2) |
-| `library/MJE13005` | Tolerance | pass | 61 | wave `V(cw) max` 2.00e-2 (limit 5e-2) |
+| `library/MJE13005` | Tolerance | pass | 61 | wave `V(cw) nrms` 1.05e-3 (limit 5e-3) |
 | `library/MJL1302A` | Tolerance | pass | 43 | meas `vbe` 5.57e-8 (limit 1e-3) |
 | `library/MJL3281A` | Tolerance | pass | 43 | meas `vbe` 5.57e-8 (limit 1e-3) |
-| `library/MMBF4416` | Tolerance | pass | 21 | meas `gfs` 8.53e-11 (limit 1e-3) |
-| `library/MMBFJ310` | Tolerance | pass | 21 | meas `vgsoff` 3.32e-11 (limit 1e-3) |
-| `library/MMBT2222A` | Tolerance | pass | 78 | wave `V(cw) max` 2.26e-2 (limit 5e-2) |
-| `library/MMBT2907A` | Tolerance | pass | 78 | wave `V(cw) max` 1.11e-2 (limit 5e-2) |
+| `library/MMBF4416` | Tolerance | pass | 12 | meas `gfs` 8.53e-11 (limit 1e-3) |
+| `library/MMBFJ310` | Tolerance | pass | 12 | meas `vgsoff` 3.32e-11 (limit 1e-3) |
+| `library/MMBT2222A` | Tolerance | pass | 78 | wave `V(cw) nrms` 6.62e-4 (limit 5e-3) |
+| `library/MMBT2907A` | Tolerance | pass | 78 | wave `V(cw) nrms` 5.43e-4 (limit 5e-3) |
 | `library/MMBT3904` | Tolerance | pass | 78 | wave `V(cw) nrms` 4.81e-4 (limit 5e-3) |
-| `library/MMBT3906` | Tolerance | pass | 78 | wave `V(cw) max` 8.40e-4 (limit 5e-2) |
+| `library/MMBT3906` | Tolerance | pass | 78 | wave `V(cw) nrms` 3.23e-5 (limit 5e-3) |
 | `library/MMBTH10` | Tolerance | pass | 52 | meas `vbe` 5.66e-8 (limit 1e-3) |
 | `library/MMBV109` | Tolerance | pass | 26 | meas `ic1` 2.80e-7 (limit 1e-3) |
 | `library/MMBV2101` | Tolerance | pass | 26 | meas `ic1` 1.73e-7 (limit 1e-3) |
 | `library/MMBV2109` | Tolerance | pass | 26 | meas `ic1` 9.37e-8 (limit 1e-3) |
-| `library/MPF102` | Tolerance | pass | 21 | meas `gfs` 2.47e-11 (limit 1e-3) |
+| `library/MMBZ10VALY` | Tolerance | pass | 15 | wave `V(br) max` 7.26e-8 (limit 5e-2) |
+| `library/MMBZ12VALY` | Tolerance | pass | 15 | wave `V(br) max` 3.75e-7 (limit 5e-2) |
+| `library/MMBZ15VALY` | Tolerance | pass | 15 | wave `V(br) max` 1.66e-7 (limit 5e-2) |
+| `library/MMBZ16VALY` | Tolerance | pass | 15 | wave `V(br) max` 5.80e-8 (limit 5e-2) |
+| `library/MMBZ18VALY` | Tolerance | pass | 15 | wave `V(br) max` 7.92e-8 (limit 5e-2) |
+| `library/MMBZ20VALY` | Tolerance | pass | 15 | wave `V(br) max` 3.19e-8 (limit 5e-2) |
+| `library/MMBZ24VALY` | Tolerance | pass | 15 | wave `V(br) max` 4.75e-8 (limit 5e-2) |
+| `library/MMBZ27VALY` | Tolerance | pass | 15 | wave `V(br) max` 9.13e-10 (limit 5e-2) |
+| `library/MMBZ27VCLY` | Tolerance | pass | 15 | wave `V(br) max` 3.19e-9 (limit 5e-2) |
+| `library/MMBZ30VALY` | Tolerance | pass | 15 | wave `V(br) max` 1.39e-9 (limit 5e-2) |
+| `library/MMBZ33VALY` | Tolerance | pass | 15 | wave `V(br) max` 1.46e-9 (limit 5e-2) |
+| `library/MMBZ36VALY` | Tolerance | pass | 15 | wave `V(br) max` 3.94e-10 (limit 5e-2) |
+| `library/MMBZ6V8ALY` | Tolerance | pass | 15 | wave `V(br) max` 5.19e-7 (limit 5e-2) |
+| `library/MMBZ9V1ALY` | Tolerance | pass | 15 | wave `V(br) max` 1.73e-8 (limit 5e-2) |
+| `library/MPF102` | Tolerance | pass | 12 | meas `gfs` 2.47e-11 (limit 1e-3) |
 | `library/MPSA06` | Tolerance | pass | 34 | op `V(ev)` 5.63e-8 (limit 1e-3) |
 | `library/MPSA13` | Tolerance | pass | 34 | op `V(cs0)` 2.45e-7 (limit 1e-3) |
 | `library/MPSA14` | Tolerance | pass | 34 | op `V(cs0)` 2.46e-6 (limit 1e-3) |
@@ -1635,13 +2670,24 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/MPSH10` | Tolerance | pass | 52 | meas `vbe` 5.66e-8 (limit 1e-3) |
 | `library/MUR120` | Tolerance | pass | 30 | meas `trr` 1.86e-4 (limit 1e-3) |
 | `library/MUR160` | Tolerance | pass | 30 | meas `trr` 8.07e-5 (limit 1e-3) |
+| `library/MUR460` | Tolerance | pass | 32 | meas `trr` 1.40e-4 (limit 1e-3) |
+| `library/MURS120` | Tolerance | pass | 31 | meas `irv` 7.98e-6 (limit 1e-3) |
+| `library/MURS320` | Tolerance | pass | 32 | meas `irv` 2.73e-4 (limit 1e-3) |
+| `library/MV2201` | Tolerance | pass | 26 | meas `ic1` 1.93e-7 (limit 1e-3) |
 | `library/NCR18650B` | Tolerance | pass | 33 | op `Ix(x2:-)` 2.84e-5 (limit 1e-3) |
+| `library/NDS9410A` | Tolerance | pass | 46 | meas `tq` 1.10e-6 (limit 1e-3) |
 | `library/NE5532` | Tolerance | pass | 19 | wave `V(outa) max` 4.45e-3 (limit 5e-2) |
 | `library/NE5532_ac` | Tolerance | pass | 13 | meas `aol` 3.30e-13 (limit 1e-3) |
 | `library/NE5532_inoise` | Tolerance | pass | 6 | meas `vni` 3.61e-8 (limit 1e-3) |
 | `library/NE5532_noise` | Tolerance | pass | 5 | meas `en` 3.02e-8 (limit 1e-3) |
 | `library/NE555` | Tolerance | pass | 39 | wave `V(outa) nrms` 3.07e-2 (limit 5e-2) |
+| `library/NSR20F30NXT5G` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/NTB52N10` | Tolerance | pass | 41 | meas `tq` 1.64e-5 (limit 1e-3) |
 | `library/NTCLE100E3103` | Tolerance | pass | 84 | op `Ix(x1:a)` 3.39e-8 (limit 1e-3) |
+| `library/NTLMS4502N` | Tolerance | pass | 46 | wave `V(gq) max` 1.11e-5 (limit 5e-2) |
+| `library/NTMD4N03R2` | Tolerance | pass | 46 | meas `tq` 1.58e-6 (limit 1e-3) |
+| `library/NTMFS5832NL` | Tolerance | pass | 46 | meas `tq` 4.18e-7 (limit 1e-3) |
+| `library/NTMFS5C646NL` | Tolerance | pass | 46 | meas `tq` 2.42e-4 (limit 1e-3) |
 | `library/NTR4101P` | Tolerance | pass | 46 | meas `tq` 7.22e-7 (limit 1e-3) |
 | `library/OPA100M` | Tolerance | pass | 23 | wave `V(outa) max` 1.82e-2 (limit 5e-2) |
 | `library/OPA100M_ac` | Tolerance | pass | 10 | meas `aol` 1.56e-14 (limit 1e-3) |
@@ -1661,24 +2707,810 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/OPA376_ac` | Tolerance | pass | 13 | meas `aol` 1.64e-11 (limit 1e-3) |
 | `library/OPA376_inoise` | Tolerance | pass | 6 | meas `vni` 3.62e-8 (limit 1e-3) |
 | `library/OPA376_noise` | Tolerance | pass | 5 | meas `en` 3.20e-8 (limit 1e-3) |
+| `library/PDS5100` | Tolerance | pass | 32 | meas `ict` 1.00e-7 (limit 1e-3) |
+| `library/PDS760` | Tolerance | pass | 32 | meas `ict` 1.29e-7 (limit 1e-3) |
+| `library/PDZV10B` | Tolerance | pass | 25 | meas `zzk` 5.64e-8 (limit 1e-3) |
+| `library/PDZV11B` | Tolerance | pass | 25 | meas `ir` 8.81e-7 (limit 1e-3) |
+| `library/PDZV12B` | Tolerance | pass | 25 | meas `ir` 6.66e-7 (limit 1e-3) |
+| `library/PDZV13B` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/PDZV15B` | Tolerance | pass | 25 | meas `ir` 2.30e-6 (limit 1e-3) |
+| `library/PDZV16B` | Tolerance | pass | 25 | meas `ir` 1.76e-6 (limit 1e-3) |
+| `library/PDZV18B` | Tolerance | pass | 25 | meas `zzk` 5.69e-8 (limit 1e-3) |
+| `library/PDZV20B` | Tolerance | pass | 25 | meas `ir` 1.21e-6 (limit 1e-3) |
+| `library/PDZV22B` | Tolerance | pass | 25 | meas `ir` 3.49e-6 (limit 1e-3) |
+| `library/PDZV24B` | Tolerance | pass | 25 | meas `ir` 2.40e-6 (limit 1e-3) |
+| `library/PDZV27B` | Tolerance | pass | 25 | meas `ir` 3.48e-6 (limit 1e-3) |
+| `library/PDZV30B` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/PDZV33B` | Tolerance | pass | 25 | meas `ir` 3.70e-6 (limit 1e-3) |
+| `library/PDZV36B` | Tolerance | pass | 25 | meas `ir` 3.69e-6 (limit 1e-3) |
+| `library/PDZV6_2B` | Tolerance | pass | 25 | meas `ir` 7.18e-7 (limit 1e-3) |
+| `library/PDZV6_8B` | Tolerance | pass | 25 | meas `ir` 4.43e-7 (limit 1e-3) |
+| `library/PDZV7_5B` | Tolerance | pass | 25 | meas `ir` 1.02e-6 (limit 1e-3) |
+| `library/PDZV8_2B` | Tolerance | pass | 25 | meas `ir` 2.10e-6 (limit 1e-3) |
+| `library/PDZV9_1B` | Tolerance | pass | 25 | meas `zzk` 5.62e-8 (limit 1e-3) |
+| `library/PH2625L` | Tolerance | pass | 37 | meas `tq` 3.08e-7 (limit 1e-3) |
+| `library/PH6325L` | Tolerance | pass | 37 | meas `tq` 4.83e-7 (limit 1e-3) |
 | `library/PIEZO_7BB_20_6` | Tolerance | pass | 18 | wave `Ix(x1:+) max` 4.68e-14 (limit 5e-2) |
-| `library/PMBT2222A` | Tolerance | pass | 78 | wave `V(cw) max` 2.26e-2 (limit 5e-2) |
-| `library/PMBT2907A` | Tolerance | pass | 78 | wave `V(cw) max` 1.11e-2 (limit 5e-2) |
+| `library/PMBT2222A` | Tolerance | pass | 78 | wave `V(cw) nrms` 6.62e-4 (limit 5e-3) |
+| `library/PMBT2907A` | Tolerance | pass | 78 | wave `V(cw) nrms` 5.43e-4 (limit 5e-3) |
 | `library/PMBT3904` | Tolerance | pass | 78 | wave `V(cw) nrms` 4.81e-4 (limit 5e-3) |
-| `library/PMBT3906` | Tolerance | pass | 78 | wave `V(cw) max` 8.40e-4 (limit 5e-2) |
-| `library/PN2222A` | Tolerance | pass | 78 | wave `V(cw) max` 2.26e-2 (limit 5e-2) |
+| `library/PMBT3906` | Tolerance | pass | 78 | wave `V(cw) nrms` 3.23e-5 (limit 5e-3) |
+| `library/PMEG2005AEA` | Tolerance | pass | 32 | meas `ict` 4.06e-7 (limit 1e-3) |
+| `library/PMEG2005EB` | Tolerance | pass | 32 | meas `ict` 3.64e-7 (limit 1e-3) |
+| `library/PMEG2010BEA` | Tolerance | pass | 32 | meas `ict` 4.15e-7 (limit 1e-3) |
+| `library/PMEG2010EA` | Tolerance | pass | 32 | meas `ict` 6.31e-8 (limit 1e-3) |
+| `library/PMEG2020AEA` | Tolerance | pass | 32 | meas `ict` 7.24e-8 (limit 1e-3) |
+| `library/PMEG3005AEA` | Tolerance | pass | 32 | meas `ict` 4.21e-7 (limit 1e-3) |
+| `library/PMEG3010BEA` | Tolerance | pass | 32 | meas `ict` 4.15e-7 (limit 1e-3) |
+| `library/PMEG4005AEA` | Tolerance | pass | 32 | meas `ict` 4.15e-7 (limit 1e-3) |
+| `library/PMEG4010BEA` | Tolerance | pass | 32 | meas `ict` 4.15e-7 (limit 1e-3) |
+| `library/PMEG6010AED` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/PN2222A` | Tolerance | pass | 78 | wave `V(cw) nrms` 6.62e-4 (limit 5e-3) |
+| `library/PRLL5817` | Tolerance | pass | 32 | meas `ict` 1.25e-7 (limit 1e-3) |
+| `library/PSMN040100MSE` | Tolerance | pass | 66 | meas `tq` 7.05e-7 (limit 1e-3) |
+| `library/PSMN075100MSE` | Tolerance | pass | 57 | meas `tq` 6.64e-7 (limit 1e-3) |
+| `library/PSMN0R725YLD` | Tolerance | pass | 37 | meas `tq` 1.16e-6 (limit 1e-3) |
+| `library/PSMN0R925YLC` | Tolerance | pass | 37 | meas `tq` 2.11e-6 (limit 1e-3) |
+| `library/PSMN0R925YLD` | Tolerance | pass | 37 | meas `tq` 1.22e-6 (limit 1e-3) |
+| `library/PSMN1R025YLD` | Tolerance | pass | 37 | meas `tq` 1.41e-6 (limit 1e-3) |
+| `library/PSMN1R030YLC` | Tolerance | pass | 37 | meas `tq` 1.87e-6 (limit 1e-3) |
+| `library/PSMN1R030YLD` | Tolerance | pass | 37 | meas `tq` 1.64e-6 (limit 1e-3) |
+| `library/PSMN1R040YLD` | Tolerance | pass | 37 | meas `tq` 2.95e-6 (limit 1e-3) |
+| `library/PSMN1R140BS` | Tolerance | pass | 41 | wave `V(gq) max` 1.68e-5 (limit 5e-2) |
+| `library/PSMN1R230YLD` | Tolerance | pass | 37 | meas `tq` 1.71e-6 (limit 1e-3) |
+| `library/PSMN1R330YL` | Tolerance | pass | 37 | meas `tq` 1.23e-6 (limit 1e-3) |
+| `library/PSMN1R430YLD` | Tolerance | pass | 37 | meas `tq` 1.14e-6 (limit 1e-3) |
+| `library/PSMN1R440YLD` | Tolerance | pass | 37 | meas `tq` 2.56e-6 (limit 1e-3) |
+| `library/PSMN1R530YLC` | Tolerance | pass | 37 | meas `tq` 2.38e-6 (limit 1e-3) |
+| `library/PSMN1R640YLC` | Tolerance | pass | 37 | meas `tq` 3.14e-6 (limit 1e-3) |
+| `library/PSMN1R725YLD` | Tolerance | pass | 37 | meas `tq` 1.63e-6 (limit 1e-3) |
+| `library/PSMN1R940PL` | Tolerance | pass | 37 | meas `tq` 2.84e-6 (limit 1e-3) |
+| `library/PSMN2R025MLD` | Tolerance | pass | 37 | meas `tq` 1.13e-6 (limit 1e-3) |
+| `library/PSMN2R025YLD` | Tolerance | pass | 37 | meas `tq` 1.45e-6 (limit 1e-3) |
+| `library/PSMN2R030YLE` | Tolerance | pass | 37 | meas `tq` 1.96e-6 (limit 1e-3) |
+| `library/PSMN2R430MLD` | Tolerance | pass | 37 | meas `tq` 1.41e-6 (limit 1e-3) |
+| `library/PSMN2R430YLD` | Tolerance | pass | 37 | meas `tq` 7.13e-7 (limit 1e-3) |
+| `library/PSMN2R630YLC` | Tolerance | pass | 37 | meas `tq` 1.85e-6 (limit 1e-3) |
+| `library/PSMN2R825MLC` | Tolerance | pass | 46 | meas `tq` 1.18e-6 (limit 1e-3) |
+| `library/PSMN3R030YLD` | Tolerance | pass | 37 | meas `tq` 1.60e-6 (limit 1e-3) |
+| `library/PSMN3R225YLC` | Tolerance | pass | 37 | meas `tq` 2.48e-6 (limit 1e-3) |
+| `library/PSMN3R525MLD` | Tolerance | pass | 37 | meas `tq` 1.38e-6 (limit 1e-3) |
+| `library/PSMN4R030YL` | Tolerance | pass | 37 | meas `tq` 1.39e-6 (limit 1e-3) |
+| `library/PSMN4R030YLD` | Tolerance | pass | 37 | meas `tq` 1.12e-6 (limit 1e-3) |
+| `library/PSMN4R230MLD` | Tolerance | pass | 37 | meas `tq` 1.75e-6 (limit 1e-3) |
+| `library/PSMN5R425YLD` | Tolerance | pass | 37 | meas `tq` 2.37e-6 (limit 1e-3) |
+| `library/PSMN6R025YLD` | Tolerance | pass | 37 | meas `tq` 1.86e-6 (limit 1e-3) |
+| `library/PSMN6R030YLD` | Tolerance | pass | 37 | meas `tq` 7.29e-8 (limit 1e-3) |
+| `library/PSMN6R125MLD` | Tolerance | pass | 37 | meas `tq` 1.94e-6 (limit 1e-3) |
+| `library/PSMN6R130YLD` | Tolerance | pass | 37 | meas `tq` 3.04e-6 (limit 1e-3) |
+| `library/PSMN7R530MLD` | Tolerance | pass | 37 | meas `tq` 2.70e-6 (limit 1e-3) |
+| `library/PSMN7R530YLD` | Tolerance | pass | 37 | meas `tq` 2.67e-6 (limit 1e-3) |
+| `library/QS6K1` | Tolerance | pass | 51 | meas `tq` 3.19e-6 (limit 1e-3) |
+| `library/QS6K21` | Tolerance | pass | 51 | meas `tq` 6.07e-6 (limit 1e-3) |
+| `library/QS8J4` | Tolerance | pass | 46 | meas `tq` 6.31e-7 (limit 1e-3) |
+| `library/QS8K2` | Tolerance | pass | 51 | meas `tq` 1.16e-6 (limit 1e-3) |
+| `library/QS8M51_N` | Tolerance | pass | 51 | meas `tq` 2.94e-6 (limit 1e-3) |
+| `library/QS8M51_P` | Tolerance | pass | 46 | meas `tq` 1.02e-4 (limit 1e-3) |
+| `library/QST3` | Tolerance | pass | 84 | meas `vbelow` 5.68e-8 (limit 1e-3) |
+| `library/QSX1` | Tolerance | pass | 111 | op `V(el)` 5.68e-8 (limit 1e-3) |
+| `library/R6020PNJ` | Tolerance | pass | 41 | meas `tq` 6.08e-5 (limit 1e-3) |
+| `library/RB021VAM90` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB050LAM-30` | Tolerance | pass | 32 | meas `irv` 1.94e-7 (limit 1e-3) |
+| `library/RB050LAM-40` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB050LAM-60` | Tolerance | pass | 32 | meas `ict` 1.27e-7 (limit 1e-3) |
+| `library/RB051LAM-40` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB051MM-2Y` | Tolerance | pass | 33 | meas `trr` 4.19e-5 (limit 1e-3) |
+| `library/RB055LAM-30` | Tolerance | pass | 32 | meas `irv` 6.01e-8 (limit 1e-3) |
+| `library/RB055LAM-40` | Tolerance | pass | 32 | meas `irv` 9.27e-8 (limit 1e-3) |
+| `library/RB055LAM-60` | Tolerance | pass | 32 | meas `irv` 1.32e-7 (limit 1e-3) |
+| `library/RB056LAM-40` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB058LAM-30` | Tolerance | pass | 32 | meas `irv` 5.60e-6 (limit 1e-3) |
+| `library/RB058LAM-40` | Tolerance | pass | 32 | meas `irv` 6.49e-6 (limit 1e-3) |
+| `library/RB058LAM-60` | Tolerance | pass | 32 | meas `irv` 2.66e-5 (limit 1e-3) |
+| `library/RB058LAM100` | Tolerance | pass | 32 | meas `irv` 1.05e-7 (limit 1e-3) |
+| `library/RB058LAM150` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB060LAM-40` | Tolerance | pass | 32 | meas `ict` 4.19e-7 (limit 1e-3) |
+| `library/RB060MM-30` | Tolerance | pass | 33 | meas `trr` 4.20e-5 (limit 1e-3) |
+| `library/RB060MM-40` | Tolerance | pass | 33 | wave `I(Vct) nrms` 3.96e-3 (limit 5e-3) |
+| `library/RB060MM-60` | Tolerance | pass | 33 | meas `trr` 4.02e-5 (limit 1e-3) |
+| `library/RB061QS-20` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB061US-30` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB068LAM-30` | Tolerance | pass | 32 | meas `irv` 1.08e-5 (limit 1e-3) |
+| `library/RB068LAM-40` | Tolerance | pass | 32 | meas `irv` 4.42e-6 (limit 1e-3) |
+| `library/RB068LAM-60` | Tolerance | pass | 32 | meas `ict0` 1.38e-6 (limit 1e-3) |
+| `library/RB068LAM100` | Tolerance | pass | 33 | wave `I(Vct) nrms` 4.54e-3 (limit 5e-3) |
+| `library/RB068LAM150` | Tolerance | pass | 32 | meas `ict` 1.05e-7 (limit 1e-3) |
+| `library/RB068M-40` | Tolerance | pass | 32 | meas `irv` 6.94e-6 (limit 1e-3) |
+| `library/RB068M-60` | Tolerance | pass | 32 | meas `irv` 4.87e-6 (limit 1e-3) |
+| `library/RB068MM-30` | Tolerance | pass | 33 | meas `trr` 2.49e-5 (limit 1e-3) |
+| `library/RB068MM100` | Tolerance | pass | 32 | meas `irv` 4.13e-7 (limit 1e-3) |
+| `library/RB070MM-30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB075BGE40S` | Tolerance | pass | 32 | meas `irv` 2.15e-5 (limit 1e-3) |
+| `library/RB075BM40S` | Tolerance | pass | 32 | meas `irv` 5.18e-6 (limit 1e-3) |
+| `library/RB078BGE30S` | Tolerance | pass | 32 | meas `ict0` 2.99e-6 (limit 1e-3) |
+| `library/RB078BM30S` | Tolerance | pass | 32 | meas `irv` 1.33e-5 (limit 1e-3) |
+| `library/RB080LAM-30` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB081LAM-20` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB085BGE-30` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB085BGE-40` | Tolerance | pass | 32 | meas `irv` 1.04e-7 (limit 1e-3) |
+| `library/RB085BM-60` | Tolerance | pass | 33 | wave `I(Vct) nrms` 4.11e-3 (limit 5e-3) |
+| `library/RB085BM-90` | KnownDiff | known-diff | 33 | wave `I(Vct) nrms` 5.04e-3 (limit 5e-3) |
+| `library/RB085T-40NZ` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB085T-60NZ` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB085T-90NZ` | Tolerance | pass | 32 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/RB088BGE150` | Tolerance | pass | 32 | meas `irv` 3.61e-7 (limit 1e-3) |
+| `library/RB088BM-30` | Tolerance | pass | 32 | meas `irv` 1.31e-5 (limit 1e-3) |
+| `library/RB088BM-40` | Tolerance | pass | 32 | meas `irv` 1.36e-5 (limit 1e-3) |
+| `library/RB088BM-60` | Tolerance | pass | 32 | meas `irv` 2.80e-6 (limit 1e-3) |
+| `library/RB088BM100` | Tolerance | pass | 32 | meas `irv` 8.94e-7 (limit 1e-3) |
+| `library/RB088LAM-30` | Tolerance | pass | 32 | meas `irv` 3.75e-5 (limit 1e-3) |
+| `library/RB088LAM-40` | Tolerance | pass | 32 | meas `irv` 1.05e-5 (limit 1e-3) |
+| `library/RB088LAM-60` | Tolerance | pass | 32 | meas `irv` 5.11e-6 (limit 1e-3) |
+| `library/RB088LAM100` | Tolerance | pass | 32 | meas `irv` 1.26e-6 (limit 1e-3) |
+| `library/RB088LAM150` | Tolerance | pass | 32 | meas `irv` 8.45e-8 (limit 1e-3) |
+| `library/RB088NS-30` | Tolerance | pass | 32 | meas `irv` 1.95e-6 (limit 1e-3) |
+| `library/RB088NS-40` | Tolerance | pass | 32 | meas `irv` 1.24e-6 (limit 1e-3) |
+| `library/RB088NS-60` | Tolerance | pass | 32 | meas `irv` 1.48e-5 (limit 1e-3) |
+| `library/RB088NS100` | Tolerance | pass | 32 | meas `irv` 3.43e-6 (limit 1e-3) |
+| `library/RB088NS150` | Tolerance | pass | 32 | meas `irv` 8.13e-7 (limit 1e-3) |
+| `library/RB088T-60NZ` | Tolerance | pass | 32 | meas `irv` 2.31e-6 (limit 1e-3) |
+| `library/RB088T100NZ` | Tolerance | pass | 32 | meas `irv` 1.99e-6 (limit 1e-3) |
+| `library/RB088T150NZ` | Tolerance | pass | 32 | meas `irv` 6.43e-7 (limit 1e-3) |
+| `library/RB095BGE-30` | Tolerance | pass | 32 | meas `irv` 1.48e-7 (limit 1e-3) |
+| `library/RB095BGE-40` | Tolerance | pass | 32 | meas `irv` 9.05e-8 (limit 1e-3) |
+| `library/RB095BGE-60` | Tolerance | pass | 32 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/RB095BGE-90` | Tolerance | pass | 32 | meas `vf0` 5.66e-8 (limit 1e-3) |
+| `library/RB095T-40NZ` | Tolerance | pass | 32 | meas `irv` 1.23e-7 (limit 1e-3) |
+| `library/RB095T-60NZ` | Tolerance | pass | 32 | op `V(f0)` 5.60e-8 (limit 1e-3) |
+| `library/RB095T-90NZ` | Tolerance | pass | 32 | meas `ict` 9.86e-8 (limit 1e-3) |
+| `library/RB098BGE-30` | Tolerance | pass | 32 | meas `irv` 1.02e-5 (limit 1e-3) |
+| `library/RB098BGE-40` | Tolerance | pass | 32 | meas `irv` 1.20e-6 (limit 1e-3) |
+| `library/RB098BGE-60` | Tolerance | pass | 32 | meas `irv` 2.42e-5 (limit 1e-3) |
+| `library/RB098BM-30` | Tolerance | pass | 32 | meas `irv` 1.21e-5 (limit 1e-3) |
+| `library/RB098BM-40` | Tolerance | pass | 32 | meas `irv` 7.94e-6 (limit 1e-3) |
+| `library/RB098BM-60` | Tolerance | pass | 32 | meas `irv` 5.92e-6 (limit 1e-3) |
+| `library/RB098BM100` | Tolerance | pass | 32 | meas `irv` 5.98e-6 (limit 1e-3) |
+| `library/RB098BM150` | Tolerance | pass | 32 | meas `irv` 7.37e-6 (limit 1e-3) |
+| `library/RB160LAM-40` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB160LAM-90` | Tolerance | pass | 32 | meas `ict` 1.18e-7 (limit 1e-3) |
+| `library/RB160MM-30` | Tolerance | pass | 33 | meas `trr` 2.60e-5 (limit 1e-3) |
+| `library/RB160MM-40` | Tolerance | pass | 33 | meas `trr` 2.99e-5 (limit 1e-3) |
+| `library/RB160MM-50` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB160MM-60` | Tolerance | pass | 32 | meas `irv` 8.53e-8 (limit 1e-3) |
+| `library/RB160MM-90` | Tolerance | pass | 33 | meas `trr` 3.78e-5 (limit 1e-3) |
+| `library/RB160VAM-40` | Tolerance | pass | 32 | meas `irv` 1.18e-7 (limit 1e-3) |
+| `library/RB160VAM-60` | Tolerance | pass | 32 | op `V(f0)` 5.64e-8 (limit 1e-3) |
+| `library/RB161MM-20` | Tolerance | pass | 33 | meas `trr` 3.65e-5 (limit 1e-3) |
+| `library/RB161QS-40` | Tolerance | pass | 32 | op `V(f0)` 5.63e-8 (limit 1e-3) |
+| `library/RB161VAM-20` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB162LAM-40` | Tolerance | pass | 32 | meas `vf0` 5.66e-8 (limit 1e-3) |
+| `library/RB162LAM-60` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB162MM-30` | Tolerance | pass | 33 | meas `trr` 3.85e-5 (limit 1e-3) |
+| `library/RB162MM-40` | Tolerance | pass | 33 | meas `trr` 5.16e-5 (limit 1e-3) |
+| `library/RB162MM-60` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB162VAM-20` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB168LAM-30` | Tolerance | pass | 32 | meas `irv` 6.25e-6 (limit 1e-3) |
+| `library/RB168LAM-40` | Tolerance | pass | 32 | meas `irv` 1.10e-6 (limit 1e-3) |
+| `library/RB168LAM-60` | Tolerance | pass | 32 | meas `ict` 1.29e-7 (limit 1e-3) |
+| `library/RB168LAM100` | Tolerance | pass | 32 | meas `irv` 2.25e-6 (limit 1e-3) |
+| `library/RB168LAM150` | Tolerance | pass | 32 | meas `irv` 1.87e-7 (limit 1e-3) |
+| `library/RB168MM-30` | Tolerance | pass | 33 | meas `trr` 1.48e-5 (limit 1e-3) |
+| `library/RB168MM-40` | Tolerance | pass | 33 | meas `trr` 1.62e-5 (limit 1e-3) |
+| `library/RB168MM-60` | Tolerance | pass | 32 | meas `irv` 2.03e-5 (limit 1e-3) |
+| `library/RB168MM100` | Tolerance | pass | 32 | meas `irv` 2.23e-7 (limit 1e-3) |
+| `library/RB168MM150` | Tolerance | pass | 32 | meas `irv` 7.48e-8 (limit 1e-3) |
+| `library/RB168VAM-30` | Tolerance | pass | 32 | meas `irv` 7.94e-7 (limit 1e-3) |
+| `library/RB168VAM-40` | Tolerance | pass | 32 | meas `irv` 1.43e-6 (limit 1e-3) |
+| `library/RB168VAM-60` | Tolerance | pass | 32 | meas `irv` 4.95e-6 (limit 1e-3) |
+| `library/RB168VAM150` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB168VYM-30` | Tolerance | pass | 33 | meas `irv` 1.19e-5 (limit 1e-3) |
+| `library/RB205T-40NZ` | Tolerance | pass | 32 | meas `irv` 1.05e-7 (limit 1e-3) |
+| `library/RB205T-60NZ` | Tolerance | pass | 32 | meas `ict` 1.28e-7 (limit 1e-3) |
+| `library/RB205T-90NZ` | Tolerance | pass | 32 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/RB215T-40NZ` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB215T-60NZ` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB215T-90NZ` | Tolerance | pass | 32 | meas `ict` 9.74e-8 (limit 1e-3) |
+| `library/RB218NS-30` | Tolerance | pass | 32 | meas `irv` 1.36e-5 (limit 1e-3) |
+| `library/RB218NS-40` | Tolerance | pass | 32 | meas `irv` 5.97e-7 (limit 1e-3) |
+| `library/RB218NS-60` | Tolerance | pass | 32 | meas `irv` 1.61e-5 (limit 1e-3) |
+| `library/RB218NS100` | Tolerance | pass | 32 | meas `irv` 6.09e-6 (limit 1e-3) |
+| `library/RB218NS150` | Tolerance | pass | 32 | meas `irv` 1.70e-5 (limit 1e-3) |
+| `library/RB218T-60NZ` | Tolerance | pass | 32 | meas `irv` 1.55e-5 (limit 1e-3) |
+| `library/RB218T100NZ` | Tolerance | pass | 32 | meas `irv` 5.00e-6 (limit 1e-3) |
+| `library/RB218T150NZ` | Tolerance | pass | 32 | meas `irv` 5.20e-7 (limit 1e-3) |
+| `library/RB225NS-40` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB225T-40NZ` | Tolerance | pass | 32 | meas `irv` 1.14e-7 (limit 1e-3) |
+| `library/RB225T-60NZ` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB228NS-30` | Tolerance | pass | 32 | meas `irv` 4.90e-6 (limit 1e-3) |
+| `library/RB228NS-40` | Tolerance | pass | 32 | meas `ict0` 1.35e-6 (limit 1e-3) |
+| `library/RB228NS-60` | Tolerance | pass | 32 | meas `irv` 8.97e-6 (limit 1e-3) |
+| `library/RB228NS100` | Tolerance | pass | 32 | meas `irv` 8.94e-7 (limit 1e-3) |
+| `library/RB228NS150` | Tolerance | pass | 32 | meas `irv` 3.16e-6 (limit 1e-3) |
+| `library/RB228T-60NZ` | Tolerance | pass | 32 | meas `irv` 9.45e-6 (limit 1e-3) |
+| `library/RB228T100NZ` | Tolerance | pass | 32 | meas `irv` 2.19e-6 (limit 1e-3) |
+| `library/RB228T150NZ` | Tolerance | pass | 32 | meas `irv` 1.31e-6 (limit 1e-3) |
+| `library/RB238NS-30` | Tolerance | pass | 32 | meas `ict0` 3.56e-6 (limit 1e-3) |
+| `library/RB238NS-40` | Tolerance | pass | 32 | meas `irv` 6.50e-7 (limit 1e-3) |
+| `library/RB238NS-60` | Tolerance | pass | 32 | meas `irv` 5.30e-7 (limit 1e-3) |
+| `library/RB238NS100` | Tolerance | pass | 32 | meas `irv` 1.14e-5 (limit 1e-3) |
+| `library/RB238NS150` | Tolerance | pass | 33 | wave `I(Vct) nrms` 3.83e-3 (limit 5e-3) |
+| `library/RB238T100NZ` | Tolerance | pass | 32 | meas `irv` 5.61e-6 (limit 1e-3) |
+| `library/RB238T150NZ` | Tolerance | pass | 32 | meas `irv` 1.49e-6 (limit 1e-3) |
+| `library/RB298NS100` | Tolerance | pass | 32 | meas `irv` 9.48e-6 (limit 1e-3) |
+| `library/RB400D` | Tolerance | pass | 33 | meas `trr` 4.69e-5 (limit 1e-3) |
+| `library/RB400VAM-50` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB411D` | Tolerance | pass | 33 | meas `trr` 6.39e-5 (limit 1e-3) |
+| `library/RB411VAM-50` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB420D` | Tolerance | pass | 32 | meas `vf0` 5.66e-8 (limit 1e-3) |
+| `library/RB421D` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB425D` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB450F` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB450UM` | Tolerance | pass | 32 | meas `irv` 9.14e-8 (limit 1e-3) |
+| `library/RB451UM` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB461F` | Tolerance | pass | 33 | meas `trr` 5.98e-5 (limit 1e-3) |
+| `library/RB471E` | Tolerance | pass | 32 | op `V(f0)` 5.65e-8 (limit 1e-3) |
+| `library/RB491D` | Tolerance | pass | 33 | meas `trr` 6.70e-5 (limit 1e-3) |
+| `library/RB495D` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB496EA` | Tolerance | pass | 33 | meas `trr` 5.19e-5 (limit 1e-3) |
+| `library/RB496KA` | Tolerance | pass | 33 | meas `trr` 4.23e-5 (limit 1e-3) |
+| `library/RB500SM-30` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB500VM-40` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB501SM-30` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB501VM-40` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB510SM-30` | Tolerance | pass | 32 | meas `ict` 4.44e-7 (limit 1e-3) |
+| `library/RB510SM-40` | Tolerance | pass | 32 | op `V(f0)` 5.63e-8 (limit 1e-3) |
+| `library/RB510VM-30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB510VM-40` | Tolerance | pass | 32 | op `V(f0)` 5.65e-8 (limit 1e-3) |
+| `library/RB511SM-30` | Tolerance | pass | 32 | meas `vf0` 5.63e-8 (limit 1e-3) |
+| `library/RB511SM-40` | Tolerance | pass | 32 | meas `vf0` 5.61e-8 (limit 1e-3) |
+| `library/RB511VM-30` | Tolerance | pass | 32 | op `V(f0)` 5.63e-8 (limit 1e-3) |
+| `library/RB511VM-40` | Tolerance | pass | 32 | meas `vf0` 5.61e-8 (limit 1e-3) |
+| `library/RB520CM-30` | Tolerance | pass | 32 | meas `irv` 6.76e-8 (limit 1e-3) |
+| `library/RB520CM-40` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB520CM-60` | Tolerance | pass | 32 | op `V(f0)` 5.65e-8 (limit 1e-3) |
+| `library/RB520HS-30` | Tolerance | pass | 32 | meas `irv` 7.20e-8 (limit 1e-3) |
+| `library/RB520SM-30` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB520SM-40` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB520VM-30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB520VM-40` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB521CM-30` | Tolerance | pass | 32 | meas `vf0` 5.66e-8 (limit 1e-3) |
+| `library/RB521CM-40` | Tolerance | pass | 32 | meas `vf0` 5.63e-8 (limit 1e-3) |
+| `library/RB521SM-30` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB521SM-40` | Tolerance | pass | 32 | meas `vf0` 5.66e-8 (limit 1e-3) |
+| `library/RB521SM-60` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB521VM-30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB521VM-40` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB522ES-30` | Tolerance | pass | 32 | meas `vf0` 5.61e-8 (limit 1e-3) |
+| `library/RB522FS-30` | Tolerance | pass | 32 | meas `vf0` 5.53e-8 (limit 1e-3) |
+| `library/RB530CM-30` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB530CM-40` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB530SM-30` | Tolerance | pass | 32 | meas `ict` 4.45e-7 (limit 1e-3) |
+| `library/RB530SM-40` | Tolerance | pass | 32 | meas `irv` 7.33e-8 (limit 1e-3) |
+| `library/RB530VM-30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB530VM-40` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB530XN` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB531CM-30` | Tolerance | pass | 32 | op `V(f0)` 5.62e-8 (limit 1e-3) |
+| `library/RB531CM-40` | Tolerance | pass | 32 | meas `vf0` 5.60e-8 (limit 1e-3) |
+| `library/RB531SM-30` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB531SM-40` | Tolerance | pass | 32 | meas `vf0` 5.64e-8 (limit 1e-3) |
+| `library/RB531VM-30` | Tolerance | pass | 32 | meas `vf0` 5.66e-8 (limit 1e-3) |
+| `library/RB531VM-40` | Tolerance | pass | 32 | op `V(f0)` 5.63e-8 (limit 1e-3) |
+| `library/RB531XN` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB532HS-30` | Tolerance | pass | 32 | meas `vf0` 5.64e-8 (limit 1e-3) |
+| `library/RB540SM-40` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RB540VM-30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RB540VM-40` | Tolerance | pass | 32 | meas `irv` 1.19e-7 (limit 1e-3) |
+| `library/RB541SM-40` | Tolerance | pass | 32 | meas `vf0` 5.64e-8 (limit 1e-3) |
+| `library/RB541VM-30` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB541VM-40` | Tolerance | pass | 32 | meas `vf0` 5.64e-8 (limit 1e-3) |
+| `library/RB541XN` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB548W` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB548WM` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RB550EA` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB550VAM-30` | Tolerance | pass | 32 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/RB550VM-30` | Tolerance | pass | 33 | meas `trr` 7.55e-5 (limit 1e-3) |
+| `library/RB550VM-40` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RB551VM-30` | Tolerance | pass | 33 | meas `trr` 7.87e-5 (limit 1e-3) |
+| `library/RB551VM-40` | Tolerance | pass | 32 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/RB552EA` | Tolerance | pass | 33 | meas `trr` 7.72e-5 (limit 1e-3) |
+| `library/RB557W` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB557WM` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB558WM` | Tolerance | pass | 32 | op `V(f0)` 5.66e-8 (limit 1e-3) |
+| `library/RB560VM-40` | Tolerance | pass | 33 | meas `trr` 9.28e-5 (limit 1e-3) |
+| `library/RB561VM-40` | Tolerance | pass | 32 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/RB578VAM100` | Tolerance | pass | 32 | meas `irv` 1.53e-5 (limit 1e-3) |
+| `library/RB705D` | Tolerance | pass | 32 | meas `ict` 2.27e-7 (limit 1e-3) |
+| `library/RB706D-40` | Tolerance | pass | 32 | meas `ict` 2.29e-7 (limit 1e-3) |
+| `library/RB706F-40` | Tolerance | pass | 32 | meas `ict` 2.28e-7 (limit 1e-3) |
+| `library/RB706W-40` | Tolerance | pass | 32 | meas `ict` 3.39e-7 (limit 1e-3) |
+| `library/RB706WM-40` | Tolerance | pass | 32 | meas `ict` 3.64e-7 (limit 1e-3) |
+| `library/RB715F` | Tolerance | pass | 32 | meas `ict` 2.25e-7 (limit 1e-3) |
+| `library/RB715UM` | Tolerance | pass | 32 | meas `ict` 2.24e-7 (limit 1e-3) |
+| `library/RB715W` | Tolerance | pass | 32 | meas `ict` 2.27e-7 (limit 1e-3) |
+| `library/RB715WM` | Tolerance | pass | 32 | meas `ict` 2.44e-7 (limit 1e-3) |
+| `library/RB717F` | Tolerance | pass | 32 | meas `ict` 2.26e-7 (limit 1e-3) |
+| `library/RB731XN` | Tolerance | pass | 32 | meas `ict` 1.74e-7 (limit 1e-3) |
+| `library/RB751CM-40` | Tolerance | pass | 32 | meas `ict` 3.65e-7 (limit 1e-3) |
+| `library/RB751SM-40` | Tolerance | pass | 32 | meas `ict` 2.35e-7 (limit 1e-3) |
+| `library/RB751VM-40` | Tolerance | pass | 32 | meas `ict` 4.16e-7 (limit 1e-3) |
+| `library/RB876W` | Tolerance | pass | 32 | op `V(f0)` 5.59e-8 (limit 1e-3) |
+| `library/RB886CM` | Tolerance | pass | 32 | meas `vf0` 5.52e-8 (limit 1e-3) |
+| `library/RBE1KA20A` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RBE1VAM20A` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBE2EA20A` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBE2VAM20A` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RBLQ10RSM10` | Tolerance | pass | 32 | meas `irv` 1.30e-6 (limit 1e-3) |
+| `library/RBLQ20BGE10` | Tolerance | pass | 32 | meas `irv` 1.61e-7 (limit 1e-3) |
+| `library/RBLQ2MM10` | Tolerance | pass | 32 | meas `ict` 1.29e-7 (limit 1e-3) |
+| `library/RBLQ2VWM10` | Tolerance | pass | 32 | meas `irv` 2.16e-7 (limit 1e-3) |
+| `library/RBLQ3LAM10` | Tolerance | pass | 32 | meas `irv` 5.30e-7 (limit 1e-3) |
+| `library/RBQ10BGE10A` | Tolerance | pass | 32 | meas `ict` 1.03e-7 (limit 1e-3) |
+| `library/RBQ10BGE45A` | Tolerance | pass | 32 | meas `irv` 1.15e-6 (limit 1e-3) |
+| `library/RBQ10BGE65A` | Tolerance | pass | 32 | meas `irv` 3.48e-7 (limit 1e-3) |
+| `library/RBQ10NS100A` | Tolerance | pass | 32 | meas `irv` 3.16e-7 (limit 1e-3) |
+| `library/RBQ10NS45A` | Tolerance | pass | 32 | meas `irv` 1.24e-7 (limit 1e-3) |
+| `library/RBQ10NS65A` | Tolerance | pass | 32 | meas `ict0` 8.01e-8 (limit 1e-3) |
+| `library/RBQ10T45ANZ` | Tolerance | pass | 32 | meas `ict0` 1.28e-7 (limit 1e-3) |
+| `library/RBQ10T65ANZ` | Tolerance | pass | 32 | meas `ict` 1.13e-7 (limit 1e-3) |
+| `library/RBQ15BGE10A` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RBQ15BGE45A` | Tolerance | pass | 32 | meas `irv` 2.54e-7 (limit 1e-3) |
+| `library/RBQ15BGE65A` | Tolerance | pass | 32 | meas `irv` 4.96e-7 (limit 1e-3) |
+| `library/RBQ20BGE45A` | Tolerance | pass | 32 | meas `irv` 2.73e-7 (limit 1e-3) |
+| `library/RBQ20BGE65A` | Tolerance | pass | 32 | meas `irv` 3.66e-7 (limit 1e-3) |
+| `library/RBQ20BM100A` | Tolerance | pass | 32 | meas `irv` 6.98e-8 (limit 1e-3) |
+| `library/RBQ20NS100A` | Tolerance | pass | 32 | meas `irv` 6.43e-8 (limit 1e-3) |
+| `library/RBQ20NS45A` | Tolerance | pass | 32 | meas `irv` 1.41e-7 (limit 1e-3) |
+| `library/RBQ20NS65A` | Tolerance | pass | 32 | meas `irv` 6.15e-7 (limit 1e-3) |
+| `library/RBQ20T45ANZ` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RBQ20T65ANZ` | Tolerance | pass | 32 | op `V(f0)` 5.65e-8 (limit 1e-3) |
+| `library/RBQ30NS100A` | Tolerance | pass | 32 | meas `irv` 1.87e-7 (limit 1e-3) |
+| `library/RBQ30NS45A` | Tolerance | pass | 32 | meas `irv` 1.49e-6 (limit 1e-3) |
+| `library/RBQ30NS45B` | Tolerance | pass | 32 | meas `irv` 1.20e-7 (limit 1e-3) |
+| `library/RBQ30NS65A` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RBQ30T45ANZ` | Tolerance | pass | 33 | wave `I(Vct) nrms` 2.99e-3 (limit 5e-3) |
+| `library/RBQ30T65ANZ` | Tolerance | pass | 32 | meas `irv` 1.55e-7 (limit 1e-3) |
+| `library/RBQ30TB45BNZ` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBR10BGE30A` | Tolerance | pass | 32 | meas `irv` 2.11e-7 (limit 1e-3) |
+| `library/RBR10BGE40A` | Tolerance | pass | 32 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/RBR10BGE60A` | Tolerance | pass | 32 | meas `irv` 9.48e-8 (limit 1e-3) |
+| `library/RBR10NS30A` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RBR10NS40A` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RBR10NS60A` | Tolerance | pass | 32 | meas `ict` 1.23e-7 (limit 1e-3) |
+| `library/RBR10T30ANZ` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBR10T40ANZ` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RBR10T60ANZ` | Tolerance | pass | 32 | meas `ict` 1.21e-7 (limit 1e-3) |
+| `library/RBR15BGE30A` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RBR15BGE40A` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBR15BGE60A` | Tolerance | pass | 32 | meas `irv` 2.94e-7 (limit 1e-3) |
+| `library/RBR1LAM30A` | Tolerance | pass | 32 | meas `irv` 2.58e-7 (limit 1e-3) |
+| `library/RBR1LAM40A` | Tolerance | pass | 32 | meas `ict` 1.09e-7 (limit 1e-3) |
+| `library/RBR1LAM60A` | Tolerance | pass | 32 | meas `irv` 1.14e-7 (limit 1e-3) |
+| `library/RBR1MM30A` | Tolerance | pass | 33 | meas `trr` 3.78e-5 (limit 1e-3) |
+| `library/RBR1MM40A` | Tolerance | pass | 32 | meas `irv` 2.00e-7 (limit 1e-3) |
+| `library/RBR1MM60A` | Tolerance | pass | 32 | meas `ict` 1.23e-7 (limit 1e-3) |
+| `library/RBR1VWM30A` | Tolerance | pass | 32 | meas `irv` 1.66e-7 (limit 1e-3) |
+| `library/RBR1VWM40A` | Tolerance | pass | 32 | meas `irv` 2.10e-7 (limit 1e-3) |
+| `library/RBR1VWM60A` | Tolerance | pass | 32 | meas `ict` 1.22e-7 (limit 1e-3) |
+| `library/RBR20BGE30A` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBR20BGE40A` | Tolerance | pass | 32 | meas `irv` 6.31e-8 (limit 1e-3) |
+| `library/RBR20BGE60A` | Tolerance | pass | 32 | meas `ict` 1.21e-7 (limit 1e-3) |
+| `library/RBR20NS30A` | Tolerance | pass | 32 | meas `irv` 1.45e-7 (limit 1e-3) |
+| `library/RBR20NS40A` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBR20NS60A` | Tolerance | pass | 32 | meas `ict` 1.20e-7 (limit 1e-3) |
+| `library/RBR20T30ANZ` | Tolerance | pass | 32 | meas `irv` 1.02e-7 (limit 1e-3) |
+| `library/RBR20T40ANZ` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RBR20T60ANZ` | Tolerance | pass | 32 | op `V(f0)` 5.65e-8 (limit 1e-3) |
+| `library/RBR2LAM30A` | Tolerance | pass | 32 | meas `irv` 2.31e-7 (limit 1e-3) |
+| `library/RBR2LAM40A` | Tolerance | pass | 32 | meas `ict` 1.04e-7 (limit 1e-3) |
+| `library/RBR2LAM60A` | Tolerance | pass | 32 | meas `vf0` 5.66e-8 (limit 1e-3) |
+| `library/RBR2LAM60B` | Tolerance | pass | 32 | meas `irv` 1.89e-7 (limit 1e-3) |
+| `library/RBR2MM30A` | Tolerance | pass | 32 | meas `irv` 2.48e-7 (limit 1e-3) |
+| `library/RBR2MM30B` | Tolerance | pass | 33 | meas `trr` 2.45e-5 (limit 1e-3) |
+| `library/RBR2MM40A` | Tolerance | pass | 33 | meas `trr` 4.84e-5 (limit 1e-3) |
+| `library/RBR2MM40B` | Tolerance | pass | 32 | meas `vf0` 5.67e-8 (limit 1e-3) |
+| `library/RBR2MM40C` | Tolerance | pass | 32 | meas `irv` 9.63e-8 (limit 1e-3) |
+| `library/RBR2MM60A` | Tolerance | pass | 32 | meas `ict` 1.18e-7 (limit 1e-3) |
+| `library/RBR2MM60B` | Tolerance | pass | 33 | meas `trr` 4.18e-5 (limit 1e-3) |
+| `library/RBR2MM60C` | Tolerance | pass | 32 | meas `ict` 1.19e-7 (limit 1e-3) |
+| `library/RBR2VWM30A` | Tolerance | pass | 32 | meas `irv` 2.66e-7 (limit 1e-3) |
+| `library/RBR2VWM40A` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBR2VWM60A` | Tolerance | pass | 32 | meas `ict` 1.20e-7 (limit 1e-3) |
+| `library/RBR30NS30A` | Tolerance | pass | 32 | meas `irv` 9.50e-8 (limit 1e-3) |
+| `library/RBR30NS40A` | Tolerance | pass | 32 | meas `irv` 9.73e-8 (limit 1e-3) |
+| `library/RBR30NS60A` | Tolerance | pass | 32 | meas `ict` 1.24e-7 (limit 1e-3) |
+| `library/RBR30T30ANZ` | Tolerance | pass | 32 | meas `irv` 6.54e-8 (limit 1e-3) |
+| `library/RBR30T40ANZ` | Tolerance | pass | 32 | meas `irv` 9.01e-8 (limit 1e-3) |
+| `library/RBR30T60ANZ` | Tolerance | pass | 32 | meas `ict` 1.24e-7 (limit 1e-3) |
+| `library/RBR3LAM30A` | Tolerance | pass | 32 | meas `irv` 1.16e-7 (limit 1e-3) |
+| `library/RBR3LAM30B` | Tolerance | pass | 32 | meas `irv` 1.66e-7 (limit 1e-3) |
+| `library/RBR3LAM40A` | Tolerance | pass | 32 | meas `irv` 1.95e-7 (limit 1e-3) |
+| `library/RBR3LAM40B` | Tolerance | pass | 32 | meas `irv` 6.28e-8 (limit 1e-3) |
+| `library/RBR3LAM40C` | Tolerance | pass | 32 | meas `irv` 1.74e-7 (limit 1e-3) |
+| `library/RBR3LAM60A` | Tolerance | pass | 32 | meas `irv` 6.94e-8 (limit 1e-3) |
+| `library/RBR3LAM60B` | Tolerance | pass | 32 | meas `ict` 1.20e-7 (limit 1e-3) |
+| `library/RBR3MM30A` | Tolerance | pass | 33 | meas `trr` 4.10e-5 (limit 1e-3) |
+| `library/RBR3MM40A` | Tolerance | pass | 33 | meas `trr` 2.73e-5 (limit 1e-3) |
+| `library/RBR3MM40B` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RBR3MM60A` | Tolerance | pass | 32 | meas `ict` 1.19e-7 (limit 1e-3) |
+| `library/RBR3MM60B` | Tolerance | pass | 32 | meas `ict` 1.22e-7 (limit 1e-3) |
+| `library/RBR40NS30A` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBR40NS40A` | Tolerance | pass | 32 | meas `irv` 1.24e-7 (limit 1e-3) |
+| `library/RBR40NS60A` | Tolerance | pass | 32 | meas `irv` 1.68e-7 (limit 1e-3) |
+| `library/RBR5LAM30A` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RBR5LAM30B` | Tolerance | pass | 32 | meas `irv` 2.72e-7 (limit 1e-3) |
+| `library/RBR5LAM40A` | Tolerance | pass | 32 | meas `irv` 1.21e-7 (limit 1e-3) |
+| `library/RBR5LAM60A` | Tolerance | pass | 32 | meas `irv` 1.60e-7 (limit 1e-3) |
+| `library/RBS1LAM40A` | Tolerance | pass | 32 | meas `ict` 6.70e-8 (limit 1e-3) |
+| `library/RBS1MM40A` | Tolerance | pass | 33 | meas `trr` 5.05e-5 (limit 1e-3) |
+| `library/RBS2LAM40A` | Tolerance | pass | 32 | meas `ict` 7.07e-8 (limit 1e-3) |
+| `library/RBS2LAM40B` | Tolerance | pass | 32 | meas `ict` 6.86e-8 (limit 1e-3) |
+| `library/RBS2LAM40C` | Tolerance | pass | 32 | op `V(kb)` 4.52e-7 (limit 1e-3) |
+| `library/RBS2MM40A` | Tolerance | pass | 33 | meas `trr` 5.39e-5 (limit 1e-3) |
+| `library/RBS2MM40B` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RBS2MM40C` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RBS3LAM40A` | Tolerance | pass | 32 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RBS3LAM40B` | Tolerance | pass | 33 | meas `trr` 4.40e-5 (limit 1e-3) |
+| `library/RBS3LAM40C` | Tolerance | pass | 33 | meas `trr` 4.39e-5 (limit 1e-3) |
+| `library/RBS3MM40A` | Tolerance | pass | 33 | meas `trr` 5.43e-5 (limit 1e-3) |
+| `library/RBS3MM40B` | Tolerance | pass | 33 | meas `trr` 4.23e-5 (limit 1e-3) |
+| `library/RBS5LAM40A` | Tolerance | pass | 33 | meas `trr` 4.54e-5 (limit 1e-3) |
 | `library/REF3025` | Tolerance | pass | 11 | wave `V(outa) max` 5.00e-5 (limit 5e-2) |
+| `library/RF04UA2D` | Tolerance | pass | 32 | meas `trr` 1.66e-4 (limit 1e-3) |
+| `library/RF05VAM1S` | Tolerance | pass | 32 | meas `trr` 1.11e-4 (limit 1e-3) |
+| `library/RF05VAM2S` | Tolerance | pass | 32 | meas `trr` 7.14e-5 (limit 1e-3) |
+| `library/RF071MM2S` | Tolerance | pass | 32 | meas `trr` 2.27e-4 (limit 1e-3) |
+| `library/RF081LAM2S` | Tolerance | pass | 32 | meas `trr` 1.56e-4 (limit 1e-3) |
+| `library/RF081MM2S` | Tolerance | pass | 32 | meas `trr` 1.40e-4 (limit 1e-3) |
+| `library/RF1001NS2D` | Tolerance | pass | 32 | meas `trr` 1.33e-4 (limit 1e-3) |
+| `library/RF1005TF6S` | Tolerance | pass | 32 | meas `trr` 1.72e-4 (limit 1e-3) |
+| `library/RF101LAM2S` | Tolerance | pass | 32 | meas `trr` 1.02e-4 (limit 1e-3) |
+| `library/RF101LAM4S` | Tolerance | pass | 32 | meas `trr` 1.14e-4 (limit 1e-3) |
+| `library/RF1501TF3S` | Tolerance | pass | 32 | meas `trr` 1.78e-4 (limit 1e-3) |
+| `library/RF1601NS2D` | Tolerance | pass | 32 | meas `trr` 1.30e-4 (limit 1e-3) |
+| `library/RF2001NS2D` | Tolerance | pass | 32 | meas `trr` 1.05e-4 (limit 1e-3) |
+| `library/RF2001NS3D` | Tolerance | pass | 32 | meas `trr` 1.30e-4 (limit 1e-3) |
+| `library/RF201LAM2S` | Tolerance | pass | 32 | meas `trr` 8.93e-5 (limit 1e-3) |
+| `library/RF201LAM4S` | Tolerance | pass | 32 | meas `trr` 9.26e-5 (limit 1e-3) |
+| `library/RF302LAM2S` | Tolerance | pass | 32 | meas `trr` 1.33e-4 (limit 1e-3) |
+| `library/RF305BGE6S` | Tolerance | pass | 32 | meas `trr` 1.57e-4 (limit 1e-3) |
+| `library/RF305BM6S` | Tolerance | pass | 32 | meas `trr` 5.51e-5 (limit 1e-3) |
+| `library/RF501BGE2S` | Tolerance | pass | 32 | meas `trr` 1.39e-4 (limit 1e-3) |
+| `library/RF501BM2S` | Tolerance | pass | 32 | meas `trr` 1.76e-4 (limit 1e-3) |
+| `library/RF505BGE6S` | Tolerance | pass | 32 | meas `trr` 4.70e-5 (limit 1e-3) |
+| `library/RF505BM6S` | Tolerance | pass | 32 | meas `trr` 1.24e-4 (limit 1e-3) |
+| `library/RF505TF6S` | Tolerance | pass | 32 | meas `trr` 1.39e-4 (limit 1e-3) |
+| `library/RF601BGE2D` | Tolerance | pass | 32 | meas `trr` 2.44e-5 (limit 1e-3) |
+| `library/RF601BM2D` | Tolerance | pass | 32 | meas `trr` 1.12e-4 (limit 1e-3) |
+| `library/RFC02MM2S` | Tolerance | pass | 32 | meas `trr` 2.86e-4 (limit 1e-3) |
+| `library/RFL30TZ6S` | Tolerance | pass | 32 | meas `trr` 1.08e-4 (limit 1e-3) |
+| `library/RFL60TZ6S` | Tolerance | pass | 32 | meas `trr` 9.90e-5 (limit 1e-3) |
+| `library/RFN10BGE3S` | Tolerance | pass | 32 | meas `trr` 8.32e-5 (limit 1e-3) |
+| `library/RFN10BGE6S` | Tolerance | pass | 32 | meas `trr` 1.71e-4 (limit 1e-3) |
+| `library/RFN10BM3S` | Tolerance | pass | 32 | meas `trr` 1.03e-4 (limit 1e-3) |
+| `library/RFN10BM6S` | Tolerance | pass | 32 | meas `trr` 2.48e-4 (limit 1e-3) |
+| `library/RFN10NS3S` | Tolerance | pass | 32 | meas `trr` 2.13e-4 (limit 1e-3) |
+| `library/RFN10NS4S` | Tolerance | pass | 32 | meas `trr` 1.64e-4 (limit 1e-3) |
+| `library/RFN10NS6S` | Tolerance | pass | 32 | meas `trr` 2.04e-4 (limit 1e-3) |
+| `library/RFN10NS8D` | Tolerance | pass | 32 | meas `trr` 8.24e-5 (limit 1e-3) |
+| `library/RFN10TF6S` | Tolerance | pass | 32 | meas `trr` 1.08e-4 (limit 1e-3) |
+| `library/RFN1LAM6S` | Tolerance | pass | 32 | meas `trr` 2.89e-4 (limit 1e-3) |
+| `library/RFN1LAM7S` | Tolerance | pass | 32 | meas `trr` 7.09e-5 (limit 1e-3) |
+| `library/RFN20NS3S` | Tolerance | pass | 32 | meas `trr` 8.52e-5 (limit 1e-3) |
+| `library/RFN20NS4S` | Tolerance | pass | 32 | meas `trr` 1.78e-4 (limit 1e-3) |
+| `library/RFN20NS6S` | Tolerance | pass | 32 | meas `trr` 1.16e-4 (limit 1e-3) |
+| `library/RFN20TF6S` | Tolerance | pass | 32 | meas `trr` 1.19e-4 (limit 1e-3) |
+| `library/RFN20TJ6S` | Tolerance | pass | 32 | meas `trr` 2.49e-4 (limit 1e-3) |
+| `library/RFN2LAM6S` | Tolerance | pass | 32 | meas `trr` 7.36e-5 (limit 1e-3) |
+| `library/RFN3BGE2S` | Tolerance | pass | 32 | meas `trr` 7.62e-5 (limit 1e-3) |
+| `library/RFN3BGE6S` | Tolerance | pass | 32 | meas `trr` 9.85e-5 (limit 1e-3) |
+| `library/RFN3BM2S` | Tolerance | pass | 32 | meas `trr` 9.54e-5 (limit 1e-3) |
+| `library/RFN3BM6S` | Tolerance | pass | 32 | meas `trr` 7.30e-5 (limit 1e-3) |
+| `library/RFN5BGE2S` | Tolerance | pass | 32 | meas `trr` 1.11e-4 (limit 1e-3) |
+| `library/RFN5BGE3S` | Tolerance | pass | 32 | meas `trr` 7.23e-5 (limit 1e-3) |
+| `library/RFN5BGE6S` | Tolerance | pass | 32 | meas `trr` 5.96e-5 (limit 1e-3) |
+| `library/RFN5BM2S` | Tolerance | pass | 32 | meas `trr` 1.10e-4 (limit 1e-3) |
+| `library/RFN5BM3S` | Tolerance | pass | 32 | meas `trr` 7.96e-5 (limit 1e-3) |
+| `library/RFN5BM6S` | Tolerance | pass | 32 | meas `trr` 1.49e-4 (limit 1e-3) |
+| `library/RFN5TF8S` | Tolerance | pass | 32 | meas `trr` 4.27e-5 (limit 1e-3) |
+| `library/RFN6BGE2D` | Tolerance | pass | 32 | meas `trr` 1.24e-4 (limit 1e-3) |
+| `library/RFN6BM2D` | Tolerance | pass | 32 | meas `trr` 9.73e-5 (limit 1e-3) |
+| `library/RFNL10TJ6S` | Tolerance | pass | 32 | meas `trr` 1.03e-4 (limit 1e-3) |
+| `library/RFNL15TJ6S` | Tolerance | pass | 32 | meas `trr` 7.25e-5 (limit 1e-3) |
+| `library/RFNL20TJ6S` | Tolerance | pass | 32 | meas `irv` 1.03e-5 (limit 1e-3) |
+| `library/RFNL5BGE6S` | Tolerance | pass | 32 | meas `trr` 1.15e-4 (limit 1e-3) |
+| `library/RFS30TZ6S` | Tolerance | pass | 32 | meas `trr` 2.40e-4 (limit 1e-3) |
+| `library/RFS60TZ6S` | Tolerance | pass | 32 | wave `I(Vct) nrms` 2.83e-3 (limit 5e-3) |
+| `library/RFU01SM4S` | Tolerance | pass | 32 | meas `trr` 3.48e-4 (limit 1e-3) |
+| `library/RFUH10NS4S` | Tolerance | pass | 32 | meas `trr` 1.30e-4 (limit 1e-3) |
+| `library/RFUH10NS6S` | Tolerance | pass | 32 | meas `trr` 9.57e-5 (limit 1e-3) |
+| `library/RFUH10TF6S` | Tolerance | pass | 32 | meas `trr` 1.03e-4 (limit 1e-3) |
+| `library/RFUH20NS3S` | Tolerance | pass | 32 | meas `trr` 1.09e-4 (limit 1e-3) |
+| `library/RFUH20NS4S` | Tolerance | pass | 32 | meas `trr` 1.23e-4 (limit 1e-3) |
+| `library/RFUH20NS6S` | Tolerance | pass | 32 | meas `trr` 9.03e-5 (limit 1e-3) |
+| `library/RFUH20TF6S` | Tolerance | pass | 32 | wave `I(Vct) nrms` 4.24e-3 (limit 5e-3) |
+| `library/RFUH20TJ6S` | Tolerance | pass | 32 | meas `trr` 1.54e-4 (limit 1e-3) |
+| `library/RFUH25NS3S` | Tolerance | pass | 32 | meas `trr` 9.39e-5 (limit 1e-3) |
+| `library/RHK003N06` | Tolerance | pass | 46 | meas `tq` 5.03e-5 (limit 1e-3) |
+| `library/RHK005N03` | Tolerance | pass | 46 | op `V(sd)` 4.26e-8 (limit 1e-3) |
+| `library/RHP020N06` | Tolerance | pass | 51 | meas `tq` 7.81e-6 (limit 1e-3) |
+| `library/RHP030N03` | Tolerance | pass | 46 | meas `tq` 1.27e-5 (limit 1e-3) |
+| `library/RHU003N03` | Tolerance | pass | 46 | op `V(sd)` 4.26e-8 (limit 1e-3) |
+| `library/RJK005N03` | Tolerance | pass | 51 | meas `tq` 1.45e-5 (limit 1e-3) |
+| `library/RJK0301DPB` | Tolerance | pass | 46 | meas `tq` 5.65e-7 (limit 1e-3) |
+| `library/RJK0305DPB` | Tolerance | pass | 46 | meas `tq` 5.36e-7 (limit 1e-3) |
+| `library/RJK0451DPB` | Tolerance | pass | 46 | wave `V(gq) max` 1.31e-5 (limit 5e-2) |
+| `library/RJK0651DPB` | Tolerance | pass | 46 | meas `tq` 2.05e-6 (limit 1e-3) |
+| `library/RJK1051DPB` | Tolerance | pass | 46 | meas `tq` 4.51e-6 (limit 1e-3) |
+| `library/RJP020N06` | Tolerance | pass | 51 | meas `idr` 7.49e-6 (limit 1e-3) |
+| `library/RK7002A` | Tolerance | pass | 46 | meas `igr` 5.08e-4 (limit 1e-3) |
+| `library/RN142SM` | Tolerance | pass | 31 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RN731V` | Tolerance | pass | 31 | meas `irv` 5.30e-7 (limit 1e-3) |
+| `library/RN739F` | Tolerance | pass | 31 | meas `irv` 6.51e-7 (limit 1e-3) |
+| `library/RN779D` | Tolerance | pass | 31 | meas `irv` 9.15e-7 (limit 1e-3) |
+| `library/RN779F` | Tolerance | pass | 31 | meas `irv` 1.13e-6 (limit 1e-3) |
+| `library/RQ1A070ZP` | Tolerance | pass | 51 | meas `tq` 6.04e-7 (limit 1e-3) |
+| `library/RQ1C075UN` | Tolerance | pass | 56 | meas `tq` 8.16e-7 (limit 1e-3) |
+| `library/RQ1E050RP` | Tolerance | pass | 46 | meas `tq` 4.17e-7 (limit 1e-3) |
+| `library/RQ1E070RP` | Tolerance | pass | 46 | meas `tq` 2.02e-7 (limit 1e-3) |
+| `library/RR1LAM4S` | Tolerance | pass | 31 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RR1LAM6S` | Tolerance | pass | 31 | meas `irv` 2.61e-4 (limit 1e-3) |
+| `library/RR1VWM4S` | Tolerance | pass | 31 | meas `irv` 6.35e-5 (limit 1e-3) |
+| `library/RR1VWM6S` | Tolerance | pass | 31 | meas `irv` 7.12e-5 (limit 1e-3) |
+| `library/RR264MM-400` | Tolerance | pass | 31 | meas `irv` 5.20e-5 (limit 1e-3) |
+| `library/RR268MM-600` | Tolerance | pass | 31 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RR274EA-400` | Tolerance | pass | 32 | meas `trr` 7.95e-5 (limit 1e-3) |
+| `library/RR2LAM4S` | Tolerance | pass | 31 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RR2LAM6S` | Tolerance | pass | 31 | meas `irv` 1.27e-4 (limit 1e-3) |
+| `library/RR601BM4S` | Tolerance | pass | 31 | meas `irv` 1.99e-4 (limit 1e-3) |
+| `library/RRD20TJ10S` | KnownDiff | known-diff | 31 | meas `irv` 2.42e-2 (limit 1e-3) |
+| `library/RRE02VSM4S` | Tolerance | pass | 31 | meas `irv` 3.98e-5 (limit 1e-3) |
+| `library/RRE02VSM6S` | Tolerance | pass | 31 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RRE04EA4D` | Tolerance | pass | 31 | meas `irv` 1.43e-5 (limit 1e-3) |
+| `library/RRE07VSM4S` | Tolerance | pass | 31 | meas `irv` 9.52e-5 (limit 1e-3) |
+| `library/RRE07VSM6S` | Tolerance | pass | 31 | op `V(f0)` 5.67e-8 (limit 1e-3) |
+| `library/RRL035P03` | Tolerance | pass | 46 | meas `tq` 2.73e-7 (limit 1e-3) |
+| `library/RRQ030P03` | Tolerance | pass | 46 | meas `tq` 2.82e-6 (limit 1e-3) |
+| `library/RRQ045P03` | Tolerance | pass | 46 | meas `tq` 5.47e-7 (limit 1e-3) |
+| `library/RRR030P03` | Tolerance | pass | 46 | meas `tq` 4.25e-7 (limit 1e-3) |
+| `library/RRR040P03` | Tolerance | pass | 46 | meas `tq` 4.00e-7 (limit 1e-3) |
+| `library/RRS040P03` | Tolerance | pass | 46 | meas `tq` 4.43e-7 (limit 1e-3) |
+| `library/RRS050P03` | Tolerance | pass | 46 | meas `tq` 4.74e-7 (limit 1e-3) |
+| `library/RRS075P03` | Tolerance | pass | 46 | meas `tq` 5.72e-7 (limit 1e-3) |
+| `library/RRS090P03` | Tolerance | pass | 46 | meas `tq` 4.78e-7 (limit 1e-3) |
+| `library/RRS100P03` | Tolerance | pass | 46 | meas `tq` 6.21e-7 (limit 1e-3) |
+| `library/RRS140P03` | Tolerance | pass | 46 | meas `tq` 2.55e-7 (limit 1e-3) |
+| `library/RRU1LAM4S` | Tolerance | pass | 31 | meas `irv` 1.86e-6 (limit 1e-3) |
+| `library/RSF015N06` | Tolerance | pass | 51 | meas `tq` 6.99e-6 (limit 1e-3) |
+| `library/RSJ250P10` | Tolerance | pass | 46 | meas `tq` 1.47e-6 (limit 1e-3) |
+| `library/RSJ400N06` | Tolerance | pass | 51 | meas `tq` 5.19e-6 (limit 1e-3) |
+| `library/RSJ400N10` | Tolerance | pass | 46 | meas `tq` 1.37e-5 (limit 1e-3) |
+| `library/RSJ451N04` | Tolerance | pass | 46 | meas `tq` 6.74e-7 (limit 1e-3) |
+| `library/RSJ550N10` | Tolerance | pass | 46 | meas `tq` 1.09e-5 (limit 1e-3) |
+| `library/RSJ650N10` | Tolerance | pass | 46 | meas `tq` 1.10e-5 (limit 1e-3) |
+| `library/RSL020P03` | Tolerance | pass | 46 | meas `tq` 4.08e-7 (limit 1e-3) |
+| `library/RSQ015N06` | Tolerance | pass | 51 | meas `tq` 6.81e-6 (limit 1e-3) |
+| `library/RSQ015P10` | Tolerance | pass | 46 | meas `tq` 1.02e-4 (limit 1e-3) |
+| `library/RSQ020N03` | Tolerance | pass | 51 | meas `tq` 1.08e-6 (limit 1e-3) |
+| `library/RSQ025P03` | Tolerance | pass | 46 | meas `tq` 6.93e-7 (limit 1e-3) |
+| `library/RSQ035N03` | Tolerance | pass | 51 | meas `tq` 1.70e-6 (limit 1e-3) |
+| `library/RSQ035N06` | Tolerance | pass | 51 | meas `tq` 2.58e-6 (limit 1e-3) |
+| `library/RSQ035P03` | Tolerance | pass | 46 | meas `tq` 2.20e-7 (limit 1e-3) |
+| `library/RSQ045N03` | Tolerance | pass | 51 | meas `tq` 4.10e-7 (limit 1e-3) |
+| `library/RSR010N10` | Tolerance | pass | 51 | meas `tq` 6.17e-6 (limit 1e-3) |
+| `library/RSR015P06` | Tolerance | pass | 46 | meas `tq` 2.27e-5 (limit 1e-3) |
+| `library/RSR020N06` | Tolerance | pass | 51 | meas `tq` 2.69e-6 (limit 1e-3) |
+| `library/RSR020P05` | Tolerance | pass | 46 | meas `tq` 1.32e-6 (limit 1e-3) |
+| `library/RSR025N03` | Tolerance | pass | 51 | meas `tq` 7.00e-7 (limit 1e-3) |
+| `library/RSR025N05` | Tolerance | pass | 51 | meas `tq` 2.48e-6 (limit 1e-3) |
+| `library/RSR025P03` | Tolerance | pass | 46 | meas `tq` 4.42e-7 (limit 1e-3) |
+| `library/RSR030N06` | Tolerance | pass | 51 | meas `tq` 6.48e-6 (limit 1e-3) |
+| `library/RSS060P05` | Tolerance | pass | 46 | meas `tq` 1.07e-6 (limit 1e-3) |
+| `library/RSS065N06` | Tolerance | pass | 51 | meas `tq` 1.74e-6 (limit 1e-3) |
+| `library/RSS070N05` | Tolerance | pass | 51 | meas `tq` 8.62e-7 (limit 1e-3) |
+| `library/RSS070P05` | Tolerance | pass | 46 | meas `tq` 9.39e-7 (limit 1e-3) |
+| `library/RSS085N05` | Tolerance | pass | 51 | meas `tq` 1.09e-6 (limit 1e-3) |
+| `library/RSS090N03` | Tolerance | pass | 51 | meas `tq` 5.25e-7 (limit 1e-3) |
+| `library/RSS095N05` | Tolerance | pass | 51 | meas `tq` 6.08e-7 (limit 1e-3) |
+| `library/RSS100N03` | Tolerance | pass | 51 | meas `tq` 3.74e-7 (limit 1e-3) |
+| `library/RSS130N03` | Tolerance | pass | 51 | meas `tq` 5.17e-7 (limit 1e-3) |
+| `library/RSX051VAM30` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RSX071VAM30` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RSX071VYM-30` | Tolerance | pass | 32 | meas `vf0` 5.65e-8 (limit 1e-3) |
+| `library/RSX101MM-30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RSX101VAM30` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RSX201LAM30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RSX201VAM30` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RSX205LAM30` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RSX301LAM30` | Tolerance | pass | 32 | meas `vf0` 5.68e-8 (limit 1e-3) |
+| `library/RSX501LAM20` | Tolerance | pass | 32 | op `V(f0)` 5.68e-8 (limit 1e-3) |
+| `library/RTF025N03` | Tolerance | pass | 51 | meas `tq` 1.40e-6 (limit 1e-3) |
+| `library/RTL035N03` | Tolerance | pass | 51 | meas `tq` 1.23e-6 (limit 1e-3) |
+| `library/RTQ025P02` | Tolerance | pass | 46 | meas `tq` 5.68e-7 (limit 1e-3) |
+| `library/RTQ035N03` | Tolerance | pass | 51 | meas `tq` 1.14e-6 (limit 1e-3) |
+| `library/RTR020N05` | Tolerance | pass | 51 | meas `tq` 2.58e-6 (limit 1e-3) |
+| `library/RTR025N03` | Tolerance | pass | 51 | meas `tq` 1.29e-6 (limit 1e-3) |
+| `library/RTR025P02` | Tolerance | pass | 46 | meas `tq` 9.21e-7 (limit 1e-3) |
+| `library/RTR030P02` | Tolerance | pass | 46 | meas `tq` 1.37e-6 (limit 1e-3) |
+| `library/RTR040N03` | Tolerance | pass | 51 | meas `tq` 1.09e-6 (limit 1e-3) |
+| `library/RUC002N05` | Tolerance | pass | 56 | meas `vsd` 4.17e-8 (limit 1e-3) |
+| `library/RUF025N02` | Tolerance | pass | 56 | meas `tq` 1.95e-6 (limit 1e-3) |
+| `library/RUQ050N02` | Tolerance | pass | 56 | meas `tq` 1.44e-6 (limit 1e-3) |
+| `library/RUR040N02` | Tolerance | pass | 56 | meas `tq` 1.24e-6 (limit 1e-3) |
+| `library/RVQ040N05` | Tolerance | pass | 51 | meas `tq` 9.61e-7 (limit 1e-3) |
 | `library/S14K275` | Tolerance | pass | 11 | wave `V(a) max` 1.53e-4 (limit 5e-2) |
+| `library/SI3443DV` | Tolerance | pass | 46 | meas `tq` 2.65e-7 (limit 1e-3) |
+| `library/SI3445DV` | Tolerance | pass | 46 | meas `tq` 5.15e-7 (limit 1e-3) |
+| `library/SI4174DY` | Tolerance | pass | 46 | meas `tq` 2.29e-6 (limit 1e-3) |
+| `library/SI4467DY` | Tolerance | pass | 46 | meas `tq` 1.91e-6 (limit 1e-3) |
+| `library/SI7454DP` | Tolerance | pass | 46 | wave `V(gq) max` 7.47e-5 (limit 5e-2) |
+| `library/SI7658ADP` | Tolerance | pass | 46 | meas `tq` 2.00e-6 (limit 1e-3) |
+| `library/SIJA72ADP` | Tolerance | pass | 46 | meas `tq` 1.35e-4 (limit 1e-3) |
 | `library/SMBJ12A` | Tolerance | pass | 15 | wave `V(br) max` 8.96e-6 (limit 5e-2) |
 | `library/SMBJ15A` | Tolerance | pass | 15 | wave `V(br) max` 6.70e-6 (limit 5e-2) |
 | `library/SMBJ24A` | Tolerance | pass | 15 | wave `V(br) max` 1.94e-6 (limit 5e-2) |
 | `library/SMBJ33A` | Tolerance | pass | 15 | wave `V(br) max` 7.16e-7 (limit 5e-2) |
 | `library/SMBJ5.0A` | Tolerance | pass | 15 | wave `V(br) max` 7.70e-8 (limit 5e-2) |
 | `library/SMBJ58A` | Tolerance | pass | 15 | wave `V(br) max` 5.81e-8 (limit 5e-2) |
+| `library/SMCJ33A` | Tolerance | pass | 15 | wave `V(br) max` 9.20e-6 (limit 5e-2) |
 | `library/SOLAR_36C_100W` | Tolerance | pass | 21 | meas `pmax` 5.85e-8 (limit 1e-3) |
+| `library/SP8J5` | Tolerance | pass | 46 | meas `vsd` 4.26e-8 (limit 1e-3) |
+| `library/SP8J66` | Tolerance | pass | 46 | meas `tq` 6.54e-7 (limit 1e-3) |
+| `library/SP8K1` | Tolerance | pass | 51 | meas `tq` 6.58e-7 (limit 1e-3) |
+| `library/SP8K2` | Tolerance | pass | 51 | meas `tq` 5.81e-7 (limit 1e-3) |
+| `library/SP8K22` | Tolerance | pass | 51 | meas `tq` 9.65e-7 (limit 1e-3) |
+| `library/SP8K24` | Tolerance | pass | 51 | meas `tq` 1.01e-6 (limit 1e-3) |
+| `library/SP8K31` | Tolerance | pass | 51 | meas `tq` 2.66e-6 (limit 1e-3) |
+| `library/SP8K32` | Tolerance | pass | 51 | meas `tq` 3.00e-6 (limit 1e-3) |
+| `library/SP8K33` | Tolerance | pass | 51 | meas `tq` 1.59e-6 (limit 1e-3) |
+| `library/SP8K5` | Tolerance | pass | 51 | meas `tq` 5.33e-7 (limit 1e-3) |
+| `library/SP8K52` | Tolerance | pass | 51 | meas `tq` 2.89e-6 (limit 1e-3) |
+| `library/SP8M10_N` | Tolerance | pass | 51 | meas `tq` 6.70e-7 (limit 1e-3) |
+| `library/SP8M10_P` | Tolerance | pass | 46 | meas `tq` 3.16e-7 (limit 1e-3) |
+| `library/SP8M21_P` | Tolerance | pass | 46 | meas `tq` 9.11e-7 (limit 1e-3) |
+| `library/SP8M24_N` | Tolerance | pass | 51 | meas `tq` 9.27e-7 (limit 1e-3) |
+| `library/SP8M24_P` | Tolerance | pass | 46 | meas `tq` 3.17e-7 (limit 1e-3) |
+| `library/SP8M3_N` | Tolerance | pass | 51 | meas `tq` 8.86e-7 (limit 1e-3) |
+| `library/SP8M3_P` | Tolerance | pass | 46 | meas `tq` 4.34e-7 (limit 1e-3) |
+| `library/SP8M41_N` | Tolerance | pass | 51 | meas `tq` 5.01e-6 (limit 1e-3) |
+| `library/SP8M41_P` | Tolerance | pass | 46 | meas `tq` 4.86e-6 (limit 1e-3) |
+| `library/SP8M4_N` | Tolerance | pass | 51 | meas `tq` 5.17e-7 (limit 1e-3) |
+| `library/SP8M4_P` | Tolerance | pass | 46 | meas `tq` 1.14e-7 (limit 1e-3) |
+| `library/SP8M51_N` | Tolerance | pass | 51 | meas `tq` 2.86e-6 (limit 1e-3) |
+| `library/SP8M51_P` | Tolerance | pass | 46 | meas `tq` 3.20e-6 (limit 1e-3) |
+| `library/SP8M5_N` | Tolerance | pass | 51 | meas `tq` 2.13e-7 (limit 1e-3) |
+| `library/SP8M5_P` | Tolerance | pass | 46 | meas `tq` 5.20e-7 (limit 1e-3) |
+| `library/SP8M6_N` | Tolerance | pass | 51 | meas `tq` 2.87e-7 (limit 1e-3) |
+| `library/SP8M6_P` | Tolerance | pass | 46 | meas `tq` 6.05e-7 (limit 1e-3) |
+| `library/SP8M8_N` | Tolerance | pass | 51 | meas `tq` 7.36e-7 (limit 1e-3) |
+| `library/SP8M8_P` | Tolerance | pass | 46 | meas `tq` 5.06e-7 (limit 1e-3) |
+| `library/SPA11N60C3` | Tolerance | pass | 41 | meas `tq` 3.33e-4 (limit 1e-3) |
 | `library/SPK_8R_WOOFER` | Tolerance | pass | 17 | meas `fres` 2.96e-15 (limit 1e-3) |
-| `library/SS14` | Tolerance | pass | 29 | meas `ict` 1.22e-7 (limit 1e-3) |
-| `library/SS34` | Tolerance | pass | 31 | meas `irv` 3.79e-7 (limit 1e-3) |
+| `library/SQ4401EY` | Tolerance | pass | 41 | meas `tq` 1.49e-6 (limit 1e-3) |
+| `library/SQ4410EY` | Tolerance | pass | 46 | wave `V(gq) max` 4.19e-5 (limit 5e-2) |
+| `library/SQ4425EY` | Tolerance | pass | 41 | meas `tq` 2.01e-7 (limit 1e-3) |
+| `library/SQ4431EY` | Tolerance | pass | 41 | meas `tq` 1.12e-6 (limit 1e-3) |
+| `library/SQ4435EY` | Tolerance | pass | 41 | meas `tq` 1.27e-6 (limit 1e-3) |
+| `library/SQ4917EY_Q1` | Tolerance | pass | 41 | meas `tq` 4.45e-6 (limit 1e-3) |
+| `library/SQ4917EY_Q2` | Tolerance | pass | 41 | meas `tq` 4.45e-6 (limit 1e-3) |
+| `library/SQ4920EY_Q1` | Tolerance | pass | 46 | meas `tq` 2.76e-6 (limit 1e-3) |
+| `library/SQ4920EY_Q2` | Tolerance | pass | 46 | meas `tq` 2.76e-6 (limit 1e-3) |
+| `library/SQ4937EY_Q1` | Tolerance | pass | 41 | meas `tq` 7.80e-8 (limit 1e-3) |
+| `library/SQ4937EY_Q2` | Tolerance | pass | 41 | meas `tq` 1.71e-7 (limit 1e-3) |
+| `library/SQ4949EY_Q1` | Tolerance | pass | 41 | meas `tq` 4.44e-7 (limit 1e-3) |
+| `library/SQ4949EY_Q2` | Tolerance | pass | 41 | meas `tq` 4.44e-7 (limit 1e-3) |
+| `library/SQ9407EY` | Tolerance | pass | 41 | meas `tq` 6.61e-6 (limit 1e-3) |
+| `library/SQJ422EP` | Tolerance | pass | 46 | meas `tq` 4.11e-6 (limit 1e-3) |
+| `library/SQJ469EP` | Tolerance | pass | 41 | meas `tq` 4.23e-6 (limit 1e-3) |
+| `library/SQJ840EP` | Tolerance | pass | 46 | op `V(sd)` 4.26e-8 (limit 1e-3) |
+| `library/SQJ844AEP_Q1` | Tolerance | pass | 46 | meas `tq` 1.40e-6 (limit 1e-3) |
+| `library/SQJ844AEP_Q2` | Tolerance | pass | 46 | meas `tq` 1.40e-6 (limit 1e-3) |
+| `library/SQJ910AEP_Q1` | Tolerance | pass | 46 | meas `tq` 1.61e-6 (limit 1e-3) |
+| `library/SQJ910AEP_Q2` | Tolerance | pass | 46 | meas `tq` 1.61e-6 (limit 1e-3) |
+| `library/SQJ942EP_1` | Tolerance | pass | 46 | meas `tq` 1.13e-6 (limit 1e-3) |
+| `library/SQJ942EP_2` | Tolerance | pass | 46 | meas `tq` 6.84e-6 (limit 1e-3) |
+| `library/SQJ951EP_Q1` | Tolerance | pass | 41 | meas `tq` 1.83e-6 (limit 1e-3) |
+| `library/SQJ951EP_Q2` | Tolerance | pass | 41 | meas `tq` 1.83e-6 (limit 1e-3) |
+| `library/SQJ963EP_Q1` | Tolerance | pass | 41 | meas `tq` 6.63e-6 (limit 1e-3) |
+| `library/SQJ963EP_Q2` | Tolerance | pass | 41 | meas `tq` 6.63e-6 (limit 1e-3) |
+| `library/SQS405EN` | Tolerance | pass | 41 | meas `tq` 1.09e-6 (limit 1e-3) |
+| `library/SQS482EN` | Tolerance | pass | 46 | meas `tq` 2.45e-6 (limit 1e-3) |
+| `library/SS14` | Tolerance | pass | 30 | meas `ict` 1.22e-7 (limit 1e-3) |
+| `library/SS34` | Tolerance | pass | 32 | meas `irv` 3.79e-7 (limit 1e-3) |
+| `library/SS3P5` | Tolerance | pass | 32 | meas `irv` 1.89e-7 (limit 1e-3) |
+| `library/SST175` | Tolerance | pass | 12 | op `V(s3)` 8.00e-11 (limit 1e-3) |
+| `library/SST201` | Tolerance | pass | 12 | op `V(s3)` 9.42e-11 (limit 1e-3) |
+| `library/SST202` | Tolerance | pass | 12 | meas `gfs` 1.63e-10 (limit 1e-3) |
+| `library/SST2907A` | Tolerance | pass | 87 | wave `V(cw) nrms` 5.83e-4 (limit 5e-3) |
+| `library/SST440` | Tolerance | pass | 12 | op `V(s3)` 1.22e-10 (limit 1e-3) |
+| `library/SST441` | Tolerance | pass | 12 | op `V(s3)` 1.22e-10 (limit 1e-3) |
+| `library/STP8NM60` | Tolerance | pass | 41 | meas `tq` 2.07e-4 (limit 1e-3) |
+| `library/SUD40N04-10A` | Tolerance | pass | 46 | meas `tq` 7.15e-7 (limit 1e-3) |
+| `library/SUD40N10-25` | Tolerance | pass | 46 | meas `tq` 2.30e-6 (limit 1e-3) |
+| `library/SUM75N06-09L` | Tolerance | pass | 46 | meas `tq` 1.27e-6 (limit 1e-3) |
+| `library/SUM85N03-06P` | Tolerance | pass | 46 | meas `tq` 5.58e-7 (limit 1e-3) |
+| `library/Si1555DL_N` | Tolerance | pass | 46 | meas `tq` 5.47e-7 (limit 1e-3) |
+| `library/Si1555DL_P` | Tolerance | pass | 46 | meas `tq` 3.02e-6 (limit 1e-3) |
+| `library/Si2318CDS` | Tolerance | pass | 46 | meas `tq` 3.41e-7 (limit 1e-3) |
+| `library/Si3440DV` | Tolerance | pass | 46 | meas `tq` 1.75e-6 (limit 1e-3) |
+| `library/Si4228DY_Q1` | Tolerance | pass | 51 | meas `tq` 5.42e-6 (limit 1e-3) |
+| `library/Si4228DY_Q2` | Tolerance | pass | 51 | meas `tq` 5.38e-6 (limit 1e-3) |
+| `library/Si4336DY` | Tolerance | pass | 46 | meas `tq` 1.90e-7 (limit 1e-3) |
+| `library/Si4364DY` | Tolerance | pass | 46 | wave `V(gq) max` 2.17e-6 (limit 5e-2) |
+| `library/Si4404DY` | Tolerance | pass | 66 | meas `tq` 2.93e-7 (limit 1e-3) |
+| `library/Si4420DY` | Tolerance | pass | 46 | meas `tq` 7.49e-7 (limit 1e-3) |
+| `library/Si4425BDY` | Tolerance | pass | 41 | meas `tq` 8.24e-7 (limit 1e-3) |
+| `library/Si4425DY` | Tolerance | pass | 41 | meas `tq` 4.15e-7 (limit 1e-3) |
+| `library/Si4426DY` | Tolerance | pass | 46 | meas `tq` 3.83e-7 (limit 1e-3) |
+| `library/Si4433DY` | Tolerance | pass | 46 | meas `tq` 1.30e-6 (limit 1e-3) |
+| `library/Si4442DY` | Tolerance | pass | 51 | wave `V(gq) max` 4.94e-6 (limit 5e-2) |
+| `library/Si4451DY` | Tolerance | pass | 46 | meas `tq` 2.59e-7 (limit 1e-3) |
+| `library/Si4465DY` | Tolerance | pass | 46 | meas `tq` 7.47e-7 (limit 1e-3) |
+| `library/Si4466DY` | Tolerance | pass | 46 | meas `tq` 5.57e-7 (limit 1e-3) |
+| `library/Si4630DY` | Tolerance | pass | 46 | meas `tq` 1.62e-6 (limit 1e-3) |
+| `library/Si4816BDY_1` | Tolerance | pass | 46 | meas `idr` 9.33e-7 (limit 1e-3) |
+| `library/Si4816BDY_2` | Tolerance | pass | 46 | meas `tq` 1.08e-7 (limit 1e-3) |
+| `library/Si4816BDY_Q1` | Tolerance | pass | 46 | wave `V(gq) max` 4.09e-5 (limit 5e-2) |
+| `library/Si4816BDY_Q2` | Tolerance | pass | 46 | wave `V(gq) max` 1.15e-5 (limit 5e-2) |
+| `library/Si4825DY` | Tolerance | pass | 41 | wave `V(gq) max` 1.27e-5 (limit 5e-2) |
+| `library/Si4840DY` | Tolerance | pass | 46 | wave `V(gq) max` 1.97e-5 (limit 5e-2) |
+| `library/Si4850EY` | Tolerance | pass | 46 | meas `tq` 9.22e-7 (limit 1e-3) |
+| `library/Si4864DY` | Tolerance | pass | 46 | meas `tq` 3.59e-7 (limit 1e-3) |
+| `library/Si4888DY` | Tolerance | pass | 46 | meas `tq` 4.80e-7 (limit 1e-3) |
+| `library/Si4894DY` | Tolerance | pass | 46 | meas `tq` 6.94e-7 (limit 1e-3) |
+| `library/Si5410DU` | Tolerance | pass | 46 | meas `tq` 5.89e-7 (limit 1e-3) |
+| `library/Si5515_N` | Tolerance | pass | 51 | meas `tq` 1.08e-6 (limit 1e-3) |
+| `library/Si5515_P` | Tolerance | pass | 46 | meas `tq` 9.60e-7 (limit 1e-3) |
+| `library/Si7106DN` | Tolerance | pass | 46 | meas `tq` 8.19e-7 (limit 1e-3) |
+| `library/Si7113DN` | Tolerance | pass | 41 | meas `tq` 5.66e-6 (limit 1e-3) |
+| `library/Si7143DP` | Tolerance | pass | 41 | meas `tq` 9.43e-7 (limit 1e-3) |
+| `library/Si7164DP` | Tolerance | pass | 46 | meas `tq` 1.44e-6 (limit 1e-3) |
+| `library/Si7218DN` | Tolerance | pass | 46 | meas `tq` 3.91e-7 (limit 1e-3) |
+| `library/Si7224DN_2` | Tolerance | pass | 46 | meas `tq` 5.67e-7 (limit 1e-3) |
+| `library/Si7234DP` | Tolerance | pass | 46 | meas `tq` 9.08e-8 (limit 1e-3) |
+| `library/Si7336ADP` | Tolerance | pass | 46 | meas `tq` 1.64e-7 (limit 1e-3) |
+| `library/Si7370DP` | Tolerance | pass | 46 | meas `tq` 1.12e-6 (limit 1e-3) |
+| `library/Si7386DP` | Tolerance | pass | 46 | meas `tq` 1.43e-7 (limit 1e-3) |
+| `library/Si7461DP` | Tolerance | pass | 41 | meas `tq` 1.49e-6 (limit 1e-3) |
+| `library/Si7465DP` | Tolerance | pass | 41 | meas `tq` 3.05e-6 (limit 1e-3) |
+| `library/Si7469DP` | Tolerance | pass | 41 | meas `tq` 3.97e-6 (limit 1e-3) |
+| `library/Si7540DP_N` | Tolerance | pass | 46 | meas `tq` 3.98e-7 (limit 1e-3) |
+| `library/Si7540DP_P` | Tolerance | pass | 41 | meas `tq` 6.23e-7 (limit 1e-3) |
+| `library/Si7634BDP` | Tolerance | pass | 46 | meas `tq` 3.97e-7 (limit 1e-3) |
+| `library/Si7802DN` | Tolerance | pass | 46 | meas `tq` 5.32e-6 (limit 1e-3) |
+| `library/Si7810DN` | Tolerance | pass | 46 | meas `tq` 7.94e-7 (limit 1e-3) |
+| `library/Si7850DP` | Tolerance | pass | 46 | meas `tq` 1.16e-6 (limit 1e-3) |
+| `library/Si7884DP` | Tolerance | pass | 46 | meas `tq` 2.47e-7 (limit 1e-3) |
+| `library/Si7998DP_1` | Tolerance | pass | 46 | meas `tq` 1.76e-7 (limit 1e-3) |
+| `library/Si7998DP_2` | Tolerance | pass | 46 | wave `V(gq) max` 3.39e-5 (limit 5e-2) |
+| `library/SiR158DP` | Tolerance | pass | 46 | meas `tq` 2.51e-7 (limit 1e-3) |
+| `library/SiR166DP` | Tolerance | pass | 46 | meas `tq` 8.23e-7 (limit 1e-3) |
+| `library/SiR402DP` | Tolerance | pass | 46 | meas `tq` 7.67e-7 (limit 1e-3) |
+| `library/SiR416DP` | Tolerance | pass | 46 | meas `tq` 3.20e-6 (limit 1e-3) |
+| `library/SiR800DP` | Tolerance | pass | 51 | meas `tq` 4.35e-7 (limit 1e-3) |
+| `library/SiR802DP` | Tolerance | pass | 51 | meas `tq` 4.35e-7 (limit 1e-3) |
+| `library/SiR818DP` | Tolerance | pass | 46 | meas `tq` 1.97e-6 (limit 1e-3) |
+| `library/SiR820DP` | Tolerance | pass | 46 | meas `tq` 2.22e-6 (limit 1e-3) |
+| `library/SiR870ADP` | Tolerance | pass | 51 | meas `tq` 8.87e-6 (limit 1e-3) |
+| `library/SiZ300DT_1` | Tolerance | pass | 46 | meas `tq` 5.17e-6 (limit 1e-3) |
+| `library/SiZ300DT_2` | Tolerance | pass | 46 | meas `tq` 6.77e-7 (limit 1e-3) |
+| `library/TDZV10` | Tolerance | pass | 25 | meas `ir` 6.09e-7 (limit 1e-3) |
+| `library/TDZV11` | Tolerance | pass | 25 | meas `ir` 2.10e-6 (limit 1e-3) |
+| `library/TDZV12` | Tolerance | pass | 25 | meas `ir` 2.04e-6 (limit 1e-3) |
+| `library/TDZV13` | Tolerance | pass | 25 | meas `ir` 6.66e-7 (limit 1e-3) |
+| `library/TDZV15` | Tolerance | pass | 25 | meas `zzk` 5.62e-8 (limit 1e-3) |
+| `library/TDZV16` | Tolerance | pass | 25 | meas `ir` 3.51e-6 (limit 1e-3) |
+| `library/TDZV18` | Tolerance | pass | 25 | meas `ir` 1.75e-6 (limit 1e-3) |
+| `library/TDZV20` | Tolerance | pass | 25 | meas `zzk` 5.61e-8 (limit 1e-3) |
+| `library/TDZV22` | Tolerance | pass | 25 | meas `ir` 6.62e-7 (limit 1e-3) |
+| `library/TDZV24` | Tolerance | pass | 25 | meas `ir` 2.41e-6 (limit 1e-3) |
+| `library/TDZV27` | Tolerance | pass | 25 | meas `zzk` 5.58e-8 (limit 1e-3) |
+| `library/TDZV30` | Tolerance | pass | 25 | meas `ir` 1.08e-6 (limit 1e-3) |
+| `library/TDZV6_2` | Tolerance | pass | 25 | meas `zzk` 5.62e-8 (limit 1e-3) |
+| `library/TDZV6_8` | Tolerance | pass | 25 | meas `ir` 3.05e-7 (limit 1e-3) |
+| `library/TDZV7_5` | Tolerance | pass | 25 | meas `zzk` 5.55e-8 (limit 1e-3) |
+| `library/TDZV8_2` | Tolerance | pass | 25 | meas `ir` 1.16e-6 (limit 1e-3) |
+| `library/TDZV9_1` | Tolerance | pass | 25 | meas `zzk` 5.55e-8 (limit 1e-3) |
+| `library/TFZV6_8B` | Tolerance | pass | 25 | meas `ir` 1.02e-6 (limit 1e-3) |
 | `library/TIP120` | Tolerance | pass | 53 | meas `vbe` 5.49e-8 (limit 1e-3) |
 | `library/TIP122` | Tolerance | pass | 53 | op `V(ev)` 5.49e-8 (limit 1e-3) |
 | `library/TIP125` | Tolerance | pass | 53 | op `V(ev)` 5.49e-8 (limit 1e-3) |
@@ -1696,9 +3528,33 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/TLV3201_hyst` | Tolerance | pass | 11 | wave `V(oh) nrms` 3.48e-3 (limit 3e-2) |
 | `library/TLV3501` | Tolerance | pass | 16 | edge `V(outa)` 2.71e-5 (limit 5e-4) |
 | `library/TLV3501_hyst` | Tolerance | pass | 11 | wave `V(outb) nrms` 1.06e-3 (limit 3e-2) |
+| `library/U440` | Tolerance | pass | 12 | op `V(s3)` 1.22e-10 (limit 1e-3) |
+| `library/U441` | Tolerance | pass | 12 | op `V(s3)` 1.22e-10 (limit 1e-3) |
 | `library/UC3843` | Tolerance | pass | 36 | wave `V(oa) nrms` 5.93e-2 (limit 1e-1) |
 | `library/UC3843_flyback` | Tolerance | pass | 20 | wave `V(out) nrms` 4.39e-3 (limit 5e-3) |
 | `library/UCC27517` | Tolerance | pass | 28 | meas `tdon` 1.51e-4 (limit 1e-2) |
+| `library/UDZV10B` | Tolerance | pass | 25 | meas `ir` 8.82e-7 (limit 1e-3) |
+| `library/UDZV11B` | Tolerance | pass | 25 | meas `ir` 8.81e-7 (limit 1e-3) |
+| `library/UDZV12B` | Tolerance | pass | 25 | meas `zzk` 5.63e-8 (limit 1e-3) |
+| `library/UDZV13B` | Tolerance | pass | 25 | meas `ir` 6.66e-7 (limit 1e-3) |
+| `library/UDZV15B` | Tolerance | pass | 25 | meas `ir` 5.46e-7 (limit 1e-3) |
+| `library/UDZV16B` | Tolerance | pass | 25 | meas `ir` 6.64e-7 (limit 1e-3) |
+| `library/UDZV18B` | Tolerance | pass | 25 | meas `ir` 1.75e-6 (limit 1e-3) |
+| `library/UDZV20B` | Tolerance | pass | 25 | meas `zzk` 5.64e-8 (limit 1e-3) |
+| `library/UDZV22B` | Tolerance | pass | 25 | meas `ir` 2.41e-6 (limit 1e-3) |
+| `library/UDZV24B` | Tolerance | pass | 25 | meas `zzk` 5.65e-8 (limit 1e-3) |
+| `library/UDZV27B` | Tolerance | pass | 25 | meas `ir` 1.08e-6 (limit 1e-3) |
+| `library/UDZV30B` | Tolerance | pass | 25 | meas `zzk` 5.66e-8 (limit 1e-3) |
+| `library/UDZV33B` | Tolerance | pass | 25 | meas `ir` 2.39e-6 (limit 1e-3) |
+| `library/UDZV36B` | Tolerance | pass | 25 | meas `zzk` 5.67e-8 (limit 1e-3) |
+| `library/UDZV39B` | Tolerance | pass | 25 | meas `ir` 1.31e-6 (limit 1e-3) |
+| `library/UDZV43` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/UDZV47` | Tolerance | pass | 25 | meas `ir` 5.19e-6 (limit 1e-3) |
+| `library/UDZV6_2B` | Tolerance | pass | 25 | meas `ir` 4.43e-7 (limit 1e-3) |
+| `library/UDZV6_8B` | Tolerance | pass | 25 | meas `ir` 3.05e-7 (limit 1e-3) |
+| `library/UDZV7_5B` | Tolerance | pass | 25 | meas `ir` 3.35e-7 (limit 1e-3) |
+| `library/UDZV8_2B` | Tolerance | pass | 25 | meas `zzk` 5.62e-8 (limit 1e-3) |
+| `library/UDZV9_1B` | Tolerance | pass | 25 | meas `zzk` 5.61e-8 (limit 1e-3) |
 | `library/UF4001` | Tolerance | pass | 30 | meas `trr` 9.31e-5 (limit 1e-3) |
 | `library/UF4002` | Tolerance | pass | 30 | meas `trr` 9.31e-5 (limit 1e-3) |
 | `library/UF4003` | Tolerance | pass | 30 | meas `trr` 9.31e-5 (limit 1e-3) |
@@ -1706,6 +3562,40 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/UF4005` | Tolerance | pass | 30 | meas `trr` 8.72e-5 (limit 1e-3) |
 | `library/UF4006` | Tolerance | pass | 30 | meas `trr` 8.72e-5 (limit 1e-3) |
 | `library/UF4007` | Tolerance | pass | 30 | meas `trr` 8.72e-5 (limit 1e-3) |
+| `library/UFZV10B` | Tolerance | pass | 25 | meas `ir` 8.82e-7 (limit 1e-3) |
+| `library/UFZV11B` | Tolerance | pass | 25 | meas `zzk` 5.67e-8 (limit 1e-3) |
+| `library/UFZV12B` | Tolerance | pass | 25 | meas `ir` 5.47e-7 (limit 1e-3) |
+| `library/UFZV13B` | Tolerance | pass | 25 | meas `ir` 6.66e-7 (limit 1e-3) |
+| `library/UFZV15B` | Tolerance | pass | 25 | meas `ir` 1.76e-6 (limit 1e-3) |
+| `library/UFZV16B` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/UFZV18B` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/UFZV20B` | Tolerance | pass | 25 | meas `ir` 2.96e-6 (limit 1e-3) |
+| `library/UFZV22B` | Tolerance | pass | 25 | op `V(ka)` 9.69e-8 (limit 1e-3) |
+| `library/UFZV24B` | Tolerance | pass | 25 | meas `ir` 1.08e-6 (limit 1e-3) |
+| `library/UFZV27B` | Tolerance | pass | 25 | meas `ir` 2.40e-6 (limit 1e-3) |
+| `library/UFZV30B` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/UFZV33B` | Tolerance | pass | 25 | meas `ir` 3.47e-6 (limit 1e-3) |
+| `library/UFZV36B` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/UFZV39B` | Tolerance | pass | 25 | meas `ir` 3.45e-6 (limit 1e-3) |
+| `library/UFZV6_2B` | Tolerance | pass | 25 | meas `ir` 8.86e-7 (limit 1e-3) |
+| `library/UFZV6_8B` | Tolerance | pass | 25 | meas `ir` 3.05e-7 (limit 1e-3) |
+| `library/UFZV7_5B` | Tolerance | pass | 25 | meas `zzk` 5.68e-8 (limit 1e-3) |
+| `library/UFZV8_2B` | Tolerance | pass | 25 | meas `zzk` 5.63e-8 (limit 1e-3) |
+| `library/UFZV9_1B` | Tolerance | pass | 25 | meas `ir` 6.09e-7 (limit 1e-3) |
+| `library/UMN10N` | Tolerance | pass | 31 | meas `irv` 3.85e-7 (limit 1e-3) |
+| `library/UMN11N` | Tolerance | pass | 31 | meas `irv` 3.59e-6 (limit 1e-3) |
+| `library/UMN1N` | Tolerance | pass | 31 | meas `irv` 5.23e-7 (limit 1e-3) |
+| `library/UMN20N` | Tolerance | pass | 31 | meas `irv` 3.69e-6 (limit 1e-3) |
+| `library/UMP11N` | Tolerance | pass | 31 | meas `irv` 1.72e-6 (limit 1e-3) |
+| `library/UMP1N` | Tolerance | pass | 31 | meas `irv` 8.30e-8 (limit 1e-3) |
+| `library/UPSC600` | Tolerance | pass | 32 | meas `irv` 5.94e-5 (limit 1e-3) |
+| `library/VS-E5PH3012` | Tolerance | pass | 31 | meas `irv` 6.13e-6 (limit 1e-3) |
+| `library/VS-E5PH6006` | Tolerance | pass | 31 | meas `irv` 4.12e-6 (limit 1e-3) |
+| `library/VS-E5PH6012` | Tolerance | pass | 31 | meas `irv` 3.63e-6 (limit 1e-3) |
+| `library/VS-E5PH7506` | Tolerance | pass | 31 | meas `irv` 1.99e-6 (limit 1e-3) |
+| `library/VS-E5PX7506` | Tolerance | pass | 31 | meas `irv` 1.47e-6 (limit 1e-3) |
+| `library/VS-E5TH1506` | Tolerance | pass | 31 | meas `irv` 6.52e-7 (limit 1e-3) |
+| `library/VS-E5TX1512` | Tolerance | pass | 31 | meas `irv` 4.41e-6 (limit 1e-3) |
 | `library/XAL5050_103` | Tolerance | pass | 28 | wave `run 2 Ix(x1:b) max` 1.42e-14 (limit 5e-2) |
 | `library/XFMR_FLYBACK_3W` | Tolerance | pass | 78 | wave `Ix(x1:s2) nrms` 1.79e-6 (limit 5e-3) |
 | `library/XFMR_GDT_1T1` | Tolerance | pass | 53 | wave `Ix(x2:s2) nrms` 3.16e-12 (limit 5e-3) |
@@ -1713,11 +3603,15 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/XGL5050_103` | Tolerance | pass | 50 | meas `l10k step 4` 3.63e-16 (limit 1e-3) |
 | `library/XTAL4` | Tolerance | pass | 13 | wave `V(xc) max` 5.03e-11 (limit 5e-2) |
 | `library/XTAL_16M_HC49` | Tolerance | pass | 38 | wave `Ix(x2:b) max` 1.19e-11 (limit 5e-2) |
+| `library/ZLLS1000` | Tolerance | pass | 32 | meas `irv` 1.64e-7 (limit 1e-3) |
+| `library/ZLLS2000` | Tolerance | pass | 32 | meas `irv` 1.06e-7 (limit 1e-3) |
 | `library/glitch_DRV5023` | Tolerance | pass | 11 | wave `V(ol) nrms` 3.18e-3 (limit 3e-2) |
 | `library/glitch_LVC_6N137` | Tolerance | pass | 31 | edge `V(vol)` 1.17e-4 (limit 1e-3) |
 | `library/ind_hardsat` | Tolerance | pass | 26 | meas `l10k step 2` 2.40e-16 (limit 1e-3) |
 | `library/neonbulb` | Tolerance | pass | 26 | wave `I(C1) nrms` 1.66e-2 (limit 3e-2) |
 | `library/potentiometer` | Tolerance | pass | 68 | wave `run 2 Ix(x2:w) nrms` 1.28e-7 (limit 5e-3) |
+| `library/uPA1706` | Tolerance | pass | 51 | meas `tq` 1.52e-6 (limit 1e-3) |
+| `library/uPA1707` | Tolerance | pass | 51 | meas `tq` 1.13e-6 (limit 1e-3) |
 | `ltra/adv_ltra_flags` | Tolerance | pass | 81 | wave `Id(O1) max` 2.07e-2 (limit 5e-2) |
 | `ltra/adv_ltra_floating` | Tolerance | pass | 75 | wave `V(s) nrms` 1.16e-4 (limit 5e-3) |
 | `ltra/adv_ltra_step` | Tolerance | pass | 54 | wave `run 2 I(R2) nrms` 5.17e-5 (limit 5e-3) |

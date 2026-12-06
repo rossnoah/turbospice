@@ -53,6 +53,7 @@ import { panelLayout, resetLayout, showBottomTab, toggleDock } from "./layout/pa
 import { openAbout, openSettings } from "./settingsDialogs";
 import { canRun, canStop, runActive, setupSchematic, showLog, sourceDocOf, stopSimulation, viewNetlist } from "./simulate";
 import { simCommands } from "./simCommands";
+import { DISCORD_URL, GITHUB_URL, PROJECT_URL } from "./links";
 import { checkForUpdates } from "./updater";
 import { openDownloadPicker } from "./DownloadApp";
 import { SchematicController } from "../schematic";
@@ -67,8 +68,7 @@ const closeIds = async (ids: string[]) => {
     if (d && !(await closeDoc(d))) return;
   }
 };
-export const PROJECT_URL = "https://turbospice.net";
-export const DISCORD_URL = "https://discord.gg/T6eGTdXq7m";
+export { DISCORD_URL, PROJECT_URL };
 const saveable = () => workspace.activeDoc()?.saveFilters() !== undefined;
 
 export function appCommands(): CommandDef[] {
@@ -452,6 +452,7 @@ function appCommandList(): CommandDef[] {
     { id: "help.cheatSheet", title: "Keyboard Cheat Sheet", category: "Help", context: "global", icon: Keyboard, keywords: "keys shortcuts", checked: () => cheatSheetOpen.get(), run: () => cheatSheetOpen.set(!cheatSheetOpen.get()) },
     { id: "help.website", title: "TurboSpice on the Web", category: "Help", context: "global", keywords: "website homepage support", run: () => openUrl(PROJECT_URL) },
     { id: "help.discord", title: "Join the TurboSpice Discord", category: "Help", context: "global", keywords: "discord community chat support feedback", run: () => openUrl(DISCORD_URL) },
+    { id: "help.github", title: "TurboSpice on GitHub", category: "Help", context: "global", keywords: "github source code repository issues bugs star", run: () => openUrl(GITHUB_URL) },
     { id: "help.downloadApp", title: "Download the Desktop App", category: "Help", context: "global", icon: Download, keywords: "install desktop mac windows linux offline", run: openDownloadPicker },
     { id: "help.checkUpdates", title: "Check for Updates…", category: "Help", context: "global", icon: RefreshCw, keywords: "update upgrade new version", run: () => checkForUpdates() },
     { id: "help.about", title: "About TurboSpice", category: "Help", context: "global", icon: Info, run: openAbout },

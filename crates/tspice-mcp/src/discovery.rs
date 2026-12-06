@@ -142,11 +142,11 @@ pub fn find_live(dir: &Path) -> Option<AppInfo> {
 /// A random token (128 bits, hex).
 pub fn new_token() -> String {
     let mut bytes = [0u8; 16];
-    let mut filled = false;
     #[cfg(unix)]
-    if let Ok(mut f) = std::fs::File::open("/dev/urandom") {
-        filled = f.read_exact(&mut bytes).is_ok();
-    }
+    let filled =
+        std::fs::File::open("/dev/urandom").is_ok_and(|mut f| f.read_exact(&mut bytes).is_ok());
+    #[cfg(not(unix))]
+    let filled = false;
     if !filled {
         // Fallback: std's randomly seeded SipHash keys.
         use std::hash::{BuildHasher, Hasher};
@@ -378,6 +378,7 @@ mod tests {
             version: "1".into(),
         };
         let f = write(&d, &info).unwrap();
+        assert!(f.exists());
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;

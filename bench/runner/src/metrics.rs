@@ -298,8 +298,7 @@ pub fn physics(s: &Signals, ph: &Value, feature_vals: &[(String, f64)]) -> Optio
             let base = waves.first()?.1;
             let mut worst = 0.0f64;
             let mut mag = 0.0f64;
-            for k in 0..base.len() {
-                let x = base.x[k];
+            for &x in &base.x {
                 let mut sum = 0.0;
                 for (c, w) in &waves {
                     let v = w.at_re(x);

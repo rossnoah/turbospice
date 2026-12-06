@@ -9,8 +9,10 @@
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./dist-web",
-    // Unknown paths serve index.html (the app routes on the client).
-    "not_found_handling": "single-page-application"
+    // Unknown paths get dist-web/404.html with status 404 (build/site). The app
+    // is one page at `/`, with no client-side routes, so nothing else should
+    // answer 200.
+    "not_found_handling": "404-page"
   },
   "routes": [{ "pattern": "turbospice.net", "custom_domain": true }],
   "workers_dev": false,

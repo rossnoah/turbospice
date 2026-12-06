@@ -10,12 +10,14 @@
  * Steps: refuse uncommitted changes, confirm the Cloudflare login, typecheck +
  * lint + unit tests, `pnpm build:web`, check dist-web has everything the site
  * needs, `wrangler deploy` with the commit as the version message, then fetch
- * the live site to confirm it serves the new build.
+ * the live site to confirm it serves the new build. With an IndexNow key
+ * (`VITE_INDEXNOW_KEY`, build/seo.ts), it ends by telling search engines which
+ * pages exist.
  *
  * Roll back with `pnpm exec wrangler rollback`.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const app = join(dirname(new URL(import.meta.url).pathname), "..");
@@ -24,7 +26,21 @@ const SITE = "https://turbospice.net";
 /** Workers static assets reject larger files. */
 const MAX_ASSET = 25 * 1024 * 1024;
 /** What the site can't work without. */
-const REQUIRED = ["index.html", "_headers", "tspice/engine.wasm", "tspice/raster.wasm", "tspice/library.pack"];
+const REQUIRED = [
+  "index.html",
+  "_headers",
+  "tspice/engine.wasm",
+  "tspice/raster.wasm",
+  "tspice/library.pack",
+  "404.html",
+  "site.css",
+  "sitemap.xml",
+  "robots.txt",
+  "llms.txt",
+  "features/index.html",
+  "docs/index.html",
+  "examples/index.html",
+];
 
 const args = new Set(process.argv.slice(2));
 const known = ["--allow-dirty", "--skip-checks", "--dry-run"];
@@ -120,5 +136,31 @@ for (const f of REQUIRED.filter((f) => f.startsWith("tspice/"))) {
   const r = await fetch(`${SITE}/${f}`, { method: "HEAD" });
   if (!r.ok) fail(`${SITE}/${f}: HTTP ${r.status}`);
 }
+// The pages around the app (build/site): one is served, the sitemap is XML, and an unknown address is a real 404.
+const features = await fetch(`${SITE}/features/`, { cache: "no-store" });
+if (!features.ok || (await features.text()) !== readFileSync(join(dist, "features/index.html"), "utf8")) fail(`${SITE}/features/ doesn't serve the new page (HTTP ${features.status})`);
+const sitemap = await fetch(`${SITE}/sitemap.xml`, { cache: "no-store" });
+if (!sitemap.ok || !/xml/.test(sitemap.headers.get("content-type") ?? "")) fail(`${SITE}/sitemap.xml: HTTP ${sitemap.status}, ${sitemap.headers.get("content-type")}`);
+const missing = await fetch(`${SITE}/no-such-page-${sha}/`, { cache: "no-store" });
+if (missing.status !== 404) fail(`${SITE}: an unknown address answers HTTP ${missing.status}, not 404 (wrangler.jsonc not_found_handling)`);
 console.log(`  ${SITE} serves ${sha}${dirty ? "-dirty" : ""}`);
+
+// ---------------------------------------------------------------- IndexNow
+
+// The build publishes the key as /<key>.txt (a file whose content is its own name).
+const key = readdirSync(dist)
+  .filter((f) => /^[A-Za-z0-9-]{8,128}\.txt$/.test(f))
+  .map((f) => f.slice(0, -4))
+  .find((k) => readFileSync(join(dist, `${k}.txt`), "utf8") === k);
+if (key) {
+  step("IndexNow");
+  const urlList = [...readFileSync(join(dist, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const r = await fetch("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "content-type": "application/json; charset=utf-8" },
+    body: JSON.stringify({ host: new URL(SITE).host, key, keyLocation: `${SITE}/${key}.txt`, urlList }),
+  }).catch((e) => ({ ok: false, status: String(e) }));
+  // A failed ping doesn't undo a good deploy: search engines still read the sitemap.
+  console.log(r.ok ? `  sent ${urlList.length} addresses` : `  not accepted (${r.status}); the sitemap still lists every page`);
+}
 console.log(`\nDeployed. Roll back with \`pnpm exec wrangler rollback\`.`);

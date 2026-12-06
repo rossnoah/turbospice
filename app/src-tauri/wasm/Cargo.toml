@@ -3,7 +3,7 @@ name = "tspice-app-wasm"
 version = "0.1.0"
 description = "The app's engine calls compiled to WebAssembly (wasm32-wasip1) for the browser build"
 edition = "2024"
-license = "LicenseRef-Proprietary"
+license = "MIT"
 
 [lib]
 name = "tspice_app_wasm"

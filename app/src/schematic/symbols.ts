@@ -10,8 +10,9 @@ import { libArgs } from "../settings/settings";
 import { Emitter } from "../util/store";
 import { builtinSymbol } from "./builtinSymbols";
 
-/** `undefined` = still loading, `null` = unresolved. */
-export type SymbolLookup = (name: string) => SymbolDef | null | undefined;
+import type { SymbolLookup } from "../model/schematic";
+
+export type { SymbolLookup };
 
 export function normalizeSymbolName(name: string): string {
   return name.replace(/[\\/]+/g, "/").toLowerCase();

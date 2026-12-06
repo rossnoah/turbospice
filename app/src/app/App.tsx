@@ -4,6 +4,7 @@ import { installWebPage } from "../bridge/web/page";
 import { executeCommand, onCommandRun, registerCommands, type Context } from "../commands/registry";
 import { initAnalytics, track, trackCommand } from "./analytics";
 import { exampleEntries, FIRST_RUN_EXAMPLE, firstRunOpening, openExampleCopy } from "./help/Examples";
+import { exampleFromSearch, withoutExample } from "./help/exampleSlug";
 import { modalOpened } from "../ui/modal";
 import { setupSchematic, simState } from "./simulate";
 import { backstageOpen } from "./ribbon/Backstage";
@@ -153,6 +154,7 @@ function OverlayTitle() {
  * launched with opens instead.
  */
 function openFirstRunExample(): void {
+  if (openLinkedExample()) return;
   if (settings.get().firstExampleOpened || navigator.webdriver) return;
   const e = exampleEntries().find((x) => x.file === FIRST_RUN_EXAMPLE);
   if (!e) return;
@@ -173,6 +175,31 @@ function openFirstRunExample(): void {
     },
     isTauri ? 500 : 0,
   );
+}
+
+/**
+ * `/?example=<slug>`: the site's example pages link here (build/site). Opens
+ * that example and takes the parameter off the address, so a reload doesn't
+ * open it again. In place of the first-run example.
+ */
+function openLinkedExample(): boolean {
+  if (isTauri) return false;
+  const all = exampleEntries();
+  const file = exampleFromSearch(location.search, all.map((x) => x.file));
+  const e = all.find((x) => x.file === file);
+  if (!e) return false;
+  history.replaceState(history.state, "", location.pathname + withoutExample(location.search) + location.hash);
+  firstRunOpening.set(e.title);
+  updateSettings({ firstExampleOpened: true });
+  void openExampleCopy(e)
+    .then((doc) => {
+      if (!doc) return;
+      track("linked_example", { example: e.file });
+      doc.focus();
+    })
+    .catch(() => undefined)
+    .finally(() => firstRunOpening.set(null));
+  return true;
 }
 
 export function App() {

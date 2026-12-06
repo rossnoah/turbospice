@@ -8,5 +8,8 @@
   {"file": "divider_op.asc", "title": "Voltage divider (.op)", "category": "Basics", "description": "DC operating point of a resistive divider; hover nets to read voltages."},
   {"file": "rc_step_sweep.asc", "title": "RC step sweep (.step)", "category": "Basics", "description": "Step response of an RC for three resistor values in one run."},
   {"file": "counter_dac_rc.asc", "title": "Counter-driven DAC into an RC", "category": "Mixed signal", "description": "Event-driven logic: a 1 MHz clock drives a 4-bit counter and DAC; an RC smooths the staircase. Probe the logic wires for logic traces; .meas times the clock and the counter wrap at exact edges."},
-  {"file": "ce_amplifier.asc", "title": "Common-emitter amplifier", "category": "Amplifiers", "description": "A biased NPN stage with a gain of about -4.7."}
+  {"file": "ce_amplifier.asc", "title": "Common-emitter amplifier", "category": "Amplifiers", "description": "A biased NPN stage with a gain of about -4.7."},
+  {"file": "opamp_inverting.asc", "title": "Inverting op-amp amplifier", "category": "Amplifiers", "description": "An op-amp with a gain of -10 set by two resistors; the AC sweep shows 20 dB of gain and a bandwidth of about 270 kHz, the TL072's 3 MHz gain-bandwidth product divided by 11."},
+  {"file": "sallen_key_lowpass.asc", "title": "Sallen-Key low-pass filter", "category": "Filters", "description": "A second-order Butterworth active filter with a 1 kHz corner; the response falls 40 dB per decade and .meas reports the -3 dB point."},
+  {"file": "zener_regulator.asc", "title": "Zener shunt regulator", "category": "Power", "description": "A DC sweep of the input shows the output following it up to 5.1 V and then holding; .meas reports the output at 9 V and 15 V in."}
 ]

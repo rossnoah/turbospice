@@ -37,33 +37,13 @@
     <meta name="twitter:description" content="Draw a schematic, run it and see the waveforms, with nothing to install. Opens LTspice and KiCad designs." />
     <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
     <meta name="twitter:image:alt" content="TurboSpice: a schematic and its simulated waveforms" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "TurboSpice",
-        "url": "%VITE_SITE_URL%/",
-        "image": "%VITE_SITE_URL%/og-image.png",
-        "description": "A modern SPICE circuit simulator and schematic editor that runs in the browser. Opens LTspice schematics and KiCad designs.",
-        "applicationCategory": "DesignApplication",
-        "applicationSubCategory": "Circuit simulator",
-        "operatingSystem": "Any (web browser), Windows, macOS, Linux",
-        "browserRequirements": "Requires JavaScript and WebAssembly",
-        "softwareVersion": "0.1.0"
-      }
-    </script>
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <h1>TurboSpice</h1>
-      <p>
-        TurboSpice is a modern SPICE circuit simulator and schematic editor that runs in your browser. It opens LTspice
-        <code>.asc</code> schematics and KiCad designs, and runs transient, AC, DC sweep, noise and operating-point analyses.
-        The engine is written in Rust and runs on your computer as WebAssembly, so your circuits stay on your machine.
+      <p style="position: fixed; inset: 0 0 auto 0; margin: 0; padding: 10px; background: #fff3cd; color: #222; text-align: center; font: 15px system-ui, sans-serif">
+        TurboSpice needs JavaScript. Please turn it on and reload the page.
       </p>
-      <p>TurboSpice needs JavaScript. Please turn it on and reload the page.</p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
