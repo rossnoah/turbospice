@@ -122,6 +122,25 @@
 .rb-discord:hover {
   background: #4752c4;
 }
+/* GitHub's near-black, next to the Discord button. */
+.rb-github {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  background: #24292f;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rb-github:hover {
+  background: #32383f;
+}
 
 /* ---------- ribbon tabs ---------- */
 .rb-tabs {
