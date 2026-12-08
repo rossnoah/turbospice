@@ -198,8 +198,11 @@
 }
 .wv-rail {
   position: relative;
+  /* As wide as its cards, through the flex basis alone. With an explicit max-content width,
+     WebKit sizes the rail before its cards get a vertical scroll bar and only widens it by the
+     bar on the next restyle, which is the ResizeObserver below it: "ResizeObserver loop
+     completed with undelivered notifications". */
   flex: 0 0 auto;
-  width: max-content;
   min-width: min(var(--rail-w, 256px), 42%);
   max-width: 42%;
   display: flex;
